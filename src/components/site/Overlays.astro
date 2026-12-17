@@ -1,0 +1,40 @@
+---
+/* Overlays.astro — was the second half of parts/98-overlays.html: the phone menu sheet (<dialog closedby="any">,
+   js/site.js). Its links follow the switches; its note shows the WhatsApp number while WhatsApp is on. */
+import BookButton from './BookButton.astro';
+import { MENU_LINKS, navHref } from '../../lib/nav.ts';
+import type { SiteState } from '../../lib/site-state.ts';
+
+export interface Props {
+  site: SiteState;
+  isHome: boolean;
+  nav: string;
+  navCurrent: 'page' | 'true';
+}
+const { site, isHome, nav, navCurrent } = Astro.props;
+const d = site.details;
+const links = MENU_LINKS.filter((l) => !l.for || site.on(l.for));
+const current = (n?: string) => (nav && n === nav ? navCurrent : undefined);
+---
+<dialog class="sheet sheet--menu" id="menu" closedby="any" aria-labelledby="menu-title">
+  <h2 class="visually-hidden" id="menu-title" tabindex="-1" autofocus>Menu</h2>
+  <div class="sheet__top">
+    <a class="brand" href={navHref('#top', isHome)} data-close>
+      <img class="seal" src="/img/logo-seal-small.svg" alt="" width="40" height="40">
+      <span><span class="brand__name">Genuine Astrologer</span><span class="brand__by">with Vinay</span></span>
+    </a>
+    <button class="menu-btn" type="button" data-close aria-label="Close menu" style="display:inline-flex">
+      <svg class="icon" aria-hidden="true"><use href="#i-x"/></svg>
+    </button>
+  </div>
+  <ul class="sheet__links" role="list">
+    {links.map((l) => l.for
+      ? <li data-nav-for={l.for}><a href={navHref(l.anchor, isHome)} data-nav={l.nav} aria-current={current(l.nav)}>{l.label}</a></li>
+      : <li><a href={navHref(l.anchor, isHome)} data-nav={l.nav} aria-current={current(l.nav)}>{l.label}</a></li>)}
+  </ul>
+  <div class="sheet__actions">
+    <BookButton site={site} class="btn btn--primary" label="Book a reading" attrs={{ 'data-close': '' }} />
+    {site.on('wa-twin') && <a class="btn btn--ghost" data-wa data-wa-twin data-feature="whatsapp" href={d.waHref()} rel="noopener" target="_blank"><svg class="icon" aria-hidden="true"><use href="#i-whatsapp-logo"/></svg>Chat on WhatsApp</a>}
+  </div>
+  <p class="sheet__note">{site.on('whatsapp') && <span data-feature="whatsapp">WhatsApp <span class="nowrap" data-setting="phoneDisplay">{d.phoneDisplay}</span><br></span>}Consultation timings: <span data-setting="timings">{d.timings}</span></p>
+</dialog>

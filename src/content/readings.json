@@ -1,0 +1,535 @@
+[
+  {
+    "id": "birth-chart",
+    "name": "Birth chart reading",
+    "name_plain": "Birth chart reading",
+    "title": "Birth chart reading (janam kundli) with Vinay · Genuine Astrologer",
+    "description": "Vinay draws your kundli and explains your nature, your strengths and the year ahead, in plain Hindi or English.",
+    "reading_name": "birth chart reading",
+    "hindi": "जन्म कुंडली विचार",
+    "line": "Your whole chart, explained clearly.",
+    "card": "Vinay draws your kundli (birth chart) and talks you through your strengths and the year ahead.",
+    "question": "What does my chart say about me, and about the year ahead?",
+    "lede": "Vinay draws your kundli (birth chart) and talks you through your nature, your strengths and the year&nbsp;ahead.",
+    "languages": "Hindi or English",
+    "planet": {
+      "name": "The Sun",
+      "hindi": "सूर्य",
+      "colour": "saffron",
+      "css": "planet--saffron",
+      "token": "--planet-saffron",
+      "position": "lower right",
+      "house_note": "your 1st house (lagna) and the Sun",
+      "caption": "The Sun · सूर्य, for your self",
+      "caption_html": "The Sun&nbsp;· <span lang=\"hi\">सूर्य</span>, for your self",
+      "label_html": "The Sun&nbsp;· <span lang=\"hi\">सूर्य</span>"
+    },
+    "covers": [
+      {
+        "title": "Your nature and strengths",
+        "line": "what your ascendant, Sun and Moon say about you."
+      },
+      {
+        "title": "The period you are in",
+        "line": "your current dasha, explained simply."
+      },
+      {
+        "title": "The year ahead",
+        "line": "the months that favour work, money, study and relationships."
+      },
+      {
+        "title": "Your questions",
+        "line": "anything you’d like to ask about your chart."
+      }
+    ],
+    "send": [
+      {
+        "icon": "calendar",
+        "label": "Date of birth"
+      },
+      {
+        "icon": "sun-arc",
+        "label": "Time of birth (as close as you know)"
+      },
+      {
+        "icon": "pin",
+        "label": "Place of birth"
+      },
+      {
+        "icon": "slip",
+        "label": "Your questions (optional)"
+      }
+    ],
+    "send_note": "Not sure of your birth time? Share what you know; Vinay will tell you which parts depend on&nbsp;it.",
+    "review_id": "r3",
+    "question_ids": [
+      "q-which",
+      "q-birth-time",
+      "q-summary"
+    ],
+    "picture": {
+      "base": "reading-birth-chart-v3",
+      "alt": "A janam patrika scroll unrolled on a wooden desk at sunrise, its lines handwritten in Hindi, with a reed pen resting at the half-written last line and a copper inkpot",
+      "width": 960,
+      "height": 1200
+    },
+    "motif_send": "breeze",
+    "motif_questions": "saptarishi",
+    "og_image": "/img/share/birth-chart-1200x630.jpg",
+    "motif_first": "saptarishi",
+    "motif_review": "moons",
+    "mirror": false,
+    "first_screen": "half",
+    "night": {
+      "glow": "0.78 0.78",
+      "dawn": "0.9",
+      "stars": "9",
+      "seed": "41",
+      "area": "0.5 0.06 0.97 0.4"
+    }
+  },
+  {
+    "id": "marriage-matching",
+    "name": "Marriage matching",
+    "name_plain": "Marriage matching",
+    "title": "Marriage matching (kundli milan) with Vinay · Genuine Astrologer",
+    "description": "Both birth charts read side by side: guna milan, Mangal dosha and an honest view of the match, without fear.",
+    "reading_name": "marriage matching reading",
+    "hindi": "कुंडली मिलान",
+    "line": "Two charts, read side by side.",
+    "card": "Both charts, read together: what matches, what needs care, and an honest view of the match.",
+    "question": "Are our two charts a good match?",
+    "lede": "Both charts, read side by side: what matches, what needs care, and an honest view of the&nbsp;match.",
+    "languages": "Hindi or English",
+    "planet": {
+      "name": "Venus",
+      "hindi": "शुक्र",
+      "colour": "ink",
+      "css": "planet--ink",
+      "token": "--planet-ink",
+      "position": "lower left",
+      "house_note": "the 7th house and Venus, in both charts",
+      "caption": "Venus · शुक्र, for partnership",
+      "caption_html": "Venus&nbsp;· <span lang=\"hi\">शुक्र</span>, for partnership",
+      "label_html": "Venus&nbsp;· <span lang=\"hi\">शुक्र</span>"
+    },
+    "covers": [
+      {
+        "title": "Guna milan",
+        "line": "the traditional 36-point match, explained point by point."
+      },
+      {
+        "title": "Mangal dosha",
+        "line": "whether it applies, and what it really means, without fear."
+      },
+      {
+        "title": "Temperament and family life",
+        "line": "where the two charts support each other, and where they need care."
+      },
+      {
+        "title": "Your questions",
+        "line": "for the couple or the family, asked openly."
+      }
+    ],
+    "send": [
+      {
+        "icon": "calendar",
+        "label": "Both people’s dates of birth"
+      },
+      {
+        "icon": "sun-arc",
+        "label": "Both times of birth"
+      },
+      {
+        "icon": "pin",
+        "label": "Both places of birth"
+      },
+      {
+        "icon": "two-leaves",
+        "label": "Their permission to share them"
+      }
+    ],
+    "send_note": "You can book even if only one of you will be on the&nbsp;call.",
+    "review_id": "r1",
+    "question_ids": [
+      "q-match-online",
+      "q-both-join",
+      "q-birth-time"
+    ],
+    "picture": {
+      "base": "reading-marriage-matching-v3",
+      "alt": "Two rolled scrolls leaning together on a carved sandstone window seat, with two wedding rings and jasmine buds",
+      "width": 960,
+      "height": 1200
+    },
+    "motif_send": "saptarishi",
+    "motif_questions": "starline",
+    "og_image": "/img/share/marriage-matching-1200x630.jpg",
+    "motif_first": "starline",
+    "motif_review": "moons",
+    "mirror": true,
+    "first_screen": "orbit",
+    "night": {
+      "glow": "0.66 0.48",
+      "dawn": "0.5",
+      "stars": "16",
+      "seed": "7",
+      "area": "0.5 0.08 0.97 0.5"
+    }
+  },
+  {
+    "id": "career-and-money",
+    "name": "Career and money",
+    "name_plain": "Career and money",
+    "title": "Career and money reading with Vinay · Genuine Astrologer",
+    "description": "Your chart’s view of work and money, and the better months for a change. Explained plainly by Vinay.",
+    "reading_name": "career and money reading",
+    "hindi": "करियर और धन",
+    "line": "Job, business and money questions.",
+    "card": "Your chart’s view of work and money, and the better times for a change.",
+    "question": "Is this a good time for a change at work?",
+    "lede": "Your chart’s view of work and money, and the better times for a&nbsp;change.",
+    "languages": "Hindi or English",
+    "planet": {
+      "name": "Saturn",
+      "hindi": "शनि",
+      "colour": "ink",
+      "css": "planet--ink",
+      "token": "--planet-ink",
+      "position": "top",
+      "house_note": "the 10th house and Saturn",
+      "caption": "Saturn · शनि, for work",
+      "caption_html": "Saturn&nbsp;· <span lang=\"hi\">शनि</span>, for work",
+      "label_html": "Saturn&nbsp;· <span lang=\"hi\">शनि</span>"
+    },
+    "covers": [
+      {
+        "title": "The work that suits you",
+        "line": "what your chart says about your strengths at work."
+      },
+      {
+        "title": "Job or business",
+        "line": "which way your chart leans, and why."
+      },
+      {
+        "title": "Money",
+        "line": "how your chart sees earning and saving."
+      },
+      {
+        "title": "Timing",
+        "line": "the better months ahead for a move, a new role or a new venture."
+      }
+    ],
+    "send": [
+      {
+        "icon": "calendar",
+        "label": "Date of birth"
+      },
+      {
+        "icon": "sun-arc",
+        "label": "Time of birth"
+      },
+      {
+        "icon": "pin",
+        "label": "Place of birth"
+      },
+      {
+        "icon": "slip",
+        "label": "Your question about work or money (optional)"
+      }
+    ],
+    "send_note": "Vinay doesn’t give financial or investment advice; the decisions are always&nbsp;yours.",
+    "review_id": "r2",
+    "question_ids": [
+      "q-decide",
+      "q-remedies",
+      "q-summary"
+    ],
+    "picture": {
+      "base": "reading-career-and-money-v2",
+      "alt": "A red account book tied with string, an old brass key and a small brass bowl of black sesame on a desk by a window",
+      "width": 960,
+      "height": 1200
+    },
+    "motif_send": "breeze",
+    "motif_questions": "moons",
+    "og_image": "/img/share/career-and-money-1200x630.jpg",
+    "motif_first": "moons",
+    "motif_review": "saptarishi",
+    "mirror": false,
+    "first_screen": "band",
+    "night": {
+      "glow": "0.88 0.32",
+      "dawn": "0.3",
+      "stars": "12",
+      "seed": "13",
+      "area": "0.48 0.1 0.97 0.6"
+    }
+  },
+  {
+    "id": "children-and-family",
+    "name": "Children and family",
+    "name_plain": "Children and family",
+    "title": "Children and family reading with Vinay · Genuine Astrologer",
+    "description": "A child’s birth chart, or the family’s, read with care: nature, strengths and good times. No predictions about health.",
+    "reading_name": "children and family reading",
+    "hindi": "संतान और परिवार",
+    "line": "For your child, or the whole family.",
+    "card": "A child’s birth chart, or the family’s, explained with care.",
+    "question": "What does my child’s chart show?",
+    "lede": "A child’s birth chart, or the family’s, read with care: nature, strengths and good times for the&nbsp;family.",
+    "languages": "Hindi or English",
+    "planet": {
+      "name": "Jupiter",
+      "hindi": "गुरु",
+      "colour": "charcoal",
+      "css": "planet--charcoal",
+      "token": "--planet-charcoal",
+      "position": "upper right",
+      "house_note": "the 5th house and Jupiter",
+      "caption": "Jupiter · गुरु, for children and growth",
+      "caption_html": "Jupiter&nbsp;· <span lang=\"hi\">गुरु</span>, for children and growth",
+      "label_html": "Jupiter&nbsp;· <span lang=\"hi\">गुरु</span>"
+    },
+    "covers": [
+      {
+        "title": "Your child’s nature",
+        "line": "their temperament, their talents and how they learn best."
+      },
+      {
+        "title": "Studies and growing up",
+        "line": "the periods that favour learning and new starts."
+      },
+      {
+        "title": "The family’s good times",
+        "line": "for a move, a ceremony or a new beginning together."
+      },
+      {
+        "title": "Your questions",
+        "line": "as a parent, asked calmly."
+      }
+    ],
+    "send": [
+      {
+        "icon": "calendar",
+        "label": "Your child’s date of birth (or each family member’s)"
+      },
+      {
+        "icon": "sun-arc",
+        "label": "Their time of birth"
+      },
+      {
+        "icon": "pin",
+        "label": "Their place of birth"
+      },
+      {
+        "icon": "two-leaves",
+        "label": "A parent or guardian books for a child",
+        "variants": {
+          "booking_for_someone_else_off": "Readings are booked by the person they are for"
+        }
+      }
+    ],
+    "send_note": "Vinay doesn’t make predictions about health, illness or having&nbsp;children.",
+    "review_id": "r4",
+    "question_ids": [
+      "q-someone-else",
+      "q-health",
+      "q-birth-time"
+    ],
+    "picture": {
+      "base": "reading-children-and-family-v3",
+      "alt": "A mango sapling in a clay pot, a wooden toy elephant, a child’s pair of silver anklets and a small scroll tied with red thread on a sunlit courtyard step",
+      "width": 960,
+      "height": 1200
+    },
+    "motif_send": "moons",
+    "motif_questions": "starline",
+    "og_image": "/img/share/children-and-family-1200x630.jpg",
+    "motif_first": "starline",
+    "motif_review": "saptarishi",
+    "mirror": true,
+    "first_screen": "half-right",
+    "night": {
+      "glow": "0.72 0.62",
+      "dawn": "0.65",
+      "stars": "13",
+      "seed": "23",
+      "area": "0.5 0.06 0.97 0.45"
+    }
+  },
+  {
+    "id": "muhurat",
+    "name": "Muhurat",
+    "name_plain": "Muhurat",
+    "title": "Muhurat: a good date and time, with Vinay · Genuine Astrologer",
+    "description": "A good date and time for a wedding, a new home or a new business, and why each one suits you.",
+    "reading_name": "muhurat reading",
+    "hindi": "शुभ मुहूर्त",
+    "line": "A good date for a new beginning.",
+    "card": "A good date and time for a wedding, a new home or a new business.",
+    "question": "When is a good day to begin?",
+    "lede": "A good date and time for a wedding, a new home, a new business or another new&nbsp;beginning.",
+    "languages": "Hindi or English",
+    "planet": {
+      "name": "The Moon",
+      "hindi": "चंद्र",
+      "colour": "sand",
+      "css": "planet--sand",
+      "token": "--planet-sand",
+      "position": "upper left",
+      "house_note": "the Moon’s place on the day",
+      "caption": "The Moon · चंद्र, for timing",
+      "caption_html": "The Moon&nbsp;· <span lang=\"hi\">चंद्र</span>, for timing",
+      "label_html": "The Moon&nbsp;· <span lang=\"hi\">चंद्र</span>"
+    },
+    "covers": [
+      {
+        "title": "One or two good dates and times",
+        "line": "for your occasion, within the dates you’re considering."
+      },
+      {
+        "title": "Why each one suits you",
+        "line": "the tithi, nakshatra and weekday, explained simply."
+      },
+      {
+        "title": "What to avoid",
+        "line": "the hours to leave out on the day, such as Rahu kaal."
+      },
+      {
+        "title": "The people involved",
+        "line": "if you share their birth details, the date suits them too."
+      }
+    ],
+    "send": [
+      {
+        "icon": "slip",
+        "label": "What you’re planning"
+      },
+      {
+        "icon": "calendar",
+        "label": "The dates you’re considering"
+      },
+      {
+        "icon": "pin",
+        "label": "The city where it will happen"
+      },
+      {
+        "icon": "sun-arc",
+        "label": "Birth details of the main people (optional)"
+      }
+    ],
+    "send_note": "A few weeks’ notice gives the most good dates to choose&nbsp;from.",
+    "review_id": "r5",
+    "question_ids": [
+      "q-muhurat",
+      "q-muhurat-ahead",
+      "q-full-price"
+    ],
+    "picture": {
+      "base": "reading-muhurat-v3",
+      "alt": "An open panchang with handwritten tables of dates on a rooftop ledge at first light, beside a brass bell and a silver bowl of water, with a half moon in the pale sky",
+      "width": 960,
+      "height": 1200
+    },
+    "motif_send": "moons",
+    "motif_questions": "saptarishi",
+    "og_image": "/img/share/muhurat-1200x630.jpg",
+    "motif_first": "saptarishi",
+    "motif_review": "breeze",
+    "mirror": false,
+    "first_screen": "band-open",
+    "night": {
+      "glow": "0.82 0.26",
+      "dawn": "0.25",
+      "stars": "18",
+      "seed": "31",
+      "area": "0.48 0.08 0.97 0.62"
+    }
+  },
+  {
+    "id": "one-question",
+    "name": "One question",
+    "name_plain": "One question",
+    "title": "One question (Prashna) with Vinay · Genuine Astrologer",
+    "description": "Ask one clear question. Vinay reads the answer from a chart of the moment. No birth time needed.",
+    "reading_name": "one question reading",
+    "hindi": "प्रश्न कुंडली",
+    "line": "Ask one clear question; no birth time needed.",
+    "card": "Vinay draws a chart for the moment you ask, and reads your answer from it.",
+    "question": "Ask one clear question, without your birth time.",
+    "lede": "Vinay draws a chart for the moment you ask (Prashna) and reads your answer from it. No birth time&nbsp;needed.",
+    "languages": "Hindi or English",
+    "planet": {
+      "name": "Mercury",
+      "hindi": "बुध",
+      "colour": "charcoal",
+      "css": "planet--charcoal",
+      "token": "--planet-charcoal",
+      "position": "bottom",
+      "house_note": "the chart of the moment, and Mercury",
+      "caption": "Mercury · बुध, for your question",
+      "caption_html": "Mercury&nbsp;· <span lang=\"hi\">बुध</span>, for your question",
+      "label_html": "Mercury&nbsp;· <span lang=\"hi\">बुध</span>"
+    },
+    "covers": [
+      {
+        "title": "One clear question",
+        "line": "about a job, a move or a decision you’re weighing."
+      },
+      {
+        "title": "A chart for the moment",
+        "line": "drawn when Vinay receives your question."
+      },
+      {
+        "title": "A plain answer",
+        "line": "what the chart shows, and what it can’t say."
+      },
+      {
+        "title": "What to do next",
+        "line": "one or two simple, practical suggestions. Nothing to buy."
+      }
+    ],
+    "send": [
+      {
+        "icon": "slip",
+        "label": "Your question, in one or two sentences"
+      },
+      {
+        "icon": "pin",
+        "label": "Your name and city"
+      },
+      {
+        "icon": "tick",
+        "label": "No birth details needed"
+      }
+    ],
+    "send_note": "Keep it to one question; a new question needs a new&nbsp;reading.",
+    "review_id": "r6",
+    "question_ids": [
+      "q-prashna",
+      "q-what-to-ask",
+      "q-which"
+    ],
+    "picture": {
+      "base": "reading-one-question-v3b",
+      "alt": "A folded slip of handmade paper with a saffron star and the handwritten question आगे क्या होगा? (what lies ahead?), on a betel leaf with cowrie shells",
+      "width": 960,
+      "height": 1200
+    },
+    "motif_send": "saptarishi",
+    "motif_questions": "moons",
+    "og_image": "/img/share/one-question-1200x630.jpg",
+    "motif_first": "moons",
+    "motif_review": "breeze",
+    "mirror": true,
+    "first_screen": "orbit-left",
+    "night": {
+      "glow": "0.7 0.22",
+      "dawn": "0.2",
+      "stars": "22",
+      "seed": "53",
+      "area": "0.46 0.06 0.97 0.66"
+    }
+  }
+]

@@ -1,0 +1,73 @@
+---
+/* BookTemplates.astro — the parts public/js/page-book.js clones (was the end of pages/book/10-book.html): one person's
+   birth fields (#bk-tpl-birth; __P__ becomes the group's id), one more family member for Children and family
+   (#bk-tpl-member), and the list of cities for the place fields. A required label carries a star (.bk-req); in the
+   optional birth group (Muhurat) the script takes the stars away with the "required". */
+---
+  <template id="bk-tpl-birth">
+    <div class="bk-birth">
+      <fieldset class="bk-group bk-field bk-dob" id="__P__-dob" data-check="dob" data-err="Please enter the day, month and year.">
+        <legend class="bk-label">Date of birth<span class="bk-req" aria-hidden="true">*</span></legend>
+        <p class="bk-hint" id="__P__-dob-hint">For example, 12 03 1990</p>
+        <p class="bk-err" id="__P__-dob-err" hidden></p>
+        <div class="bk-dob__row">
+          <div class="bk-dob__part"><label class="bk-sublabel" for="__P__-dd">Day</label><input class="bk-input bk-input--2" id="__P__-dd" type="text" inputmode="numeric" maxlength="2" autocomplete="off" required aria-describedby="__P__-dob-hint __P__-dob-err" data-dob="d"></div>
+          <div class="bk-dob__part"><label class="bk-sublabel" for="__P__-mm">Month</label><input class="bk-input bk-input--2" id="__P__-mm" type="text" inputmode="numeric" maxlength="2" autocomplete="off" required aria-describedby="__P__-dob-hint __P__-dob-err" data-dob="m"></div>
+          <div class="bk-dob__part"><label class="bk-sublabel" for="__P__-yy">Year</label><input class="bk-input bk-input--4" id="__P__-yy" type="text" inputmode="numeric" maxlength="4" autocomplete="off" required aria-describedby="__P__-dob-hint __P__-dob-err" data-dob="y"></div>
+        </div>
+      </fieldset>
+      <fieldset class="bk-group bk-field bk-tob" id="__P__-tob" data-check="tob" data-err="Please enter the time of birth, or tick “I don’t know the exact time”.">
+        <legend class="bk-label">Time of birth<span class="bk-req" aria-hidden="true">*</span></legend>
+        <p class="bk-hint" id="__P__-tob-hint">As close as you know.</p>
+        <p class="bk-err" id="__P__-tob-err" hidden></p>
+        <div class="bk-tob__row">
+          <div class="bk-tob__part"><label class="bk-sublabel" for="__P__-th">Hour</label><div class="bk-select"><select class="bk-input bk-input--sel" id="__P__-th" data-tob="h" aria-describedby="__P__-tob-hint __P__-tob-err"><option value=""></option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option>10</option><option>11</option><option>12</option></select><svg class="icon" aria-hidden="true"><use href="#i-caret-down"/></svg></div></div>
+          <div class="bk-tob__part"><label class="bk-sublabel" for="__P__-tm">Minute</label><div class="bk-select"><select class="bk-input bk-input--sel" id="__P__-tm" data-tob="m" aria-describedby="__P__-tob-hint __P__-tob-err"><option value=""></option><option>00</option><option>01</option><option>02</option><option>03</option><option>04</option><option>05</option><option>06</option><option>07</option><option>08</option><option>09</option><option>10</option><option>11</option><option>12</option><option>13</option><option>14</option><option>15</option><option>16</option><option>17</option><option>18</option><option>19</option><option>20</option><option>21</option><option>22</option><option>23</option><option>24</option><option>25</option><option>26</option><option>27</option><option>28</option><option>29</option><option>30</option><option>31</option><option>32</option><option>33</option><option>34</option><option>35</option><option>36</option><option>37</option><option>38</option><option>39</option><option>40</option><option>41</option><option>42</option><option>43</option><option>44</option><option>45</option><option>46</option><option>47</option><option>48</option><option>49</option><option>50</option><option>51</option><option>52</option><option>53</option><option>54</option><option>55</option><option>56</option><option>57</option><option>58</option><option>59</option></select><svg class="icon" aria-hidden="true"><use href="#i-caret-down"/></svg></div></div>
+          <div class="bk-tob__part"><label class="bk-sublabel" for="__P__-tp">am or pm</label><div class="bk-select"><select class="bk-input bk-input--sel" id="__P__-tp" data-tob="p" aria-describedby="__P__-tob-hint __P__-tob-err"><option value=""></option><option value="am">am</option><option value="pm">pm</option></select><svg class="icon" aria-hidden="true"><use href="#i-caret-down"/></svg></div></div>
+        </div>
+        <label class="bk-check"><input type="checkbox" id="__P__-tobx" data-tob-unknown><span>I don’t know the exact time</span></label>
+        <fieldset class="bk-group bk-rough bk-cond" hidden disabled>
+          <legend class="bk-sublabel">Roughly</legend>
+          <div class="bk-chips bk-chips--sm">
+            <label class="bk-chip"><input type="radio" name="__P__-rough" value="early morning"><span class="chip">Early morning</span></label>
+            <label class="bk-chip"><input type="radio" name="__P__-rough" value="morning"><span class="chip">Morning</span></label>
+            <label class="bk-chip"><input type="radio" name="__P__-rough" value="afternoon"><span class="chip">Afternoon</span></label>
+            <label class="bk-chip"><input type="radio" name="__P__-rough" value="evening"><span class="chip">Evening</span></label>
+            <label class="bk-chip"><input type="radio" name="__P__-rough" value="night"><span class="chip">Night</span></label>
+            <label class="bk-chip"><input type="radio" name="__P__-rough" value="not known at all"><span class="chip">I don’t know at all</span></label>
+          </div>
+          <p class="bk-rough__line">That’s fine. Vinay will tell you which parts of your chart depend on the time.<span data-oq-link> Or <button type="button" class="bk-inline-link" data-choose-oq>choose the One question reading</button>, which needs no birth time.</span></p>
+        </fieldset>
+      </fieldset>
+      <div class="bk-field">
+        <label class="bk-label" for="__P__-pob">Place of birth (town or city)<span class="bk-req" aria-hidden="true">*</span></label>
+        <p class="bk-err" id="__P__-pob-err" hidden></p>
+        <input class="bk-input" id="__P__-pob" type="text" list="bk-cities" maxlength="200" autocomplete="off" required aria-describedby="__P__-pob-err" data-err="Please enter the place of birth.">
+      </div>
+    </div>
+  </template>
+
+  <template id="bk-tpl-member">
+    <fieldset class="bk-group bk-person bk-member" id="__P__">
+      <legend class="bk-person__h">Family member</legend>
+      <div class="bk-field">
+        <label class="bk-label" for="__P__-name">Their name<span class="bk-req" aria-hidden="true">*</span></label>
+        <p class="bk-err" id="__P__-name-err" hidden></p>
+        <input class="bk-input" id="__P__-name" type="text" required minlength="2" maxlength="100" autocomplete="off" autocapitalize="words" aria-describedby="__P__-name-err" data-member-name data-err="Please enter their name.">
+      </div>
+      <fieldset class="bk-group" id="__P__-minor" data-err="Please choose Yes or No.">
+        <legend class="bk-label">Under 18?<span class="bk-req" aria-hidden="true">*</span></legend>
+        <p class="bk-err" id="__P__-minor-err" hidden></p>
+        <div class="bk-chips">
+          <label class="bk-chip"><input type="radio" name="__P__-minor" value="yes" required data-member-minor><span class="chip">Yes</span></label>
+          <label class="bk-chip"><input type="radio" name="__P__-minor" value="no" required data-member-minor><span class="chip">No</span></label>
+        </div>
+      </fieldset>
+      <div data-birth="__P__"></div>
+      <button type="button" class="bk-linkbtn bk-member__remove" data-remove-member>Remove<span class="visually-hidden"> this family member</span></button>
+    </fieldset>
+  </template>
+
+  <datalist id="bk-cities">
+    <option value="Delhi"></option><option value="New Delhi"></option><option value="Noida"></option><option value="Greater Noida"></option><option value="Gurugram"></option><option value="Ghaziabad"></option><option value="Faridabad"></option><option value="Sonipat"></option><option value="Panipat"></option><option value="Karnal"></option><option value="Rohtak"></option><option value="Hisar"></option><option value="Ambala"></option><option value="Yamunanagar"></option><option value="Kurukshetra"></option><option value="Rewari"></option><option value="Bhiwani"></option><option value="Mumbai"></option><option value="Navi Mumbai"></option><option value="Thane"></option><option value="Kalyan"></option><option value="Pune"></option><option value="Nagpur"></option><option value="Nashik"></option><option value="Aurangabad"></option><option value="Solapur"></option><option value="Kolhapur"></option><option value="Amravati"></option><option value="Akola"></option><option value="Jalgaon"></option><option value="Latur"></option><option value="Nanded"></option><option value="Sangli"></option><option value="Satara"></option><option value="Ahmednagar"></option><option value="Kolkata"></option><option value="Howrah"></option><option value="Durgapur"></option><option value="Asansol"></option><option value="Siliguri"></option><option value="Darjeeling"></option><option value="Kharagpur"></option><option value="Chennai"></option><option value="Coimbatore"></option><option value="Madurai"></option><option value="Tiruchirappalli"></option><option value="Salem"></option><option value="Tirunelveli"></option><option value="Vellore"></option><option value="Erode"></option><option value="Thanjavur"></option><option value="Bengaluru"></option><option value="Mysuru"></option><option value="Mangaluru"></option><option value="Hubballi"></option><option value="Belagavi"></option><option value="Davanagere"></option><option value="Ballari"></option><option value="Udupi"></option><option value="Hyderabad"></option><option value="Secunderabad"></option><option value="Warangal"></option><option value="Karimnagar"></option><option value="Nizamabad"></option><option value="Visakhapatnam"></option><option value="Vijayawada"></option><option value="Guntur"></option><option value="Nellore"></option><option value="Tirupati"></option><option value="Kakinada"></option><option value="Rajahmundry"></option><option value="Kochi"></option><option value="Thiruvananthapuram"></option><option value="Kozhikode"></option><option value="Thrissur"></option><option value="Kollam"></option><option value="Kannur"></option><option value="Ahmedabad"></option><option value="Surat"></option><option value="Vadodara"></option><option value="Rajkot"></option><option value="Bhavnagar"></option><option value="Jamnagar"></option><option value="Gandhinagar"></option><option value="Junagadh"></option><option value="Anand"></option><option value="Bhuj"></option><option value="Jaipur"></option><option value="Jodhpur"></option><option value="Udaipur"></option><option value="Ajmer"></option><option value="Bikaner"></option><option value="Kota"></option><option value="Alwar"></option><option value="Bhilwara"></option><option value="Sikar"></option><option value="Bharatpur"></option><option value="Lucknow"></option><option value="Kanpur"></option><option value="Varanasi"></option><option value="Prayagraj"></option><option value="Agra"></option><option value="Mathura"></option><option value="Vrindavan"></option><option value="Meerut"></option><option value="Aligarh"></option><option value="Bareilly"></option><option value="Moradabad"></option><option value="Gorakhpur"></option><option value="Jhansi"></option><option value="Ayodhya"></option><option value="Saharanpur"></option><option value="Muzaffarnagar"></option><option value="Firozabad"></option><option value="Shahjahanpur"></option><option value="Dehradun"></option><option value="Haridwar"></option><option value="Rishikesh"></option><option value="Haldwani"></option><option value="Roorkee"></option><option value="Nainital"></option><option value="Chandigarh"></option><option value="Mohali"></option><option value="Ludhiana"></option><option value="Amritsar"></option><option value="Jalandhar"></option><option value="Patiala"></option><option value="Bathinda"></option><option value="Pathankot"></option><option value="Shimla"></option><option value="Dharamshala"></option><option value="Mandi"></option><option value="Solan"></option><option value="Jammu"></option><option value="Srinagar"></option><option value="Bhopal"></option><option value="Indore"></option><option value="Ujjain"></option><option value="Gwalior"></option><option value="Jabalpur"></option><option value="Sagar"></option><option value="Rewa"></option><option value="Satna"></option><option value="Raipur"></option><option value="Bhilai"></option><option value="Bilaspur"></option><option value="Durg"></option><option value="Patna"></option><option value="Gaya"></option><option value="Bhagalpur"></option><option value="Muzaffarpur"></option><option value="Darbhanga"></option><option value="Ranchi"></option><option value="Jamshedpur"></option><option value="Dhanbad"></option><option value="Bokaro"></option><option value="Bhubaneswar"></option><option value="Cuttack"></option><option value="Puri"></option><option value="Rourkela"></option><option value="Guwahati"></option><option value="Dibrugarh"></option><option value="Silchar"></option><option value="Shillong"></option><option value="Imphal"></option><option value="Agartala"></option><option value="Gangtok"></option><option value="Panaji"></option><option value="Margao"></option><option value="Puducherry"></option><option value="Port Blair"></option><option value="Kathmandu"></option><option value="Dubai"></option><option value="London"></option><option value="Singapore"></option><option value="New York"></option><option value="Toronto"></option>
+  </datalist>

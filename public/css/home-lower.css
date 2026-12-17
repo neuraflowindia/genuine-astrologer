@@ -1,0 +1,303 @@
+/* Genuine Astrologer — Home, lower sections (see BUILD-CONTRACT.md §2b; the sky: the Sky-and-How helper, session 3;
+   Before you book and the closing invitation: builder 3):
+   1. The sky on the day you were born (#sky) · 2. Before you book (#questions) · 3. The closing invitation (#closing).
+   Tokens and base.css classes only; brass only as lines up to 1.5 px, rims and small rings. Scenes and the planet
+   tooltips: js/home-lower.js. Type scale used here (laptop / phone):
+     h2 .t-h2 32–46 px (base) · section lines 20 / 17.5 px · the sky's list 20 / 18 px · tooltip name 18 px, line 16 px ·
+     questions 18 px (base .qa) · closing Hindi 24 / 20 px · timings 16 / 15.5 px · buttons 17 px (base). */
+
+/* ==========================================================================================================
+   1. The sky on the day you were born: a round sky wheel (a real object on the paper) with its three points as a
+      quiet list beside it. Laptop: the words on the left (columns 1–5), the wheel on the right, the whole section one
+      screen tall at most. Phones: heading, wheel, list, Book.
+   ========================================================================================================== */
+.sky { --sky-pad: clamp(64px, 9vh, 104px); }
+.sky.section { padding-block: var(--sky-pad); overflow-x: clip; }   /* the turning star layer's square corners never widen the page */
+.sky__defs { position: absolute; width: 0; height: 0; overflow: hidden; }
+.sky__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  grid-template-rows: 1fr auto auto auto 1fr;
+  grid-template-areas: ". stage" "head stage" "list stage" "act stage" ". stage";
+  column-gap: clamp(40px, 5vw, 96px);
+}
+.sky__head { grid-area: head; display: grid; gap: var(--s-4); }
+.sky__title { max-width: 11em; }
+.sky__line { max-width: 24em; }
+
+/* The wheel: one screen at most (the view below the header, less the section's padding) */
+.sky__stage {
+  --orb: min(calc(100svh - var(--header-h) - 2 * var(--sky-pad)), 580px, 44vw);
+  grid-area: stage; position: relative; align-self: center; justify-self: end;
+}
+.sky__orb { position: relative; width: var(--orb); aspect-ratio: 1; container-type: inline-size; }
+.wheel { position: absolute; inset: 0; }
+.wheel > *, .wheel__turn > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.wheel svg { overflow: visible; }
+/* it rests on the paper: a soft shadow, offset down */
+.wheel__shadow {
+  inset: 2.6%; width: auto; height: auto; border-radius: 50%;
+  box-shadow: 0 32px 64px -26px rgba(20, 26, 58, 0.46), 0 12px 26px -14px rgba(20, 26, 58, 0.32);
+}
+/* the disc: the first screen's deep indigo, lit from the upper left, with a faint cloud and grain */
+.wheel__ground {
+  inset: 1.7%; width: auto; height: auto; border-radius: 50%;
+  background:
+    radial-gradient(56% 50% at 35% 29%, rgba(88, 108, 178, 0.36), rgba(88, 108, 178, 0) 72%),
+    radial-gradient(52% 46% at 72% 76%, rgba(8, 12, 36, 0.46), rgba(8, 12, 36, 0) 70%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='600'%3E%3Cfilter id='c'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.006' numOctaves='4' seed='11'/%3E%3CfeColorMatrix values='0 0 0 0 0.5 0 0 0 0 0.58 0 0 0 0 0.84 0.8 0 0 0 -0.4'/%3E%3C/filter%3E%3Crect width='600' height='600' filter='url(%23c)'/%3E%3C/svg%3E") center / cover,
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.9 0 0 0 0 0.92 0 0 0 0 1 0 0 0 0.09 -0.03'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23g)'/%3E%3C/svg%3E"),
+    radial-gradient(closest-side, #283C77 0%, #213265 44%, #1B2754 74%, #141D44 100%);
+  box-shadow: inset 0 16px 30px -12px rgba(5, 9, 30, 0.7), inset 0 -10px 24px -14px rgba(127, 142, 198, 0.28);
+}
+.wheel__stars { transform-origin: 50% 50%; }
+.wheel__signs .sk-period { stroke-dasharray: 1 1; }
+.wheel__rim :is(.rim-band, .rim-edge) { stroke-dasharray: 1 1; }
+.wheel__ground { clip-path: circle(50% at 50% 50%); }
+.wheel__planets :is(.sk-pin, .sk-centre-ring) { transform-box: fill-box; transform-origin: center; }
+.wheel__signs .sk-now { transform-box: fill-box; transform-origin: center; }
+
+/* Planets: focusable, tappable; a pearl ring circles the planet that is shown. --pr is the planet's radius in the
+   wheel's 1000-unit box (1cqi = 10 units). */
+.sky__planets { position: absolute; inset: 0; z-index: 3; }
+.sky__planet {
+  --pr: 24;
+  --hit: min(44px, 11.5cqi);
+  --ring: calc(var(--pr) * 0.2cqi + 12px);
+  position: absolute; left: 50%; top: 50%; translate: -50% -50%;
+  width: var(--hit); height: var(--hit); padding: 0; border: 0; border-radius: 50%;
+  background: transparent; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+}
+.sky__planet--centre { --pr: 33; --hit: min(60px, 13.5cqi); --ring: calc(11.6cqi + 8px); }
+.sky__planet::before {
+  content: ""; position: absolute; left: 50%; top: 50%; width: var(--ring); height: var(--ring); translate: -50% -50%;
+  border-radius: 50%; box-shadow: 0 0 0 1px rgba(251, 247, 239, 0.8);
+  opacity: 0; scale: 0.82; transition: opacity 240ms var(--ease-out), scale 360ms var(--ease-out), box-shadow 200ms var(--ease-out);
+  pointer-events: none;
+}
+.sky__planet:hover::before, .sky__planet.is-tipped::before { opacity: 1; scale: 1; }
+.sky__planet:focus-visible { outline: none; }
+.sky__planet:focus-visible::before { opacity: 1; scale: 1; box-shadow: 0 0 0 2px var(--star), 0 0 0 4px rgba(27, 39, 84, 0.6); }
+@media (forced-colors: active) { .sky__planet:focus-visible { outline: 2px solid CanvasText; } }
+/* the rare glint on a planet's highlight (the living layer) */
+.sky__glint {
+  position: absolute; left: 50%; top: 50%; width: calc(var(--pr) * 0.12cqi); height: calc(var(--pr) * 0.12cqi);
+  margin: calc(var(--pr) * -0.06cqi) 0 0 calc(var(--pr) * -0.06cqi);
+  translate: calc(var(--pr) * -0.037cqi) calc(var(--pr) * -0.042cqi);
+  border-radius: 50%; opacity: 0; pointer-events: none;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='%23FFFDF6' d='M8 0c.6 3.7 1.6 5.6 3 6.4C12.2 7.1 14 7.6 16 8c-2 .4-3.8.9-5 1.6-1.4.8-2.4 2.7-3 6.4-.6-3.7-1.6-5.6-3-6.4C3.8 8.9 2 8.4 0 8c2-.4 3.8-.9 5-1.6C6.4 5.6 7.4 3.7 8 0z'/%3E%3C/svg%3E") center / 100% no-repeat,
+    radial-gradient(closest-side, rgba(255, 255, 255, 0.9), rgba(255, 253, 246, 0.35) 45%, rgba(255, 253, 246, 0));
+}
+
+/* Tooltips: a small paper-white card above the planet (below it when there is no room) */
+.sky__tip {
+  position: absolute; left: 0; top: 0; z-index: 4; display: grid; gap: 3px;
+  width: max-content; max-width: min(250px, calc(100vw - 32px)); padding: 11px 16px 12px;
+  background: var(--paper-white); border: 1px solid var(--hairline); border-radius: var(--r-md);
+  box-shadow: var(--shadow-raised); color: var(--ink);
+  animation: sky-tip-in 220ms var(--ease-out);
+}
+.sky__tip-name { display: flex; align-items: center; gap: 9px; font-family: var(--font-display); font-weight: 500; font-size: 18px; line-height: 1.3; }
+.sky__tip-name .planet { --size: 14px; }
+.sky__tip-line { padding-left: 23px; font-size: 16px; line-height: 1.4; color: var(--ink-2); }
+@keyframes sky-tip-in { from { opacity: 0; translate: 0 4px; } }
+
+/* The three points: a quiet list, each with a small mark that matches the wheel */
+.sky__list { grid-area: list; margin: clamp(28px, 4.6vh, 44px) 0 0; padding: 0; list-style: none; max-width: 24rem; }
+.sky__item {
+  display: grid; grid-template-columns: 32px minmax(0, 1fr); align-items: center; column-gap: 16px;
+  padding: 15px 2px; border-top: 1px solid var(--hairline);
+  font-family: var(--font-display); font-weight: 500; font-size: 20px; line-height: 1.35; color: var(--ink);
+}
+.sky__item:last-child { border-bottom: 1px solid var(--hairline); }
+.sky__mark { width: 32px; height: 32px; overflow: visible; }
+.sky__mark-ring { fill: none; stroke: var(--ink); stroke-opacity: 0.55; stroke-width: 1.3; stroke-linecap: round; stroke-dasharray: 0.1 3.1; }
+.sky__mark-track { fill: none; stroke: var(--ink); stroke-opacity: 0.2; stroke-width: 1; }
+.sky__mark-period { fill: none; stroke: var(--secondary); stroke-width: 2; stroke-linecap: round; }
+.sky__mark-ahead { fill: none; stroke: var(--brass-1); stroke-opacity: 0.85; stroke-width: 1.9; stroke-linecap: round; stroke-dasharray: 0.1 4.2; }
+.sky__mark-now { fill: var(--secondary); }
+
+.sky__actions { grid-area: act; margin-top: clamp(28px, 4.6vh, 44px); }
+
+/* Short laptops: a touch less air round the list */
+@media (min-width: 900px) and (max-height: 760px) {
+  .sky__item { padding-block: 12px; }
+}
+/* Phones and narrow tablets: heading, the wheel centred, the list, Book */
+@media (max-width: 899.98px) {
+  .sky__grid { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; grid-template-areas: "head" "stage" "list" "act"; }
+  .sky__title { max-width: none; }
+  .sky__stage { --orb: min(86vw, 380px); justify-self: center; margin-top: 48px; }
+  .sky__list { justify-self: center; width: min(100%, 400px); max-width: none; margin-top: 40px; }
+  .sky__item { font-size: 18px; padding-block: 13px; }
+  .sky__actions { margin-top: 56px; }
+}
+
+/* The living layer: the starfield turns very slowly (six minutes a turn); now and then one planet's highlight glints
+   (one every eight seconds, in turn). Paused off-screen and on a hidden tab (css/base.css [data-loop] guard); still
+   under reduced motion. */
+@media (prefers-reduced-motion: no-preference) {
+  .wheel__stars { animation: sky-stars-turn 360s linear infinite; }
+  @keyframes sky-stars-turn { to { rotate: 360deg; } }
+  .sky__glint { animation: sky-glint 48s var(--ease-in-out) var(--gd, 0s) infinite both; }
+  .sky__planet[data-planet="0"] .sky__glint { --gd: -39s; }
+  .sky__planet[data-planet="2"] .sky__glint { --gd: -31s; }
+  .sky__planet[data-planet="5"] .sky__glint { --gd: -23s; }
+  .sky__planet[data-planet="1"] .sky__glint { --gd: -15s; }
+  .sky__planet[data-planet="4"] .sky__glint { --gd: -7s; }
+  .sky__planet[data-planet="3"] .sky__glint { --gd: 1s; }
+  @keyframes sky-glint {
+    0%, 93% { opacity: 0; scale: 0.5; }
+    95% { opacity: 0.95; scale: 1; }
+    97.5%, 100% { opacity: 0; scale: 1.2; }
+  }
+}
+
+
+/* ==========================================================================================================
+   2. Before you book
+   ========================================================================================================== */
+/* The ground: limestone (the image helper's muted texture), over a pale stone colour with grain and a soft light
+   from the upper right, so the band is finished before the texture loads and stays so if it never does. */
+.questions {
+  isolation: isolate;
+  background-color: #E9E5DF;
+  background-image:
+    var(--grain),
+    radial-gradient(120% 90% at 100% 0%, rgba(255, 250, 240, 0.55), rgba(255, 250, 240, 0) 60%),
+    radial-gradient(90% 80% at 0% 100%, rgba(120, 110, 98, 0.07), rgba(120, 110, 98, 0) 70%);
+}
+.questions::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: var(--q-texture, none) center / cover no-repeat; opacity: 0.9;
+}
+.questions.is-near { --q-texture: image-set(url("../img/textures/texture-limestone-1600w.avif") type("image/avif"), url("../img/textures/texture-limestone-1600w.webp") type("image/webp")); }
+@media (max-width: 899.98px) {
+  .questions.is-near { --q-texture: image-set(url("../img/textures/texture-limestone-800w.avif") type("image/avif"), url("../img/textures/texture-limestone-800w.webp") type("image/webp")); }
+}
+
+@media (min-width: 900px) { .questions.section { padding-block: clamp(72px, 10vh, 120px); } }   /* about one screen at 1440×900 and 1366×768 */
+.questions__grid {
+  display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.88fr); column-gap: clamp(40px, 4.4vw, 64px);
+  align-items: center;
+}
+.questions__aside { grid-column: 1; grid-row: 1; display: grid; gap: var(--s-5); justify-items: start; }
+.questions__text { grid-column: 2; grid-row: 1; display: grid; gap: var(--s-6); }
+.questions__head { display: grid; gap: var(--s-4); }
+.questions__line { font-size: 18px; line-height: 1.5; color: var(--ink-2-on-grey); max-width: 24em; }   /* on limestone --ink-2 falls to 6.9:1 */
+.questions__more { margin-top: calc(var(--s-6) * -1 + var(--s-5)); font-size: 17px; line-height: 1.5; color: var(--ink-2-on-grey); }
+.questions__more .link { color: var(--ink); }
+
+/* Rows: 72 px, the question in Vesper Libre 500 at 20 px (the page's other titles' voice) */
+.questions .qa summary { min-height: 72px; font-family: var(--font-display); font-weight: 500; font-size: 20px; line-height: 1.35; transition: color var(--dur-hover) var(--ease-out); }
+.questions .qa summary:hover { color: var(--primary); }
+.questions .qa__body { font-size: 18px; color: var(--ink-2-on-grey); }
+.questions .qa-list, .questions .qa { border-color: rgba(30, 26, 23, 0.16); }
+
+/* The photograph's frame: 24 px corners, a pale-brass hairline 8 px outside it, a soft resting shadow */
+.questions__frame { position: relative; width: 100%; height: min(66svh, 600px); border-radius: 24px; }   /* at most about 60–70 % of the view (fix round 2) */
+.questions__media {
+  position: absolute; inset: 0; overflow: hidden; border-radius: inherit; isolation: isolate;
+  background:
+    radial-gradient(85% 70% at 82% 12%, rgba(255, 246, 228, 0.42), rgba(255, 246, 228, 0) 62%),
+    radial-gradient(70% 60% at 10% 95%, rgba(60, 52, 44, 0.16), rgba(60, 52, 44, 0) 70%),
+    var(--grain),
+    linear-gradient(160deg, #C9C1B5, #B9B0A3);
+}
+.questions__shade { position: absolute; inset: 0; border-radius: inherit; box-shadow: var(--shadow-raised); pointer-events: none; }
+.questions__drawn { position: absolute; inset: 0; width: 100%; height: 100%; }
+.questions__flour path { fill: none; stroke: #FBF8F1; stroke-opacity: 0.92; stroke-width: 3.6; stroke-linecap: round; stroke-linejoin: round; }
+.questions__flour circle { fill: #FBF8F1; fill-opacity: 0.96; }
+.questions__flour { filter: url(#q-flour) drop-shadow(0 1px 0 rgba(80, 70, 60, 0.18)); }
+.questions__photo, .questions__photo img { position: absolute; inset: 0; width: 100%; height: 100%; }
+.questions__photo img { object-fit: cover; object-position: 50% 52%; }   /* the notebook sits at the picture's centre */
+html.sc-js .questions__frame:not(.has-photo) .questions__photo { visibility: hidden; }
+.questions__edge {
+  position: absolute; inset: -8px; border-radius: 32px; pointer-events: none;
+  box-shadow: inset 0 0 0 1px rgba(168, 135, 78, 0.55);
+}
+
+@media (max-width: 1099.98px) { .questions__grid { column-gap: 40px; } }
+@media (min-width: 900px) and (max-height: 820px) {   /* shorter laptops: the WhatsApp line stays well inside the first view */
+  .questions .qa summary { min-height: 66px; }
+  .questions__text { gap: var(--s-5); }
+}
+@media (max-width: 899.98px) {
+  .questions__grid { grid-template-columns: minmax(0, 1fr); row-gap: 56px; }
+  .questions__text, .questions__aside { grid-column: 1; grid-row: auto; }
+  .questions__text { gap: 56px; }
+  .questions__aside { justify-items: center; gap: var(--s-5); }
+  .questions__frame { width: min(100% - 16px, 420px); height: auto; aspect-ratio: 4 / 5; max-height: 62svh; }
+  .questions .qa summary { font-size: 19px; min-height: 68px; }
+  .questions .qa__body { font-size: 17px; padding-right: 8px; }
+  .questions__more { margin-top: -32px; }
+}
+
+/* ==========================================================================================================
+   3. The closing invitation
+   ========================================================================================================== */
+.closing__panel {
+  --frame-r: var(--r-xl);
+  border-radius: var(--r-xl);
+  box-shadow: 0 2px 4px rgba(30, 26, 23, 0.06), 0 40px 80px -48px rgba(var(--tint-shadow), 0.6);
+}
+.closing__panel .brass-edge {
+  --brass-edge-inset: 10px; opacity: 1;
+  background: linear-gradient(135deg, rgba(244, 243, 241, 0.16), rgba(244, 243, 241, 0.3) 30%, rgba(230, 210, 164, 0.42) 50%, rgba(244, 243, 241, 0.3) 70%, rgba(244, 243, 241, 0.16));
+}
+.closing__panel > .nw-stars circle, .closing__panel > .nw-stars .sparkle { fill: #FFFDF9; }
+.closing__in {
+  display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); align-items: center; column-gap: var(--s-6);
+  min-height: 520px; padding: clamp(64px, 9vh, 88px) clamp(40px, 6vw, 96px);
+}
+.closing__copy { display: grid; gap: var(--s-4); justify-items: start; max-width: 34rem; }
+.closing__title { color: var(--on-night); max-width: 15em; text-wrap: wrap; }
+.closing__hindi { font-family: var(--font-display); font-weight: 500; font-size: 24px; line-height: 1.45; color: var(--on-night-2); }
+.closing__actions { margin-top: var(--s-4); }
+.closing__timings { display: flex; align-items: flex-start; gap: 10px; margin-top: var(--s-2); font-size: 16px; line-height: 1.55; color: var(--on-night-2); }
+.closing__timings .icon { width: 18px; height: 18px; margin-top: 3px; color: var(--on-night-2); }   /* pearl, not brass, on night (no gold on navy) */
+.closing__link { color: var(--on-night); text-decoration: none; background-image: linear-gradient(rgba(244, 243, 241, 0.45), rgba(244, 243, 241, 0.45)); background-size: 100% 1px; background-position: 0 100%; background-repeat: no-repeat; padding-bottom: 2px; }
+.closing__link:hover { background-image: linear-gradient(var(--on-night), var(--on-night)); }
+
+/* The lamp: drawn and still (pearl lines); the flame, its glow and its smoke are lit by the scene */
+.closing__lamp { position: relative; justify-self: end; align-self: end; width: 260px; margin: 0 2% -28px 0; }
+.closing__diya { width: 100%; }
+.closing__diya .d-glow { transform-box: fill-box; transform-origin: center; }
+.closing__pool {
+  position: absolute; left: 72%; top: 74%; z-index: -1; width: 320%; aspect-ratio: 1.6; translate: -50% -50%;
+  border-radius: 50%; pointer-events: none; mix-blend-mode: screen;
+  background: radial-gradient(closest-side, rgba(255, 214, 160, 0.34), rgba(227, 145, 58, 0.17) 34%, rgba(227, 145, 58, 0.06) 62%, rgba(227, 145, 58, 0) 100%);
+}
+.closing__spark {
+  position: absolute; left: 86.7%; top: 64.3%; width: 38px; height: 38px; translate: -50% -50%;
+  border-radius: 50%; pointer-events: none; opacity: 0;
+  background: radial-gradient(circle, #FFFFFF 0 9%, #FFF4D8 15%, rgba(255, 226, 168, 0.75) 26%, rgba(255, 196, 120, 0.28) 46%, rgba(255, 190, 110, 0) 70%);
+}
+
+@media (max-width: 1099.98px) {
+  .closing__in { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); }
+  .closing__lamp { width: 220px; }
+}
+@media (max-width: 899.98px) {
+  .closing__panel { --frame-r: 22px; border-radius: 22px; }
+  .closing__panel .brass-edge { --brass-edge-inset: 8px; }
+  .closing__in { grid-template-columns: minmax(0, 1fr); min-height: 0; row-gap: var(--s-2); padding: 48px clamp(22px, 6vw, 40px) 0; }
+  .closing__hindi { font-size: 20px; }
+  .closing__actions { flex-direction: column; align-self: stretch; justify-self: stretch; gap: 10px; }
+  .closing__actions .btn { width: 100%; --btn-h: 56px; }
+  .closing__copy { position: relative; }
+  .closing__copy::before {   /* a soft indigo scrim under the words, so the timings stay clear of the lighter sky */
+    content: ""; position: absolute; inset: -48px -40px -44px; z-index: -1; pointer-events: none;
+    background: linear-gradient(180deg, rgba(27, 39, 84, 0) 0%, rgba(27, 39, 84, 0.42) 22%, rgba(27, 39, 84, 0.7) 62%, rgba(27, 39, 84, 0.64) 84%, rgba(27, 39, 84, 0) 100%);
+  }
+  .closing__timings { font-size: 15.5px; color: var(--on-night); }
+  .closing__lamp { width: 168px; justify-self: center; margin: 4px 0 18px 20%; }
+  .closing__more { display: block; }
+  .closing__more > .closing__sep:first-child { display: none; }
+}
+@media (min-width: 600px) and (max-width: 899.98px) {
+  .closing__actions { flex-direction: row; flex-wrap: wrap; justify-self: start; }
+  .closing__actions .btn { width: auto; min-width: 240px; }
+}
+/* end of home-lower.css */

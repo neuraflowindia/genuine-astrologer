@@ -1,0 +1,29 @@
+---
+/* QuestionsClose — was pages/questions/30-close.html.
+   Questions: "Still have a question?" on mist (owner: page builder A). The ornate rule (star) on its seam; the three ways
+   to ask arrive side by side, the middle one first (scene "qclose", js/page-questions.js); the moon-phase motif in the
+   side air. */
+import BookButton from '../site/BookButton.astro';
+import RuleStar from '../legal/RuleStar.astro';
+import type { SiteState } from '../../lib/site-state.ts';
+
+export interface Props {
+  site: SiteState;
+}
+const { site } = Astro.props;
+const d = site.details;
+const closeLine = site.questionsCloseLine();
+---
+<section class="section section--mist qp-close" id="still-have-a-question" data-scene="qclose" data-ground="mist" aria-labelledby="qp-close-title">
+  <RuleStar />
+  <div class="fk-motif fk-place--moons qp-close__motif" data-fk-motif="moons" aria-hidden="true"></div>
+  <div class="wrap qp-close__in">
+    <h2 class="t-h2 qp-close__h" id="qp-close-title" data-sc-hide>Still have a question?</h2>
+    {closeLine && <p class="section-line qp-close__line" data-sc-hide data-off-whatsapp="Ask Vinay by email. He replies himself.">{closeLine}</p>}
+    <div class="qp-close__ways" data-hide-action-bar="over">
+      {site.on('wa-twin') && <a class="btn btn--ghost qp-close__side" data-wa data-wa-twin data-feature="whatsapp" href={d.waHref()} data-sc-hide rel="noopener" target="_blank"><svg class="icon" aria-hidden="true"><use href="#i-whatsapp-logo"/></svg>Chat on WhatsApp</a>}
+      <BookButton site={site} class="btn btn--shine qp-close__mid" label="Book a reading" attrs={{ 'data-sc-hide': '' }} />
+      {site.on('email') && <a class="link qp-close__side qp-close__mail" data-mail href={d.mailHref} data-sc-hide><svg class="icon" aria-hidden="true"><use href="#i-envelope-simple"/></svg><span>Email Vinay</span></a>}
+    </div>
+  </div>
+</section>

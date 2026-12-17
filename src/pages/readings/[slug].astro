@@ -1,0 +1,52 @@
+---
+/* A reading page (/readings/<slug>/) — was pages/reading/ (one template, reading.html, filled once per item of
+   data/readings.json; 05-other-pages.md §3). The six readings are the readings collection (prose) joined with the
+   settings (on, fee, minutes, ways to talk), the review they name and their questions (src/lib/site-state.ts). Everything
+   pages/reading/sync-data.py made ready (ways to talk with labels, motifs, the preload, the share image, the structured
+   data, the questions' switch attributes) is worked out from those sources.
+   An unknown slug answers with the 404 page; a reading that is off answers 302 to /readings/.
+   First screens: one template (ReadingTop) in the reading's own arrangement (`first_screen` in the readings
+   collection: orbit, band or half, each with a variant). The other sections are shared by all six. */
+import Base from '../../layouts/Base.astro';
+import ReadingSprite from '../../components/reading/ReadingSprite.astro';
+import ReadingTop from '../../components/reading/ReadingTop.astro';
+import ReadingCovers from '../../components/reading/ReadingCovers.astro';
+import ReadingReview from '../../components/reading/ReadingReview.astro';
+import ReadingQuestions from '../../components/reading/ReadingQuestions.astro';
+import ReadingClose from '../../components/reading/ReadingClose.astro';
+import { getSiteState } from '../../lib/site-state.ts';
+import { offForward } from '../../lib/nav.ts';
+import { readingJsonLd } from '../../lib/jsonld.ts';
+import { READING_SLUGS, type ReadingSlug } from '../../data/site-catalogue.ts';
+
+const slug = Astro.params.slug ?? '';
+if (!(READING_SLUGS as readonly string[]).includes(slug)) return new Response(null, { status: 404, statusText: 'Not Found' });
+const site = await getSiteState(Astro);
+const off = offForward(site.on, { reading: slug as ReadingSlug });
+if (off) return off;
+const r = site.reading(slug);
+
+// a "band" first screen shows the wide band picture, so its preload is the band's (ReadingTop.astro, same sizes)
+const preloads = r.first_screen.startsWith('band')
+  ? `<link rel="preload" as="image" type="image/avif" imagesrcset="/img/readings/${r.picture.base}-band-960w.avif 960w, /img/readings/${r.picture.base}-band-1536w.avif 1536w" imagesizes="(min-width: 600px) min(1200px, 88vw), calc(100vw - 40px)" fetchpriority="high">`
+  : r.preloads;
+const jsonld = readingJsonLd(site.origin, { slug: r.slug, namePlain: r.name_plain, description: r.description, feeRupees: r.feeRupees }, site.on('fees'));
+---
+<Base site={site} id="reading" title={r.title} description={r.description} path={r.path}
+  nav="readings" navCurrent="true" pageReading={r.slug} pageOff="/readings/" readingName={r.reading_name}
+  preloads={preloads} ogImage={r.og_image}
+  css={['/css/page-reading.css']} js={['/js/night-window.js', '/js/page-reading.js']} jsonld={jsonld}>
+<main id="main" class="page" tabindex="-1">
+<ReadingSprite />
+
+<ReadingTop site={site} r={r} />
+
+<ReadingCovers site={site} r={r} />
+
+{r.review && <ReadingReview r={r} review={r.review} />}
+
+{site.on('questions') && r.questions.length > 0 && <ReadingQuestions r={r} />}
+
+<ReadingClose site={site} r={r} />
+</main>
+</Base>

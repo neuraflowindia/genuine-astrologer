@@ -1,0 +1,24 @@
+---
+/* Questions (/questions/) — was pages/questions/ (page.json, 10-first, 20-groups, 30-close). Switched off ('questions'):
+   302 to /. The structured data lists every question drawn on the page. */
+import Base from '../../layouts/Base.astro';
+import QuestionsFirst from '../../components/questions/QuestionsFirst.astro';
+import QuestionsClose from '../../components/questions/QuestionsClose.astro';
+import { faqJsonLd } from '../../components/questions/faq.ts';
+import { getSiteState } from '../../lib/site-state.ts';
+import { offForward } from '../../lib/nav.ts';
+
+const site = await getSiteState(Astro);
+const off = offForward(site.on, { page: 'questions' });
+if (off) return off;
+const jsonld = faqJsonLd(site.origin, site.questionGroups.flatMap((g) => g.questions));
+---
+<Base site={site} id="questions" title="Questions about readings · Genuine Astrologer"
+  description="Short, plain answers about readings, birth details, booking, payment and privacy." path="/questions/"
+  nav="questions" navCurrent="page" pageFeature="questions" pageOff="/"
+  css={['/css/page-questions.css']} js={['/js/page-questions.js']} jsonld={jsonld}>
+<main id="main" class="page" tabindex="-1">
+<QuestionsFirst site={site} />
+<QuestionsClose site={site} />
+</main>
+</Base>

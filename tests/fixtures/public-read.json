@@ -1,0 +1,355 @@
+{
+ "contract": 1,
+ "offers": [],
+ "providers": [
+  {
+   "answering_phone": true,
+   "booking": true,
+   "cancellation": {
+    "hours": null,
+    "rule": "talk"
+   },
+   "contact": {
+    "email": "email@email.com",
+    "map": null,
+    "phone": "+919999999999",
+    "phone_2": null,
+    "whatsapp": "+919999999999"
+   },
+   "contact_hours": [],
+   "direct_note": {
+    "en": "At the reading, by UPI or cash"
+   },
+   "hours": [
+    {
+     "end": "19:00",
+     "start": "10:00",
+     "weekday": 0
+    },
+    {
+     "end": "19:00",
+     "start": "10:00",
+     "weekday": 1
+    },
+    {
+     "end": "19:00",
+     "start": "10:00",
+     "weekday": 2
+    },
+    {
+     "end": "19:00",
+     "start": "10:00",
+     "weekday": 3
+    },
+    {
+     "end": "19:00",
+     "start": "10:00",
+     "weekday": 4
+    },
+    {
+     "end": "19:00",
+     "start": "10:00",
+     "weekday": 5
+    }
+   ],
+   "id": "vinay",
+   "names": {
+    "en": "Vinay"
+   },
+   "offers": [],
+   "payment": "direct",
+   "services": [
+    {
+     "duration_minutes": 45,
+     "id": "birth-chart",
+     "meetings": [
+      {
+       "bookable": true,
+       "kind": "phone"
+      },
+      {
+       "bookable": false,
+       "kind": "google_meet"
+      }
+     ],
+     "names": {
+      "en": "Birth chart reading"
+     },
+     "preparation": [],
+     "pricing": {
+      "amount_paise": 150000,
+      "kind": "fixed",
+      "maximum_questions": 1
+     },
+     "promise": "d552232975f948f710a30cf3f02124627aa271a39b6e7a16c22894bf4cd7f1fb"
+    },
+    {
+     "duration_minutes": 60,
+     "id": "marriage-matching",
+     "meetings": [
+      {
+       "bookable": true,
+       "kind": "phone"
+      },
+      {
+       "bookable": false,
+       "kind": "google_meet"
+      }
+     ],
+     "names": {
+      "en": "Marriage matching"
+     },
+     "preparation": [],
+     "pricing": {
+      "amount_paise": 210000,
+      "kind": "fixed",
+      "maximum_questions": 1
+     },
+     "promise": "a19492a44ec080028030a5a3fb0702e78a071839360a04979d89ec2483b290bf"
+    },
+    {
+     "duration_minutes": 45,
+     "id": "career-and-money",
+     "meetings": [
+      {
+       "bookable": true,
+       "kind": "phone"
+      },
+      {
+       "bookable": false,
+       "kind": "google_meet"
+      }
+     ],
+     "names": {
+      "en": "Career and money"
+     },
+     "preparation": [],
+     "pricing": {
+      "amount_paise": 150000,
+      "kind": "fixed",
+      "maximum_questions": 1
+     },
+     "promise": "3aa63b1d53d4810bddca2e75aaacc0c875152497ccc3339b5086a9111ed79197"
+    },
+    {
+     "duration_minutes": 45,
+     "id": "children-and-family",
+     "meetings": [
+      {
+       "bookable": true,
+       "kind": "phone"
+      },
+      {
+       "bookable": false,
+       "kind": "google_meet"
+      }
+     ],
+     "names": {
+      "en": "Children and family"
+     },
+     "preparation": [],
+     "pricing": {
+      "amount_paise": 150000,
+      "kind": "fixed",
+      "maximum_questions": 1
+     },
+     "promise": "071b71757f6e7c3e264e65873fc55a0f8ae323df7b0f14b193ba67cc4196ad13"
+    },
+    {
+     "duration_minutes": 30,
+     "id": "muhurat",
+     "meetings": [
+      {
+       "bookable": true,
+       "kind": "phone"
+      },
+      {
+       "bookable": false,
+       "kind": "google_meet"
+      }
+     ],
+     "names": {
+      "en": "Muhurat"
+     },
+     "preparation": [],
+     "pricing": {
+      "amount_paise": 110000,
+      "kind": "fixed",
+      "maximum_questions": 1
+     },
+     "promise": "3f2ddfcdcdfbf3b3bfb68a106556c58995cb4d4db1358fb56872e15b1da64539"
+    },
+    {
+     "duration_minutes": 30,
+     "id": "one-question",
+     "meetings": [
+      {
+       "bookable": true,
+       "kind": "phone"
+      },
+      {
+       "bookable": false,
+       "kind": "google_meet"
+      }
+     ],
+     "names": {
+      "en": "One question"
+     },
+     "preparation": [],
+     "pricing": {
+      "amount_paise": 110000,
+      "kind": "fixed",
+      "maximum_questions": 1
+     },
+     "promise": "6adaa623c690634cec9dda1fb5f93a7a1c4b16d12195e668f61f35105b2a7954"
+    }
+   ],
+   "timing": {
+    "horizon_days": 21,
+    "notice_minutes": 120
+   }
+  }
+ ],
+ "reviews": [
+  {
+   "id": "r1",
+   "name": "Sunita M.",
+   "place": "Jaipur",
+   "stars": null,
+   "text": {
+    "en": "He matched my daughter’s chart patiently and explained every point. No fear, only clear advice."
+   }
+  },
+  {
+   "id": "r2",
+   "name": "Rohit K.",
+   "place": "Delhi",
+   "stars": null,
+   "text": {
+    "en": "He explained my career chart in plain Hindi. I finally understood what to do next, and when."
+   }
+  },
+  {
+   "id": "r3",
+   "name": "Meena S.",
+   "place": "Lucknow",
+   "stars": null,
+   "text": {
+    "en": "Calm, honest and kind. He suggested simple remedies and never pushed us to buy anything."
+   }
+  },
+  {
+   "id": "r4",
+   "name": "Kavita R.",
+   "place": "Gurugram",
+   "stars": null,
+   "text": {
+    "en": "He read my son’s chart gently and spoke about his nature and his strengths. We came away calm, not worried."
+   }
+  },
+  {
+   "id": "r5",
+   "name": "Arvind T.",
+   "place": "Noida",
+   "stars": null,
+   "text": {
+    "en": "He gave us two good dates for moving into our new home and explained why each one suited us. Simple and clear."
+   }
+  },
+  {
+   "id": "r6",
+   "name": "Neha P.",
+   "place": "Bhopal",
+   "stars": null,
+   "text": {
+    "en": "I had one worry about a job offer. He answered it clearly, told me what the chart couldn’t say, and didn’t try to sell me anything more."
+   }
+  }
+ ],
+ "revision": "9c6aac1e1f810ca71d97d1769ea8924b4547a8b428ba3285f55b89bc51a9dbe2",
+ "site": {
+  "birth_details": true,
+  "booking": true,
+  "booking_for_someone_else": true,
+  "channels": {
+   "booking_changed": [],
+   "booking_confirmation": [],
+   "enquiry_received": []
+  },
+  "display_duration": true,
+  "enquiry": false,
+  "horizon_days": 21,
+  "languages": [
+   "en"
+  ],
+  "location": null,
+  "lookup": "name_phone",
+  "meeting": "google_meet",
+  "message_channels": {
+   "booking_changed": [],
+   "booking_confirmation": [],
+   "enquiry_received": []
+  },
+  "notice_minutes": 120,
+  "offer_word": {
+   "en": "Course"
+  },
+  "offers": false,
+  "online_payment": false,
+  "phone_code": false,
+  "provider_word": {
+   "en": "Astrologer"
+  },
+  "timezone": "Asia/Kolkata"
+ },
+ "site_catalogue": {
+  "about": {
+   "off_text": null,
+   "on": true
+  },
+  "action-bar": {
+   "off_text": null,
+   "on": true
+  },
+  "call": {
+   "off_text": null,
+   "on": true
+  },
+  "chart": {
+   "off_text": null,
+   "on": true
+  },
+  "contact-form": {
+   "off_text": null,
+   "on": true
+  },
+  "email": {
+   "off_text": null,
+   "on": true
+  },
+  "fees-shown": {
+   "off_text": null,
+   "on": true
+  },
+  "how-it-works": {
+   "off_text": null,
+   "on": true
+  },
+  "moon": {
+   "off_text": null,
+   "on": true
+  },
+  "questions": {
+   "off_text": null,
+   "on": true
+  },
+  "reviews": {
+   "off_text": null,
+   "on": true
+  },
+  "whatsapp": {
+   "off_text": null,
+   "on": true
+  }
+ }
+}

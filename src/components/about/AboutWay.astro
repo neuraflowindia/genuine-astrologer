@@ -1,0 +1,49 @@
+---
+/* AboutWay — was pages/about/20-way.html.
+   About 2 · "The way I read" (owner: page builder D). 05-other-pages.md §5.3: textured sand. Lead move: the mat is laid,
+   then the portrait panel is set into it. The panel is designed, never a likeness: a handmade-paper mat
+   with a deckled edge around a quiet corner of the reading room (a photograph: a limestone shelf with a brass armillary
+   sphere, two kundli scrolls and two books, in window light; Home's "Meet Vinay" has its own shelf), the premium seal
+   and the words "Vinay’s portrait" on the plain wall above the shelf.
+   Seams: the deckled edge with the rosette at the top (paper bites into sand); the sand's own lower deckled edge onto
+   the pale indigo wash at the bottom. A light orbit motif (finish kit, variant "three") rests on the plain sand above
+   the heading, so the wall is not bare (fit review 17). Scene "ab-way" in js/page-about.js; styles css/page-about.css §2. */
+import type { SiteState } from '../../lib/site-state.ts';
+
+export interface Props {
+  site: SiteState;
+}
+---
+<section class="section ab-way" id="about-way" data-scene="ab-way" data-ground="sand" aria-labelledby="about-way-title">
+  <div class="fk-seam fk-seam--deckle" data-fk-draw aria-hidden="true"><span class="fk-deckle"></span><div class="fk-seam__thread"><span class="fk-line"></span><svg class="fk-orn" viewBox="-15 -11 30 22" width="30" height="22" focusable="false"><path class="fk-o-curl" d="M15 0H9.8M-15 0H-9.8"/><g class="fk-o-core"><circle class="fk-o-ring fk-o-medal" r="7.6"/><circle class="fk-o-dot" cx="4.4" cy="0" r=".95"/><circle class="fk-o-dot" cx="3.11" cy="3.11" r=".95"/><circle class="fk-o-dot" cx="0" cy="4.4" r=".95"/><circle class="fk-o-dot" cx="-3.11" cy="3.11" r=".95"/><circle class="fk-o-dot" cx="-4.4" cy="0" r=".95"/><circle class="fk-o-dot" cx="-3.11" cy="-3.11" r=".95"/><circle class="fk-o-dot" cx="0" cy="-4.4" r=".95"/><circle class="fk-o-dot" cx="3.11" cy="-3.11" r=".95"/><circle class="fk-o-sun" r="1.45"/></g></svg><span class="fk-line fk-line--r"></span></div></div>
+  <div class="wrap ab-way__grid">
+    <div class="ab-way__art" aria-hidden="true">
+      <div class="ab-mat" data-sc-hide>
+        <div class="ab-mat__sheet">
+          <div class="ab-panel" data-sc-hide>
+            <picture class="ab-panel__photo">
+              <source type="image/avif" srcset="/img/about/about-way-backdrop-v1-640w.avif 640w, /img/about/about-way-backdrop-v1-960w.avif 960w" sizes="(max-width: 899.98px) 64vw, 390px">
+              <img src="/img/about/about-way-backdrop-v1-640w.webp" srcset="/img/about/about-way-backdrop-v1-640w.webp 640w, /img/about/about-way-backdrop-v1-960w.webp 960w" sizes="(max-width: 899.98px) 64vw, 390px" width="640" height="853" alt="" loading="lazy" decoding="async">
+            </picture>
+            <span class="ab-panel__mark">
+              <img class="ab-panel__seal" src="/img/logo-seal.svg" alt="" width="96" height="96" loading="lazy" decoding="async" data-sc-hide>
+              <span class="ab-panel__caption">Vinay&rsquo;s portrait</span>
+              <svg class="star4 ab-panel__star" viewBox="0 0 16 16" focusable="false"><path d="M8 0c.6 3.7 1.6 5.6 3 6.4C12.2 7.1 14 7.6 16 8c-2 .4-3.8.9-5 1.6-1.4.8-2.4 2.7-3 6.4-.6-3.7-1.6-5.6-3-6.4C3.8 8.9 2 8.4 0 8c2-.4 3.8-.9 5-1.6C6.4 5.6 7.4 3.7 8 0z" fill="currentColor"/></svg>
+            </span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="ab-way__text">
+      <div class="fk-motif fk-place--orbits" data-fk-motif="orbits" aria-hidden="true"></div>
+      <h2 class="t-h2" id="about-way-title" data-sc-hide>The way I read</h2>
+      <div class="ab-way__body" data-sc-hide>
+        <p>I have studied and practised Vedic astrology for more than twelve years. I follow the Parashari tradition, the way it has been taught for centuries.</p>
+        <p>Before we talk, I draw your kundli by hand and study it, so that our time together goes to your questions.</p>
+        <p>I explain what I see in plain words. If something in a chart needs care, I say so calmly, with what you can do about it. Nothing is said to frighten you.</p>
+      </div>
+      <p class="ab-way__more" data-sc-hide><a class="link" href="/readings/">See the readings<svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow-right"/></svg></a></p>
+    </div>
+  </div>
+  <div class="fk-seam fk-seam--deckle fk-seam--bottom" data-fk-draw aria-hidden="true"><span class="fk-deckle"></span><div class="fk-seam__thread"><span class="fk-line"></span><svg class="fk-orn" viewBox="-8 -6 16 12" width="16" height="12" focusable="false"><path class="fk-o-curl" d="M8 0H3.4M-8 0H-3.4"/><g class="fk-o-core"><circle class="fk-o-ring fk-o-medal" r="2.6"/></g></svg><span class="fk-line fk-line--r"></span></div></div>
+</section>

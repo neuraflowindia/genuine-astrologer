@@ -1,0 +1,546 @@
+/* Genuine Astrologer — Home, top sections (owner: builder 1; see BUILD-CONTRACT.md).
+   §1 First screen: the "Neelambar niche" photograph, its veil, the first light and the niche's stars.
+   §2 What would you like to ask? (the readings chooser).
+   Values from ../00003-website-ideation/04-home-page.md §2–§3 and img/hero/points.json. */
+
+/* =========================================================================================================
+   §1 First screen
+   ---------------------------------------------------------------------------------------------------------
+   The photograph is laid out by CSS alone (container query units), so its objects stay inside a measured safe
+   zone on every screen: one "stage" box with the picture's own aspect ratio is sized and placed so that
+     · it covers the screen when it can (it never leaves the photograph's edges inside the view on laptops),
+     · the object group (points.json objectGroup) fits between the header (+ air) and the bottom air,
+     · on laptops the group stays clear of the words' column (plus air) and an outer gutter from the right,
+     · on phones the group sits in the lower part, centred, an outer gutter from each side.
+   Where the box cannot cover (very wide, very tall or phone screens) the photograph's plain wall fades into a
+   matching wall colour, so no edge is ever seen. Overlays (the veil's opening, the first light, the stars, the front plant) use the same
+   box, so they always sit on the niche. Numbers are fractions of the image (img/hero/points.json).
+   ========================================================================================================= */
+.hero {
+  /* the picture (landscape) */
+  --ia: 1.5;
+  --gx0: 0.495; --gx1: 0.905; --gy0: 0.195; --gy1: 0.8299; --gcx: 0.7; --gcy: 0.5124;      /* objectGroup with the session-3 tulsi */
+  --nx: 0.7702; --ny: 0.4668;                                                               /* nicheNight centre */
+  --bx: 0.6771; --by: 0.5664; --bw: 0.2318; --bh: 0.2793;                                      /* the tulsi's layer box (pot, leaves, shadow) */
+  --ledge: 0.727;                                                                           /* the wall meets the ledge */
+  --wall: #E7DBCF;                                                                          /* the photograph's wall at its left edge */
+  /* the niche's own outline, feathered (a matte made from the photograph's indigo; inline, so it never fails to load) */
+  --veil-matte: url("data:image/png;base64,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");
+
+  /* the safe zone */
+  --top-safe: calc(var(--header-h) + max(var(--gutter), 32px, 5cqh));   /* the niche's top: one outer gutter below the header */
+  --bottom-safe: max(56px, 8.5cqh);
+  --side-air: max(var(--gutter), 40px);
+  --text-gap: 56px;
+
+  /* the words' column: columns 1–5 of the 1200 px content width */
+  --wrap-w: min(100cqw - 2 * var(--gutter), var(--container));
+  --wrap-l: calc((100cqw - var(--wrap-w)) / 2);
+  --col: calc((var(--wrap-w) - 11 * 24px) / 12);
+  --text-w: calc(5 * var(--col) + 4 * 24px);
+  --text-room: calc(var(--wrap-l) + var(--text-w) + var(--text-gap));
+
+  /* the stage: width w, height h, left x, top y (all relative to the first screen) */
+  --cover-w: max(100cqw, 100cqh * var(--ia));
+  --fit-h-w: calc((100cqh - var(--top-safe) - var(--bottom-safe)) * var(--ia) / (var(--gy1) - var(--gy0)));
+  --fit-x-w: calc((100cqw - var(--text-room) - var(--side-air)) / (var(--gx1) - var(--gx0)));
+  --w: min(var(--cover-w), var(--fit-h-w), var(--fit-x-w));
+  --h: calc(var(--w) / var(--ia));
+  --x-want: calc((var(--text-room) + 100cqw - var(--side-air)) / 2 - var(--gcx) * var(--w));
+  --x: clamp(100cqw - var(--w), var(--x-want), max(0px, 100cqw - var(--w)));
+  --y-want: calc((var(--top-safe) + 100cqh - var(--bottom-safe)) / 2 - var(--gcy) * var(--h));
+  --y: max(100cqh - var(--h), var(--y-want));     /* a small top gap, when the band needs one, fades into the wall */
+  /* soft edges where the picture does not reach the screen's edge */
+  --feather-t: clamp(0px, var(--y) * 1.5, var(--h) * 0.3);
+  --feather-l: clamp(0px, var(--x) * 1.5, var(--w) * 0.3);
+  --feather-r: clamp(0px, (100cqw - var(--x) - var(--w)) * 1.5, var(--w) * 0.3);
+
+  position: relative; isolation: isolate;
+  container-type: size;
+  height: max(100svh, 640px);
+  margin-top: calc(-1 * var(--header-h));     /* the photograph runs under the transparent header */
+  overflow: clip;
+  background: var(--wall);
+}
+
+/* Phones and tall screens: the portrait photograph (its own composition: plain wall above, the niche below) */
+@media (max-aspect-ratio: 4/5) {
+  .hero {
+    --ia: 0.666667;
+    --gx0: 0.185; --gx1: 0.824; --gy0: 0.496; --gy1: 0.8956; --gcx: 0.5045; --gcy: 0.6958;
+    --nx: 0.6504; --ny: 0.6549;
+    --bx: 0.2772; --by: 0.7114; --bw: 0.365; --bh: 0.1955;
+    --ledge: 0.818;
+    --wall: #ECE4DB;
+    --veil-matte: url("data:image/png;base64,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");
+    --top-safe: var(--words-end, 60cqh);
+    --bottom-safe: max(32px, 4.5cqh);
+    --side-air: max(var(--gutter), 28px);
+    --fit-x-w: calc((100cqw - 2 * var(--side-air)) / (var(--gx1) - var(--gx0)));
+    --x-want: calc(50cqw - var(--gcx) * var(--w));
+    --x: clamp(min(0px, 100cqw - var(--w)), var(--x-want), max(0px, 100cqw - var(--w)));
+    height: 100svh; min-height: 600px;
+  }
+}
+
+.hero__scene { position: absolute; inset: 0; z-index: 0; overflow: clip; pointer-events: none; }
+.hero__stage {
+  position: absolute; left: var(--x); top: var(--y); width: var(--w); height: var(--h);
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 var(--feather-t)),
+    linear-gradient(to right, transparent, #000 var(--feather-l), #000 calc(100% - var(--feather-r)), transparent);
+  -webkit-mask-composite: source-in;
+  mask-image: linear-gradient(to bottom, transparent, #000 var(--feather-t)),
+    linear-gradient(to right, transparent, #000 var(--feather-l), #000 calc(100% - var(--feather-r)), transparent);
+  mask-composite: intersect;
+}
+.hero__photo {
+  position: absolute; inset: 0;
+  transform-origin: calc(var(--nx) * 100%) calc(var(--ny) * 100%);
+}
+.hero__pic, .hero__img { position: absolute; inset: 0; width: 100%; height: 100%; }
+.hero__img { max-width: none; object-fit: fill; }
+/* The niche's night, drawn under the photograph (shows through the veil's opening before the picture decodes) */
+.hero__night {
+  position: absolute; inset: 0;
+  background: radial-gradient(60% 80% at calc(var(--nx) * 100%) calc(var(--ny) * 100% + 12%), #2B3E78, #1B2754 70%);
+  -webkit-mask: var(--veil-matte) 0 0 / 100% 100% no-repeat;
+  mask: var(--veil-matte) 0 0 / 100% 100% no-repeat;
+}
+
+/* The tulsi (session 3): in sharp focus, never blurred. Two layers over the plate without it: the pot, the soil and its
+   soft shadow stay still; the leaves sway a little about the soil's centre in the same breeze as the branch's shadows. */
+.hero__plant { position: absolute; left: calc(var(--bx) * 100%); top: calc(var(--by) * 100%); width: calc(var(--bw) * 100%); height: calc(var(--bh) * 100%); transform-origin: 65% 92%; }
+.hero__plant picture, .hero__plant img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; max-width: none; }
+.hero__plant-leaves { transform-origin: 65.03% 65.73%; }
+
+/* The jharokha's shadow (fix round 2): the window light falls through a lattice onto the wall around and above the
+   niche (never under the words: landscape x ≥ 0.6 of the picture, portrait below the words), very soft (multiply,
+   blurred, about 9 %), and drifts very slowly once the opening has settled (the living layer, with the stars). */
+.hero__jali {
+  position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none;
+  mix-blend-mode: multiply; opacity: 0.1;
+  filter: blur(calc(var(--w) * 0.0042));
+  -webkit-mask-image: radial-gradient(60% 75% at 86% 26%, #000 45%, transparent 100%);
+  mask-image: radial-gradient(60% 75% at 86% 26%, #000 45%, transparent 100%);
+  transform-origin: 85% 25%;
+}
+.hero__jali--port { display: none; }
+@media (max-aspect-ratio: 4/5) {
+  .hero__jali--land { display: none; }
+  .hero__jali--port {
+    display: block;
+    -webkit-mask-image: linear-gradient(to bottom, transparent 47%, #000 54%), radial-gradient(70% 40% at 88% 60%, #000 45%, transparent 100%);
+    mask-image: linear-gradient(to bottom, transparent 47%, #000 54%), radial-gradient(70% 40% at 88% 60%, #000 45%, transparent 100%);
+    -webkit-mask-composite: source-in; mask-composite: intersect;
+    transform-origin: 85% 60%;
+  }
+}
+
+/* Depth in the niche: a field of fainter, further stars inside the night (kept to the niche's own outline), which
+   moves a touch less than the wall as the page scrolls, so the night reads as deep (scroll-linked; still under
+   reduced motion and where scroll timelines are not supported) */
+.hero__deep { position: absolute; inset: 0; -webkit-mask: var(--veil-matte) 0 0 / 100% 100% no-repeat; mask: var(--veil-matte) 0 0 / 100% 100% no-repeat; pointer-events: none; }
+.hero__deep-stars { position: absolute; inset: 0; width: 100%; height: 100%; fill: #E9EEFF; }
+.hero__deep-stars--port { display: none; }
+@media (max-aspect-ratio: 4/5) { .hero__deep-stars--land { display: none; } .hero__deep-stars--port { display: block; } }
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .hero__deep-stars { animation: hero-deep linear both; animation-timeline: view(); animation-range: exit 0% exit 100%; }
+    @keyframes hero-deep { to { transform: translateY(4%); } }
+  }
+}
+
+/* The niche's stars: twelve brighter points over the painted ones */
+.hero__stars { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.hero__stars .st__core { fill: #FFF3D6; }
+.hero__stars--land .st__halo { fill: url(#hero-halo-l); }
+.hero__stars--port .st__halo { fill: url(#hero-halo-p); }
+.hero__stars--port { display: none; }
+@media (max-aspect-ratio: 4/5) { .hero__stars--land { display: none; } .hero__stars--port { display: block; } }
+.hero__stars .st { transform-box: fill-box; transform-origin: center; }
+
+/* The kundli's planets (session 3): small full-bodied ceramic spheres in the logo's family (ink, charcoal, sand, saffron,
+   tan) appear and fade in the houses of the hand-inked chart, one change every 2–3 s, at most three at once, never two
+   in one house (js/home-top.js). Drawn in SVG over the photograph's own chart, so they track the cover crop everywhere.
+   The light is the photograph's: from the upper right, so the gloss sits upper right and the contact shadow lower left. */
+.hero__chart { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.hero__chart--port { display: none; }
+@media (max-aspect-ratio: 4/5) { .hero__chart--land { display: none; } .hero__chart--port { display: block; } }
+.hp__in {
+  transform-box: fill-box; transform-origin: 60.3% 47.2%;      /* the sphere's centre inside its group (sphere + contact shadow) */
+  opacity: 0; transform: translateY(-3px) scale(0.42);
+  transition: opacity 900ms var(--ease-out), transform 1100ms var(--ease-out);
+}
+.hp.is-on .hp__in { opacity: 1; transform: none; }
+.hp__ring { fill: none; stroke: var(--planet-saffron); stroke-width: 1.1; vector-effect: non-scaling-stroke; opacity: 0; transform-box: fill-box; transform-origin: center; }
+
+/* The niche's sparkles: a fine four-point glint now and then over one of the photograph's own painted stars */
+.hero__glints { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.hero__glints--port { display: none; }
+@media (max-aspect-ratio: 4/5) { .hero__glints--land { display: none; } .hero__glints--port { display: block; } }
+.hero__glints .gl { fill: #FFF4DA; opacity: 0; transform-box: fill-box; transform-origin: center; }
+
+/* An occasional shooting star (every 12–20 s), thin and quick, kept inside the niche's own outline */
+.hero__meteors {
+  position: absolute; inset: 0; overflow: hidden; pointer-events: none;
+  -webkit-mask: var(--veil-matte) 0 0 / 100% 100% no-repeat; mask: var(--veil-matte) 0 0 / 100% 100% no-repeat;
+}
+.hero__meteor {
+  position: absolute; left: 0; top: 0; width: 7.5%; height: 1.6px; border-radius: 2px; opacity: 0;
+  background: linear-gradient(90deg, rgba(255, 236, 205, 0), rgba(255, 238, 210, 0.35) 55%, rgba(255, 246, 228, 0.95));
+  transform-origin: 100% 50%;
+}
+@media (max-aspect-ratio: 4/5) { .hero__meteor { width: 11%; height: 1.3px; } }
+
+/* The veil: the page's paper over the whole first screen, with the niche's own outline cut out of it (a feathered
+   matte made from the photograph), so at first only the niche's night shows. It grows about 2.5× around the niche
+   and fades during the opening; it exists only until the first screen has settled. */
+.hero__veil {
+  position: absolute; inset: 0; display: none;
+  background: var(--morning), var(--grain), var(--paper);
+  -webkit-mask: var(--veil-matte) var(--x) var(--y) / var(--w) var(--h) no-repeat, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: var(--veil-matte) var(--x) var(--y) / var(--w) var(--h) no-repeat exclude, linear-gradient(#000 0 0);
+  transform-origin: calc(var(--x) + var(--nx) * var(--w)) calc(var(--y) + var(--ny) * var(--h));
+}
+html.sc-js:not(.hero-settled) .hero:not(.sc-done) .hero__veil { display: block; }
+html.sc-js:not(.sc-ready):not(.hero-settled) .hero:not(.sc-done) .hero__veil { animation: hero-failsafe-out 0.8s ease 7s forwards; }   /* only if the engine never starts */
+@keyframes hero-failsafe-out { to { opacity: 0; visibility: hidden; } }
+
+/* The first light (stage 2): a soft band of warm morning light passes across the paper around the niche, from the
+   right (the photograph's own light comes from the right), just before the morning opens. Exists only in the opening. */
+.hero__light {
+  position: absolute; display: none; pointer-events: none;
+  left: calc(var(--x) + var(--nx) * var(--w)); top: calc(var(--y) + var(--ny) * var(--h));
+  width: calc(var(--w) * 0.95); aspect-ratio: 1.3; translate: -50% -50%;
+  background: linear-gradient(118deg, transparent 33%, rgba(255, 208, 150, 0.34) 43%, rgba(255, 226, 186, 0.62) 49%, rgba(255, 232, 200, 0.62) 52%, rgba(255, 208, 150, 0.34) 58%, transparent 68%);
+  -webkit-mask: radial-gradient(closest-side, #000 52%, transparent);
+  mask: radial-gradient(closest-side, #000 52%, transparent);
+  mix-blend-mode: multiply; opacity: 0;
+}
+@media (max-aspect-ratio: 4/5) { .hero__light { width: calc(var(--w) * 1.2); } }
+html.sc-js:not(.hero-settled) .hero.sc-playing .hero__light { display: block; }
+
+/* The dapple (session 3; the owner: "elaborate shadows", the left "rather empty"): morning sun from a window on the
+   upper left, through a neem branch outside it, falls on the left and centre of the wall behind the words. Layers, in
+   screen coordinates over the photograph (they reach the left edge even where the picture fades into the wall colour):
+     · the sun: a faint warm pool of light;
+     · the beam: a faint diagonal shaft of light in the air, falling from the upper left, with a few drifting motes;
+     · the branch's shadow: a photograph of a real neem shadow (generated), made into a warm-brown shadow with its density
+       as transparency (normal blending, so every layer stays on the compositor), moving a little in the breeze
+       (transform only), in step with the tulsi's leaves; its outer fronds move a beat later.
+   Everything stops above the ledge and stays clear of the niche, the kundli card and the plant; behind the words the
+   shadow is a third lighter (--clear), so the headline stays clean and the words keep ≥ 7.5:1. */
+.hero__dapple { position: absolute; inset: 0; pointer-events: none; }
+.hero__dapple > * { position: absolute; inset: 0; pointer-events: none; }
+.hero {
+  --ledge-y: calc(var(--y) + var(--h) * var(--ledge));
+  --dapple-fade: linear-gradient(to bottom, #000 calc(var(--ledge-y) - 9cqh), transparent calc(var(--ledge-y) - 1cqh));
+  --leaf-k: 0.62;          /* the branch's shadow strength (contrast of the words measured at its darkest, see notes) */
+  --breeze: 9.6s;          /* one breeze for the leaves and their shadows */
+}
+.hero__sun {
+  background: radial-gradient(55% 65% at 26% 30%, rgba(255, 232, 196, 0.34), rgba(255, 234, 200, 0.12) 55%, rgba(255, 236, 205, 0) 78%);
+  opacity: 0.55;
+  -webkit-mask-image: var(--dapple-fade); mask-image: var(--dapple-fade);
+}
+.hero__beam {
+  background:
+    linear-gradient(62deg, transparent 31%, rgba(255, 244, 222, 0.5) 37.5%, rgba(255, 246, 228, 0.62) 41%, rgba(255, 244, 222, 0.42) 45%, transparent 51%),
+    linear-gradient(62deg, transparent 47%, rgba(255, 244, 222, 0.28) 50%, transparent 54%);
+  opacity: 0.2;
+  -webkit-mask-image: linear-gradient(162deg, #000 8%, rgba(0, 0, 0, 0.55) 42%, transparent 70%);
+  mask-image: linear-gradient(162deg, #000 8%, rgba(0, 0, 0, 0.55) 42%, transparent 70%);
+}
+.hero__leafshade {
+  opacity: var(--leaf-k);
+  --clear: radial-gradient(calc(var(--text-w) * 0.78) 27cqh at calc(var(--wrap-l) + var(--text-w) * 0.48) 50%, rgba(0, 0, 0, 0.68) 52%, #000 100%);
+  -webkit-mask-image: var(--dapple-fade), linear-gradient(to right, #000 calc(var(--x) + var(--w) * 0.47), transparent calc(var(--x) + var(--w) * 0.6)), var(--clear);
+  mask-image: var(--dapple-fade), linear-gradient(to right, #000 calc(var(--x) + var(--w) * 0.47), transparent calc(var(--x) + var(--w) * 0.6)), var(--clear);
+  -webkit-mask-composite: source-in, source-in; mask-composite: intersect, intersect;
+}
+.hero__leafshade-pic { position: absolute; left: -5%; top: -9%; width: max(84%, 118cqh); max-width: none; aspect-ratio: 1.5; transform-origin: 0 0; }
+.hero__leafshade-pic picture { display: block; width: 100%; height: 100%; max-width: none; }
+.hero__leafshade-pic img { display: block; width: 100%; height: 100%; max-width: none; opacity: 0; transition: opacity 1.4s var(--ease-out); }
+.hero__leafshade-pic img.is-loaded { opacity: 1; }   /* loaded after the page (js/home-top.js), so the first view stays light */
+/* the branch's outer fronds: the same shadow again, shown only on its right part, moving a beat later and a little
+   further than the branch, so the leaves seem to stir rather than the whole shadow sliding */
+.hero__leafshade-pic--fronds {
+  transform-origin: 42% 0;
+  -webkit-mask-image: linear-gradient(to right, transparent 33%, #000 52%); mask-image: linear-gradient(to right, transparent 33%, #000 52%);
+}
+.hero__motes { opacity: 0; transition: opacity 1.8s var(--ease-out); }
+.hero.sc-done .hero__motes { opacity: 1; }
+.hero__motes .mote {
+  position: absolute; left: var(--mx); top: var(--my); width: var(--ms); height: var(--ms); border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 249, 236, 0.95) 0 30%, rgba(255, 238, 205, 0) 72%);
+  opacity: 0;
+}
+@media (max-aspect-ratio: 4/5) {
+  .hero { --leaf-k: 0.56; }
+  .hero__sun { background: radial-gradient(80% 45% at 20% 22%, rgba(255, 232, 196, 0.34), rgba(255, 234, 200, 0.1) 60%, rgba(255, 236, 205, 0) 82%); }
+  .hero__leafshade {
+    --clear: radial-gradient(78cqw 19cqh at 42% 26cqh, rgba(0, 0, 0, 0.66) 50%, #000 100%);
+    -webkit-mask-image: linear-gradient(to bottom, #000 calc(var(--y) + var(--h) * 0.5), transparent calc(var(--y) + var(--h) * 0.6)), var(--clear);
+    mask-image: linear-gradient(to bottom, #000 calc(var(--y) + var(--h) * 0.5), transparent calc(var(--y) + var(--h) * 0.6)), var(--clear);
+    -webkit-mask-composite: source-in; mask-composite: intersect;
+  }
+  .hero__leafshade-pic { left: -36%; top: -1%; width: 205%; }
+  .hero__beam { -webkit-mask-image: linear-gradient(170deg, #000 6%, rgba(0, 0, 0, 0.5) 38%, transparent 62%); mask-image: linear-gradient(170deg, #000 6%, rgba(0, 0, 0, 0.5) 38%, transparent 62%); }
+}
+
+/* The living layer (after the opening): the lattice shadow drifting, the niche's stars twinkling, the tulsi's leaves
+   and the branch's shadows in one breeze, the sun pool breathing, the motes drifting (and, from js/home-top.js, the
+   planets, the sparkles and the shooting star); paused off-screen and on a hidden tab
+   ([data-loop] without .is-live, base.css), and never under reduced motion. */
+@media (prefers-reduced-motion: no-preference) {
+  .hero.sc-done .hero__stars .st { animation: hero-twinkle var(--tw, 5.5s) ease-in-out var(--td, 0s) infinite; }
+  .hero.sc-done .hero__jali { animation: hero-jali 52s var(--ease-in-out) infinite alternate; }
+  /* one breeze: the tulsi's leaves and the branch's shadows move together (both start at rest, so nothing jumps) */
+  .hero.sc-done .hero__plant-leaves { animation: hero-sway var(--breeze) ease-in-out infinite; }
+  .hero.sc-done .hero__leafshade-pic { animation: hero-branch var(--breeze) ease-in-out infinite; }
+  .hero.sc-done .hero__leafshade-pic--fronds { animation: hero-fronds var(--breeze) ease-in-out 1.6s infinite; }
+  .hero.sc-done .hero__sun { animation: hero-sun 23s ease-in-out infinite alternate; }
+}
+@keyframes hero-jali { from { translate: 0 0; rotate: 0deg; } to { translate: -2.2% 1.6%; rotate: 0.8deg; } }
+@keyframes hero-twinkle { 0%, 100% { opacity: 1; } 50% { opacity: 0.42; } }
+@keyframes hero-sway {
+  0%, 100% { transform: none; }
+  27% { transform: rotate(0.62deg) skewX(-0.35deg); }
+  52% { transform: rotate(-0.18deg); }
+  76% { transform: rotate(-0.55deg) skewX(0.3deg); }
+}
+@keyframes hero-branch {
+  0%, 100% { transform: none; }
+  27% { transform: translate(0.55%, 0.3%) rotate(0.42deg); }
+  52% { transform: translate(0.1%, -0.1%) rotate(0.05deg); }
+  76% { transform: translate(-0.45%, -0.25%) rotate(-0.36deg); }
+}
+@keyframes hero-fronds {
+  0%, 100% { transform: none; }
+  30% { transform: translate(0.5%, 0.45%) rotate(0.9deg); }
+  55% { transform: translate(0.1%, 0.05%) rotate(0.15deg); }
+  80% { transform: translate(-0.4%, -0.2%) rotate(-0.7deg); }
+}
+@keyframes hero-sun { from { opacity: 0.55; } to { opacity: 0.4; } }
+/* The words: columns 1–5 on laptops, vertically centred in the safe band; above the picture on phones */
+.hero__content {
+  position: relative; z-index: 2; height: 100%;
+  display: grid; align-content: center;
+  padding-block: var(--top-safe) var(--bottom-safe);
+}
+.hero__text { width: min(100%, var(--text-w)); }
+.hero__title { color: var(--ink); max-width: none; text-wrap: nowrap; }
+.hero__words { display: block; }
+.hero__w { display: inline-block; overflow: clip; overflow-clip-margin: 0.04em; padding-bottom: 0.16em; margin-bottom: -0.16em; vertical-align: top; }
+.hero__w > span { display: inline-block; }
+.hero__twin { margin-top: 14px; }
+.hero__twin .star4 { width: 18px; height: 18px; fill: var(--secondary); }
+.hero__lede { margin-top: 22px; max-width: 26em; font-size: 20px; line-height: 1.5; color: var(--ink); text-wrap: balance; }
+.hero__actions { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 34px; }
+.hero__wa .icon { color: var(--primary); }
+.hero__meta { margin-top: 22px; font-size: 16px; line-height: 1.45; font-weight: 500; color: var(--ink); letter-spacing: 0.005em; }
+.hero__meta--quiet { margin-top: 30px; max-width: 30em; }
+.hero__sep { color: var(--secondary-pressed); font-weight: 700; }
+.hero__meta--quiet .link { font-weight: 500; }
+
+/* The shining button's glint (and its one sheen on phones) waits for the first screen to settle (one glint per view, §0) */
+.hero:not(.sc-done) .btn--shine.is-glinting::before { animation: none; }
+.hero:not(.sc-done) .btn--shine.is-swept::after { animation: none; }
+
+@media (max-aspect-ratio: 4/5) {
+  .hero__content { align-content: start; padding-block: calc(var(--header-h) + clamp(14px, 3.2cqh, 40px)) 0; }
+  .hero__text { width: 100%; }
+  .hero__twin { margin-top: 10px; }
+  .hero__lede { margin-top: 16px; font-size: 17.5px; max-width: 24em; }
+  .hero__actions { margin-top: 24px; gap: 10px; flex-wrap: nowrap; max-width: 440px; }
+  .hero__actions .btn { --btn-h: 48px; flex: 1 1 0; min-width: 0; padding: 0 14px; font-size: 16px; }
+  .hero__actions .btn--shine { flex-grow: 1.35; }
+  .hero__meta { margin-top: 16px; font-size: 15.5px; }
+}
+@media (max-width: 1099.98px) {
+  .hero__wa-pre { display: none; }
+  .hero__actions { gap: 12px; }
+  .hero__actions .btn { padding-inline: 20px; }
+}
+@media (max-aspect-ratio: 4/5) and (max-height: 700px) {
+  .hero__lede { margin-top: 12px; }
+  .hero__actions { margin-top: 18px; }
+  .hero__meta { margin-top: 12px; }
+}
+
+/* Phones on their side (short landscape screens): the whole first screen fits the view, words compact, objects right */
+@media (orientation: landscape) and (max-height: 520px) and (min-aspect-ratio: 4/5) {
+  .hero {
+    height: 100svh; min-height: 0;
+    --top-safe: calc(var(--header-h) + max(24px, 6cqh));
+    --bottom-safe: max(32px, 7cqh);
+    --text-w: calc(6 * var(--col) + 5 * 24px);
+    --text-gap: 40px;
+  }
+  .hero__content { padding-block: calc(var(--header-h) + 12px) max(24px, 5cqh); }
+  .hero .t-hero { font-size: 34px; }
+  .hero__twin { margin-top: 8px; }
+  .hero__twin .t-twin { font-size: 19px; }
+  .hero__lede { margin-top: 10px; font-size: 16px; line-height: 1.45; }
+  .hero__actions { margin-top: 16px; gap: 10px; flex-wrap: nowrap; }
+  .hero__actions .btn { --btn-h: 44px; padding: 0 16px; font-size: 15.5px; }
+  .hero__meta:not(.hero__meta--quiet) { display: none; }
+  .hero__meta--quiet { margin-top: 12px; font-size: 14.5px; }
+}
+
+/* Later pages and reloads in the same visit, and reduced motion: the settled first screen from the first frame */
+html.sc-js.hero-settled .hero[data-scene] [data-sc-hide] { opacity: 1; animation: none; }
+html.sc-js:not(.hero-settled) body:has(.hero[data-scene]:not(.sc-done):not(.sc-playing)) .site-header { opacity: 0; }
+html.sc-js:not(.sc-ready):not(.hero-settled) body:has(.hero[data-scene]:not(.sc-done):not(.sc-playing)) .site-header { animation: sc-failsafe 0.6s ease 7s forwards; }
+@media (prefers-reduced-motion: reduce) {
+  .hero__veil { display: none !important; }
+  html.sc-js body:has(.hero[data-scene]) .site-header { opacity: 1 !important; animation: none !important; }
+}
+@media (forced-colors: active) { .hero__veil, .hero__light, .hero__stars, .hero__jali, .hero__deep, .hero__dapple, .hero__glints, .hero__meteors, .hero__chart { display: none !important; } }
+
+/* =========================================================================================================
+   §2 What would you like to ask? (the readings chooser)
+   ========================================================================================================= */
+.rd-symbols { position: absolute; width: 0; height: 0; overflow: hidden; }
+.readings__head { display: grid; gap: 14px; margin-bottom: 32px; }
+.readings__head .t-h2 { max-width: 16ch; }
+.readings__head .section-line { max-width: 27em; }
+
+/* The rows (a tab list on laptops) */
+.rd-list { display: grid; gap: 2px; }
+.rd-row {
+  position: relative; display: grid; align-items: center;
+  grid-template-columns: 14px 56px minmax(0, 1fr) auto; column-gap: 16px;
+  width: 100%; min-height: 72px; margin: 0; padding: 8px 20px 8px 14px;
+  border: 0; border-radius: var(--r-md); background: transparent; color: var(--ink);
+  font: inherit; text-align: left; cursor: pointer; -webkit-tap-highlight-color: transparent;
+  transition: background-color var(--dur-hover) var(--ease-out), box-shadow var(--dur-ui) var(--ease-out);
+}
+.rd-row:hover { background: color-mix(in srgb, var(--paper-white) 40%, transparent); }
+.rd-row.is-current { background: var(--paper-white); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--secondary) 26%, transparent), var(--shadow-rest); }
+.rd-row:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+.rd-star { width: 14px; height: 14px; fill: var(--secondary); opacity: 0; scale: 0.5; transition: opacity var(--dur-ui) var(--ease-out), scale var(--dur-ui) var(--ease-out); }
+.rd-row.is-current .rd-star { opacity: 1; scale: 1; }
+/* the reading's own small photograph (as on phones), on its designed ground until it has loaded */
+.rd-thumb { display: block; position: relative; width: 56px; height: 56px; border-radius: 12px; overflow: hidden; isolation: isolate; box-shadow: 0 0 0 1px var(--hairline), 0 4px 10px -6px rgba(30, 26, 23, 0.35); }
+.rd-thumb .rd-ground__em { width: 58%; opacity: 0.3; }
+.rd-caret { display: none; }
+.rd-text { display: grid; gap: 2px; min-width: 0; }
+.rd-title { font-family: var(--font-display); font-weight: 700; font-size: 20px; line-height: 1.25; color: var(--ink); transition: color var(--dur-hover) var(--ease-out); }
+.rd-row.is-current .rd-title { color: var(--primary); }
+.rd-line { font-size: 16px; line-height: 1.4; color: var(--ink-2); text-wrap: pretty; }
+.rd-fee { font-size: 15.5px; line-height: 1.3; font-weight: 500; color: var(--ink-2); white-space: nowrap; font-variant-numeric: tabular-nums lining-nums; }
+
+/* The designed ground behind every picture: pearl, the reading's emblem drawn faintly in its middle */
+.rd-ground {
+  position: absolute; inset: 0; display: grid; place-items: center;
+  background: radial-gradient(90% 70% at 30% 18%, rgba(255, 250, 240, 0.9), transparent 70%), linear-gradient(165deg, var(--paper-white), #ECE6DD);
+}
+.rd-ground__em { display: block; width: 38%; opacity: 0.26; }
+.rd-ground__em svg { display: block; width: 100%; height: auto; }
+.rd-frame__pic img, .rd-thumb img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+html.sc-js .readings :is(.rd-frame__pic, .rd-thumb) img:not(.is-loaded) { opacity: 0; }
+.readings :is(.rd-frame__pic, .rd-thumb) img { transition: opacity 600ms var(--ease-out); }
+
+/* The stage: the chosen reading's picture (4:5, at most 52 % of the screen's height) and its card, which sits low
+   (--drop below the frame) and overlaps only the frame's lower-left corner (at most 45 % of its width), so it covers
+   no more than about a fifth of the picture; the pair is centred in its column so no dead gap opens beside the list */
+.rd-panel {
+  position: relative; container-type: inline-size;
+  --fw: min(100cqw - 112px, 41.6vh, 460px); --cw: min(320px, var(--fw) + 24px);
+  --hang: min(var(--cw) - 0.45 * var(--fw), 100cqw - var(--fw));
+  --drop: clamp(96px, 18vh, 170px);
+}
+.rd-card-in { display: contents; }
+.rd-frame { position: relative; width: var(--fw); margin: 0 0 0 calc((100cqw - var(--fw) + var(--hang)) / 2); }
+.rd-frame__pic { position: relative; display: block; aspect-ratio: 4 / 5; border-radius: 24px; overflow: hidden; isolation: isolate; }
+.rd-frame::after { content: ""; position: absolute; inset: -8px; border: 1px solid var(--brass-hairline); border-radius: 32px; pointer-events: none; }
+.rd-card { position: absolute; z-index: 2; bottom: 0; left: calc((100cqw - var(--fw) - var(--hang)) / 2); width: var(--cw); }
+.rd-card__shadow { position: absolute; inset: 0; border-radius: 20px; box-shadow: var(--shadow-raised); pointer-events: none; }
+.rd-card__body { position: relative; padding: 26px 26px 26px; border-radius: 20px; background: var(--paper-white); box-shadow: inset 0 0 0 1px var(--hairline); }
+.rd-card__title { display: flex; align-items: center; gap: 10px; font-size: 22px; }
+.rd-card__title .star4 { width: 13px; height: 13px; fill: var(--secondary); flex: none; }
+.rd-card__text { margin-top: 8px; font-size: 17px; line-height: 1.5; color: var(--ink-2); }
+.rd-ways { margin-top: 14px; font-size: 16px; line-height: 1.45; color: var(--ink-2); }
+.rd-ways__label { font-weight: 600; color: var(--ink); }
+.rd-ways__list > span:not([hidden]) ~ span:not([hidden])::before { content: "\00A0· "; }
+.rd-book { margin-top: 20px; }
+.rd-book .icon { width: 20px; height: 20px; opacity: 0.9; }
+
+@media (min-width: 900px) {
+  .readings__grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: 24px; align-items: start; }
+  .readings__left { grid-column: 1 / 7; }
+  .rd-stage { grid-column: 7 / 13; display: grid; gap: 48px; }
+  .readings[data-mode="tabs"] .rd-stage { gap: 0; }
+  .readings[data-mode="tabs"] .rd-panel { grid-area: 1 / 1; padding-bottom: var(--drop); }
+  .rd-card { bottom: 0; }
+  .readings[data-mode="tabs"] .rd-panel.is-leaving { z-index: 1; pointer-events: none; }
+  /* Children and family: its anklets lie low on the left, where the card overlaps; the card sits a little lower */
+  .rd-panel[data-reading="children-and-family"] .rd-card { translate: 0 64px; }
+}
+@media (min-width: 900px) and (max-width: 1179.98px) {
+  .rd-panel { --fw: min(100cqw - 72px, 41.6vh, 460px); --cw: min(300px, var(--fw) + 16px); }
+  .rd-card__body { padding: 22px; }
+}
+/* Narrower laptops: the fee goes under the line, so the rows never wrap */
+@media (min-width: 900px) and (max-width: 1365.98px) {
+  .rd-row { grid-template-columns: 14px 52px minmax(0, 1fr); grid-template-areas: "star thumb text" "star thumb fee"; column-gap: 14px; row-gap: 2px; padding-inline: 10px 16px; }
+  .rd-star { grid-area: star; }
+  .rd-thumb { grid-area: thumb; width: 52px; height: 52px; }
+  .rd-text { grid-area: text; align-self: end; }
+  .rd-fee { grid-area: fee; align-self: start; font-size: 15px; }
+}
+
+/* Phones: six rows with their pictures; tapping a row opens its card in place, one at a time */
+@media (max-width: 899.98px) {
+  .readings__head { margin-bottom: 56px; }
+  .rd-list { gap: 0; }
+  .rd-item + .rd-item { border-top: 1px solid var(--hairline); }
+  .rd-row {
+    grid-template-columns: 72px minmax(0, 1fr) 24px; grid-template-areas: "thumb text caret" "thumb fee caret";
+    column-gap: 16px; row-gap: 4px; align-items: center; min-height: 96px; padding: 12px 4px 12px 0; border-radius: var(--r-md);
+  }
+  .rd-row.is-current { background: transparent; box-shadow: none; }
+  .rd-row:hover { background: transparent; }
+  .rd-star { display: none; }
+  .rd-thumb { grid-area: thumb; width: 72px; height: 72px; border-radius: 14px; box-shadow: 0 0 0 1px var(--hairline); }
+  .rd-text { grid-area: text; align-self: end; }
+  .rd-title { font-size: 19px; }
+  .rd-line { font-size: 15.5px; }
+  .rd-fee { grid-area: fee; align-self: start; font-size: 15px; }
+  .rd-caret { grid-area: caret; display: block; width: 20px; height: 20px; color: var(--ink-2); transition: rotate var(--dur-ui) var(--ease-out); }
+  .rd-row[aria-expanded="true"] .rd-caret { rotate: 180deg; color: var(--primary); }
+  .readings[data-mode="rows"] .rd-panel { overflow: clip; height: 0; transition: height 420ms var(--ease-out); }
+  .readings[data-mode="rows"] .rd-panel.is-open { height: auto; }
+  .rd-panel { --fw: 100%; }
+  .rd-card-in { display: block; padding: 8px 8px 28px; --pw: min(100%, 520px, 74.6svh); }   /* the picture at most 520 px wide and 56 svh tall */
+  .rd-frame { width: var(--pw); margin-inline: auto; }
+  .rd-frame__pic { aspect-ratio: 4 / 3; border-radius: 20px; }
+  /* the 4:5 pictures cropped to 4:3: keep each one's subject (muhurat keeps its half moon above the ledge) */
+  .rd-panel[data-reading="birth-chart"] .rd-frame__pic img { object-position: 50% 60%; }   /* the lines, the inkpot and the nib */
+  .rd-panel[data-reading="marriage-matching"] .rd-frame__pic img { object-position: 50% 66%; }
+  .rd-panel[data-reading="career-and-money"] .rd-frame__pic img { object-position: 50% 60%; }
+  .rd-panel[data-reading="children-and-family"] .rd-frame__pic img { object-position: 50% 66%; }
+  .rd-panel[data-reading="muhurat"] .rd-frame__pic img { object-position: 50% 41%; }   /* the half moon and the whole group */
+  .rd-panel[data-reading="one-question"] .rd-frame__pic img { object-position: 50% 55%; }
+  .rd-frame::after { inset: -6px; border-radius: 26px; }
+  .rd-card { position: relative; left: auto; bottom: auto; width: auto; max-width: var(--pw); margin: 18px auto 0; }
+  .rd-card__shadow { display: none; }
+  .rd-card__body { padding: 0; background: none; box-shadow: none; }
+  .rd-card__title { display: none; }
+  .rd-card__text { font-size: 17px; }
+  .rd-book { width: 100%; --btn-h: 52px; margin-top: 18px; }
+  .rd-stage { display: contents; }
+}
+@media (min-width: 600px) and (max-width: 899.98px) { .rd-book { width: auto; min-width: 240px; } }
+@media (prefers-reduced-motion: reduce) {
+  .rd-row, .rd-star, .rd-title, .rd-caret, .readings :is(.rd-frame__pic, .rd-thumb) img { transition: none !important; }
+  .readings[data-mode="rows"] .rd-panel { transition: none !important; }
+}
+/* end of home-top.css */
+
+/* Session 3: links to the new pages (main agent) */
+.rd-more { display: table; margin-top: 14px; font-size: 16px; }
+.rd-all { margin-top: 20px; font-size: 16.5px; }
+@media (max-width: 599.98px) { .rd-more { margin-top: 16px; } }

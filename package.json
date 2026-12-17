@@ -1,0 +1,30 @@
+{
+  "name": "genuine-astrologer-website",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": "22.x"
+  },
+  "scripts": {
+    "predev": "node scripts/copy-board.mjs",
+    "dev": "astro dev --port 4371",
+    "prebuild": "node scripts/copy-board.mjs",
+    "build": "astro build",
+    "postbuild": "node scripts/check-output.mjs",
+    "check": "astro check",
+    "check:output": "node scripts/check-output.mjs",
+    "test": "node --import ./tests/stubs/register.mjs --test --experimental-test-coverage --test-coverage-include='src/lib/*.ts' --test-coverage-include='src/components/questions/*.ts' --test-coverage-include='src/components/legal/*.ts' --test-coverage-include='scripts/*.mjs' --test-coverage-lines=90 --test-coverage-branches=90 --test-coverage-functions=90 tests/*.test.ts",
+    "astro": "astro"
+  },
+  "dependencies": {
+    "@astrojs/vercel": "12.0.0",
+    "@vercel/functions": "4.0.3",
+    "astro": "7.4.14"
+  },
+  "devDependencies": {
+    "@astrojs/check": "0.9.12",
+    "@types/node": "22.20.7",
+    "typescript": "6.0.3"
+  }
+}

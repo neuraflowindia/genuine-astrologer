@@ -1,0 +1,300 @@
+[
+  {
+    "id": "q-which",
+    "group": "before",
+    "question": "Which reading should I choose?",
+    "answer": "If you’re not sure, start with the birth chart reading: it looks at your whole chart and the year ahead. For one clear question, or if you don’t know your birth time, choose One question. You can also ask Vinay on WhatsApp first.",
+    "variants": {
+      "whatsapp_off": "If you’re not sure, start with the birth chart reading: it looks at your whole chart and the year ahead. For one clear question, or if you don’t know your birth time, choose One question. You can also contact Vinay first.",
+      "one_question_off": "If you’re not sure, start with the birth chart reading: it looks at your whole chart and the year ahead. You can also ask Vinay on WhatsApp first.",
+      "whatsapp_one_question_off": "If you’re not sure, start with the birth chart reading: it looks at your whole chart and the year ahead. You can also contact Vinay first."
+    },
+    "shown_on": [
+      "readings",
+      "birth-chart",
+      "one-question",
+      "questions"
+    ],
+    "invented": true
+  },
+  {
+    "id": "q-birth-time",
+    "group": "before",
+    "question": "What if I don’t know my birth time?",
+    "answer": "Share what you know, even roughly (“early morning”). Vinay can still read your chart and will tell you which parts depend on the time. Or choose the One question reading, which needs no birth&nbsp;time.",
+    "variants": {
+      "one_question_off": "Share what you know, even roughly (“early morning”). Vinay can still read your chart and will tell you which parts depend on the&nbsp;time."
+    },
+    "shown_on": [
+      "home",
+      "readings",
+      "birth-chart",
+      "marriage-matching",
+      "children-and-family",
+      "questions"
+    ],
+    "invented": false
+  },
+  {
+    "id": "q-match-online",
+    "group": "before",
+    "question": "Can Vinay match charts for marriage online?",
+    "answer": "Yes. Send both people’s birth details and talk on a phone or video&nbsp;call.",
+    "variants": {},
+    "shown_on": [
+      "home",
+      "marriage-matching",
+      "questions"
+    ],
+    "invented": false
+  },
+  {
+    "id": "q-languages",
+    "group": "before",
+    "question": "Which languages does Vinay speak?",
+    "answer": "Hindi and English.",
+    "variants": {},
+    "shown_on": [
+      "home",
+      "questions"
+    ],
+    "invented": false
+  },
+  {
+    "id": "q-someone-else",
+    "group": "before",
+    "question": "Can I book a reading for my parent or my child?",
+    "answer": "Yes. When you book, choose “Someone else’s” under “Whose chart should Vinay read?” (on Children and family: “My child’s”), and share their details with their agreement. For a child, a parent or legal guardian aged 18 or over books and joins the&nbsp;reading.",
+    "variants": {
+      "booking_for_someone_else_off": null
+    },
+    "shown_on": [
+      "readings",
+      "children-and-family",
+      "questions"
+    ],
+    "invented": true
+  },
+  {
+    "id": "q-in-person",
+    "group": "before",
+    "question": "Do I need to come in person?",
+    "answer": "No. Most readings are by phone or video. The birth chart, marriage matching, career and family readings can also be in person, at Vinay’s office in&nbsp;Delhi.",
+    "variants": {
+      "in_person_off": "No. Every reading is by phone or&nbsp;video."
+    },
+    "shown_on": [
+      "questions"
+    ],
+    "invented": true
+  },
+  {
+    "id": "q-during",
+    "group": "reading",
+    "question": "What happens during a reading?",
+    "answer": "Vinay prepares your chart before you talk. On the call he explains what he sees, in plain words, and answers your questions. Afterwards he sends you a short written&nbsp;summary.",
+    "variants": {},
+    "shown_on": [
+      "questions"
+    ],
+    "invented": true
+  },
+  {
+    "id": "q-length",
+    "group": "reading",
+    "question": "How long does a reading take?",
+    "answer": "Between 30 and 60 minutes, depending on the reading. Each reading shows its length before you&nbsp;book.",
+    "variants": {},
+    "shown_on": [
+      "readings",
+      "questions"
+    ],
+    "invented": false
+  },
+  {
+    "id": "q-remedies",
+    "group": "reading",
+    "question": "Will Vinay ask me to buy gemstones or pujas?",
+    "answer": "No. If he suggests anything, it is simple and optional, such as a habit or a good day to begin something. He never sells&nbsp;remedies.",
+    "variants": {},
+    "shown_on": [
+      "career-and-money",
+      "questions"
+    ],
+    "invented": true
+  },
+  {
+    "id": "q-health",
+    "group": "reading",
+    "question": "Can a reading tell me about health, or about having children?",
+    "answer": "Vinay doesn’t make predictions about illness, cures or pregnancy, and a reading never takes the place of a doctor, lawyer or financial adviser. He can talk about a child’s nature and the family’s good&nbsp;times.",
+    "variants": {},
+    "shown_on": [
+      "children-and-family",
+      "questions"
+    ],
+    "invented": true
+  },
+  {
+    "id": "q-decide",
+    "group": "reading",
+    "question": "Will Vinay make the decision for me?",
+    "answer": "No. He explains what your chart favours and the better times for a change; the decision is always&nbsp;yours.",
+    "variants": {},
+    "shown_on": [
+      "career-and-money",
+      "questions"
+    ],
+    "invented": true
+  },
+  {
+    "id": "q-muhurat",
+    "group": "reading",
+    "question": "What does a muhurat reading give me?",
+    "answer": "One or two good dates and times for your occasion, such as a wedding, moving into a new home or opening a business, with a short note on why each one suits&nbsp;you.",
+    "variants": {},
+    "shown_on": [
+      "muhurat",
+      "questions"
+    ],
+    "invented": true
+  },
+  {
+    "id": "q-muhurat-ahead",
+    "group": "reading",
+    "question": "How far ahead should I ask for a muhurat?",
+    "answer": "As early as you can. A few weeks’ notice gives the most good dates to choose&nbsp;from.",
+    "variants": {},
+    "shown_on": [
+      "muhurat",
+      "questions"
+    ],
+    "invented": true
+  },
+  {
+    "id": "q-prashna",
+    "group": "reading",
+    "question": "How does One question work without my birth time?",
+    "answer": "Vinay draws a chart for the moment you ask (this is called Prashna) and reads your answer from it. Keep it to one clear&nbsp;question.",
+    "variants": {},
+    "shown_on": [
+      "one-question",
+      "questions"
+    ],
+    "invented": false
+  },
+  {
+    "id": "q-what-to-ask",
+    "group": "reading",
+    "question": "What kind of question can I ask?",
+    "answer": "Any clear question about your own life: a job offer, a move, a decision you’re weighing. Questions about health or about someone else’s private life are better left&nbsp;out.",
+    "variants": {},
+    "shown_on": [
+      "one-question",
+      "questions"
+    ],
+    "invented": true
+  },
+  {
+    "id": "q-both-join",
+    "group": "reading",
+    "question": "Do both people need to join a marriage matching reading?",
+    "answer": "No. Often a parent books it. Anyone can talk to Vinay, as long as they have both people’s birth details and permission to share&nbsp;them.",
+    "variants": {},
+    "shown_on": [
+      "marriage-matching",
+      "questions"
+    ],
+    "invented": true
+  },
+  {
+    "id": "q-summary",
+    "group": "after",
+    "question": "Will I get anything in writing?",
+    "answer": "Yes. After the reading Vinay sends a short summary of the main points and what to do next, on&nbsp;WhatsApp.",
+    "variants": {
+      "whatsapp_off": "Yes. After the reading Vinay sends a short summary of the main points and what to do next, by&nbsp;email."
+    },
+    "shown_on": [
+      "birth-chart",
+      "career-and-money",
+      "questions"
+    ],
+    "invented": true
+  },
+  {
+    "id": "q-follow-up",
+    "group": "after",
+    "question": "Can I ask a follow-up question later?",
+    "answer": "Yes. A short follow-up on WhatsApp within a week is welcome. A new question needs a new&nbsp;reading.",
+    "variants": {
+      "whatsapp_off": "Yes. A short follow-up by email within a week is welcome. A new question needs a new&nbsp;reading."
+    },
+    "shown_on": [
+      "questions"
+    ],
+    "invented": true
+  },
+  {
+    "id": "q-change",
+    "group": "after",
+    "question": "Can I change or cancel my booking?",
+    "answer": "Please {reach} as early as you can. The Booking and cancellations page has the&nbsp;details.",
+    "variants": {},
+    "shown_on": [
+      "questions"
+    ],
+    "invented": true
+  },
+  {
+    "id": "q-pay",
+    "group": "payment",
+    "question": "How do I pay?",
+    "answer": "You pay when you book, by UPI or card. There are no extra charges&nbsp;later.",
+    "variants": {
+      "online_payment_off": "You pay Vinay at the start of your reading, by UPI or card. There are no extra charges&nbsp;later."
+    },
+    "shown_on": [
+      "home",
+      "questions"
+    ],
+    "invented": false
+  },
+  {
+    "id": "q-full-price",
+    "group": "payment",
+    "question": "Is the fee the full price?",
+    "answer": "Yes. The fee shown is the full price of the reading. There are no extra charges&nbsp;later.",
+    "variants": {
+      "fees_off": null
+    },
+    "shown_on": [
+      "muhurat",
+      "questions"
+    ],
+    "invented": false
+  },
+  {
+    "id": "q-private",
+    "group": "payment",
+    "question": "Are my details private?",
+    "answer": "Yes. Your details are used only for your reading. Ask, and we delete them, keeping only what the law requires, such as payment&nbsp;records.",
+    "variants": {},
+    "shown_on": [
+      "home",
+      "questions"
+    ],
+    "invented": false
+  },
+  {
+    "id": "q-who-sees",
+    "group": "payment",
+    "question": "Who can see my birth details?",
+    "answer": "Vinay, to prepare your reading. The companies that run our bookings, messages, payments and video calls handle them only to do that job. They are never sold, and we delete them when you ask, keeping only what the law&nbsp;requires.",
+    "variants": {},
+    "shown_on": [
+      "questions"
+    ],
+    "invented": false
+  }
+]

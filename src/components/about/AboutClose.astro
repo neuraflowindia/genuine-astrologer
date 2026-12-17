@@ -1,0 +1,72 @@
+---
+/* AboutClose — was pages/about/50-close.html.
+   About 5 · Closing "Bring your question to me" (owner: page builder D). 05-other-pages.md §5.6: an inset night panel on
+   paper (the live sky of js/night-window.js). Lead move: the moon rises in the same window — the jharokha's outline in
+   pearl hairlines, a crescent moon rising from its sill inside the opening, its halo blooming, stars coming out.
+   Living layer: the halo breathes, the stars twinkle. No gold on navy (pearl only; the Book button is the pearl
+   shining button). Seam: the ornate rule with the crescent accent. Scene "ab-close"; styles css/page-about.css §5. */
+import BookButton from '../site/BookButton.astro';
+import FallbackButton from './FallbackButton.astro';
+import type { SiteState } from '../../lib/site-state.ts';
+
+export interface Props {
+  site: SiteState;
+}
+const { site } = Astro.props;
+const d = site.details;
+---
+<section class="section ab-close" id="about-close" data-scene="ab-close" data-ground="paper" aria-labelledby="about-close-title">
+  <div class="fk-seam fk-seam--rule" data-fk-draw aria-hidden="true"><span class="fk-line"></span><svg class="fk-orn" viewBox="-66 -14 132 28" width="132" height="28" focusable="false"><path class="fk-o-curl" d="M66 0H40C34 0 30-1 27-3.4C24.6-5.3 21.5-5 21-2.6C20.6-.6 22.6.6 24.2-.6M40 0C35.5 0 32.4 1.1 30.6 2.8C29.4 4 30.2 5.6 31.6 5.1M-66 0H-40C-34 0-30-1-27-3.4C-24.6-5.3-21.5-5-21-2.6C-20.6-.6-22.6.6-24.2-.6M-40 0C-35.5 0-32.4 1.1-30.6 2.8C-29.4 4-30.2 5.6-31.6 5.1"/><circle class="fk-o-dot" cx="14.6" r="1.3"/><circle class="fk-o-dot" cx="-14.6" r="1.3"/><circle class="fk-o-dot" cx="47.5" cy="-3.4" r=".85"/><circle class="fk-o-dot" cx="-47.5" cy="-3.4" r=".85"/><g class="fk-o-core"><circle class="fk-o-ring fk-o-medal" r="9.2"/><path class="fk-o-dot" d="M-2.16-5.86A6.25 6.25 0 1 0 5.86 2.16A5.75 5.75 0 0 1-2.16-5.86Z"/><circle class="fk-o-sun" cx="3.63" cy="-3.63" r="1.2"/></g></svg><span class="fk-line fk-line--r"></span></div>
+  <div class="wrap">
+    <div class="nw nw--panel on-night ab-close__panel" data-nw-glow="0.78 0.66" data-nw-stars="14" data-nw-sparkles="2" data-nw-stars-area="0.46 0.08 0.97 0.5" data-nw-stars-area-phone="0.07 0.62 0.93 0.94" data-nw-seed="31">
+      <div class="nw-ink" aria-hidden="true"></div>
+      <span class="brass-edge" aria-hidden="true"></span>
+      <div class="nw-content ab-close__in">
+        <div class="ab-close__copy">
+          <h2 class="t-h2 ab-close__title" id="about-close-title" data-sc-hide>Bring your question to&nbsp;me</h2>
+          <p class="ab-close__line" data-sc-hide>I read every message myself. <span class="ab-close__sign">— Vinay</span></p>
+          <div class="actions ab-close__actions" data-hide-action-bar="over" data-sc-hide>
+            <BookButton site={site} class="btn btn--shine btn--shine-pearl" label="Book a reading" />
+            {site.on('wa-twin') && <a class="btn btn--ghost-pearl" href={d.waHref()} data-wa data-wa-twin data-feature="whatsapp" rel="noopener" target="_blank"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-whatsapp-logo"/></svg>Chat on WhatsApp</a>}
+            <FallbackButton site={site} class="btn btn--ghost-pearl" />
+          </div>
+          <p class="ab-close__timings" data-sc-hide><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>Consultation timings: <span class="nowrap" data-setting="timings">{d.timings}</span></span></p>
+        </div>
+        <div class="ab-close__art" aria-hidden="true" data-loop>
+          <svg class="ab-moonwin" viewBox="0 0 460 604" focusable="false">
+            <defs>
+              <clipPath id="ab-mw-open"><rect x="72" y="86" width="316" height="395" rx="20"/></clipPath>
+              <radialGradient id="ab-mw-halo"><stop offset="0" stop-color="#F4F3F1" stop-opacity="0.42"/><stop offset="0.38" stop-color="#F4F3F1" stop-opacity="0.16"/><stop offset="1" stop-color="#F4F3F1" stop-opacity="0"/></radialGradient>
+              <radialGradient id="ab-mw-moon" cx="0.36" cy="0.32" r="0.8"><stop offset="0" stop-color="#FFFDF8"/><stop offset="0.6" stop-color="#F4F1EA"/><stop offset="1" stop-color="#DCD8D0"/></radialGradient>
+              <mask id="ab-mw-crescent" maskUnits="userSpaceOnUse" x="-80" y="-80" width="160" height="160"><circle r="52" fill="#fff"/><circle cx="24" cy="-16" r="47" fill="#000"/></mask>
+            </defs>
+            <g class="ab-mw__outline" data-sc-hide>
+              <path d="M8 14H452V32H8Z M22 32H438V38H22Z"/>
+              <path d="M44 38V42C44 46 46.7 50 50 50M410 38V42C410 46 412.7 50 416 50"/>
+              <rect x="36" y="50" width="388" height="470" rx="5"/>
+              <rect x="64" y="78" width="332" height="411" rx="26"/>
+              <path d="M18 518H442V536H18Z M30 536H430V542H30Z"/>
+              <path d="M72 542H100V549C100 558 93 562 91 571C89 580 93 587 86 597C79 587 83 580 81 571C79 562 72 558 72 549Z M360 542H388V549C388 558 381 562 379 571C377 580 381 587 374 597C367 587 371 580 369 571C367 562 360 558 360 549Z"/>
+              <circle cx="230" cy="64" r="7"/>
+            </g>
+            <g clip-path="url(#ab-mw-open)">
+              <g class="ab-mw__stars" data-sc-hide>
+                <path style="--i:0" d="M118 140l1.4 4.6 4.6 1.4-4.6 1.4-1.4 4.6-1.4-4.6-4.6-1.4 4.6-1.4z"/>
+                <path style="--i:1" d="M338 126l1.1 3.6 3.6 1.1-3.6 1.1-1.1 3.6-1.1-3.6-3.6-1.1 3.6-1.1z"/>
+                <path style="--i:2" d="M300 214l1.3 4.2 4.2 1.3-4.2 1.3-1.3 4.2-1.3-4.2-4.2-1.3 4.2-1.3z"/>
+                <circle style="--i:3" cx="162" cy="198" r="1.8"/>
+                <circle style="--i:4" cx="352" cy="300" r="1.6"/>
+                <circle style="--i:5" cx="104" cy="262" r="1.5"/>
+                <circle style="--i:6" cx="250" cy="122" r="1.4"/>
+              </g>
+              <g class="ab-mw__rise" data-sc-hide>
+                <circle class="ab-mw__halo" cx="238" cy="352" r="128" fill="url(#ab-mw-halo)" data-sc-hide/>
+                <g transform="translate(238 352) rotate(-18)"><circle class="ab-mw__moon" r="52" fill="url(#ab-mw-moon)" mask="url(#ab-mw-crescent)"/></g>
+              </g>
+            </g>
+          </svg>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,51 @@
+---
+/* 404 — the page-not-found page, was pages/notfound/ (page.json, 10-notfound.html; built as /404.html). Astro draws it for
+   every unknown address, with status 404 and never cached (Cache-Control: no-store, so the middleware adds no caching
+   headers of its own). Its canonical and share address stay today's /404.html.
+   Not found (owner: page builder A): "a planet sets out across the night" (05-other-pages.md §9, with critique 10 must-fix 7:
+   the live sky of js/night-window.js in a rounded frame on the page's paper, no photograph). Served at any address depth,
+   so every link is a root path. Opening (about 1.1 s): the words rise (js/page-notfound.js, scene "notfound"), the night
+   gathers in its frame (opacity and scale only, no blur), the stars come out, the Moon appears at the sky's left;
+   then it crosses the sky inside the frame (48 s), fades, and starts again.
+   Styles css/page-notfound.css. */
+import Base from '../layouts/Base.astro';
+import { getSiteState } from '../lib/site-state.ts';
+
+const site = await getSiteState(Astro);
+Astro.response.status = 404;
+Astro.response.headers.set('Cache-Control', 'no-store');
+Astro.response.headers.set('X-Settings-Revision', String(site.revision));
+---
+<Base site={site} id="notfound" title="Page not found · Genuine Astrologer"
+  description="This page isn’t here. Find your way back to Vinay’s readings, or get in touch." path="/404.html" robots="noindex"
+  actionBar="off" css={['/css/page-notfound.css']} js={['/js/night-window.js', '/js/page-notfound.js']}>
+<main id="main" class="page" tabindex="-1">
+<section class="section nf" id="not-found" data-scene="notfound" data-scene-trigger="load" data-scene-once="visit" data-ground="paper" aria-labelledby="nf-title">
+  <div class="wrap nf__grid">
+    <div class="nf__copy">
+      <h1 class="t-title nf__h1" id="nf-title" data-sc-hide>This page isn’t here</h1>
+      <p class="nf__hindi" data-sc-hide><svg class="star4" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 0c.6 3.7 1.6 5.6 3 6.4C12.2 7.1 14 7.6 16 8c-2 .4-3.8.9-5 1.6-1.4.8-2.4 2.7-3 6.4-.6-3.7-1.6-5.6-3-6.4C3.8 8.9 2 8.4 0 8c2-.4 3.8-.9 5-1.6C6.4 5.6 7.4 3.7 8 0z"/></svg><span lang="hi">यह पृष्ठ यहाँ नहीं है</span></p>
+      <p class="nf__line" data-sc-hide>The link may be old, or the address may have a typo.</p>
+      <div class="nf__actions" data-sc-hide>
+        <a class="btn btn--primary" href="/"><span class="btn__label">Back to Home</span></a>
+      </div>
+      <p class="nf__links" data-sc-hide><a class="link" href="/readings/">Readings</a><span class="nf__sep" aria-hidden="true">&nbsp;·</span> {site.on('about') && <><a class="link" href="/about/" data-nav-for="about">About Vinay</a><span class="nf__sep" aria-hidden="true" data-nav-for="about">&nbsp;·</span> </>}{site.on('questions') && <><a class="link" href="/questions/" data-nav-for="questions">Questions</a><span class="nf__sep" aria-hidden="true" data-nav-for="questions">&nbsp;·</span> </>}<a class="link" href="/contact/">Contact</a></p>
+    </div>
+    <div class="nf__art">
+      <div class="nf-frame" data-loop data-sc-hide>
+        <div class="nw nw--panel on-night nf-sky" data-nw-glow="0.72 0.7" data-nw-dawn="0.35" data-nw-depth="0.72" data-nw-stars="18" data-nw-sparkles="2" data-nw-stars-area="0.05 0.06 0.95 0.78" data-nw-seed="23" aria-hidden="true">
+          <div class="nw-ink"></div>
+          <div class="nf-path">
+            <div class="nf-path__x">
+              <div class="nf-path__y">
+                <span class="planet planet--sand planet--rim nf-moon" data-sc-hide></span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+</Base>

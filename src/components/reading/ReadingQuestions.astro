@@ -1,0 +1,26 @@
+---
+/* ReadingQuestions.astro — "Questions about this reading" (was section 4 of pages/reading/reading.html): the reading's
+   own questions (`question_ids`), answer variants applied, a hidden one left out; the ornate rule with the reading's
+   planet above. The page draws it only while questions are on. Scene "rp-questions". */
+import QuestionItem from './QuestionItem.astro';
+import type { ReadingView } from '../../lib/site-state.ts';
+
+export interface Props {
+  r: ReadingView;
+}
+const { r } = Astro.props;
+const motif = r.motif_questions;
+---
+<section class="section rp-qs" id="reading-questions" data-scene="rp-questions" data-feature="questions" data-ground="paper" aria-labelledby="rp-qs-title">
+  <div class="fk-seam fk-seam--rule fk-acc--planet" style={`--fk-acc: var(${r.planet.token})`} data-fk-draw aria-hidden="true"><span class="fk-line"></span><svg class="fk-orn" viewBox="-66 -14 132 28" width="132" height="28" focusable="false"><path class="fk-o-curl" d="M66 0H40C34 0 30-1 27-3.4C24.6-5.3 21.5-5 21-2.6C20.6-.6 22.6.6 24.2-.6M40 0C35.5 0 32.4 1.1 30.6 2.8C29.4 4 30.2 5.6 31.6 5.1M-66 0H-40C-34 0-30-1-27-3.4C-24.6-5.3-21.5-5-21-2.6C-20.6-.6-22.6.6-24.2-.6M-40 0C-35.5 0-32.4 1.1-30.6 2.8C-29.4 4-30.2 5.6-31.6 5.1"/><circle class="fk-o-dot" cx="14.6" r="1.3"/><circle class="fk-o-dot" cx="-14.6" r="1.3"/><circle class="fk-o-dot" cx="47.5" cy="-3.4" r=".85"/><circle class="fk-o-dot" cx="-47.5" cy="-3.4" r=".85"/><g class="fk-o-core" data-acc="planet"><circle class="fk-o-ring fk-o-medal" r="9.4"/><circle class="fk-o-ring2" r="7.9"/><circle class="fk-o-pl" r="5"/><path class="fk-o-pl-shade" d="M3.54-3.54A5 5 0 0 1-3.54 3.54A6 6 0 0 0 3.54-3.54Z"/><ellipse class="fk-o-pl-hi" cx="-1.8" cy="-2" rx="1.5" ry="1" transform="rotate(-35 -1.8 -2)"/></g></svg><span class="fk-line fk-line--r"></span></div>
+  <div class={`fk-motif fk-place--${motif}`} data-fk-motif={motif} data-fk-planet={r.planet.colour} aria-hidden="true"></div>
+  <div class="wrap rp-qs__grid">
+    <div class="rp-qs__head">
+      <h2 class="t-h2" id="rp-qs-title" data-sc-hide>Questions about this reading</h2>
+      <p class="rp-qs__all" data-sc-hide><a class="link" href="/questions/">All questions</a></p>
+    </div>
+    <div class="qa-list rp-qs__list">
+      {r.questions.map((q) => (<><QuestionItem q={q} cls="rp-qa" name="reading-q" />{'\n      '}</>))}
+    </div>
+  </div>
+</section>

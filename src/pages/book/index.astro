@@ -1,0 +1,86 @@
+---
+/* Book (/book/) — was pages/book/ (page.json + 10-book.html; 05-other-pages.md §4): "completing Vinay's seal". Six
+   steps, one planet of Vinay's logo each (clockwise from the top: ink, charcoal, saffron, charcoal, ink, sand); each
+   finished step sets its planet in its socket, and the confirmation sets the ringed tan planet in the centre, so the
+   seal becomes his logo. Wired to the booking system (its format 3 browser module, through src/scripts/book-client.ts):
+   the free times, the checkout (paid at the reading: Cloudflare's check guards it, or the mobile code while the booking
+   system asks for one) and the booking number come from it. Styles css/page-book.css; behaviour js/page-book.js.
+   Switched off (booking): 302 to /contact/. /book/?reading=<slug> preselects that reading (src/lib/query.ts keeps that
+   one query); a reading that is off shows "That reading isn't available at the moment. Please choose another."
+   The readings block (#bk-data) carries the six readings, on or off (the script needs an off one to say so), with the
+   fields public/js/page-book.js reads, in today's shape and wording: today it embedded the whole data/readings.json. */
+import Base from '../../layouts/Base.astro';
+import BookDefs from '../../components/book/BookDefs.astro';
+import BookPanel from '../../components/book/BookPanel.astro';
+import BookHead from '../../components/book/BookHead.astro';
+import BookForm from '../../components/book/BookForm.astro';
+import BookDone from '../../components/book/BookDone.astro';
+import BookTemplates from '../../components/book/BookTemplates.astro';
+import { getSiteState } from '../../lib/site-state.ts';
+import { offForward } from '../../lib/nav.ts';
+import { environment, installation_id } from '../../../appointment-settings/project.json';
+
+const site = await getSiteState(Astro);
+const off = offForward(site.on, { page: 'book' });
+if (off) return off;
+
+/* today's values were HTML ("45&nbsp;minutes"); the script draws them as HTML, so the no-break spaces go back in as
+   entities and the block keeps today's wording byte for byte */
+const html = (s: string) => s.replace(/ /g, '&nbsp;');
+const items = site.readings.map((r) => ({
+  slug: r.slug,
+  name: r.name,
+  name_plain: r.name_plain,
+  lede: r.lede,
+  fee: r.fee,
+  minutes: r.minutes,
+  length: html(r.length),
+  length_short: html(r.lengthShort),
+  fee_length_short: html(r.feeLengthShort),
+  formats: r.meetings,
+  kinds: r.kinds,
+  planet: r.planet,
+  picture: r.picture,
+}));
+const bkData = JSON.stringify({ items }, null, 2).replace(/</g, '\\u003c');
+/* Cloudflare's check for this website (the widget "Genuine Astrologer bookings", managed, for genuine-astrologer.vercel.app):
+   its site key is public by design; a build value PUBLIC_TURNSTILE_SITE_KEY replaces it (the local checks use their own). */
+const TURNSTILE_SITE_KEY = '0x4AAAAAAG0vpe2O2e2xyuA5';
+/* The booking block for src/scripts/book-client.ts: public values only (the installation's id is the one /admin names,
+   and Cloudflare's site key is shown to every visitor's browser by design). */
+const bkBooking = JSON.stringify({
+  installation_id,
+  environment,
+  turnstile_site_key: process.env.PUBLIC_TURNSTILE_SITE_KEY || TURNSTILE_SITE_KEY,
+}).replace(/</g, '\\u003c');
+---
+<Base site={site} id="book" title="Book a reading · Genuine Astrologer" description="Choose a reading, a way to talk and a time, then pay."
+  path="/book/" robots="noindex, nofollow" nav="" pageFeature="booking" pageOff="/contact/" actionBar="off"
+  css={['/css/page-book.css']} js={['/js/page-book.js']}>
+<main id="main" class="page" tabindex="-1">
+<BookDefs />
+
+<section class="section bk" id="book" data-scene="book" data-scene-trigger="load" data-ground="paper" aria-labelledby="bk-title">
+  <div class="wrap bk__grid">
+
+<BookPanel />
+
+    <div class="bk-main">
+<BookHead />
+
+<BookForm site={site} />
+
+<BookDone site={site} />
+
+      <p class="visually-hidden" id="bk-live" aria-live="polite"></p>
+    </div>
+  </div>
+
+  <script is:inline type="application/json" id="bk-data" set:html={bkData}></script>
+  <script is:inline type="application/json" id="bk-booking" set:html={bkBooking}></script>
+  <script>import '../../scripts/book-client.ts';</script>
+
+<BookTemplates />
+</section>
+</main>
+</Base>

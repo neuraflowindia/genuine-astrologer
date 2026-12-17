@@ -1,0 +1,8 @@
+{
+  "_about": "Which shown reviews each place draws, in this order. A reading page draws the review its reading names (src/content/readings.json, review_id).",
+  "home": [
+    "r1",
+    "r2",
+    "r3"
+  ]
+}

@@ -1,0 +1,39 @@
+---
+/* Header.astro — was parts/01-header.html. Fixed; on Home transparent over the first screen's plain wall, with its
+   sand-pearl body after 24 px (finish kit H1); on every other page it has its body from the first frame
+   (site-header--solid). Links, Book button and WhatsApp buttons are drawn final by the server. */
+import BookButton from './BookButton.astro';
+import { HEADER_LINKS, navHref } from '../../lib/nav.ts';
+import type { SiteState } from '../../lib/site-state.ts';
+
+export interface Props {
+  site: SiteState;
+  isHome: boolean;
+  nav: string;
+  navCurrent: 'page' | 'true';
+}
+const { site, isHome, nav, navCurrent } = Astro.props;
+const links = HEADER_LINKS.filter((l) => !l.for || site.on(l.for));
+const wa = site.details.waHref();
+---
+<header class={isHome ? 'site-header' : 'site-header site-header--solid'}>
+  <div class="wrap site-header__bar">
+    <a class="brand" href={navHref('#top', isHome)} aria-label="Genuine Astrologer, with Vinay: back to the top">
+      <img class="seal" src="/img/logo-seal-small.svg" alt="" width="52" height="52">
+      <span><span class="brand__name">Genuine Astrologer</span><span class="brand__by">with Vinay</span></span>
+    </a>
+    <nav class="site-nav" aria-label="Main">
+      {links.map((l, i) => (
+        <>{i > 0 && '\n      '}<a href={navHref(l.anchor, isHome)} data-nav={l.nav} data-nav-for={l.for} aria-current={nav && l.nav === nav ? navCurrent : undefined}>{l.label}</a></>
+      ))}
+    </nav>
+    <div class="site-header__end">
+      {site.on('wa-twin') && <a class="header-wa" data-wa data-wa-twin data-feature="whatsapp" href={wa} rel="noopener" target="_blank"><svg class="icon" aria-hidden="true"><use href="#i-whatsapp-logo"/></svg><span>WhatsApp</span></a>}
+      <BookButton site={site} class="btn btn--shine" label="Book a reading" />
+      {site.on('whatsapp') && <a class="menu-btn menu-btn--wa" data-wa data-feature="whatsapp" href={wa} aria-label="Chat on WhatsApp" rel="noopener" target="_blank"><svg class="icon" aria-hidden="true"><use href="#i-whatsapp-logo"/></svg></a>}
+      <button class="menu-btn" type="button" data-open-menu aria-haspopup="dialog" aria-expanded="false" aria-controls="menu" aria-label="Menu">
+        <svg class="icon" aria-hidden="true"><use href="#i-list"/></svg>
+      </button>
+    </div>
+  </div>
+</header>

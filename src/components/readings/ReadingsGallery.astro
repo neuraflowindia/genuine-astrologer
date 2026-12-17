@@ -1,0 +1,73 @@
+---
+/* ReadingsGallery — was pages/readings/10-gallery.html (05-other-pages.md §2). Section 1, "the frames are drawn, then
+   filled": the heading block (sticky on laptops) and the gallery of the readings that are on, staggered like pictures on
+   a wall. Opening (first view of /readings/ in a visit, about 2.4 s): the words rise; the frames' brass hairlines draw
+   from their top centre both ways round; the pictures slide up into their frames; a planet drops onto each frame. Tiles
+   below the first view play the same story as they come into view. Living layer: now and then one planet slides round
+   its frame to the next corner. Styles css/page-readings.css; script js/page-readings.js.
+   Drawn by the server: a reading that is off has no tile; fees, the ways to talk and the Book buttons follow the
+   settings; the note under the lede names the birth chart reading only while it is on, and WhatsApp only while it is on
+   (today's page-readings.js wording). The first two tiles drawn load their pictures at once. */
+import BookButton from '../site/BookButton.astro';
+import { NBSP, numberWord } from '../../lib/format.ts';
+import type { SiteState } from '../../lib/site-state.ts';
+
+export interface Props {
+  site: SiteState;
+}
+const { site } = Astro.props;
+const wa = site.on('whatsapp');
+const bc = site.on('reading:birth-chart');
+const waHref = site.details.waHref();
+const tiles = site.readingsOn;
+/* the count follows the readings that are on ("Five readings, …"; one: "One reading, …") */
+const n = tiles.length;
+const lede = n === 1
+  ? `One reading, starting from one question. Vinay explains it in plain, calm${NBSP}words.`
+  : `${numberWord(n, true)} readings, each starting from one question. Vinay explains every one in plain, calm${NBSP}words.`;
+---
+<section class="section rg" id="gallery" data-scene="rg-intro" data-scene-trigger="load" data-scene-once="visit" data-ground="paper" aria-labelledby="rg-title">
+  <div class="rg-window" aria-hidden="true"><span class="rg-window__pool"></span><span class="rg-window__bars"></span></div>
+  <div class="wrap rg-grid">
+    <div class="rg-head">
+      <h1 class="t-title rg-h1" id="rg-title" data-sc-hide>Readings</h1>
+      <p class="twin rg-twin" data-sc-hide><svg class="star4" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 0c.6 3.7 1.6 5.6 3 6.4C12.2 7.1 14 7.6 16 8c-2 .4-3.8.9-5 1.6-1.4.8-2.4 2.7-3 6.4-.6-3.7-1.6-5.6-3-6.4C3.8 8.9 2 8.4 0 8c2-.4 3.8-.9 5-1.6C6.4 5.6 7.4 3.7 8 0z"/></svg><span lang="hi">हर प्रश्न के लिए परामर्श</span></p>
+      <p class="rg-lede" data-sc-hide>{lede}</p>
+      {bc
+        ? <p class="rg-note" data-sc-hide>Not sure which to choose? Start with the <a class="link" href="/readings/birth-chart/">birth chart reading</a>, or {wa ? <a class="link" data-wa data-rg-ask href={waHref} rel="noopener" target="_blank">ask Vinay on WhatsApp</a> : <a class="link" data-rg-ask href="/contact/">contact Vinay</a>} first.</p>
+        : <p class="rg-note" data-sc-hide>Not sure which to choose? {wa ? <a class="link" data-rg-ask href={waHref} target="_blank" rel="noopener">Ask Vinay on WhatsApp</a> : <a class="link" href="/contact/">Contact Vinay</a>} first.</p>}
+      <div class="actions rg-actions" data-hide-action-bar data-sc-hide>
+        <BookButton site={site} class="btn btn--shine" label="Book a reading" />
+      </div>
+      <div class="fk-motif fk-place--starline fk-motif--first rg-motif" data-fk-motif="starline" data-fk-planet="tan" aria-hidden="true"></div>
+    </div>
+
+    <ul class="rg-gallery" role="list">
+      {tiles.map((r, i) => {
+        const a = site.book({ label: 'Book this reading', kind: 'this', reading: r.reading_name, slug: r.slug });
+        return (<><li class="rg-tile" data-reading={r.slug} data-planet={r.planet.colour}>
+        <div class="rg-frame">
+          <svg class="rg-line" aria-hidden="true" focusable="false"><path class="rg-line__a" d=""/><path class="rg-line__b" d=""/></svg>
+          <picture class="rg-pic" data-sc-hide>
+            <source type="image/avif" srcset={`/img/readings/${r.picture.base}-480w.avif 480w, /img/readings/${r.picture.base}-960w.avif 960w`} sizes="(min-width: 1024px) 315px, (min-width: 600px) 45vw, 90vw">
+            <source type="image/webp" srcset={`/img/readings/${r.picture.base}-480w.webp 480w, /img/readings/${r.picture.base}-960w.webp 960w`} sizes="(min-width: 1024px) 315px, (min-width: 600px) 45vw, 90vw">
+            <img src={`/img/readings/${r.picture.base}-480w.webp`} width={r.picture.width} height={r.picture.height} alt={r.picture.alt} decoding="async" loading={i < 2 ? 'eager' : 'lazy'}>
+          </picture>
+          <span class="rg-planet" aria-hidden="true"><span class={`orb orb--${r.planet.colour}`} data-sc-hide></span></span>
+        </div>
+        <div class="rg-words">
+          <div class="rg-title-row" data-sc-hide>
+            <h2 class="rg-title"><a class="rg-link" href={r.path} set:html={r.name}></a></h2>
+            <span class="rg-pname" set:html={r.planet.label_html}></span>
+          </div>
+          <p class="rg-q" data-sc-hide set:html={r.question}></p>
+          <p class="rg-meta tnum" data-sc-hide>{site.on('fees') && <span data-feature="fees">{r.fee}&nbsp;· </span>}{r.length}</p>
+          {r.meetingsLine && <p class="rg-meta" data-formats={r.meetingKeys} data-sc-hide>{r.meetingsLine}</p>}
+          {a && <a class="rg-book" href={a.href} data-book data-feature="booking" data-wa-reading={r.reading_name} data-sc-hide target={a.external ? '_blank' : undefined} rel={a.external ? 'noopener' : undefined}>{a.whatsappIcon && <svg class="icon" aria-hidden="true"><use href="#i-whatsapp-logo"/></svg>}<span class="btn__label">{a.label}</span><svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg></a>}
+        </div>
+      </li>
+      </>);
+      })}
+    </ul>
+  </div>
+</section>

@@ -1,0 +1,26 @@
+[
+  {
+    "id": "before",
+    "name": "Before you book",
+    "anchor": "before-you-book",
+    "line": "Choosing a reading, birth details and who can book."
+  },
+  {
+    "id": "reading",
+    "name": "The reading",
+    "anchor": "the-reading",
+    "line": "What happens, and what a reading can and can’t do."
+  },
+  {
+    "id": "after",
+    "name": "After your reading",
+    "anchor": "after-your-reading",
+    "line": "Your summary, follow-ups and changes."
+  },
+  {
+    "id": "payment",
+    "name": "Payment and privacy",
+    "anchor": "payment-and-privacy",
+    "line": "Fees, paying, and your details."
+  }
+]

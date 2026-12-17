@@ -1,0 +1,351 @@
+---
+/* BookForm.astro — the six steps (was pages/book/10-book.html; 05-other-pages.md §4), one planet of Vinay's logo each,
+   clockwise from the top: 1 your reading (ink) · 2 how you'd like to talk (charcoal) · 3 day and time (saffron) ·
+   4 your details (charcoal; with the mobile code, switch verify-code, always shown when online payment is off) ·
+   5 birth details (ink; its heading and fields follow the reading: one person for the birth chart, career and children
+   readings, up to three more family members for Children and family, both people for Marriage matching, the occasion
+   for Muhurat, the question for One question) · 6 review and pay (sand).
+   public/js/page-book.js runs every step and shows or hides its parts from the switches (window.SITE_FEATURES): the
+   help line's four wordings, the WhatsApp or email wording, "pay" or "confirm", the format cards for the chosen
+   reading. The server draws the links and the office line, and leaves the "no free times" WhatsApp button out while
+   WhatsApp is off. Rule 10.11 ("say less, ask for less", forms pass of 7 Dec 2026): a required field's label or legend
+   carries a star (.bk-req, hidden from screen readers, which hear the field's own "required"); optional fields carry
+   nothing; a choice that is always made for the visitor (the day) carries none. The mobile number keeps its country code
+   in its own small box (+91 filled in; the "+" is drawn, so it cannot be lost). A way to talk that no reading offers is drawn hidden (as switches.js left it), not left out: the
+   script reads the in-person card's office line and shows or hides each card itself once a reading is chosen. */
+import type { SiteState } from '../../lib/site-state.ts';
+
+export interface Props {
+  site: SiteState;
+}
+const { site } = Astro.props;
+const d = site.details;
+const waHref = d.waHref();
+const office = [d.office.line1, d.office.line2].filter(Boolean).join(', ');
+---
+      <form class="bk-form" id="bk-form" method="post" action="/book/" novalidate data-sc-hide>
+
+        <section class="bk-step" id="bk-step-1" data-step="1" data-state="open" aria-labelledby="bk-h-1">
+          <div class="bk-step__top">
+            <span class="bk-ldot bk-ldot--ink" aria-hidden="true"></span>
+            <h2 class="bk-step__h" id="bk-h-1" tabindex="-1"><span data-head="1">Your reading</span><span class="visually-hidden">, step 1 of 6</span></h2>
+            <p class="bk-step__ans" data-ans="1"></p>
+            <button type="button" class="bk-change" data-change="1">Change<span class="visually-hidden"> your reading</span></button>
+          </div>
+          <div class="bk-step__body"><div class="bk-step__in">
+            <div class="bk-errors" role="alert" tabindex="-1" hidden></div>
+            <p class="bk-note" data-note="reading-off" hidden><svg class="icon" aria-hidden="true"><use href="#i-info"/></svg>That reading isn’t available at the moment. Please choose another.</p>
+            <div class="bk-s1">
+              <fieldset class="bk-group bk-s1__list" id="bk-reading" data-err="Please choose a reading.">
+                <legend class="visually-hidden">Choose a reading</legend>
+                <p class="bk-err" id="bk-reading-err" hidden></p>
+                <div class="bk-readings" id="bk-readings"></div>
+              </fieldset>
+              <figure class="bk-pick" aria-live="off">
+                <div class="bk-pick__frame">
+                  <div class="bk-pick__empty"><span class="bk-pick__seal" aria-hidden="true"><svg viewBox="-24 -24 48 48" focusable="false"><use href="#bk-p-tan" transform="scale(.9)"/></svg></span><span>Choose a reading to see what it covers.</span></div>
+                  <div class="bk-pick__pics"></div>
+                </div>
+                <figcaption class="bk-pick__cap" hidden><span class="bk-pick__planet" aria-hidden="true"></span><span class="bk-pick__caption"></span></figcaption>
+                <p class="bk-pick__lede" hidden></p>
+              </figure>
+            </div>
+            <p class="bk-help"><span data-help="bc wa">Not sure which reading? Start with your birth chart, or <a class="link" data-wa href={waHref} rel="noopener" target="_blank">ask on WhatsApp</a> first.</span><span data-help="bc mail" hidden>Not sure which reading? Start with your birth chart, or <a class="link" href="/contact/">contact Vinay</a> first.</span><span data-help="wa" hidden>Not sure which reading? <a class="link" data-wa href={waHref} rel="noopener" target="_blank">Ask Vinay on WhatsApp</a> first.</span><span data-help="mail" hidden>Not sure which reading? <a class="link" href="/contact/">Contact Vinay</a> first.</span></p>
+            <div class="bk-step__foot"><button type="button" class="btn btn--primary bk-continue" data-continue="1">Continue</button></div>
+          </div></div>
+        </section>
+
+        <section class="bk-step" id="bk-step-2" data-step="2" data-state="todo" aria-labelledby="bk-h-2">
+          <div class="bk-step__top">
+            <span class="bk-ldot bk-ldot--char" aria-hidden="true"></span>
+            <h2 class="bk-step__h" id="bk-h-2" tabindex="-1"><span data-head="2">How you’d like to talk</span><span class="visually-hidden">, step 2 of 6</span></h2>
+            <p class="bk-step__ans" data-ans="2"></p>
+            <button type="button" class="bk-change" data-change="2">Change<span class="visually-hidden"> how you’d like to talk</span></button>
+          </div>
+          <div class="bk-step__body"><div class="bk-step__in">
+            <div class="bk-errors" role="alert" tabindex="-1" hidden></div>
+            <fieldset class="bk-group" id="bk-format" data-err="Please choose how you’d like to talk.">
+              <legend class="bk-label">Way to talk<span class="bk-req" aria-hidden="true">*</span></legend>
+              <p class="bk-err" id="bk-format-err" hidden></p>
+              <div class="bk-cards">
+                <label class="bk-card" data-format="phone" hidden={!site.on('format:phone')} data-switched-off={site.on('format:phone') ? undefined : ''}><input type="radio" name="format" value="phone" required><svg class="icon" aria-hidden="true"><use href="#i-phone"/></svg><span class="bk-card__text"><span class="bk-card__name">Phone call</span><span class="bk-card__line">Vinay calls you on your mobile at your booked time.</span></span><span class="bk-tick" aria-hidden="true"></span></label>
+                <label class="bk-card" data-format="video" hidden={!site.on('format:video')} data-switched-off={site.on('format:video') ? undefined : ''}><input type="radio" name="format" value="video" required><svg class="icon" aria-hidden="true"><use href="#i-video-camera"/></svg><span class="bk-card__text"><span class="bk-card__name">Video call</span><span class="bk-card__line">On Google Meet. Vinay sends you the link before the reading.</span></span><span class="bk-tick" aria-hidden="true"></span></label>
+                <label class="bk-card" data-format="in-person" hidden={!site.on('format:in-person')} data-switched-off={site.on('format:in-person') ? undefined : ''}><input type="radio" name="format" value="in-person" required><svg class="icon" aria-hidden="true"><use href="#i-map-pin"/></svg><span class="bk-card__text"><span class="bk-card__name">In person</span><span class="bk-card__line">At Vinay’s office in <span data-bk="office">{office}</span>.</span></span><span class="bk-tick" aria-hidden="true"></span></label>
+              </div>
+            </fieldset>
+            <fieldset class="bk-group" id="bk-lang" data-err="Please choose a language.">
+              <legend class="bk-label">Language<span class="bk-req" aria-hidden="true">*</span></legend>
+              <p class="bk-err" id="bk-lang-err" hidden></p>
+              <div class="bk-chips">
+                <label class="bk-chip"><input type="radio" name="language" value="Hindi" required><span class="chip">Hindi</span></label>
+                <label class="bk-chip"><input type="radio" name="language" value="English" required><span class="chip">English</span></label>
+                <label class="bk-chip"><input type="radio" name="language" value="Either" required><span class="chip">Either is fine</span></label>
+              </div>
+            </fieldset>
+            <div class="bk-step__foot"><button type="button" class="btn btn--primary bk-continue" data-continue="2">Continue</button></div>
+          </div></div>
+        </section>
+
+        <section class="bk-step" id="bk-step-3" data-step="3" data-state="todo" aria-labelledby="bk-h-3">
+          <div class="bk-step__top">
+            <span class="bk-ldot bk-ldot--saff" aria-hidden="true"></span>
+            <h2 class="bk-step__h" id="bk-h-3" tabindex="-1"><span data-head="3">Day and time</span><span class="visually-hidden">, step 3 of 6</span></h2>
+            <p class="bk-step__ans" data-ans="3"></p>
+            <button type="button" class="bk-change" data-change="3">Change<span class="visually-hidden"> day and time</span></button>
+          </div>
+          <div class="bk-step__body"><div class="bk-step__in">
+            <div class="bk-errors" role="alert" tabindex="-1" hidden></div>
+            <div class="bk-alert" data-alert="taken" role="alert" tabindex="-1" hidden><svg class="icon" aria-hidden="true"><use href="#i-warning-circle"/></svg><p>That time was just booked by someone else. Please choose another time.</p></div>
+            <div class="bk-when">
+              <fieldset class="bk-group bk-days-group" id="bk-day">
+                <legend class="bk-label">Day</legend>
+                <div class="bk-days-wrap">
+                  <button type="button" class="bk-days__nav" data-days="-1" aria-label="Earlier days"><svg class="icon" aria-hidden="true"><use href="#i-caret-left"/></svg></button>
+                  <div class="bk-days" id="bk-days"></div>
+                  <button type="button" class="bk-days__nav" data-days="1" aria-label="Later days"><svg class="icon" aria-hidden="true"><use href="#i-caret-right"/></svg></button>
+                </div>
+              </fieldset>
+              <fieldset class="bk-group bk-times-group" id="bk-time" data-err="Please choose a time.">
+                <legend class="bk-label">Time<span class="bk-req" aria-hidden="true">*</span></legend>
+                <p class="bk-tz" id="bk-tz" hidden></p>
+                <p class="bk-err" id="bk-time-err" hidden></p>
+                <div class="bk-times" id="bk-times"></div>
+                <p class="bk-loading" id="bk-loading" hidden>Finding free times…</p>
+                <p class="bk-length" id="bk-length"></p>
+              </fieldset>
+            </div>
+            <div class="bk-nofree" id="bk-nofree" hidden>
+              <p class="bk-wa-on">Vinay has no free times in the next three weeks. Please message him on WhatsApp and he’ll find a time for you.</p>
+              <p class="bk-wa-off" hidden>Vinay has no free times in the next three weeks. Please {site.on('email') ? <>contact him at <a class="link" data-mail href={d.mailHref}><span data-setting="email">{d.email}</span></a></> : site.on('call') ? <>call him on <a class="link" data-tel href={d.telHref}><span class="nowrap" data-setting="phoneDisplay">{d.phoneDisplay}</span></a></> : <a class="link" href="/contact/">contact him</a>} and he’ll find a time for you.</p>
+              {site.on('whatsapp') && <a class="btn btn--ghost bk-wa-on" data-wa data-feature="whatsapp" href={waHref} rel="noopener" target="_blank"><svg class="icon" aria-hidden="true"><use href="#i-whatsapp-logo"/></svg>Chat on WhatsApp</a>}
+            </div>
+            <div class="bk-step__foot"><button type="button" class="btn btn--primary bk-continue" data-continue="3">Continue</button></div>
+          </div></div>
+        </section>
+
+        <section class="bk-step" id="bk-step-4" data-step="4" data-state="todo" aria-labelledby="bk-h-4">
+          <div class="bk-step__top">
+            <span class="bk-ldot bk-ldot--char" aria-hidden="true"></span>
+            <h2 class="bk-step__h" id="bk-h-4" tabindex="-1"><span data-head="4">Your details</span><span class="visually-hidden">, step 4 of 6</span></h2>
+            <p class="bk-step__ans" data-ans="4"></p>
+            <button type="button" class="bk-change" data-change="4">Change<span class="visually-hidden"> your details</span></button>
+          </div>
+          <div class="bk-step__body"><div class="bk-step__in">
+            <div class="bk-errors" role="alert" tabindex="-1" hidden></div>
+            <div class="bk-details">
+              <fieldset class="bk-group bk-cond" id="bk-whose" data-err="Please choose one." hidden disabled>
+                <legend class="bk-label">Whose chart should Vinay read?<span class="bk-req" aria-hidden="true">*</span></legend>
+                <p class="bk-err" id="bk-whose-err" hidden></p>
+                <div class="bk-opts">
+                  <label class="bk-opt"><input type="radio" name="whose" value="a" required><span class="bk-opt__text" data-whose-label="a">Mine</span></label>
+                  <label class="bk-opt"><input type="radio" name="whose" value="b" required><span class="bk-opt__text" data-whose-label="b">Someone else’s (a parent, a child or another family member)</span></label>
+                </div>
+              </fieldset>
+
+              <div class="bk-field">
+                <label class="bk-label" for="bk-name">Your name<span class="bk-req" aria-hidden="true">*</span></label>
+                <p class="bk-err" id="bk-name-err" hidden></p>
+                <input class="bk-input" id="bk-name" name="full_name" type="text" required minlength="2" maxlength="100" autocomplete="name" autocapitalize="words" enterkeyhint="next" aria-describedby="bk-name-err" data-err="Please enter your name.">
+              </div>
+              <div class="bk-field">
+                <label class="bk-label" for="bk-phone">Mobile number<span class="bk-req" aria-hidden="true">*</span></label>
+                <p class="bk-err" id="bk-phone-err" hidden></p>
+                <div class="bk-tel">
+                  <span class="bk-tel__cc"><span class="bk-tel__plus" aria-hidden="true">+</span><input class="bk-input bk-input--cc" id="bk-cc" name="country_code" type="text" value="91" maxlength="3" inputmode="numeric" autocomplete="tel-country-code" autocorrect="off" spellcheck="false" enterkeyhint="next" aria-label="Country code" aria-describedby="bk-phone-err" data-check="phone"></span>
+                  <input class="bk-input bk-input--phone" id="bk-phone" name="phone" type="tel" required maxlength="20" autocomplete="tel-national" inputmode="tel" enterkeyhint="next" aria-describedby="bk-phone-err" data-check="phone" data-err="Please enter your mobile number.">
+                </div>
+              </div>
+              <div class="bk-field">
+                <label class="bk-label" for="bk-email">Email<span class="bk-req" aria-hidden="true" data-email-req hidden>*</span></label>
+                <p class="bk-err" id="bk-email-err" hidden></p>
+                <input class="bk-input" id="bk-email" name="email" type="email" maxlength="254" autocomplete="email" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="next" aria-describedby="bk-email-err" data-check="email" data-err="Please enter an email address like name@example.com.">
+              </div>
+
+              <fieldset class="bk-group bk-cond bk-other" id="bk-other" hidden disabled>
+                <legend class="visually-hidden">The person whose chart Vinay will read</legend>
+                <div class="bk-field">
+                  <label class="bk-label" for="bk-their-name"><span data-their-label>Their name</span><span class="bk-req" aria-hidden="true">*</span></label>
+                  <p class="bk-err" id="bk-their-name-err" hidden></p>
+                  <input class="bk-input" id="bk-their-name" name="their_name" type="text" required minlength="2" maxlength="100" autocomplete="off" autocapitalize="words" enterkeyhint="next" aria-describedby="bk-their-name-err" data-err="Please enter their name.">
+                </div>
+                <fieldset class="bk-group" id="bk-minor" data-err="Please choose Yes or No.">
+                  <legend class="bk-label"><span data-minor-label>Is this person under 18?</span><span class="bk-req" aria-hidden="true">*</span></legend>
+                  <p class="bk-err" id="bk-minor-err" hidden></p>
+                  <div class="bk-chips">
+                    <label class="bk-chip"><input type="radio" name="minor" value="yes" required><span class="chip">Yes</span></label>
+                    <label class="bk-chip"><input type="radio" name="minor" value="no" required><span class="chip">No</span></label>
+                  </div>
+                </fieldset>
+                <div class="bk-field bk-box bk-cond" id="bk-box-adult" hidden>
+                  <p class="bk-err" id="bk-agree-adult-err" hidden></p>
+                  <label class="bk-check bk-check--box"><input type="checkbox" id="bk-agree-adult" name="agree_adult" required aria-describedby="bk-agree-adult-err" data-err="Please tick this box."><span>This person knows and agrees that I am sharing their details.<span class="bk-req" aria-hidden="true">*</span></span></label>
+                </div>
+                <div class="bk-field bk-box bk-cond" id="bk-box-child" hidden>
+                  <p class="bk-err" id="bk-agree-child-err" hidden></p>
+                  <label class="bk-check bk-check--box"><input type="checkbox" id="bk-agree-child" name="agree_child" required aria-describedby="bk-agree-child-err bk-child-line" data-err="Please tick this box."><span>I am this child’s parent or legal guardian, and I am 18 or older.<span class="bk-req" aria-hidden="true">*</span></span></label>
+                  <p class="bk-box__line" id="bk-child-line">As their parent or guardian, you’ll join the reading.</p>
+                </div>
+              </fieldset>
+            </div>
+
+            <div class="bk-code" id="bk-code" hidden>
+              <h3 class="bk-code__h" id="bk-code-h" tabindex="-1">Enter the code we sent</h3>
+              <div class="bk-field">
+                <label class="bk-label" for="bk-otp">6-digit code<span class="bk-req" aria-hidden="true">*</span></label>
+                <p class="bk-hint" id="bk-otp-hint">Sent to <span class="nowrap" data-bk="phone-show"></span>.</p>
+                <p class="bk-err" id="bk-otp-err" hidden></p>
+                <input class="bk-input bk-input--code" id="bk-otp" name="code" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="\d{6}" maxlength="6" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" aria-describedby="bk-otp-hint bk-otp-err" required data-check="code" data-err="Please enter all 6 digits.">
+              </div>
+              <div class="bk-code__actions">
+                <button type="button" class="btn btn--primary" data-confirm-code>Confirm code</button>
+                <button type="button" class="bk-linkbtn" data-resend aria-disabled="true">Send a new code in 0:30</button>
+                <button type="button" class="bk-linkbtn" data-change-number>Change number</button>
+              </div>
+            </div>
+            <div class="bk-turnstile" data-turnstile="code" hidden></div>
+            <div class="bk-step__foot" data-foot="4"><button type="button" class="btn btn--primary bk-continue" data-continue="4">Continue</button></div>
+          </div></div>
+        </section>
+
+        <section class="bk-step" id="bk-step-5" data-step="5" data-state="todo" aria-labelledby="bk-h-5">
+          <div class="bk-step__top">
+            <span class="bk-ldot bk-ldot--ink" aria-hidden="true"></span>
+            <h2 class="bk-step__h" id="bk-h-5" tabindex="-1"><span data-head="5">Birth details</span><span class="visually-hidden">, step 5 of 6</span></h2>
+            <p class="bk-step__ans" data-ans="5"></p>
+            <button type="button" class="bk-change" data-change="5">Change<span class="visually-hidden"> <span data-head-copy="5">birth details</span></span></button>
+          </div>
+          <div class="bk-step__body"><div class="bk-step__in">
+            <div class="bk-errors" role="alert" tabindex="-1" hidden></div>
+
+            <fieldset class="bk-group bk-cond bk-person" data-variant="birth" hidden disabled>
+              <legend class="bk-person__h" data-legend="main">Your birth details</legend>
+              <div data-birth="main"></div>
+            </fieldset>
+
+            <div class="bk-cond bk-family" data-variant="family" hidden>
+              <div class="bk-members" id="bk-members"></div>
+              <button type="button" class="btn btn--ghost btn--sm bk-add" data-add-member><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg>Add another family member</button>
+              <div class="bk-field bk-box bk-cond" id="bk-box-family" hidden>
+                <p class="bk-err" id="bk-agree-family-err" hidden></p>
+                <label class="bk-check bk-check--box"><input type="checkbox" id="bk-agree-family" name="agree_family" required aria-describedby="bk-agree-family-err" data-err="Please tick this box."><span>These family members know and agree that I am sharing their details.<span class="bk-req" aria-hidden="true">*</span></span></label>
+              </div>
+              <div class="bk-field bk-box bk-cond" id="bk-box-family-child" hidden>
+                <p class="bk-err" id="bk-agree-family-child-err" hidden></p>
+                <label class="bk-check bk-check--box"><input type="checkbox" id="bk-agree-family-child" name="agree_family_child" required aria-describedby="bk-agree-family-child-err" data-err="Please tick this box."><span>I am this child’s parent or legal guardian, and I am 18 or older.<span class="bk-req" aria-hidden="true">*</span></span></label>
+              </div>
+            </div>
+
+            <div class="bk-cond" data-variant="match" hidden>
+              <fieldset class="bk-group bk-person">
+                <legend class="bk-person__h">First person</legend>
+                <div class="bk-field">
+                  <label class="bk-label" for="bk-p1-name">Name<span class="bk-req" aria-hidden="true">*</span></label>
+                  <p class="bk-err" id="bk-p1-name-err" hidden></p>
+                  <input class="bk-input" id="bk-p1-name" name="p1_name" type="text" required minlength="2" maxlength="100" autocomplete="off" autocapitalize="words" aria-describedby="bk-p1-name-err" data-err="Please enter their name.">
+                </div>
+                <div data-birth="p1"></div>
+              </fieldset>
+              <fieldset class="bk-group bk-person">
+                <legend class="bk-person__h">Second person</legend>
+                <div class="bk-field">
+                  <label class="bk-label" for="bk-p2-name">Name<span class="bk-req" aria-hidden="true">*</span></label>
+                  <p class="bk-err" id="bk-p2-name-err" hidden></p>
+                  <input class="bk-input" id="bk-p2-name" name="p2_name" type="text" required minlength="2" maxlength="100" autocomplete="off" autocapitalize="words" aria-describedby="bk-p2-name-err" data-err="Please enter their name.">
+                </div>
+                <div data-birth="p2"></div>
+              </fieldset>
+              <div class="bk-field bk-box">
+                <p class="bk-err" id="bk-agree-match-err" hidden></p>
+                <label class="bk-check bk-check--box"><input type="checkbox" id="bk-agree-match" name="agree_match" required aria-describedby="bk-agree-match-err" data-err="Please tick this box."><span>The other person, or their family, shared these details with me for matching.<span class="bk-req" aria-hidden="true">*</span></span></label>
+              </div>
+            </div>
+
+            <div class="bk-cond" data-variant="muhurat" hidden>
+              <div class="bk-field">
+                <label class="bk-label" for="bk-occasion">Occasion<span class="bk-req" aria-hidden="true">*</span></label>
+                <p class="bk-err" id="bk-occasion-err" hidden></p>
+                <div class="bk-select"><select class="bk-input" id="bk-occasion" name="occasion" required aria-describedby="bk-occasion-err" data-err="Please choose the occasion.">
+                  <option value="">Choose the occasion</option>
+                  <option>Wedding</option>
+                  <option>Moving into a new home (griha pravesh)</option>
+                  <option>Opening a shop or business</option>
+                  <option>Buying a vehicle</option>
+                  <option>Naming ceremony (namkaran)</option>
+                  <option>Something else</option>
+                </select><svg class="icon" aria-hidden="true"><use href="#i-caret-down"/></svg></div>
+              </div>
+              <fieldset class="bk-group bk-field bk-range" id="bk-range" data-err="Please choose both dates.">
+                <legend class="bk-label">Dates you’re considering<span class="bk-req" aria-hidden="true">*</span></legend>
+                <p class="bk-err" id="bk-range-err" hidden></p>
+                <div class="bk-range__row">
+                  <div class="bk-range__part"><label class="bk-sublabel" for="bk-from">From</label><input class="bk-input" id="bk-from" name="from" type="date" required aria-describedby="bk-range-err"></div>
+                  <div class="bk-range__part"><label class="bk-sublabel" for="bk-to">To</label><input class="bk-input" id="bk-to" name="to" type="date" required aria-describedby="bk-range-err"></div>
+                </div>
+              </fieldset>
+              <div class="bk-field">
+                <label class="bk-label" for="bk-muh-city">City<span class="bk-req" aria-hidden="true">*</span></label>
+                <p class="bk-err" id="bk-muh-city-err" hidden></p>
+                <input class="bk-input" id="bk-muh-city" name="muhurat_city" type="text" list="bk-cities" required maxlength="200" autocomplete="off" aria-describedby="bk-muh-city-err" data-err="Please enter the city.">
+              </div>
+              <details class="bk-more" data-needs-birth>
+                <summary><span class="bk-more__icon" aria-hidden="true"></span>Add the main person’s birth details</summary>
+                <div class="bk-more__body"><div data-birth="muh"></div></div>
+              </details>
+            </div>
+
+            <div class="bk-cond" data-variant="question" hidden>
+              <div class="bk-field">
+                <label class="bk-label" for="bk-question">Your question<span class="bk-req" aria-hidden="true">*</span></label>
+                <p class="bk-hint" id="bk-question-hint">Write it in one or two sentences.</p>
+                <p class="bk-err" id="bk-question-err" hidden></p>
+                <textarea class="bk-input bk-input--area" id="bk-question" name="question" rows="3" required minlength="10" maxlength="400" aria-describedby="bk-question-hint bk-question-err bk-question-count" data-err="Please write your question."></textarea>
+                <p class="bk-count" id="bk-question-count"></p>
+              </div>
+              <div class="bk-field">
+                <label class="bk-label" for="bk-q-city">Your city</label>
+                <input class="bk-input" id="bk-q-city" name="question_city" type="text" list="bk-cities" maxlength="200" autocomplete="address-level2">
+              </div>
+            </div>
+
+            <p class="bk-note bk-cond" data-variant="nobirth" hidden><svg class="icon" aria-hidden="true"><use href="#i-info"/></svg>Vinay will ask for your birth details after you book.</p>
+
+            <div class="bk-field">
+              <label class="bk-label" for="bk-notes">Anything Vinay should know before the reading?</label>
+              <p class="bk-err" id="bk-notes-err" hidden></p>
+              <textarea class="bk-input bk-input--area" id="bk-notes" name="notes" rows="3" maxlength="500" aria-describedby="bk-notes-err" data-err="Please shorten your notes a little."></textarea>
+            </div>
+            <div class="bk-step__foot"><button type="button" class="btn btn--primary bk-continue" data-continue="5">Continue</button></div>
+          </div></div>
+        </section>
+
+        <section class="bk-step" id="bk-step-6" data-step="6" data-state="todo" aria-labelledby="bk-h-6">
+          <div class="bk-step__top">
+            <span class="bk-ldot bk-ldot--sand" aria-hidden="true"></span>
+            <h2 class="bk-step__h" id="bk-h-6" tabindex="-1"><span data-head="6">Review and pay</span><span class="visually-hidden">, step 6 of 6</span></h2>
+            <p class="bk-step__ans" data-ans="6"></p>
+          </div>
+          <div class="bk-step__body"><div class="bk-step__in">
+            <div class="bk-errors" role="alert" tabindex="-1" hidden></div>
+            <div class="bk-alert" data-alert="refusal" role="alert" tabindex="-1" hidden><svg class="icon" aria-hidden="true"><use href="#i-warning-circle"/></svg><div class="bk-alert__body"><p class="bk-alert__text"></p><div class="bk-alert__actions"></div></div></div>
+            <dl class="bk-review" id="bk-review"></dl>
+            <div class="bk-total">
+              <p class="bk-total__row"><span class="bk-total__label">Total</span><span class="bk-total__amt tnum" data-bk="total"></span><span class="bk-total__changed" hidden>Changed</span></p>
+              <p class="bk-total__line">The full price. No extra charges later.</p>
+            </div>
+            <div class="bk-field bk-box bk-consent">
+              <p class="bk-err" id="bk-consent-err" hidden></p>
+              <div class="bk-check bk-check--box">
+                <input type="checkbox" id="bk-consent" name="consent" required aria-describedby="bk-consent-err" data-err="Please tick this box to book.">
+                <span><label for="bk-consent"><span class="bk-wa-on">I agree that Vinay may use these details to prepare my reading, and send my booking messages and written summary on WhatsApp.</span><span class="bk-wa-off" hidden>I agree that Vinay may use these details to prepare my reading, and send my booking messages and written summary by email.</span><span class="bk-req" aria-hidden="true">*</span></label> <a class="link" href="/privacy/" target="_blank" rel="noopener">Privacy policy<span class="visually-hidden"> (opens in a new tab)</span></a></span>
+              </div>
+            </div>
+            <div class="bk-turnstile" data-turnstile="book" hidden></div>
+            <div class="bk-pay">
+              <button type="button" class="btn btn--shine bk-paybtn" data-pay><span class="bk-spin" aria-hidden="true"></span><span class="btn__label" data-pay-label>Pay</span></button>
+              <p class="bk-pay__terms"><span class="bk-paid-online">By paying, you agree to the</span><span class="bk-paid-later" hidden>By confirming, you agree to the</span> <a class="link" href="/terms/" target="_blank" rel="noopener">Terms<span class="visually-hidden"> (opens in a new tab)</span></a> and the <a class="link" href="/booking-policy/" target="_blank" rel="noopener">Booking and cancellations<span class="visually-hidden"> (opens in a new tab)</span></a> policy.</p>
+              <p class="bk-pay__lock bk-paid-online"><svg class="icon" aria-hidden="true"><use href="#i-lock-simple"/></svg>Secure payment by UPI or card.</p>
+              <p class="bk-pay__at bk-paid-later" hidden>You pay Vinay at the start of your reading.</p>
+            </div>
+          </div></div>
+        </section>
+      </form>

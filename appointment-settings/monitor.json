@@ -1,0 +1,6 @@
+{
+  "version": 1,
+  "installation_id": "ce41a2be-de82-4c11-ac1b-4e9bba512af7",
+  "environment": "production",
+  "cron": "8,23,38,53 * * * *"
+}

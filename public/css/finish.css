@@ -1,0 +1,291 @@
+/* Genuine Astrologer — finish kit (session 3; the owner's notes of 20 Nov 2026): the header's body, the "brass thread"
+   dividers, four background motifs. Owner: the finish-kit helper. Scripts: js/finish.js. Full guide and copy-ready
+   markup: notes/finish-kit.md.
+   REUSE (every page)
+   · Header body: automatic on .site-header.is-scrolled; a header that is never transparent: add .site-header--solid.
+   · Dividers (aria-hidden, data-fk-draw; drawn in once, fully drawn without scripts), first child of the section BELOW
+     the seam: .fk-seam--rule (ornate rule, similar grounds) · .fk-seam--deckle (torn paper edge + brass thread + accent,
+     where a section moves onto paper or stone; set --fk-prev to the ground above) · .fk-seam--thread (hairline with a
+     saffron star; inside .fk-ledge it finishes a full-bleed photograph's lower edge). Lower edge of a sheet: last child,
+     .fk-seam--deckle.fk-seam--bottom with --fk-next.
+   · Motifs: <div class="fk-motif fk-place--NAME" data-fk-motif="saptarishi|moons|orbits|breeze|starline" aria-hidden="true">
+     </div>, a direct child of a plain section, placed by a .fk-place--… rule clear of text and screen edges; one per
+     plain section, never the same twice in a row, never on a night band; on an inner page's first screen only with
+     .fk-motif--first. Each motif is drawn in a page-specific variant (js/finish.js PLAN; data-fk-variant overrides);
+     never across text or a picture frame; js/finish.js grows each (≤ 1.32×) as far as 48 px (phones 40 px) of air
+     from words allows, or hides it on a phone. Rule accents: .fk-acc--star|crescent|petal|planet (planet colour: --fk-acc or .fk-planet--…).
+     Thread inside a night panel: .fk-seam--thread.fk-seam--inset.fk-seam--night.
+   Overrides of files the kit does not own: base.css §22 .site-header.is-scrolled and §8 .sheet--menu (the body);
+   home-frame.css .site-footer (its grey top hairline gives way to the thread). */
+
+/* 0. Tokens ------------------------------------------------------------------------------------------------------- */
+:root {
+  --fk-strip: #E8DECD;            /* header body: deeper than the pearl ground (L* 89 vs 96) */
+  --fk-strip-ink-2: #463F3A;      /* small words on it: 7.7:1 */
+  --fk-sand: #F1E9DC;             /* Meet Vinay's ground: --ink-2 7.2:1 */
+  --fk-brass-dark: #8B6D3D;
+  --fk-brass-glow: #D8C08E;
+  /* brass lines shade along their length (outer end → ornament), so they read as metal */
+  --fk-run: linear-gradient(90deg, rgba(168,135,78,0) 0%, rgba(168,135,78,0.6) 16%, var(--fk-brass-dark) 42%, var(--brass-2) 64%, var(--fk-brass-glow) 86%, var(--brass-2) 100%);
+  --fk-run-r: linear-gradient(270deg, rgba(168,135,78,0) 0%, rgba(168,135,78,0.6) 16%, var(--fk-brass-dark) 42%, var(--brass-2) 64%, var(--fk-brass-glow) 86%, var(--brass-2) 100%);
+  --fk-lift: linear-gradient(rgba(255,253,246,0.88), rgba(255,253,246,0.88));
+  --fk-run-wide: linear-gradient(90deg, rgba(168,135,78,0.3), var(--brass-2) 12%, var(--fk-brass-dark) 32%, #B99A63 48%, var(--fk-brass-glow) 56%, var(--brass-2) 70%, var(--fk-brass-dark) 88%, rgba(168,135,78,0.3));
+  --fk-deckle: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='360' height='16'%3E%3Cpath d='M0 0H360V10.4l-4 0-4-2.4-4-0.5-4 0.1-4-0.8-4 1-4-1.8-4 0.7-4-0.8-4-1.1-4 0.1-4 0.5-4 1.2-4 0.1-4 1.1-4-0.6-4 0.7-4-0.8-4-0.5-4 0.2-4 0.4-4 0.2-4 0.3-4-1-4 0.4-4-1.5-4 0.9-4 0.5-4 0.7-4 1.2-4 0.7-4 0.3-4 0.3-4-0.4-4 0.6-4 1-4-0.2-4-0.4-4-0.2-4-1.1-4 0.6-4-2.2-4-0.2-4 0-4 0.3-4-0.2-4-0.1-4 1.6-4-0.5-4-0.7-4 0.5-4-1.2-4 0.5-4-0.1-4-0.3-4-0.2-4 0.1-4-1.9-4-0.7-4 0.5-4 0.1-4-0.2-4 0.5-4 0.5-4 0.6-4-0.7-4-0.4-4 1.8-4 1-4 0.1-4 1.2-4-0.8-4 1-4-0.4-4-1.1-4-0.6-4 1.1-4-0.1-4 0.4-4 0-4 0.4-4-0.2-4-0.9-4 0.5-4 0.9-4-0.2-4 0.7-4 1.5-4-1.9-4 0.3Z'/%3E%3C/svg%3E");
+}
+
+/* 1. Header body (H1): sand-pearl, grain, a lit top edge, an embossed brass lower edge, a crisp two-layer shadow;
+   transparent at rest over the first screen, as before. */
+.site-header::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background-color: var(--fk-strip);
+  background-image:
+    linear-gradient(rgba(255,255,255,0.72), rgba(255,255,255,0.72)),
+    linear-gradient(180deg, rgba(255,255,255,0.4), rgba(255,255,255,0) 48%, rgba(110,85,48,0.04)),
+    var(--grain);
+  background-size: 100% 1px, auto, auto; background-repeat: no-repeat, no-repeat, repeat;
+  opacity: 0; transition: opacity 260ms var(--ease-out);
+}
+.site-header::after {            /* brass hairline + 1 px light line under it */
+  content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; pointer-events: none;
+  background: var(--fk-run-wide) top / 100% 1px no-repeat, linear-gradient(rgba(255,253,246,0.92), rgba(255,253,246,0.92)) bottom / 100% 1px no-repeat;
+  opacity: 0; transition: opacity 260ms var(--ease-out);
+}
+.site-header.is-scrolled, .site-header.site-header--solid {
+  background: transparent; -webkit-backdrop-filter: none; backdrop-filter: none;
+  box-shadow: 0 3px 4px -2px rgba(30,26,23,0.18), 0 14px 26px -16px rgba(var(--tint-shadow), 0.36);
+}
+.site-header.is-scrolled::before, .site-header.is-scrolled::after,
+.site-header--solid::before, .site-header--solid::after { opacity: 1; }
+.site-header.is-scrolled .brand__by, .site-header--solid .brand__by { color: var(--fk-strip-ink-2); }
+.site-header.is-scrolled .menu-btn, .site-header--solid .menu-btn { background: rgba(252,250,247,0.62); }
+
+/* The phone menu sheet wears the same body. */
+.sheet--menu {
+  background-color: var(--fk-strip);
+  background-image: linear-gradient(180deg, rgba(255,255,255,0.4), rgba(255,255,255,0) 30%), var(--grain);
+  box-shadow: inset 1px 0 0 rgba(168,135,78,0.6), inset 2px 0 0 rgba(255,253,246,0.75), var(--shadow-float);
+}
+.sheet--menu .sheet__top { position: relative; }
+.sheet--menu .sheet__top::after {
+  content: ""; position: absolute; left: calc(-1 * var(--gutter) + 2px); right: calc(-1 * var(--gutter)); bottom: -10px; height: 2px; pointer-events: none;
+  background: var(--fk-run-wide) top / 100% 1px no-repeat, linear-gradient(rgba(255,253,246,0.92), rgba(255,253,246,0.92)) bottom / 100% 1px no-repeat;
+}
+.sheet--menu .brand__by, .sheet--menu .sheet__note { color: var(--fk-strip-ink-2); }
+.sheet--menu .menu-btn { background: rgba(252,250,247,0.62); }
+
+/* 2. Meet Vinay's warmer ground (H8), fading in around the rule above it */
+:is(body:not(.pg), .pg--home) #about { isolation: isolate; --ink-2: #4A433E; }   /* --ink-2 a shade deeper here: 7.7:1 on the grained sand */
+:is(body:not(.pg), .pg--home) #about::before {
+  content: ""; position: absolute; inset: -112px 0 0; z-index: -1; pointer-events: none;
+  background-color: var(--fk-sand); background-image: var(--grain);
+  -webkit-mask: linear-gradient(180deg, transparent, #000 224px); mask: linear-gradient(180deg, transparent, #000 224px);
+}
+:is(body:not(.pg), .pg--home) #reviews { --fk-prev: var(--fk-sand); }
+:is(body:not(.pg), .pg--home) #about[hidden] + #reviews { --fk-prev: var(--paper); }
+
+/* 3. Dividers: the "brass thread" family (H2) ------------------------------------------------------------------- */
+.fk-seam { position: absolute; z-index: 2; pointer-events: none; }
+.fk-line {                       /* tapers to nothing outward; light line under */
+  flex: 1 1 0; min-width: 0; height: 2.5px;
+  background: var(--fk-run) top / 100% 1.5px no-repeat, var(--fk-lift) bottom / 100% 1px no-repeat;
+  clip-path: polygon(0 50%, 100% 0, 100% 100%);
+  transform-origin: right center;
+}
+.fk-line--r { background: var(--fk-run-r) top / 100% 1.5px no-repeat, var(--fk-lift) bottom / 100% 1px no-repeat; clip-path: polygon(0 0, 100% 50%, 0 100%); transform-origin: left center; }
+.fk-orn { flex: none; display: block; overflow: visible; }
+.fk-orn :is(.fk-o-curl, .fk-o-ring) { fill: none; stroke: var(--brass-2); stroke-width: 1.05; stroke-linecap: round; stroke-linejoin: round; }
+.fk-orn .fk-o-ring2 { fill: none; stroke: var(--fk-brass-glow); stroke-width: 0.7; }
+.fk-orn .fk-o-lit { fill: var(--brass-3); }
+.fk-orn .fk-o-shade { fill: var(--fk-brass-dark); }
+.fk-orn .fk-o-dot { fill: var(--brass-2); }
+.fk-orn .fk-o-sun { fill: var(--secondary); }
+.fk-orn .fk-o-medal { fill: var(--paper-white); }
+.fk-orn .fk-o-core { transform-box: fill-box; transform-origin: center; }
+
+/* a. Ornate rule */
+.fk-seam--rule { left: 50%; top: 0; translate: -50% -50%; width: min(720px, 60%); height: 28px; display: flex; align-items: center; }
+
+/* c. Star thread; .fk-ledge: a photograph's lower edge */
+.fk-seam--thread { left: 50%; top: 0; translate: -50% -50%; width: min(100% - 2 * var(--gutter), var(--container)); height: 24px; display: flex; align-items: center; }
+.fk-ledge { position: absolute; z-index: 2; inset: 0 0 auto; height: 0; pointer-events: none; }
+.fk-ledge::before {              /* contact shadow on the paper */
+  content: ""; position: absolute; left: 0; right: 0; top: 0; height: 36px;
+  background: linear-gradient(180deg, rgba(58,44,30,0.12), rgba(58,44,30,0.045) 34%, rgba(58,44,30,0));
+}
+.fk-ledge::after {               /* the edge turns under (nosing) */
+  content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 12px;
+  background: linear-gradient(180deg, rgba(70,52,34,0), rgba(70,52,34,0.13));
+}
+
+/* b. Deckled edge: the ground above bites into this sheet in a torn line with a soft shadow; a thread runs inside. */
+.fk-seam--deckle { left: 0; right: 0; top: 0; height: 16px; }
+.fk-deckle {
+  position: absolute; inset: 0; background: rgba(30,26,23,0.11);
+  -webkit-mask: var(--fk-deckle) 0 0 / 360px 16px repeat-x; mask: var(--fk-deckle) 0 0 / 360px 16px repeat-x;
+}
+.fk-deckle::before, .fk-deckle::after {
+  content: ""; position: absolute; inset: 0;
+  background-color: var(--fk-prev, var(--paper)); background-image: var(--grain);
+  -webkit-mask: var(--fk-deckle) 0 -1px / 360px 16px repeat-x; mask: var(--fk-deckle) 0 -1px / 360px 16px repeat-x;
+}
+.fk-deckle::before { opacity: 0.5; }
+.fk-deckle::after { -webkit-mask-position: 0 -2.5px; mask-position: 0 -2.5px; }
+.fk-seam__thread { position: absolute; left: 50%; top: 24px; translate: -50% -50%; width: min(560px, 56%); height: 22px; display: flex; align-items: center; }
+.fk-seam--bottom { top: auto; bottom: 0; }
+.fk-seam--bottom .fk-deckle { scale: 1 -1; }
+.fk-seam--bottom .fk-deckle::before, .fk-seam--bottom .fk-deckle::after { background-color: var(--fk-next, var(--paper)); }
+.fk-seam--bottom .fk-seam__thread { top: auto; bottom: 24px; translate: -50% 50%; }
+
+@media (max-width: 899.98px) {
+  .fk-seam--rule { width: min(560px, 84%); }
+  .fk-seam--rule .fk-orn { width: 112px; height: 24px; }
+  .fk-seam__thread { width: min(520px, 80%); }
+  .fk-deckle, .fk-deckle::before, .fk-deckle::after { -webkit-mask-size: 270px 12px; mask-size: 270px 12px; }
+  .fk-seam--deckle { height: 12px; }
+  .fk-deckle::before { -webkit-mask-position: 0 -0.75px; mask-position: 0 -0.75px; }
+  .fk-deckle::after { -webkit-mask-position: 0 -2px; mask-position: 0 -2px; }
+  .fk-seam__thread { top: 21px; }
+  .fk-seam--bottom .fk-seam__thread { bottom: 21px; }
+}
+
+/* override (home-frame.css): the thread replaces the footer's grey hairline */
+.site-footer:has(> .fk-seam) { box-shadow: none; }
+
+/* Rule accents (inner pages): .fk-acc--star (default) | --crescent | --petal | --planet on .fk-seam--rule; js/finish.js
+   fits the matching centre into a default rule; the copy-ready markup in the notes already carries it. */
+.fk-orn .fk-o-cres { fill: var(--brass-2); }
+.fk-orn .fk-o-pl { fill: var(--fk-acc, var(--planet-tan)); stroke: rgba(30,26,23,0.22); stroke-width: 0.5; }
+.fk-orn .fk-o-pl-shade { fill: rgba(20,16,12,0.3); }
+.fk-orn .fk-o-pl-hi { fill: #FFFFFF; opacity: 0.6; }
+.fk-planet--ink { --fk-acc: var(--planet-ink); }
+.fk-planet--charcoal { --fk-acc: var(--planet-charcoal); }
+.fk-planet--sand { --fk-acc: var(--planet-sand); }
+.fk-planet--tan { --fk-acc: var(--planet-tan); }
+.fk-planet--saffron { --fk-acc: var(--planet-saffron); }
+/* A thread inside a panel's top edge (.fk-seam--inset), and in pearl on night grounds (.fk-seam--night: never brass on navy) */
+.fk-seam--inset { top: var(--fk-inset, 28px); width: min(100% - 96px, 960px); }
+.fk-seam--night .fk-line { height: 2px; background: linear-gradient(90deg, rgba(244,243,241,0), rgba(244,243,241,0.38) 30%, rgba(244,243,241,0.72)) top / 100% 1px no-repeat, linear-gradient(rgba(0,0,0,0.28), rgba(0,0,0,0.28)) bottom / 100% 1px no-repeat; }
+.fk-seam--night .fk-line--r { background: linear-gradient(270deg, rgba(244,243,241,0), rgba(244,243,241,0.38) 30%, rgba(244,243,241,0.72)) top / 100% 1px no-repeat, linear-gradient(rgba(0,0,0,0.28), rgba(0,0,0,0.28)) bottom / 100% 1px no-repeat; }
+.fk-seam--night .fk-orn :is(.fk-o-curl, .fk-o-ring) { stroke: var(--on-night-2); }
+.fk-seam--night .fk-orn :is(.fk-o-sun, .fk-o-dot) { fill: var(--on-night); }
+.fk-seam--night .fk-orn .fk-o-medal { fill: var(--night); }
+@media (max-width: 899.98px) { .fk-seam--inset { width: calc(100% - 48px); --fk-inset: 22px; } }
+
+/* 4. Motifs (H3), drawn by js/finish.js ----------------------------------------------------------------------- */
+.fk-motif { position: absolute; z-index: -1; pointer-events: none; color: var(--primary); transition: opacity 1600ms var(--ease-out); }
+.fk-motif > svg { display: block; width: 100%; height: auto; overflow: visible; scale: var(--fk-s, 1); transform-origin: center; }   /* --fk-s: js/finish.js grows a motif (≤ 1.32×) as far as the air round it allows */
+.fk-motif.fk-motif--crowded { display: none; }   /* no room ≥ 40 px from the words on this screen */
+:where(section, .section):has(> .fk-motif) { isolation: isolate; }
+/* An inner page's first screen may carry one motif: .fk-motif--first (smaller; hidden on phones unless .fk-motif--phone) */
+.fk-motif--first { width: clamp(160px, 15vw, 230px); }
+:where(section, .section) > .fk-motif--first { top: clamp(24px, 5vh, 56px); right: max(var(--gutter), (100% - var(--container)) / 2); }
+@media (max-width: 599.98px) {
+  .fk-motif--first:not(.fk-motif--phone) { display: none; }
+  .fk-motif--first.fk-motif--phone { width: min(130px, 34vw); }
+  :where(section, .section) > .fk-motif--first.fk-motif--phone { top: 16px; }
+}
+
+/* i. Saptarishi */
+.fk-sr__line { fill: none; stroke: var(--brass-2); stroke-width: 1.35; stroke-linecap: round; stroke-dasharray: 0.01 5.2; }
+.fk-sr__star { fill: currentColor; opacity: 0.78; transform-box: fill-box; transform-origin: center; }
+.fk-sr__dust { fill: var(--brass-2); opacity: 0.72; }
+.fk-sr__dim { fill: currentColor; opacity: 0.64; }
+.fk-sr__halo { opacity: 0; }
+.fk-or__glow { opacity: 0.5; }
+/* ii. Moon phases */
+.fk-mo__arc { fill: none; stroke: var(--brass-2); stroke-width: 1.1; stroke-linecap: round; stroke-dasharray: 0.01 5; }
+.fk-mo__dark { fill: color-mix(in srgb, var(--primary) 40%, var(--paper-white)); }
+.fk-mo__lit { fill: var(--paper-white); }
+.fk-mo__rim { fill: none; stroke: var(--brass-2); stroke-width: 1.15; }
+.fk-mo__glow { opacity: 0; }
+.fk-mo__glow--still { opacity: 0.75; }
+.fk-mo__dust { fill: var(--brass-2); opacity: 0.6; }
+/* iii. Orbits */
+.fk-or__ring { vector-effect: non-scaling-stroke; fill: none; stroke: var(--brass-2); stroke-width: 1.15; opacity: 0.8; }
+.fk-or__ring--dash { stroke-dasharray: 1.5 5; stroke-linecap: round; opacity: 0.9; }
+.fk-or__core { fill: var(--brass-2); }
+.fk-or__arm { transform: rotate(calc(var(--p) * 360deg)); transform-box: view-box; transform-origin: 0 0; }
+.fk-or__counter { transform: rotate(calc(var(--p) * -360deg)); transform-box: view-box; transform-origin: 0 0; }
+/* v. Star-line (the constellation's stroke, colour and opacity, .fk-sr__*; its own parts below) */
+.fk-sl__m { fill: none; stroke: #FFFFFF; stroke-width: 9; stroke-linecap: round; stroke-dasharray: 1 1; }
+.fk-sl__glow { opacity: 0.5; }
+.fk-sl__in, .fk-sl__pl { transform-box: fill-box; transform-origin: center; }
+/* iv. Breeze */
+.fk-br__r { fill: currentColor; opacity: 0.62; }
+.fk-br__r--fine { opacity: 0.44; }
+.fk-br__m { fill: none; stroke: #FFFFFF; stroke-width: 9; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1 1; }
+
+/* 5. Home placements (each page adds its own) -------------------------------------------------------------- */
+:is(body:not(.pg), .pg--home) #readings > .fk-ledge .fk-seam--thread { translate: -50% calc(-50% - 0.5px); }
+:is(body:not(.pg), .pg--home) #readings > .fk-place--orbits {   /* the flat orbit ('long') in the air above the picture, clear of its frame */
+  --w: clamp(220px, 24vw, 340px); width: var(--w); top: calc(var(--section-pad) / 2 + 2px - 0.244 * var(--w)); right: max(var(--gutter), (100% - var(--container)) / 2); left: auto;
+}
+:is(body:not(.pg), .pg--home) #about > .fk-place--saptarishi {   /* larger, in the band above "Meet Vinay" (with the breeze on the left and the rule between) */
+  --fk-grow-max: 1; top: clamp(14px, 2.4vh, 26px); right: max(var(--gutter), (100% - var(--container)) / 2); width: clamp(270px, 25vw, 360px);
+}
+:is(body:not(.pg), .pg--home) #about > .fk-place--breeze { --fk-grow-max: 1; top: clamp(34px, 5vh, 52px); left: max(var(--gutter), (100% - var(--container)) / 2); width: clamp(220px, 19vw, 290px); }
+:is(body:not(.pg), .pg--home) #reviews > .fk-place--moons { top: clamp(20px, 2.4vw - 3px, 32px); left: calc(50% - 30px); width: clamp(200px, 21.6vw - 11px, 300px); }
+:is(body:not(.pg), .pg--home) #questions { --fk-prev: var(--paper); --fk-next: var(--paper); }
+:is(body:not(.pg), .pg--home) #sky[hidden] + #questions > .fk-seam--deckle:not(.fk-seam--bottom) { display: none; }
+:is(body:not(.pg), .pg--home) #questions > .fk-place--breeze { top: 26px; left: max(var(--gutter), (100% - var(--container)) / 2); width: clamp(240px, 23vw, 330px); }
+@media (max-width: 899.98px) {
+  :is(body:not(.pg), .pg--home) #readings > .fk-place--orbits { top: 4px; left: auto; right: var(--gutter); width: min(144px, 36vw); }
+  /* beside the heading, under the portrait (min(80%, 360px) wide, 4:5) */
+  :is(body:not(.pg), .pg--home) #about > .fk-place--saptarishi { top: calc(clamp(80px, 11vh, 96px) + min(88vw, 450px) + 34px); right: var(--gutter); width: min(100px, 26vw); }
+  :is(body:not(.pg), .pg--home) #reviews > .fk-place--moons { top: 44px; left: auto; right: var(--gutter); width: min(160px, 40vw); }
+  :is(body:not(.pg), .pg--home) #questions > .fk-place--breeze, :is(body:not(.pg), .pg--home) #about > .fk-place--breeze { display: none; }   /* no 40 px of air beside the words here */
+}
+@media (max-width: 599.98px) { :is(body:not(.pg), .pg--home) #reviews > .fk-place--moons { display: none; } }   /* the quotation mark fills that corner */
+
+/* 6. Motion (none under reduced motion) --------------------------------------------------------------------- */
+@media (prefers-reduced-motion: no-preference) {
+  /* dividers: the ornament fades and turns in, then the lines grow outward */
+  html.fk-draw-js [data-fk-draw]:not(.is-drawn) .fk-line { transform: scaleX(0); }
+  html.fk-draw-js [data-fk-draw]:not(.is-drawn) .fk-orn { opacity: 0; }
+  html.fk-draw-js [data-fk-draw]:not(.is-drawn) .fk-o-core { transform: rotate(-72deg) scale(0.7); }
+  html.fk-draw-js [data-fk-draw] .fk-line { transition: transform 1050ms var(--ease-out) 260ms; }
+  html.fk-draw-js [data-fk-draw] .fk-orn { transition: opacity 600ms var(--ease-out); }
+  html.fk-draw-js [data-fk-draw] .fk-o-core { transition: transform 700ms var(--ease-out); }
+
+  /* motifs arrive after the section's opening; loops only while .is-live */
+  html.sc-js .fk-motif:not(.is-on) { opacity: 0; }
+  .fk-motif.is-live .fk-sr { animation: fk-drift 15s var(--ease-in-out) infinite alternate; }
+  .fk-motif.is-live :is(.fk-sr__line, .fk-mo__arc) { animation: fk-flow 7s linear infinite; }   /* the dotted thread creeps along */
+  .fk-motif.is-live .fk-sr__tw { animation: fk-twinkle 9.8s ease-in-out infinite; animation-delay: calc(var(--i) * 1.4s); }
+  .fk-motif.is-live .fk-sr__halo { animation: fk-glow 9.8s ease-in-out infinite; animation-delay: calc(var(--i) * 1.4s); }
+  .fk-motif.is-live .fk-mo__glow { animation: fk-glow 10s ease-in-out infinite; animation-delay: calc(var(--i) * 10s / var(--n, 7) - 6s); }
+  .fk-motif.is-live .fk-mo { animation: fk-drift-sm 17s var(--ease-in-out) infinite alternate; }
+  .fk-motif.is-live .fk-or__ring--dash { animation: fk-flow 9s linear infinite; }
+  .fk-motif.is-live .fk-or__arm { animation: fk-spin var(--d) linear infinite; }
+  .fk-motif.is-live .fk-or__counter { animation: fk-spin-back var(--d) linear infinite; }
+  /* the star-line's arrival (once, as the motif comes on): the stars one by one along the path, then the thread
+     draws through them, then the planet settles; at rest the constellation's own twinkle and creeping thread */
+  html.sc-js .fk-motif:not(.is-on) :is(.fk-sl__in, .fk-sl__pl) { opacity: 0; }
+  html.sc-js .fk-motif:not(.is-on) .fk-sl__m { stroke-dashoffset: 1; }
+  .fk-motif.is-on .fk-sl__in { animation: fk-sl-star 560ms var(--ease-out) calc(300ms + var(--i) * 90ms) both; }
+  .fk-motif.is-on .fk-sl__m { animation: fk-sl-draw 1100ms var(--ease-out) calc(300ms + var(--i) * 90ms) both; }
+  .fk-motif.is-on .fk-sl__pl { animation: fk-sl-planet 700ms var(--ease-out) calc(1400ms + var(--i) * 90ms) both; }
+  .fk-motif.is-live .fk-sl__glow { animation: fk-sl-breathe 9.8s ease-in-out 2.4s infinite; }
+  .fk-motif.is-live .fk-br { animation: fk-sway 16s var(--ease-in-out) infinite alternate; }
+  .fk-motif.is-live .fk-br__m { animation: fk-unveil 12s var(--ease-in-out) infinite; animation-delay: calc(var(--i) * -4s); }
+}
+@keyframes fk-drift { to { transform: translate(10px, -6px); } }
+@keyframes fk-drift-sm { to { transform: translate(-8px, 3px); } }
+@keyframes fk-flow { to { stroke-dashoffset: -10.4; } }
+@keyframes fk-twinkle { 0%, 15%, 100% { opacity: 0.78; transform: scale(1); } 6% { opacity: 1; transform: scale(1.8); } }
+@keyframes fk-glow { 0%, 15%, 100% { opacity: 0; } 6% { opacity: 0.9; } }
+@keyframes fk-spin { from { transform: rotate(calc(var(--p) * 360deg)); } to { transform: rotate(calc(var(--p) * 360deg + 360deg)); } }
+@keyframes fk-spin-back { from { transform: rotate(calc(var(--p) * -360deg)); } to { transform: rotate(calc(var(--p) * -360deg - 360deg)); } }
+@keyframes fk-sway { to { transform: translateX(-18px); } }
+@keyframes fk-sl-star { from { opacity: 0; transform: scale(0.4); } to { opacity: 1; transform: none; } }
+@keyframes fk-sl-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes fk-sl-planet { from { opacity: 0; transform: scale(0.6) translate(-6px, 4px); } to { opacity: 1; transform: none; } }
+@keyframes fk-sl-breathe { 0%, 100% { opacity: 0.5; } 50% { opacity: 0.85; } }
+@keyframes fk-unveil {               /* the mask draws the ribbon in along its line, holds, then lets it fade */
+  0% { stroke-dashoffset: 1; opacity: 1; }
+  34%, 68% { stroke-dashoffset: 0; opacity: 1; }
+  88%, 100% { stroke-dashoffset: 0; opacity: 0; }
+}
+@media (forced-colors: active) { .fk-seam, .fk-motif, .site-header::after { display: none; } }
+@media print { .fk-motif { display: none; } }
+/* end of finish.css */

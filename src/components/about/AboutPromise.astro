@@ -1,0 +1,45 @@
+---
+/* AboutPromise — was pages/about/30-promise.html.
+   About 3 · "What I suggest, and what I never sell" (owner: page builder D). 05-other-pages.md §5.4: the page's one section on
+   the pale indigo wash. Lead move: the balance levels — the two lists arrive from either side and a fine brass beam
+   settles from a tilt to level. Motif: the Saptarishi, in the air beside the heading. Its top seam is the sand's lower
+   deckled edge (the last child of section 2). Scene "ab-promise"; styles css/page-about.css §3. */
+import type { SiteState } from '../../lib/site-state.ts';
+
+export interface Props {
+  site: SiteState;
+}
+---
+<section class="section ab-promise" id="about-promise" data-scene="ab-promise" data-ground="wash" aria-labelledby="about-promise-title">
+  <div class="fk-motif fk-place--saptarishi" data-fk-motif="saptarishi" aria-hidden="true"></div>
+  <div class="wrap">
+    <h2 class="t-h2 ab-promise__title" id="about-promise-title" data-sc-hide>What I suggest, and what I never&nbsp;sell</h2>
+    <div class="ab-promise__grid">
+      <div class="ab-list ab-list--yes" data-sc-hide>
+        <h3 class="ab-list__h">What I suggest</h3>
+        <ul class="ab-list__items" role="list">
+          <li><span class="ab-list__mark" aria-hidden="true"><svg viewBox="0 0 16 16" focusable="false"><path d="M8 0c.6 3.7 1.6 5.6 3 6.4C12.2 7.1 14 7.6 16 8c-2 .4-3.8.9-5 1.6-1.4.8-2.4 2.7-3 6.4-.6-3.7-1.6-5.6-3-6.4C3.8 8.9 2 8.4 0 8c2-.4 3.8-.9 5-1.6C6.4 5.6 7.4 3.7 8 0z" fill="currentColor"/></svg></span><span class="ab-list__t">Simple, practical steps</span><span class="ab-list__d">A habit, a way of looking at things, or a good day to begin something.</span></li>
+          <li><span class="ab-list__mark" aria-hidden="true"><svg viewBox="0 0 16 16" focusable="false"><path d="M8 0c.6 3.7 1.6 5.6 3 6.4C12.2 7.1 14 7.6 16 8c-2 .4-3.8.9-5 1.6-1.4.8-2.4 2.7-3 6.4-.6-3.7-1.6-5.6-3-6.4C3.8 8.9 2 8.4 0 8c2-.4 3.8-.9 5-1.6C6.4 5.6 7.4 3.7 8 0z" fill="currentColor"/></svg></span><span class="ab-list__t">Good times</span><span class="ab-list__d">The months that favour what you’re planning.</span></li>
+          <li><span class="ab-list__mark" aria-hidden="true"><svg viewBox="0 0 16 16" focusable="false"><path d="M8 0c.6 3.7 1.6 5.6 3 6.4C12.2 7.1 14 7.6 16 8c-2 .4-3.8.9-5 1.6-1.4.8-2.4 2.7-3 6.4-.6-3.7-1.6-5.6-3-6.4C3.8 8.9 2 8.4 0 8c2-.4 3.8-.9 5-1.6C6.4 5.6 7.4 3.7 8 0z" fill="currentColor"/></svg></span><span class="ab-list__t">Honest answers</span><span class="ab-list__d">Including when your chart can’t answer a question.</span></li>
+        </ul>
+      </div>
+      <div class="ab-balance" aria-hidden="true">
+        <svg viewBox="-70 -14 140 64" focusable="false">
+          <path class="ab-balance__stand" d="M0 0V36M-9 37.5H9"/>
+          <g class="ab-balance__beam"><path class="ab-balance__bar" d="M-56 0H56"/><circle class="ab-balance__tip" cx="-56" cy="0" r="1.6"/><circle class="ab-balance__tip" cx="56" cy="0" r="1.6"/></g>
+          <g class="ab-balance__pan ab-balance__pan--l"><path d="M-56 0L-62 13M-56 0L-50 13"/><path class="ab-balance__dish" d="M-65 13H-47C-48 17-52 19-56 19S-64 17-65 13Z"/></g>
+          <g class="ab-balance__pan ab-balance__pan--r"><path d="M56 0L50 13M56 0L62 13"/><path class="ab-balance__dish" d="M47 13H65C64 17 60 19 56 19S48 17 47 13Z"/></g>
+          <circle class="ab-balance__pivot" cx="0" cy="0" r="3"/><circle class="ab-balance__pin" cx="0" cy="0" r="1"/>
+        </svg>
+      </div>
+      <div class="ab-list ab-list--no" data-sc-hide>
+        <h3 class="ab-list__h">What I never sell</h3>
+        <ul class="ab-list__items" role="list">
+          <li><span class="ab-list__mark ab-list__mark--no" aria-hidden="true"><svg viewBox="0 0 16 16" focusable="false"><circle cx="8" cy="8" r="5.6"/><path d="M4.4 11.6L11.6 4.4"/></svg></span><span class="ab-list__t">Gemstones, yantras or pujas</span><span class="ab-list__d">If you choose to do something, you’re free to do it your own way.</span></li>
+          <li><span class="ab-list__mark ab-list__mark--no" aria-hidden="true"><svg viewBox="0 0 16 16" focusable="false"><circle cx="8" cy="8" r="5.6"/><path d="M4.4 11.6L11.6 4.4"/></svg></span><span class="ab-list__t">Fear</span><span class="ab-list__d">No talk of curses, doom or “bad” charts.</span></li>
+          <li><span class="ab-list__mark ab-list__mark--no" aria-hidden="true"><svg viewBox="0 0 16 16" focusable="false"><circle cx="8" cy="8" r="5.6"/><path d="M4.4 11.6L11.6 4.4"/></svg></span><span class="ab-list__t">Promises</span><span class="ab-list__d">No guarantees about health, money, marriage or children.</span></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,88 @@
+/* Genuine Astrologer — the "page not found" page (05-other-pages.md §9 with critique 10, must-fix 7: the live sky of
+   js/night-window.js in a rounded frame on paper; no photograph). Owner: page builder A. Markup pages/notfound/; script
+   js/page-notfound.js. Read mode: a calm way home.
+   Laptop: the words (columns 1–5) beside the night frame (columns 7–12, 3:2, up to 560 px, 24 px corners, a brass hairline
+   8 px outside and kept inside the content width, a resting shadow). Phones: the words, the button and links, then the frame at full content width.
+   Type in px (laptop / phone): h1 .t-title (css/base.css: 52 at 1440 / 32–38) · Hindi line 19 / 18 · line 18 / 17 · links 16 / 16. --ink 15.6:1 and
+   --ink-2 7.9:1 on paper. */
+
+/* 1. Layout -------------------------------------------------------------------------------------------------- */
+.nf { display: flex; align-items: center; min-height: calc(100svh - var(--header-h)); padding-block: clamp(48px, 8vh, 96px); }
+.nf__grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--s-5); align-items: center; }
+.nf__copy { grid-column: 1 / span 5; }
+.nf__art { grid-column: 7 / span 6; }
+
+/* 2. Words ---------------------------------------------------------------------------------------------------- */
+.nf__hindi { display: flex; align-items: center; gap: 12px; margin-top: 14px; font-family: var(--font-display); font-size: 19px; font-weight: 500; line-height: 1.5; color: var(--primary); }
+.nf__hindi .star4 { width: 14px; height: 14px; fill: var(--secondary); }
+.nf__line { margin-top: 22px; max-width: 26rem; font-size: 18px; line-height: 1.6; color: var(--ink-2); }
+.nf__actions { margin-top: 34px; }
+.nf__links { display: flex; flex-wrap: wrap; align-items: baseline; gap: 10px 0.4em; margin-top: 24px; font-size: 16px; line-height: 1.5; color: var(--ink-2); }
+.nf__links .link { position: relative; }
+.nf__links .link::before { content: ""; position: absolute; inset: -11px -6px; }      /* 44 px hit areas */
+.nf__sep { color: var(--ink-2); }
+
+/* 3. The night frame ---------------------------------------------------------------------------------------------- */
+.nf-frame { position: relative; isolation: isolate; width: min(100% - 16px, 560px); aspect-ratio: 3 / 2; margin: 8px 8px 8px auto; }
+.nf-frame::before {      /* the brass hairline outside the frame */
+  content: ""; position: absolute; inset: -8px; border-radius: 32px; pointer-events: none;
+  border: 1px solid var(--brass-hairline);
+}
+.nf-frame::after {       /* the resting shadow */
+  content: ""; position: absolute; inset: 0; z-index: -1; border-radius: 24px; pointer-events: none;
+  box-shadow: 0 1px 2px rgba(30, 26, 23, 0.08), 0 22px 44px -24px rgba(var(--tint-shadow), 0.55);
+}
+.nf-sky { position: absolute; inset: 0; border-radius: 24px; }
+.nf-sky > .nw-stars circle, .nf-sky > .nw-stars .sparkle { fill: #FFFDF9; }
+
+/* The Moon's path: three full-frame layers (fade, across, up and down), so each moves in fractions of the frame. */
+.nf-path, .nf-path__x, .nf-path__y { position: absolute; inset: 0; pointer-events: none; }
+.nf-path { z-index: 2; }
+.nf-path__x { transform: translateX(26.67%); }      /* at rest (reduced motion): a third of the way across */
+.nf-path__y { transform: translateY(-22.5%); }
+.nf-moon {
+  --size: 18px;
+  position: absolute; left: 10%; top: 42%; margin: -9px 0 0 -9px;
+  box-shadow: inset calc(var(--size) * -0.07) calc(var(--size) * -0.07) 0 0 var(--shade), 0 0 0 5px rgba(234, 210, 178, 0.08), 0 0 16px 4px rgba(255, 238, 210, 0.2);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .nf-path { animation: nf-fade 54s linear infinite; }
+  .nf-path__x { animation: nf-across 54s linear infinite; }
+  .nf-path__y { animation: nf-arc 54s linear infinite; }
+}
+/* 0–48 s the crossing (88.89 %); 46–48 s it fades; 53–54 s it fades in again at the left. */
+@keyframes nf-across {
+  0% { transform: translateX(0); animation-timing-function: cubic-bezier(0.3, 0.06, 0.7, 0.94); }
+  88.89% { transform: translateX(80%); }
+  98% { transform: translateX(80%); }
+  98.1%, 100% { transform: translateX(0); }
+}
+@keyframes nf-arc {
+  0% { transform: translateY(0); animation-timing-function: cubic-bezier(0.33, 0.6, 0.62, 1); }
+  44.44% { transform: translateY(-26%); animation-timing-function: cubic-bezier(0.38, 0, 0.67, 0.4); }
+  88.89%, 100% { transform: translateY(0); }
+}
+@keyframes nf-fade {
+  0%, 85.19% { opacity: 1; }
+  88.89%, 98.15% { opacity: 0; }
+  100% { opacity: 1; }
+}
+
+/* 4. Tablets and phones ------------------------------------------------------------------------------------------- */
+@media (max-width: 899.98px) {
+  .nf { min-height: 0; padding-block: 44px 96px; }
+  .nf__grid { grid-template-columns: minmax(0, 1fr); row-gap: 56px; }
+  .nf__copy, .nf__art { grid-column: 1 / -1; }
+  .nf-frame { width: min(100% - 16px, 560px); margin-left: 8px; }
+}
+@media (max-width: 599.98px) {
+  .nf__hindi { font-size: 18px; margin-top: 12px; }
+  .nf__line { margin-top: 18px; font-size: 17px; }
+  .nf__actions { margin-top: 28px; }
+  .nf__actions .btn { width: 100%; --btn-h: 56px; }
+  .nf-frame { width: calc(100% - 16px); margin-inline: 8px; }
+  .nf-frame::before { inset: -8px; border-radius: 28px; }
+  .nf-sky, .nf-frame::after { border-radius: 20px; }
+}
+@media (forced-colors: active) { .nf-frame::before { border-color: CanvasText; } }
+/* end of page-notfound.css */

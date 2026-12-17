@@ -1,0 +1,16 @@
+---
+/* Fallback.astro — the closing panels' and a reading's first-screen "Email Vinay" button (today's
+   `data-mail data-show-when-no-actions`), drawn only when booking and WhatsApp are both off (switches.ts →
+   fallbackAction): "Email Vinay" (mailto:), or "Call Vinay" (tel:) with email off too; nothing when every way is off. */
+import type { SiteState } from '../../lib/site-state.ts';
+
+export interface Props {
+  site: SiteState;
+  class: string;
+}
+const { site, class: cls } = Astro.props;
+const fb = site.fallback();
+const mail = fb ? fb.href.startsWith('mailto:') : false;
+const kind = mail ? { 'data-mail': '' } : { 'data-tel': '' };
+---
+{fb && <a class={cls} {...kind} data-show-when-no-actions href={fb.href}><svg class="icon" aria-hidden="true"><use href={mail ? '#i-envelope-simple' : '#i-phone'}/></svg>{fb.label}</a>}

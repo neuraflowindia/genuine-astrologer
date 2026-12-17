@@ -1,0 +1,14 @@
+---
+/* CloseMeta.astro — the closing panels' timings line (Readings and every reading page): "Consultation timings: Monday to
+   Saturday, 10 am to 7 pm", with " · email@email.com" added while booking and WhatsApp are both off and email is on
+   (today's `data-show-when-no-actions` span; switches.ts → timingsMeta). */
+import type { SiteState } from '../../lib/site-state.ts';
+
+export interface Props {
+  site: SiteState;
+}
+const { site } = Astro.props;
+const d = site.details;
+const withMail = site.on('no-actions') && site.on('email');
+---
+<p class="close-panel__meta" data-sc-hide><svg class="icon" aria-hidden="true"><use href="#i-clock"/></svg><span>Consultation timings: <span class="nowrap" data-setting="timings">{d.timings}</span>{withMail && <span data-show-when-no-actions>&nbsp;· <a class="close-panel__link" data-mail href={d.mailHref}><span data-setting="email">{d.email}</span></a></span>}</span></p>

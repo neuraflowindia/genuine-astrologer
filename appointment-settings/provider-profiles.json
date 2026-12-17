@@ -1,0 +1,70 @@
+{
+  "vinay": {
+    "hours": [
+      {
+        "weekday": 0,
+        "start": "10:00",
+        "end": "19:00",
+        "start_grace_minutes": 0,
+        "extra_starts": []
+      },
+      {
+        "weekday": 1,
+        "start": "10:00",
+        "end": "19:00",
+        "start_grace_minutes": 0,
+        "extra_starts": []
+      },
+      {
+        "weekday": 2,
+        "start": "10:00",
+        "end": "19:00",
+        "start_grace_minutes": 0,
+        "extra_starts": []
+      },
+      {
+        "weekday": 3,
+        "start": "10:00",
+        "end": "19:00",
+        "start_grace_minutes": 0,
+        "extra_starts": []
+      },
+      {
+        "weekday": 4,
+        "start": "10:00",
+        "end": "19:00",
+        "start_grace_minutes": 0,
+        "extra_starts": []
+      },
+      {
+        "weekday": 5,
+        "start": "10:00",
+        "end": "19:00",
+        "start_grace_minutes": 0,
+        "extra_starts": []
+      }
+    ],
+    "contact_hours": [],
+    "contact": {
+      "whatsapp": {
+        "shown": true,
+        "value": "+919999999999"
+      },
+      "phone": {
+        "shown": true,
+        "value": "+919999999999"
+      },
+      "email": {
+        "shown": true,
+        "value": "email@email.com"
+      },
+      "map": {
+        "shown": false,
+        "kind": "pin",
+        "label": "Lajpat Nagar II, New Delhi",
+        "url": "https://www.google.com/maps/search/?api=1&query=Lajpat%20Nagar%20II%2C%20New%20Delhi"
+      }
+    },
+    "answering_phone": true
+  }
+}

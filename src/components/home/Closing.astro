@@ -1,0 +1,42 @@
+---
+/* 09 Closing invitation (owner: builder 3). A night panel on paper: the sky is there from the start (still frame, then
+   the page's one WebGL canvas, moved here by js/night-window.js); the words arrive, then the lamp is lit: a spark at
+   the wick, the flame grows, its pool of warm light spreads on the sky, and the stars appear one by one. Living: the
+   flame, its thread of smoke, the stars. Not switchable. Scene: js/home-lower.js; styles: css/home-lower.css.
+
+   Server-drawn parts: the Book button, the WhatsApp twin (booking and WhatsApp both on), the phone number after the
+   timings (WhatsApp and calls on, as today's `data-feature="whatsapp"` plus the new `call` switch), and the email and
+   city after the timings (only while booking and WhatsApp are both off; the email only while email is on). */
+import BookButton from '../site/BookButton.astro';
+import type { SiteState } from '../../lib/site-state.ts';
+
+export interface Props {
+  site: SiteState;
+}
+const { site } = Astro.props;
+const d = site.details;
+---
+<section class="section closing" id="closing" data-scene="closing" data-ground="paper" aria-labelledby="closing-title">
+  <div class="wrap">
+    <div class="nw nw--panel on-night closing__panel" data-nw-glow="0.82 0.74" data-nw-stars="16" data-nw-sparkles="2" data-nw-stars-area="0.5 0.1 0.97 0.5" data-nw-stars-area-phone="0.07 0.66 0.93 0.92" data-nw-seed="11">
+      <div class="nw-ink" aria-hidden="true"></div>
+      <span class="brass-edge" aria-hidden="true"></span>
+      <div class="nw-content closing__in">
+        <div class="closing__copy">
+          <h2 class="t-h2 closing__title" id="closing-title" data-sc-hide>Bring your question to&nbsp;Vinay</h2>
+          <p class="closing__hindi" lang="hi" data-sc-hide>आपकी कुंडली, सरल शब्दों में</p>
+          <div class="actions closing__actions" data-hide-action-bar="over" data-sc-hide>
+            <BookButton site={site} class="btn btn--shine btn--shine-pearl" label="Book a reading" />
+            {site.on('wa-twin') && <a class="btn btn--ghost-pearl" data-wa data-wa-twin data-feature="whatsapp" href={d.waHref()} rel="noopener" target="_blank"><svg class="icon" aria-hidden="true"><use href="#i-whatsapp-logo"/></svg>Chat on WhatsApp</a>}
+          </div>
+          <p class="closing__timings" data-sc-hide><svg class="icon" aria-hidden="true"><use href="#i-clock"/></svg><span>Consultation timings: <span class="nowrap" data-setting="timings">{d.timings}</span>{site.on('whatsapp') && site.on('call') && <span class="closing__more" data-feature="whatsapp"><span class="closing__sep">&nbsp;· </span><a class="closing__link" data-tel href={d.telHref}><span class="nowrap" data-setting="phoneDisplay">{d.phoneDisplay}</span></a></span>}{site.on('no-actions') && <span class="closing__more" data-show-when-no-actions>{site.on('email') && <><span class="closing__sep">&nbsp;· </span><a class="closing__link" data-mail href={d.mailHref}><span data-setting="email">{d.email}</span></a></>}<span class="closing__sep">&nbsp;· </span><span data-setting="city">{d.city}</span></span>}</span></p>
+        </div>
+        <div class="closing__lamp" aria-hidden="true">
+          <span class="closing__pool" data-sc-hide></span>
+          <div class="diya closing__diya" data-diya></div>
+          <span class="closing__spark"></span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

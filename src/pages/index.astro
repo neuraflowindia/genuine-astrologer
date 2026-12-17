@@ -1,0 +1,76 @@
+---
+/* Home (was parts/00-head.html and parts/02-hero.html … 09-closing.html, joined by build.py). Home keeps its own head
+   (Base with id="home": its own styles, scripts, the hero's two picture preloads and its hand-written JSON-LD) and a
+   bare <body>. Each section is a component in src/components/home/, drawn in today's order.
+
+   Switches, worked out here on the server:
+     about, reviews, how-it-works, chart (the sky), questions   the whole section is drawn only while on (Reviews and
+                                                                Questions also need something left to show)
+     never three paper grounds in a row   the sections actually drawn (and the footer after them) are walked in order;
+                                          the middle one of three papers is drawn on mist (switches.ts → settleGrounds),
+                                          as today's switches.js did in the browser. Only About and the sky can be that
+                                          middle one: Readings comes first and Closing is followed by the footer's mist.
+   Everything else (Book buttons, WhatsApp, fees, the readings, the moon, the action bar) is drawn by the components. */
+import Base from '../layouts/Base.astro';
+import Hero from '../components/home/Hero.astro';
+import Readings from '../components/home/Readings.astro';
+import About from '../components/home/About.astro';
+import Reviews from '../components/home/Reviews.astro';
+import How from '../components/home/How.astro';
+import Sky from '../components/home/Sky.astro';
+import Questions from '../components/home/Questions.astro';
+import Closing from '../components/home/Closing.astro';
+import { getSiteState } from '../lib/site-state.ts';
+import { settleGrounds } from '../lib/switches.ts';
+
+const site = await getSiteState(Astro);
+
+const show = {
+  about: site.on('about'),
+  reviews: site.on('reviews') && site.reviewsFor('home').length > 0,
+  how: site.on('how-it-works'),
+  sky: site.on('chart'),
+  questions: site.on('questions') && site.questions('home').length > 0,
+};
+const walk: { id: string; ground: string; drawn: boolean }[] = [
+  { id: 'readings', ground: 'paper', drawn: true },
+  { id: 'about', ground: 'paper', drawn: show.about },
+  { id: 'reviews', ground: 'mist', drawn: show.reviews },
+  { id: 'how', ground: 'night', drawn: show.how },
+  { id: 'sky', ground: 'paper', drawn: show.sky },
+  { id: 'questions', ground: 'mist', drawn: show.questions },
+  { id: 'closing', ground: 'paper', drawn: true },
+  { id: 'footer', ground: 'mist', drawn: true },
+].filter((s) => s.drawn);
+const settled = settleGrounds(walk.map((s) => s.ground));
+const mist = (id: string) => walk.some((s, i) => s.id === id && s.ground === 'paper' && settled[i] === 'mist');
+
+const preloads = [
+  '<link rel="preload" as="image" type="image/avif" media="(max-aspect-ratio: 4/5)" imagesrcset="/img/hero/hero-niche2-portrait-noplant-640w.avif 640w, /img/hero/hero-niche2-portrait-noplant-1024w.avif 1024w, /img/hero/hero-niche2-portrait-noplant-1536w.avif 1536w" imagesizes="130vw" fetchpriority="high">',
+  '<link rel="preload" as="image" type="image/avif" media="(min-aspect-ratio: 4.0001/5)" imagesrcset="/img/hero/hero-niche2-landscape-noplant-960w.avif 960w, /img/hero/hero-niche2-landscape-noplant-1536w.avif 1536w, /img/hero/hero-niche2-landscape-noplant-2400w.avif 2400w, /img/hero/hero-niche2-landscape-noplant-2880w.avif 2880w" imagesizes="(max-aspect-ratio: 3/2) 150vh, 100vw" fetchpriority="high">',
+].join('\n');
+const jsonld = `{"@context":"https://schema.org","@graph":[
+ {"@type":"Person","@id":"#vinay","name":"Vinay","jobTitle":"Vedic astrologer","knowsLanguage":["hi","en"]},
+ {"@type":"ProfessionalService","name":"Genuine Astrologer","founder":{"@id":"#vinay"},"description":"Birth chart readings explained in plain, calm words, by phone, video or in person.","areaServed":"IN","availableLanguage":["Hindi","English"]}
+]}`;
+---
+<Base
+  site={site}
+  id="home"
+  title="Vinay, Vedic astrologer · Genuine Astrologer"
+  description="Vinay reads your birth chart and explains it in plain, calm words. Readings by phone, video or in person, in Hindi or English."
+  ogDescription="Your birth chart, explained in plain, calm words. Readings by phone, video or in person, in Hindi or English."
+  preloads={preloads}
+  jsonld={jsonld}
+>
+<main id="main" class="page" tabindex="-1">
+<Hero site={site} />
+<Readings site={site} />
+{show.about && <About site={site} mist={mist('about')} />}
+{show.reviews && <Reviews site={site} />}
+{show.how && <How site={site} />}
+{show.sky && <Sky site={site} mist={mist('sky')} />}
+{show.questions && <Questions site={site} />}
+<Closing site={site} />
+</main>
+</Base>

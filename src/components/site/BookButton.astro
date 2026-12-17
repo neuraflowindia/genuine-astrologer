@@ -1,0 +1,38 @@
+---
+/* BookButton.astro — a Book button (today's `data-book`), drawn final by the server (switches.ts → bookAction):
+   booking on → its own label, to /book/ (or /book/?reading=<slug>); booking off with WhatsApp on → "Chat on WhatsApp"
+   (or "Ask on WhatsApp" for kind="this"), the WhatsApp logo first, opening WhatsApp in a new tab; both off → nothing.
+   Usage:  <BookButton site={site} class="btn btn--shine" label="Book a reading" />
+           <BookButton site={site} class="btn btn--primary" label="Book a reading" attrs={{ 'data-close': '' }} />
+           <BookButton site={site} class="btn btn--shine" label="Book this reading" kind="this"
+                       slug="muhurat" reading="muhurat reading" /> */
+import type { ReadingSlug } from '../../data/site-catalogue.ts';
+import type { SiteState } from '../../lib/site-state.ts';
+
+export interface Props {
+  site: SiteState;
+  class: string;
+  label: string;
+  kind?: 'book' | 'this';
+  /** the reading's lower-case name for the WhatsApp line ("muhurat reading"); also written as data-wa-reading */
+  reading?: string;
+  slug?: ReadingSlug;
+  /** extra attributes after data-feature, for example { 'data-close': '' } or { 'data-hide-action-bar': '' } */
+  attrs?: Record<string, string>;
+}
+
+const { site, class: cls, label, kind = 'book', reading, slug, attrs = {} } = Astro.props;
+const a = site.book({ label, kind, reading, slug });
+---
+{a && (
+  <a
+    class={cls}
+    href={a.href}
+    data-book
+    data-feature="booking"
+    data-wa-reading={reading}
+    {...attrs}
+    target={a.external ? '_blank' : undefined}
+    rel={a.external ? 'noopener' : undefined}
+  >{a.whatsappIcon && <svg class="icon" aria-hidden="true"><use href="#i-whatsapp-logo"/></svg>}<span class="btn__label">{a.label}</span></a>
+)}

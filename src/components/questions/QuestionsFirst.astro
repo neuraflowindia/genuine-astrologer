@@ -1,0 +1,47 @@
+---
+/* QuestionsFirst — was pages/questions/10-first.html.
+   Questions (owner: page builder A): "an open pothi, and points down the margin" (05-other-pages.md §6). One paper section
+   holds the first screen and the four groups (QuestionsGroups draws the four groups inside its layout grid). First screen: the words and the group index (left),
+   the drawn pothi under the Saptarishi (right). On laptops the group index stays beside the questions as you read
+   (sticky; the group being read is marked, and the orbits motif joins it once it is pinned: fix round 1), with the
+   invitation to ask Vinay under it (moved there in fix round 2, so the first screen's lower left is not bare). Opening, scene "questions" (js/page-questions.js, about 1.4 s, the first view in a visit): the words
+   rise, the pothi is drawn line by line and filled, the index rows arrive with their points lighting in turn; then the
+   Saptarishi arrive (js/finish.js). Living layer: the Saptarishi twinkle; every 12–16 s the pothi's top leaf lifts a
+   little and settles. Styles css/page-questions.css. */
+import Pothi from './Pothi.astro';
+import QuestionsGroups from './QuestionsGroups.astro';
+import type { SiteState } from '../../lib/site-state.ts';
+
+export interface Props {
+  site: SiteState;
+}
+const { site } = Astro.props;
+const d = site.details;
+/* the invitation to ask is drawn only while WhatsApp or email is there to ask by */
+const groups = site.questionGroups.filter((g) => g.questions.length > 0);
+---
+<section class="section qp" id="questions-page" data-scene="questions" data-scene-trigger="load" data-scene-once="visit" data-ground="paper" aria-labelledby="qp-title">
+  <div class="wrap qp-layout">
+    <div class="qp-intro">
+      <h1 class="t-title qp-h1" id="qp-title" data-sc-hide>Questions</h1>
+      <p class="qp-hindi" data-sc-hide><svg class="star4" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 0c.6 3.7 1.6 5.6 3 6.4C12.2 7.1 14 7.6 16 8c-2 .4-3.8.9-5 1.6-1.4.8-2.4 2.7-3 6.4-.6-3.7-1.6-5.6-3-6.4C3.8 8.9 2 8.4 0 8c2-.4 3.8-.9 5-1.6C6.4 5.6 7.4 3.7 8 0z"/></svg><span lang="hi">आपके प्रश्न, सीधे उत्तर</span></p>
+      <p class="qp-lede" data-sc-hide>Short, plain answers. If yours isn’t here, ask Vinay.</p>
+    </div>
+    <div class="qp-side">
+    <nav class="qp-index" aria-label="Question groups">
+      <ul class="qp-index__list" role="list">
+        {groups.map((g, i) => (<>{i > 0 && '\n'}<li class="qp-index__row" data-sc-hide><a href={`#${g.anchor}`}><span class="qq-pt" aria-hidden="true"><span class="qq-pt__ring"></span><span class="qq-pt__lit"></span></span><span class="qp-index__name">{g.name}</span><span class="qp-index__count" data-q-count={g.id}>{g.countLabel}</span><svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg></a></li></>))}
+      </ul>
+    </nav>
+      {(site.on('whatsapp') || site.on('email')) && <p class="qp-ask" data-sc-hide data-hide-action-bar><span class="qp-ask__line">Your question isn’t here? Vinay replies himself.</span>{site.on('whatsapp') && <a class="link" data-wa data-feature="whatsapp" href={d.waHref()} rel="noopener" target="_blank"><svg class="icon" aria-hidden="true"><use href="#i-whatsapp-logo"/></svg><span>Chat on WhatsApp</span></a>}{!site.on('whatsapp') && site.on('email') && <a class="link" data-mail data-q-when-off="whatsapp" href={d.mailHref}><svg class="icon" aria-hidden="true"><use href="#i-envelope-simple"/></svg><span>Email Vinay</span></a>}</p>}
+      <div class="fk-motif fk-place--orbits qp-side__motif" data-fk-motif="orbits" aria-hidden="true"></div>
+    </div>
+    <div class="qp-art" aria-hidden="true">
+      <div class="fk-motif fk-place--saptarishi qp-sky" data-fk-motif="saptarishi" aria-hidden="true"></div>
+      <div class="qp-pothi" data-loop data-sc-hide>
+        <Pothi />
+      </div>
+    </div>
+<QuestionsGroups site={site} />
+  </div>
+</section>

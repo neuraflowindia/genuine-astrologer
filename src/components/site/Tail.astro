@@ -1,0 +1,12 @@
+---
+/* Tail.astro — the end of every page (was parts/99-tail.html): the public settings block that public/js/site-public.js
+   reads (public values only: the contact details, the booking rules, the WhatsApp lines and the switches; never the
+   settings document itself). The deferred scripts run after the whole page is read, so the block may sit last. */
+import type { SiteState } from '../../lib/site-state.ts';
+
+export interface Props {
+  site: SiteState;
+}
+const { site } = Astro.props;
+---
+<script is:inline type="application/json" id="site-public" set:html={site.publicJson}></script>

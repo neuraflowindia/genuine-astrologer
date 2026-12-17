@@ -1,0 +1,74 @@
+/* Genuine Astrologer — the page frame: skip link, header extras, footer, tonight's moon (owner: the main agent). */
+.skip-link { position: fixed; left: 16px; top: -60px; z-index: 50; padding: 12px 16px; border-radius: var(--r-sm); background: var(--ink); color: var(--paper); font-weight: 600; text-decoration: none; transition: top 200ms var(--ease-out); }
+.skip-link:focus { top: 12px; }
+.page:focus { outline: none; }
+
+/* Header extras */
+.site-header__end { gap: 20px; }
+.header-wa { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 4px; font-size: 16px; font-weight: 500; color: var(--ink); text-decoration: none; border-radius: var(--r-sm); }
+.header-wa .icon { width: 20px; height: 20px; color: var(--primary); }
+.header-wa:hover span { text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; }
+.menu-btn--wa { display: none; }
+@media (max-width: 1099.98px) { .header-wa span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } }
+@media (max-width: 899.98px) {
+  .header-wa { display: none; }
+  .menu-btn--wa { display: inline-flex; }
+  .menu-btn--wa .icon { color: var(--primary); }
+  .site-header__end { gap: 10px; }
+}
+
+/* Footer */
+.site-footer { position: relative; background-color: var(--mist); background-image: var(--grain); box-shadow: inset 0 1px 0 var(--hairline); padding: 88px 0 40px; }
+.site-footer__grid { display: grid; grid-template-columns: 1.3fr 0.8fr 1.2fr 1fr; gap: 48px; align-items: start; }
+.site-footer .seal { width: 64px; height: 64px; }
+.site-footer__name { margin-top: 16px; font-family: var(--font-display); font-weight: 700; font-size: 22px; line-height: 1.2; }
+.site-footer__by { margin-top: 6px; font-size: 16px; color: var(--ink-2); max-width: 22ch; }
+.site-footer__h { font-family: var(--font-text); font-size: 15.5px; font-weight: 600; color: var(--ink-2); letter-spacing: 0.01em; margin-bottom: 14px; }
+.site-footer ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; font-size: 16.5px; line-height: 1.5; }
+.site-footer__end { display: grid; gap: 28px; justify-items: start; }
+.site-footer__base { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-top: 64px; padding-top: 24px; border-top: 1px solid var(--hairline); font-size: 14px; color: var(--ink); }
+@media (max-width: 1099.98px) { .site-footer__grid { grid-template-columns: 1fr 1fr; gap: 40px 48px; } }
+@media (max-width: 599.98px) {
+  .site-footer { padding: 64px 0 calc(96px + env(safe-area-inset-bottom)); }
+  .site-footer__grid { grid-template-columns: 1fr; gap: 36px; }
+  .site-footer__end .btn { width: min(100%, 420px); }
+  .site-footer__base { margin-top: 44px; flex-direction: column; gap: 6px; }
+}
+
+/* Tonight's moon: a small hand-drawn disc; its lit part follows the real phase (js/home-frame.js) */
+.moon { display: inline-flex; align-items: center; gap: 12px; margin: 0; font-size: 15.5px; color: var(--ink-2); }
+.moon__disc { width: 36px; height: 36px; flex: none; }
+.moon__dark { fill: #DCD7CF; }
+.moon__lit { fill: var(--paper-white); }
+.moon__rim { fill: none; stroke: var(--brass-2); stroke-width: 1.25; }
+
+/* Small phones: the name stays on one line beside the WhatsApp and menu buttons (360 px) */
+@media (max-width: 389.98px) {
+  .site-header .brand { gap: 9px; }
+  .site-header .brand .seal { width: 36px; height: 36px; }
+  .site-header .brand__name { font-size: 16.5px; white-space: nowrap; }
+  .site-header .brand__by { font-size: 13px; }
+  .site-header__end { gap: 6px; }
+}
+
+/* Many pages (session 3) — the current page in the navigation, the action bar's off pages, moving between pages */
+.site-header a[aria-current] { color: var(--primary); font-weight: 600; position: relative; }
+.site-header .site-nav a[aria-current]::after { content: ""; position: absolute; left: 50%; right: auto; bottom: 6px; width: 16px; height: 1.5px; margin-left: -8px; background: var(--brass-line); border-radius: 1px; transform: none; }
+.sheet--menu a[aria-current] { color: var(--primary); font-weight: 600; }
+.sheet--menu a[aria-current]::before { content: "\2726"; color: var(--secondary); margin-right: 8px; font-size: 0.8em; }
+[data-action-bar="off"] .action-bar { display: none !important; }
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+  .site-header { view-transition-name: site-header; }
+  .site-footer { view-transition-name: site-footer; }
+  ::view-transition-old(root) { animation: 160ms var(--ease-out) both vt-out; }
+  ::view-transition-new(root) { animation: 240ms var(--ease-out) both vt-in; }
+}
+@keyframes vt-out { to { opacity: 0; } }
+@keyframes vt-in { from { opacity: 0; transform: translateY(8px); } }
+
+/* Footer links: 44 px tap targets on phones (craft review 12, #10) */
+@media (max-width: 899.98px) {
+  .site-footer ul { gap: 0; }
+  .site-footer li > a, .site-footer__base a { display: inline-block; padding-block: 11px; }
+}

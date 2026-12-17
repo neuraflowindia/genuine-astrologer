@@ -1,0 +1,14 @@
+{
+  "_about": "The website's own words and facts that the booking system does not keep: the city it names, the office address it shows, and the opening lines of its WhatsApp messages. Everything else the pages show (switches, fees, contact lines, hours, reviews) comes from the booking system's public read.",
+  "city": "Delhi",
+  "office": {
+    "line1": "Lajpat Nagar II",
+    "line2": "New Delhi 110024",
+    "maps_query": "Lajpat Nagar II, New Delhi"
+  },
+  "wa_text": {
+    "book": "Namaste Vinay ji, I would like to book a reading.",
+    "book_reading": "Namaste Vinay ji, I would like to book a {reading}.",
+    "contact": "Namaste Vinay ji, I have a question."
+  }
+}

@@ -1,0 +1,41 @@
+---
+/* Contact (/contact/) — was pages/contact/ (page.json, 10-top, 20-message, 30-visit). Never switched off; no phone
+   action bar. Its wording follows the WhatsApp, call, email and contact-form switches (switches.ts). */
+import Base from '../../layouts/Base.astro';
+import ContactTop from '../../components/contact/ContactTop.astro';
+import ContactMessage from '../../components/contact/ContactMessage.astro';
+import ContactVisit from '../../components/contact/ContactVisit.astro';
+import { getSiteState } from '../../lib/site-state.ts';
+
+const site = await getSiteState(Astro);
+/* the description, og:description and JSON-LD name only the ways that are on (and the visit only while in-person is on) */
+const ways = [site.on('whatsapp') ? 'WhatsApp' : '', site.on('call') ? 'call' : '', site.on('email') ? 'email' : ''].filter(Boolean);
+const waysLine = ways.length ? `${ways.length > 1 ? `${ways.slice(0, -1).join(', ')} or ${ways[ways.length - 1]}` : ways[0]} Vinay. ` : '';
+const reach = waysLine.charAt(0).toUpperCase() + waysLine.slice(1);
+const description = `${reach}Consultation timings${site.on('format:in-person') ? ' and how to visit in Delhi' : ''}.`;
+const jsonld = {
+  '@context': 'https://schema.org',
+  '@type': 'ContactPage',
+  name: 'Contact Vinay',
+  description,
+  url: `${site.origin}/contact/`,
+  inLanguage: 'en-IN',
+  isPartOf: { '@type': 'WebSite', name: 'Genuine Astrologer', url: `${site.origin}/` },
+  about: {
+    '@type': 'Person',
+    name: 'Vinay',
+    jobTitle: 'Vedic astrologer',
+    address: { '@type': 'PostalAddress', addressLocality: 'New Delhi', addressRegion: 'Delhi', postalCode: '110024', addressCountry: 'IN' },
+  },
+};
+const preloads = '<link rel="preload" as="image" type="image/avif" imagesrcset="/img/contact/contact-envelope-portrait-640w.avif 640w, /img/contact/contact-envelope-portrait-1024w.avif 1024w" imagesizes="(max-width: 899.98px) 64vw, 490px">';
+---
+<Base site={site} id="contact" title="Contact Vinay · Genuine Astrologer" description={description} path="/contact/"
+  nav="contact" navCurrent="page" actionBar="off" preloads={preloads}
+  css={['/css/page-contact.css']} js={['/js/page-contact.js']} jsonld={jsonld}>
+<main id="main" class="page" tabindex="-1">
+<ContactTop site={site} />
+<ContactMessage site={site} />
+<ContactVisit site={site} />
+</main>
+</Base>

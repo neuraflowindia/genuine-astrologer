@@ -1,0 +1,359 @@
+/* switches.ts — all switch logic in one place (chunk 04 plan §4; the wording of
+   the other pages' plan, §0.13). Components never test raw switch pairs: they ask
+   `site.on(key)` for one of the keys below, or one of the wording functions, and a switched-off part is simply not
+   drawn (nothing is hidden with CSS or by a script).
+
+   Keys (`OnKey`; an unknown key throws, and TypeScript refuses it in `astro check`):
+     the catalogue's switches   about, how-it-works, chart (the sky section), reviews, questions, moon, action-bar,
+                                whatsapp, call, email, contact-form
+     booking (2.0's members)    booking, fees, online-payment, verify-code, for-someone-else, birth-details
+     reading:<slug>             a reading is on (its page, tile, chooser row, About row, Book row)
+     format:<meeting>           a way to talk is offered by at least one reading that is on (phone, video, in-person)
+     derived
+       book-button              a Book button is drawn at all (booking or WhatsApp on)
+       book-as-whatsapp         Book buttons become "Chat on WhatsApp" / "Ask on WhatsApp" (booking off, WhatsApp on)
+       wa-twin                  the WhatsApp button beside a Book button is drawn (both on)
+       no-actions               neither booking nor WhatsApp: the "Email Vinay" fallback and timings lines show
+       call-line                the footer's "Call …" line (WhatsApp off, calls on)
+       code-step                Book shows the mobile code step (the booking system's phone code is on; otherwise a
+                                booking paid at the reading is guarded by Cloudflare's check)
+       contact-form-shown       Contact's message form is drawn (its switch on, and WhatsApp or email to send by)
+
+   The Book page's own step wording (nothing free, booking closed, confirmation, consent, pay at the reading) is
+   written by public/js/page-book.js in the browser, from the same switches (the public block, site-state.ts). */
+
+import { MEETINGS, READING_SLUGS, SWITCH_KEYS, type Meeting, type ReadingSlug, type SwitchKey } from '../data/site-catalogue.ts';
+import type { Details, SiteSettings } from './settings-source.ts';
+
+export type BookingKey = 'booking' | 'fees' | 'online-payment' | 'verify-code' | 'for-someone-else' | 'birth-details';
+export type DerivedKey =
+  | 'book-button'
+  | 'book-as-whatsapp'
+  | 'wa-twin'
+  | 'no-actions'
+  | 'call-line'
+  | 'code-step'
+  | 'contact-form-shown';
+export type OnKey = SwitchKey | BookingKey | `reading:${ReadingSlug}` | `format:${Meeting}` | DerivedKey;
+export type Board = Record<OnKey, boolean>;
+
+/* ---------- dev only: ?off=a,b ---------- */
+
+/** Old names (js/settings.js and the build contract) accepted by ?off= as well as today's keys. */
+const OFF_ALIASES: Record<string, string> = {
+  howItWorks: 'how-it-works',
+  actionBar: 'action-bar',
+  contactForm: 'contact-form',
+  onlinePayment: 'online-payment',
+  verifyCode: 'verify-code',
+  bookingForSomeoneElse: 'for-someone-else',
+  birthDetails: 'birth-details',
+};
+const BOOKING_MEMBER: Record<BookingKey, keyof SiteSettings['booking']> = {
+  booking: 'on',
+  fees: 'fees_shown',
+  'online-payment': 'online_payment',
+  'verify-code': 'verify_code',
+  'for-someone-else': 'for_someone_else',
+  'birth-details': 'birth_details',
+};
+
+/** Settings with the named parts switched off (under `astro dev` only). A way to talk is removed from every reading.
+    Returns the names it did not recognise. */
+export function applyOff(settings: SiteSettings, keys: readonly string[]): { settings: SiteSettings; unknown: string[] } {
+  const s: SiteSettings = structuredClone(settings);
+  const unknown: string[] = [];
+  for (const raw of keys) {
+    const k = OFF_ALIASES[raw] ?? raw;
+    if ((SWITCH_KEYS as readonly string[]).includes(k)) s.switches[k as SwitchKey] = false;
+    else if (k in BOOKING_MEMBER) (s.booking[BOOKING_MEMBER[k as BookingKey]] as boolean) = false;
+    else if ((READING_SLUGS as readonly string[]).includes(k)) s.readings[k as ReadingSlug].on = false;
+    else if ((MEETINGS as readonly string[]).includes(k)) {
+      for (const slug of READING_SLUGS) s.readings[slug].meetings = s.readings[slug].meetings.filter((m) => m !== k);
+    } else unknown.push(raw);
+  }
+  return { settings: s, unknown };
+}
+
+/* ---------- the board ---------- */
+
+export function deriveBoard(settings: SiteSettings): Board {
+  const b = {} as Board;
+  for (const k of SWITCH_KEYS) b[k] = settings.switches[k];
+  for (const [key, member] of Object.entries(BOOKING_MEMBER) as [BookingKey, keyof SiteSettings['booking']][]) {
+    b[key] = settings.booking[member] === true;
+  }
+  for (const slug of READING_SLUGS) b[`reading:${slug}`] = settings.readings[slug].on;
+  for (const m of MEETINGS) {
+    b[`format:${m}`] = READING_SLUGS.some((slug) => settings.readings[slug].on && settings.readings[slug].meetings.includes(m));
+  }
+  const wa = b.whatsapp;
+  const book = b.booking;
+  b['book-button'] = book || wa;
+  b['book-as-whatsapp'] = !book && wa;
+  b['wa-twin'] = book && wa;
+  b['no-actions'] = !book && !wa;
+  b['call-line'] = !wa && b.call;
+  b['code-step'] = b['verify-code'];
+  b['contact-form-shown'] = b['contact-form'] && (wa || b.email);
+  return b;
+}
+
+/** `on(key)`, refusing any key the board does not have. */
+export function makeOn(board: Board): (key: OnKey) => boolean {
+  return (key) => {
+    if (!Object.prototype.hasOwnProperty.call(board, key)) throw new Error(`Unknown switch key "${key}"`);
+    return board[key];
+  };
+}
+
+/* ---------- links ---------- */
+
+export function waHref(details: Details, opts: { reading?: string; contact?: boolean } = {}): string {
+  const t = opts.contact
+    ? details.wa_text.contact
+    : opts.reading
+      ? details.wa_text.book_reading.replace('{reading}', opts.reading)
+      : details.wa_text.book;
+  return `https://wa.me/${details.whatsapp}?text=${encodeURIComponent(t)}`;
+}
+export const telHref = (details: Details) => `tel:${details.phone}`;
+export const mailHref = (details: Details) => `mailto:${details.email}`;
+
+/* ---------- Book buttons ---------- */
+
+export interface Action {
+  label: string;
+  href: string;
+  /** opens WhatsApp in a new tab (target="_blank" rel="noopener") */
+  external: boolean;
+  /** the WhatsApp logo goes before the label (a Book button turned into WhatsApp gains it) */
+  whatsappIcon: boolean;
+}
+
+/** A Book button (`data-book` today). `kind: 'this'` is a "Book this reading" button, which becomes
+    "Ask on WhatsApp" when booking is off; every other Book button becomes "Chat on WhatsApp". `reading` is the
+    reading's lower-case name for the WhatsApp line (for example "muhurat reading"); `slug` adds ?reading= to /book/.
+    null: no Book button at all (booking and WhatsApp both off). */
+export function bookAction(
+  board: Board,
+  details: Details,
+  opts: { label: string; kind?: 'book' | 'this'; reading?: string; slug?: ReadingSlug },
+): Action | null {
+  if (board.booking) {
+    return { label: opts.label, href: opts.slug ? `/book/?reading=${opts.slug}` : '/book/', external: false, whatsappIcon: false };
+  }
+  if (!board.whatsapp) return null;
+  return {
+    label: opts.kind === 'this' ? OFF_WORDING.bookThisAsWhatsapp : OFF_WORDING.bookAsWhatsapp,
+    href: waHref(details, { reading: opts.reading }),
+    external: true,
+    whatsappIcon: true,
+  };
+}
+
+/** The one button that stays when booking and WhatsApp are both off (§0.13: "Email Vinay", ghost, mailto:).
+    With email off as well it is "Call Vinay"; with every way off, nothing. */
+export function fallbackAction(board: Board, details: Details): Action | null {
+  if (!board['no-actions']) return null;
+  if (board.email) return { label: OFF_WORDING.emailVinay, href: mailHref(details), external: false, whatsappIcon: false };
+  if (board.call) return { label: OFF_WORDING.callVinay, href: telHref(details), external: false, whatsappIcon: false };
+  return null;
+}
+
+/* ---------- wording ---------- */
+
+/** The fixed sentences of §0.13 drawn by the server (Book's step wording is page-book.js's, see the header). */
+export const OFF_WORDING = {
+  bookAsWhatsapp: 'Chat on WhatsApp',
+  bookThisAsWhatsapp: 'Ask on WhatsApp',
+  emailVinay: 'Email Vinay',
+  callVinay: 'Call Vinay',
+  readingUnavailable: 'That reading isn’t available at the moment. Please choose another.',
+  childSlipSomeoneElseOff: 'Readings are booked by the person they are for',
+  inPersonAnswerOff: 'No. Every reading is by phone or video.',
+} as const;
+
+/** Today's `data-off-whatsapp` / `data-off-booking` / `data-off-both` rule: both > booking > WhatsApp > on. */
+export interface Phrase {
+  on: string;
+  whatsapp?: string;
+  booking?: string;
+  both?: string;
+}
+export function pick(board: Board, p: Phrase): string {
+  const wa = board.whatsapp;
+  const book = board.booking;
+  if (!wa && !book && p.both !== undefined) return p.both;
+  if (!book && p.booking !== undefined) return p.booking;
+  if (!wa && p.whatsapp !== undefined) return p.whatsapp;
+  return p.on;
+}
+
+/** Every switch-dependent phrase of today's pages, by place. Text only (no-break spaces as real characters);
+    the places that hold links (Readings' note) are drawn by their page with `pick` and these words. */
+export const PHRASES = {
+  'how.send': {
+    on: 'Date, time and place, by WhatsApp or the booking form.',
+    whatsapp: 'Date, time and place, through the booking form.',
+    booking: 'Date, time and place, on WhatsApp.',
+    both: 'Date, time and place, by email.',
+  },
+  'how.summary': {
+    on: 'The main points and what to do next, on WhatsApp.',
+    whatsapp: 'The main points and what to do next, written down for you.',
+  },
+  /** the legal pages' "on WhatsApp" (booking policy ×4, privacy ×3) */
+  'legal.on-whatsapp': { on: 'on WhatsApp', whatsapp: 'by email' },
+  'contact.visit': {
+    on: 'Please book first, so Vinay can keep the time for you.',
+    booking: 'Please contact Vinay first, so he can keep the time for you.',
+  },
+  'readings.close-title': { on: 'Book a reading, or ask Vinay first', booking: 'Ask Vinay which reading suits you' },
+  'readings.close-line': {
+    on: 'Not sure which? Send him your question and he’ll suggest one.',
+    whatsapp: 'Not sure which? Contact Vinay and he’ll suggest one.',
+  },
+} as const satisfies Record<string, Phrase>;
+export type PhraseKey = keyof typeof PHRASES;
+
+export function phrase(board: Board, key: PhraseKey): string {
+  const p = PHRASES[key] as Phrase | undefined;
+  if (!p) throw new Error(`Unknown phrase "${key}"`);
+  return pick(board, p);
+}
+
+/** Joins "a", "a or b", "a, b or c". */
+function orList(words: string[]): string {
+  return words.length > 1 ? `${words.slice(0, -1).join(', ')} or ${words[words.length - 1]}` : words[0];
+}
+
+/** Contact's lede. WhatsApp on: "The quickest way to reach Vinay is WhatsApp. You can also call or email him."
+    WhatsApp off: "You can call or email Vinay." (§0.13). Calls and email drop out of the sentence when off. */
+export function contactLede(board: Board): string | null {
+  const verbs = [board.call ? 'call' : '', board.email ? 'email' : ''].filter(Boolean);
+  if (board.whatsapp) {
+    const first = 'The quickest way to reach Vinay is WhatsApp.';
+    return verbs.length ? `${first} You can also ${orList(verbs)} him.` : first;
+  }
+  return verbs.length ? `You can ${orList(verbs)} Vinay.` : null;
+}
+
+/** Contact's message-form line (drawn only while `contact-form-shown`). */
+export function contactFormLine(board: Board): string | null {
+  const ways = [board.whatsapp ? 'WhatsApp' : '', board.email ? 'your email app' : ''].filter(Boolean);
+  return ways.length ? `Write your question here. Send opens ${orList(ways)} with it ready to go.` : null;
+}
+
+/** Questions' closing line: "Ask Vinay on WhatsApp or by email. He replies himself." */
+export function questionsCloseLine(board: Board): string | null {
+  const ways = [board.whatsapp ? 'on WhatsApp' : '', board.email ? 'by email' : ''].filter(Boolean);
+  return ways.length ? `Ask Vinay ${orList(ways)}. He replies himself.` : null;
+}
+
+/** The legal pages' label before the phone number: "Call or WhatsApp" (contact block), "Phone and WhatsApp"
+    (grievance officer). null: the line goes (calls and WhatsApp both off). */
+export function legalPhoneLabel(board: Board, kind: 'contact' | 'grievance'): string | null {
+  const callWord = kind === 'contact' ? 'Call' : 'Phone';
+  const join = kind === 'contact' ? ' or ' : ' and ';
+  if (board.call && board.whatsapp) return `${callWord}${join}WhatsApp`;
+  if (board.call) return callWord;
+  if (board.whatsapp) return 'WhatsApp';
+  return null;
+}
+
+/** The booking policy's "call or WhatsApp" and "by phone and WhatsApp". */
+export function policyReach(board: Board, kind: 'verb' | 'by'): string | null {
+  if (kind === 'verb') {
+    if (board.call && board.whatsapp) return 'call or WhatsApp';
+    if (board.call) return 'call';
+    return board.whatsapp ? 'WhatsApp' : null;
+  }
+  if (board.call && board.whatsapp) return 'by phone and WhatsApp';
+  if (board.call) return 'by phone';
+  return board.whatsapp ? 'on WhatsApp' : null;
+}
+
+/** The legal pages' "please contact Vinay at <phone> or <email>": the phone number is named only while calls or
+    WhatsApp are on. With both off the sentences give the email only (email is then always on: the settings check
+    refuses WhatsApp, calls and email all off). */
+export function legalPhoneShown(board: Board): boolean {
+  return board.call || board.whatsapp;
+}
+
+/** The closing panels' meta when booking and WhatsApp are both off:
+    "Consultation timings: Monday to Saturday, 10 am to 7 pm · email@email.com" (the address only while email is on). */
+export function timingsMeta(board: Board, timings: string, email: string): string {
+  const base = `Consultation timings: ${timings}`;
+  return board['no-actions'] && board.email ? `${base} · ${email}` : base;
+}
+
+/** How to reach Vinay, naming only the ways that are on, as answer HTML (the `{reach}` of an answer in
+    src/content/questions.json; its links are the ones fill-links.ts fills):
+      calls on              "contact Vinay at <number> or <email>"   (the number is the WhatsApp number too)
+      calls off             "message Vinay on <WhatsApp> or email him at <email>"
+      WhatsApp only         "message Vinay on <WhatsApp>";  email only  "email Vinay at <email>"
+    The settings check keeps at least one way on. */
+export function reachPhrase(board: Board, details: Details): string {
+  const esc = (v: string) => v.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  const mail = `<a class="link" data-mail data-setting="email" href="${esc(mailHref(details))}">${esc(details.email)}</a>`;
+  if (board.call) {
+    const tel = `<a class="link" data-tel data-setting="phoneDisplay" href="${esc(telHref(details))}">${esc(details.phone_display).replace(/ /g, '&nbsp;')}</a>`;
+    return `contact Vinay at ${orList([tel, ...(board.email ? [mail] : [])])}`;
+  }
+  const ways: string[] = [];
+  if (board.whatsapp) ways.push(`message Vinay on <a class="link" data-wa href="${esc(waHref(details, { contact: true }))}" rel="noopener" target="_blank">WhatsApp</a>`);
+  if (board.email) ways.push(board.whatsapp ? `email him at ${mail}` : `email Vinay at ${mail}`);
+  return ways.join(' or ');
+}
+
+/* ---------- answers ---------- */
+
+export type VariantKey =
+  | 'whatsapp_off'
+  | 'one_question_off'
+  | 'whatsapp_one_question_off'
+  | 'booking_for_someone_else_off'
+  | 'in_person_off'
+  | 'online_payment_off'
+  | 'fees_off';
+
+export function activeVariants(board: Board): Record<VariantKey, boolean> {
+  const wa = !board.whatsapp;
+  const oq = !board['reading:one-question'];
+  return {
+    whatsapp_off: wa,
+    one_question_off: oq,
+    whatsapp_one_question_off: wa && oq,
+    booking_for_someone_else_off: !board['for-someone-else'],
+    in_person_off: !board['format:in-person'],
+    online_payment_off: !board['online-payment'],
+    fees_off: !board.fees,
+  };
+}
+
+/** The answer to draw, or null when the question goes. A variant set to null hides the question while it applies;
+    the combined WhatsApp-and-One-question variant wins, then the question's own order of variants
+    (today's page-questions.js and page-reading.js). Unknown variant names throw. */
+export function answerFor(q: { answer: string; variants?: Record<string, string | null> | null }, board: Board): string | null {
+  const active = activeVariants(board);
+  const entries = Object.entries(q.variants ?? {});
+  for (const [k] of entries) if (!(k in active)) throw new Error(`Unknown answer variant "${k}"`);
+  const applying = entries.filter(([k]) => active[k as VariantKey]);
+  if (applying.some(([, v]) => v === null)) return null;
+  const combined = applying.find(([k]) => k === 'whatsapp_one_question_off');
+  const chosen = combined ?? applying[0];
+  return chosen ? (chosen[1] as string) : q.answer;
+}
+
+/* ---------- grounds ---------- */
+
+/** Never three plain paper grounds in a row: walking the drawn sections in order, the middle one of three papers
+    becomes mist (today's switches.js rule, now on the server). Returns the ground each section is drawn with. */
+export function settleGrounds(grounds: readonly string[]): string[] {
+  const out = [...grounds];
+  for (let i = 1; i < out.length - 1; i++) {
+    if (out[i - 1] === 'paper' && out[i] === 'paper' && out[i + 1] === 'paper') out[i] = 'mist';
+  }
+  return out;
+}

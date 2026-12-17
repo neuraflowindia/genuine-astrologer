@@ -1,0 +1,24 @@
+---
+/* ActionBar.astro — was the first half of parts/98-overlays.html: the phone action bar (js/site.js shows it once the
+   first screen's buttons have scrolled away). Base draws it only while the `action-bar` switch is on and the page does
+   not say actionBar="off" (Book, Contact, the legal pages, the 404). On a reading page it books and messages about
+   that reading (/book/?reading=<slug>, the reading named in the WhatsApp line). With neither booking nor WhatsApp on
+   there is nothing to put in it, so it is not drawn. */
+import BookButton from './BookButton.astro';
+import type { ReadingSlug } from '../../data/site-catalogue.ts';
+import type { SiteState } from '../../lib/site-state.ts';
+
+export interface Props {
+  site: SiteState;
+  pageReading?: ReadingSlug;
+  readingName?: string;
+}
+const { site, pageReading, readingName } = Astro.props;
+const wa = site.details.waHref({ reading: readingName });
+---
+{site.on('book-button') && (
+  <div class="action-bar" data-feature="actionBar" role="region" aria-label="Quick actions">
+    <BookButton site={site} class="btn btn--shine" label="Book a reading" slug={pageReading} reading={readingName} />
+    {site.on('wa-twin') && <a class="btn btn--ghost btn--icon" data-wa data-wa-twin data-feature="whatsapp" href={wa} aria-label="Chat on WhatsApp" data-wa-reading={readingName} rel="noopener" target="_blank"><svg class="icon" aria-hidden="true"><use href="#i-whatsapp-logo"/></svg></a>}
+  </div>
+)}

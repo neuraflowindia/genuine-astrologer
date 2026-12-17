@@ -1,0 +1,81 @@
+---
+/* ContactMessage — was pages/contact/20-message.html.
+   Contact 2 · "Send a message" (owner: page builder D). 05-other-pages.md §7.3: textured sand; the form sits straight on the
+   sand (no card). Send composes the message, laid out in blocks (opening line, blank line, the message, blank line, one fact
+   per line), and opens WhatsApp or the visitor's own email app with it ready; nothing is stored or sent by this website.
+   Lead move: the fields arrive in reading order (each usable as it lands). Motif: the orbits, under the line on the left.
+   Seams: the deckled edge with the rosette at the top (paper bites into sand); the sand's lower deckled edge (bead) onto the
+   paper below. Drawn only while the form is on and WhatsApp or email is there to send by (contact-form-shown); otherwise only
+   an empty, hidden #contact-message is drawn, the marker css/page-contact.css reads to open section 3 with the
+   ornate rule. The "Send it by" choice is drawn only when both WhatsApp and email are on; the Send
+   button starts on the one way there is. Rule 10.11 (forms pass, 7 Dec 2026): the two required fields carry a star
+   (.ct-req, hidden from screen readers, which hear "required"); the reading choice carries nothing; a failed Send marks
+   each field in a few words under its label and moves focus to the first, with no list repeating them. Scene "ct-msg"
+   and the form's behaviour in js/page-contact.js. */
+import type { SiteState } from '../../lib/site-state.ts';
+
+export interface Props {
+  site: SiteState;
+}
+const { site } = Astro.props;
+const wa = site.on('whatsapp');
+---
+{site.on('contact-form-shown') ? (
+<section class="section ct-msg" id="contact-message" data-scene="ct-msg" data-ground="sand" data-feature="contactForm" aria-labelledby="contact-message-title">
+  <div class="fk-seam fk-seam--deckle" data-fk-draw aria-hidden="true"><span class="fk-deckle"></span><div class="fk-seam__thread"><span class="fk-line"></span><svg class="fk-orn" viewBox="-15 -11 30 22" width="30" height="22" focusable="false"><path class="fk-o-curl" d="M15 0H9.8M-15 0H-9.8"/><g class="fk-o-core"><circle class="fk-o-ring fk-o-medal" r="7.6"/><circle class="fk-o-dot" cx="4.4" cy="0" r=".95"/><circle class="fk-o-dot" cx="3.11" cy="3.11" r=".95"/><circle class="fk-o-dot" cx="0" cy="4.4" r=".95"/><circle class="fk-o-dot" cx="-3.11" cy="3.11" r=".95"/><circle class="fk-o-dot" cx="-4.4" cy="0" r=".95"/><circle class="fk-o-dot" cx="-3.11" cy="-3.11" r=".95"/><circle class="fk-o-dot" cx="0" cy="-4.4" r=".95"/><circle class="fk-o-dot" cx="3.11" cy="-3.11" r=".95"/><circle class="fk-o-sun" r="1.45"/></g></svg><span class="fk-line fk-line--r"></span></div></div>
+  <div class="wrap ct-msg__grid">
+    <div class="ct-msg__head">
+      <h2 class="t-h2" id="contact-message-title" data-sc-hide>Send a message</h2>
+      <p class="ct-msg__line" data-sc-hide data-off-whatsapp="Write your question here. Send opens your email app with it ready to go.">{site.contactFormLine()}</p>
+      <div class="fk-motif fk-place--orbits ct-msg__orbits" data-fk-motif="orbits" aria-hidden="true"></div>
+    </div>
+
+    <form class="ct-form" id="ct-form" action="#" method="post" novalidate>
+      <div class="ct-field" data-sc-hide>
+        <label class="ct-label" for="ct-name">Your name<span class="ct-req" aria-hidden="true">*</span></label>
+        <input class="ct-input" id="ct-name" name="name" type="text" required maxlength="80" autocomplete="name" autocapitalize="words" enterkeyhint="next" aria-describedby="ct-name-err" data-error="Please enter your name.">
+        <p class="ct-err" id="ct-name-err" hidden><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-warning-circle"/></svg><span>Please enter your name.</span></p>
+      </div>
+
+      {site.on('whatsapp') && site.on('email') && (
+      <fieldset class="ct-field ct-by" data-feature="whatsapp" data-sc-hide>
+        <legend class="ct-label">Send it by</legend>
+        <div class="ct-by__choices">
+          <label class="ct-by__opt"><input class="visually-hidden" type="radio" name="by" value="whatsapp" checked><span class="chip"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-whatsapp-logo"/></svg>WhatsApp</span></label>
+          <label class="ct-by__opt"><input class="visually-hidden" type="radio" name="by" value="email"><span class="chip"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-envelope-simple"/></svg>Email</span></label>
+        </div>
+      </fieldset>
+      )}
+
+      <div class="ct-field" data-sc-hide>
+        <label class="ct-label" for="ct-reading">Which reading is it about?</label>
+        <div class="ct-select">
+          <select class="ct-input" id="ct-reading" name="reading">
+            <option value="">Not sure yet</option>
+            {site.readingsOn.map((r, i) => (<>{i > 0 && '\n'}<option value={r.slug} data-name={r.name}>{r.name}</option></>))}
+          </select>
+          <svg class="icon ct-select__caret" aria-hidden="true" focusable="false"><use href="#i-caret-down"/></svg>
+        </div>
+      </div>
+
+      <div class="ct-field" data-sc-hide>
+        <label class="ct-label" for="ct-message">Your message<span class="ct-req" aria-hidden="true">*</span></label>
+        <p class="ct-hint" id="ct-message-hint">A few lines is plenty.</p>
+        <textarea class="ct-input ct-textarea" id="ct-message" name="message" required minlength="10" maxlength="1000" rows="5" aria-describedby="ct-message-hint ct-message-err" data-error="Please write your message."></textarea>
+        <p class="ct-err" id="ct-message-err" hidden><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-warning-circle"/></svg><span>Please write your message.</span></p>
+      </div>
+
+      <div class="ct-send" data-sc-hide>
+        <button class="btn btn--primary ct-send__btn" type="submit"><svg class="icon ct-send__icon" aria-hidden="true" focusable="false"><use href={wa ? '#i-whatsapp-logo' : '#i-envelope-simple'}/></svg><span class="btn__label">{wa ? 'Send on WhatsApp' : 'Send by email'}</span></button>
+        <p class="ct-send__note">Nothing you type is stored on this website.</p>
+      </div>
+
+      <div class="ct-sent">
+        <p class="ct-sent__status" id="ct-status" role="status"></p>
+        <button class="btn btn--ghost btn--sm ct-sent__copy" type="button" hidden><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-check"/></svg><span class="btn__label">Copy message</span></button>
+      </div>
+    </form>
+  </div>
+  <div class="fk-seam fk-seam--deckle fk-seam--bottom" data-fk-draw aria-hidden="true"><span class="fk-deckle"></span><div class="fk-seam__thread"><span class="fk-line"></span><svg class="fk-orn" viewBox="-8 -6 16 12" width="16" height="12" focusable="false"><path class="fk-o-curl" d="M8 0H3.4M-8 0H-3.4"/><g class="fk-o-core"><circle class="fk-o-ring fk-o-medal" r="2.6"/></g></svg><span class="fk-line fk-line--r"></span></div></div>
+</section>
+) : <section id="contact-message" hidden></section>}

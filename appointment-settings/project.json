@@ -1,0 +1,158 @@
+{
+  "version": 1,
+  "installation_id": "ce41a2be-de82-4c11-ac1b-4e9bba512af7",
+  "project_id": "genuine-astrologer",
+  "label": "Genuine Astrologer",
+  "environment": "production",
+  "origin": "https://genuine-astrologer.vercel.app",
+  "aliases": [],
+  "database_targets": {
+    "web": {
+      "host": "ep-sparkling-meadow-bicks4ew.c-5.ap-southeast-1.aws.neon.tech",
+      "database": "neondb",
+      "role": "appointment_web",
+      "port": 5432,
+      "pooling": false
+    },
+    "staff": {
+      "host": "ep-sparkling-meadow-bicks4ew.c-5.ap-southeast-1.aws.neon.tech",
+      "database": "neondb",
+      "role": "appointment_staff",
+      "port": 5432,
+      "pooling": false
+    },
+    "company": {
+      "host": "ep-sparkling-meadow-bicks4ew.c-5.ap-southeast-1.aws.neon.tech",
+      "database": "neondb",
+      "role": "appointment_company",
+      "port": 5432,
+      "pooling": false
+    },
+    "worker": {
+      "host": "ep-sparkling-meadow-bicks4ew.c-5.ap-southeast-1.aws.neon.tech",
+      "database": "neondb",
+      "role": "appointment_worker",
+      "port": 5432,
+      "pooling": false
+    },
+    "maintenance": {
+      "host": "ep-sparkling-meadow-bicks4ew.c-5.ap-southeast-1.aws.neon.tech",
+      "database": "neondb",
+      "role": "appointment_maintenance",
+      "port": 5432,
+      "pooling": false
+    },
+    "backup": {
+      "host": "ep-sparkling-meadow-bicks4ew.c-5.ap-southeast-1.aws.neon.tech",
+      "database": "neondb",
+      "role": "appointment_backup",
+      "port": 5432,
+      "pooling": false
+    },
+    "migration": {
+      "host": "ep-sparkling-meadow-bicks4ew.c-5.ap-southeast-1.aws.neon.tech",
+      "database": "neondb",
+      "role": "neondb_owner",
+      "port": 5432,
+      "pooling": false
+    },
+    "public_read": {
+      "host": "ep-sparkling-meadow-bicks4ew.c-5.ap-southeast-1.aws.neon.tech",
+      "database": "neondb",
+      "role": "appointment_public_read",
+      "port": 5432,
+      "pooling": false
+    },
+    "provider": {
+      "host": "ep-sparkling-meadow-bicks4ew.c-5.ap-southeast-1.aws.neon.tech",
+      "database": "neondb",
+      "role": "appointment_provider",
+      "port": 5432,
+      "pooling": false
+    }
+  },
+  "owners": {
+    "client_email": "email@email.com"
+  },
+  "sender": {
+    "name": "Genuine Astrologer",
+    "email": "bookings@genuine-astrologer.vercel.app",
+    "reply_to": "email@email.com"
+  },
+  "providers": {
+    "payment": "razorpay",
+    "calendar": "google",
+    "email": "resend",
+    "sms": null
+  },
+  "worker": {
+    "name": "genuine-astrologer-booking",
+    "origin": "https://genuine-astrologer-booking.neuraflowindia.workers.dev"
+  },
+  "surfaces": [
+    {
+      "path": "/",
+      "class": "general"
+    },
+    {
+      "path": "/about",
+      "class": "general"
+    },
+    {
+      "path": "/readings",
+      "class": "general"
+    },
+    {
+      "path": "/readings/birth-chart",
+      "class": "general"
+    },
+    {
+      "path": "/readings/marriage-matching",
+      "class": "general"
+    },
+    {
+      "path": "/readings/career-and-money",
+      "class": "general"
+    },
+    {
+      "path": "/readings/children-and-family",
+      "class": "general"
+    },
+    {
+      "path": "/readings/muhurat",
+      "class": "general"
+    },
+    {
+      "path": "/readings/one-question",
+      "class": "general"
+    },
+    {
+      "path": "/questions",
+      "class": "general"
+    },
+    {
+      "path": "/contact",
+      "class": "general"
+    },
+    {
+      "path": "/privacy",
+      "class": "general"
+    },
+    {
+      "path": "/terms",
+      "class": "general"
+    },
+    {
+      "path": "/booking-policy",
+      "class": "general"
+    },
+    {
+      "path": "/book",
+      "class": "booking"
+    },
+    {
+      "path": "/my-booking",
+      "class": "booking"
+    }
+  ]
+}

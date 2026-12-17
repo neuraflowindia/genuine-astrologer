@@ -1,0 +1,28 @@
+---
+/* Booking and cancellations (/booking-policy/) — was pages/booking-policy/ (page.json, 10-page, 20-end). A quiet page: never switched off, no phone action bar.
+   Its switch wording, contact details and office address come from the settings (components/legal/). */
+import Base from '../../layouts/Base.astro';
+import PolicyPage from '../../components/legal/PolicyPage.astro';
+import PolicyEnd from '../../components/legal/PolicyEnd.astro';
+import { getSiteState } from '../../lib/site-state.ts';
+
+const site = await getSiteState(Astro);
+const description = 'How booking, payment, changes and cancellations work.';
+const jsonld = {
+  '@context': 'https://schema.org',
+  '@type': 'WebPage',
+  name: 'Booking and cancellations',
+  description,
+  url: `${site.origin}/booking-policy/`,
+  dateModified: '2026-11-20',
+  inLanguage: 'en-IN',
+  isPartOf: { '@type': 'WebSite', name: 'Genuine Astrologer', url: `${site.origin}/` },
+};
+---
+<Base site={site} id="booking-policy" title="Booking and cancellations · Genuine Astrologer" description={description} path="/booking-policy/"
+  actionBar="off" css={['/css/page-legal.css']} js={['/js/page-legal.js']} jsonld={jsonld}>
+<main id="main" class="page" tabindex="-1">
+<PolicyPage site={site} />
+<PolicyEnd site={site} />
+</main>
+</Base>

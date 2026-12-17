@@ -1,0 +1,122 @@
+/* Genuine Astrologer — the website's design tokens (source of truth for the site pages).
+   Direction "Neelambar", Indigo and Saffron (chosen by the owner and Vinay, 19 Nov 2026). Light mode only.
+   Session 2 additions (owner, 19 Nov 2026): the brass accent family ("a slight shine … metallic feel here and there"),
+   the wider page frame and gutters ("padding … to the viewport"), larger frame corners, scene timing. */
+
+:root {
+  color-scheme: light;
+
+  /* Ground and text (same in both pairings). v2.1 (fix round 1): the ground is warmed a breath towards
+     sunlit pearl (hue 37°, Lab b* 2.7; cream would be b* 8 or more). Vinay's grey stays his logo's grey. */
+  --paper: #F6F3EE;
+  --paper-white: #FCFAF7;
+  --mist: #EDE9E3;
+  --stone: #E0DCD6;
+  --seal-grey: #CFCCC7;
+  /* The morning light: a very soft warm glow from the upper left of the screen. v2.2 (polish): about 6 % at its
+     strongest (was 11 %, which tinted the corner towards linen); the corner stays pearl and still warm. */
+  --morning: radial-gradient(110% 95% at 0% 0%, rgba(255, 190, 120, 0.06), rgba(255, 200, 140, 0.025) 42%, rgba(255, 210, 160, 0) 78%);
+
+  --ink: #1E1A17;            /* 15.6:1 on paper, 14.3:1 on mist, 10.8:1 on seal grey */
+  --ink-2: #514A45;          /* 7.9:1 on paper, 7.2:1 on mist (never on seal grey) */
+  --ink-2-on-grey: #3B3531;  /* 7.5:1 on seal grey */
+  --ink-3: #6B635D;          /* 5.3:1 on paper, 4.9:1 on mist; captions 14–15.5 px only */
+  --ink-disabled: #8C857F;   /* 2.66:1 on stone, 3.3:1 on paper (disabled labels, exempt) */
+  --hairline: rgba(30, 26, 23, 0.14);
+  --hairline-strong: rgba(30, 26, 23, 0.28);
+  --field-edge: #857E78;
+  --control-edge: rgba(30, 26, 23, 0.80);
+
+  --on-night: #F4F3F1;
+
+  --success: #215238;        /* 8.2:1 on paper, 7.6:1 on mist (session 3: darkened to meet 7:1) */
+  --error: #86281F;          /* 8.1:1 on paper, 7.6:1 on mist (session 3: darkened to meet 7:1) */
+  --warning-ink: #8A5A0C;
+
+  /* Vinay's logo colours (refined), with their thin night-side crescent tones */
+  --planet-ink: #1E1A17;      --planet-ink-shade: #0F0D0B;
+  --planet-charcoal: #594E49; --planet-charcoal-shade: #4B423D;
+  --planet-sand: #EAD2B2;     --planet-sand-shade: #CFBA9E;
+  --planet-tan: #BA9C76;      --planet-tan-shade: #A68B6A;
+  --planet-saffron: #E2965B;  --planet-saffron-shade: #C98652;
+  --star: #FBF7EF;
+  --ring-ink: #2A2522;
+
+  /* Pairing A — Indigo and Saffron (default) */
+  --primary: #26386B;
+  --primary-hover: #1C2A55;
+  --primary-pressed: #16224A;
+  --primary-tint: #E3E7F1;
+  --primary-tint-2: #C9D1E6;
+  --secondary: #E3913A;
+  --secondary-hover: #D27F27;
+  --secondary-pressed: #BF7020;
+  --secondary-tint: #F8E6D2;
+  --selection: rgba(38, 56, 107, 0.18);
+
+  /* The night window (sky) */
+  --sky-mist: #CDD4E8;
+  --sky-glow: #7F8EC6;
+  --sky-mid: #46589B;
+  --night: #1B2754;
+  --dawn: #E3913A;
+  --dawn-2: #BA9C76;
+  --on-night-2: #C9CEDC;
+  --kundli-on-ink: #ECDCBC;
+  --kundli-on-paper: rgba(30, 26, 23, 0.55);
+  --nw-still-circle: url("../img/nw-still-circle-a.webp");
+  --nw-still-panel: url("../img/nw-still-panel-a.webp");
+  --nw-still-panel-phone: url("../img/nw-still-panel-phone-a.webp");
+
+  /* Tinted shadows and overlays */
+  --tint-shadow: 28, 42, 85;      /* rgb triplet for raised shadows */
+  --backdrop: rgba(23, 34, 69, 0.35);
+
+  /* Type */
+  --font-display: 'Vesper Libre', Georgia, 'Noto Serif', serif;
+  --font-text: 'Anek Latin', system-ui, 'Segoe UI', Roboto, sans-serif;
+
+  /* Shape */
+  --r-xs: 4px; --r-sm: 8px; --r-btn: 10px; --r-md: 14px; --r-lg: 20px; --r-xl: 28px; --r-pill: 999px;
+
+  /* Space */
+  --s-1: 4px; --s-2: 8px; --s-3: 12px; --s-4: 16px; --s-5: 24px; --s-6: 32px;
+  --s-7: 48px; --s-8: 64px; --s-9: 96px; --s-10: 128px; --s-11: 160px;
+  --gutter: clamp(20px, 6vw, 96px);      /* nothing but grounds touches the screen edge */
+  --container: 1200px;
+  --inset: clamp(12px, 1.8vw, 28px);     /* inset frames (hero photograph, panels) stand this far from the screen edge */
+  --section-pad: clamp(96px, 13vh, 160px);
+  --header-h: 84px;
+
+  /* Shadows (always offset and soft) */
+  --shadow-rest: 0 1px 2px rgba(30, 26, 23, 0.06), 0 8px 24px -12px rgba(30, 26, 23, 0.14);
+  --shadow-raised: 0 2px 4px rgba(30, 26, 23, 0.06), 0 18px 40px -16px rgba(var(--tint-shadow), 0.28);
+  --shadow-primary: 0 6px 16px -8px rgba(var(--tint-shadow), 0.55);
+  --shadow-float: 0 24px 64px -20px rgba(20, 24, 40, 0.35);
+  --shadow-planet: 0 6px 14px -6px rgba(30, 26, 23, 0.35);
+
+
+  /* Brass (pital): the metallic accent (session 2): a pale, slightly green brass, never yellow gold (critique 01, must-fix 3). Fine lines, rims and one travelling glint per view; never
+     gold leaf, never large metallic areas. --brass-1 shadow, --brass-2 body, --brass-3 highlight, --brass-4 glint. */
+  --brass-1: #6E5530;
+  --brass-2: #A8874E;
+  --brass-3: #E6D2A4;
+  --brass-4: #FFF6DE;
+  --brass-line: linear-gradient(135deg, var(--brass-1), var(--brass-2) 30%, var(--brass-3) 50%, var(--brass-2) 70%, var(--brass-1));
+  --brass-hairline: rgba(168, 135, 78, 0.6);   /* a 1 px brass line on paper */
+
+  /* Scenes (multi-stage choreography) */
+  --travel: 1;                            /* phones set 0.6: shorter movements */
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --ease-exit: cubic-bezier(0.4, 0, 1, 1);
+  --dur-press: 100ms;
+  --dur-hover: 180ms;
+  --dur-ui: 280ms;
+  --dur-enter: 800ms;
+}
+
+@media (max-width: 899.98px) { :root { --header-h: 68px; --travel: 0.6; } }
+/* end of tokens.css */

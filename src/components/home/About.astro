@@ -1,0 +1,99 @@
+---
+/* 04 Meet Vinay (owner: builder 2). Paper. Lead move: morning light crosses the portrait panel and settles as a
+   glow on its upper right; his name is written once in indigo ink. Living layer: the glow drifts very slowly.
+   The panel is a finished, designed ground (a warm reading-room wall in window light) with the premium seal and the
+   caption; once img/about/portrait-backdrop-*.avif|webp exist, the photograph shows over that ground by itself.
+
+   Drawn only while the `about` switch is on (index.astro). `mist`: this paper section is the middle one of three
+   paper grounds in a row (switches.ts → settleGrounds), so it is drawn on mist. */
+import BookButton from '../site/BookButton.astro';
+import type { SiteState } from '../../lib/site-state.ts';
+
+export interface Props {
+  site: SiteState;
+  mist?: boolean;
+}
+const { site, mist = false } = Astro.props;
+const d = site.details;
+---
+<section class={mist ? 'section about section--mist' : 'section about'} id="about" data-scene="about" data-ground="paper" data-ground-now={mist ? 'mist' : undefined} data-feature="about" aria-labelledby="about-title">
+  {/* Finish kit (css/finish.css, js/finish.js): ornate rule on the seam; the Saptarishi */}
+  <div class="fk-seam fk-seam--rule" data-fk-draw aria-hidden="true"><span class="fk-line"></span><svg class="fk-orn" viewBox="-66 -14 132 28" width="132" height="28" focusable="false"><path class="fk-o-curl" d="M66 0H40C34 0 30-1 27-3.4C24.6-5.3 21.5-5 21-2.6C20.6-.6 22.6.6 24.2-.6M40 0C35.5 0 32.4 1.1 30.6 2.8C29.4 4 30.2 5.6 31.6 5.1M-66 0H-40C-34 0-30-1-27-3.4C-24.6-5.3-21.5-5-21-2.6C-20.6-.6-22.6.6-24.2-.6M-40 0C-35.5 0-32.4 1.1-30.6 2.8C-29.4 4-30.2 5.6-31.6 5.1"/><circle class="fk-o-dot" cx="14.6" r="1.3"/><circle class="fk-o-dot" cx="-14.6" r="1.3"/><circle class="fk-o-dot" cx="47.5" cy="-3.4" r=".85"/><circle class="fk-o-dot" cx="-47.5" cy="-3.4" r=".85"/><g class="fk-o-core"><circle class="fk-o-ring" r="9.4"/><circle class="fk-o-ring2" r="7.9"/><path class="fk-o-lit" d="M0 0L-.84-2.03L0-6ZM0 0L.84-2.03L3.25-3.25ZM0 0L2.03-.84L6 0ZM0 0L2.03.84L3.25 3.25ZM0 0L.84 2.03L0 6ZM0 0L-.84 2.03L-3.25 3.25ZM0 0L-2.03.84L-6 0ZM0 0L-2.03-.84L-3.25-3.25Z"/><path class="fk-o-shade" d="M0 0L0-6L.84-2.03ZM0 0L3.25-3.25L2.03-.84ZM0 0L6 0L2.03.84ZM0 0L3.25 3.25L.84 2.03ZM0 0L0 6L-.84 2.03ZM0 0L-3.25 3.25L-2.03.84ZM0 0L-6 0L-2.03-.84ZM0 0L-3.25-3.25L-.84-2.03Z"/><circle class="fk-o-sun" r="1.05"/></g></svg><span class="fk-line fk-line--r"></span></div>
+  <div class="fk-motif fk-place--saptarishi" data-fk-motif="saptarishi" aria-hidden="true"></div>
+  <div class="fk-motif fk-place--breeze" data-fk-motif="breeze" aria-hidden="true"></div>
+  <div class="wrap about__grid">
+    <div class="about__portrait" aria-hidden="true" data-sc-hide>
+      <div class="portrait">
+        <svg class="portrait__room" viewBox="0 0 400 500" preserveAspectRatio="xMidYMid slice" focusable="false">
+          <defs>
+            <linearGradient id="pv-wall" x1="0" y1="0" x2="0.3" y2="1">
+              <stop offset="0" stop-color="#EFE7DB"/>
+              <stop offset="0.52" stop-color="#E9DFD1"/>
+              <stop offset="1" stop-color="#DED1BF"/>
+            </linearGradient>
+            <linearGradient id="pv-shade" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0" stop-color="#8A6E50" stop-opacity="0.16"/>
+              <stop offset="0.55" stop-color="#8A6E50" stop-opacity="0"/>
+            </linearGradient>
+            <radialGradient id="pv-window" cx="0.8" cy="0.18" r="0.62">
+              <stop offset="0" stop-color="#FFF6E4" stop-opacity="0.95"/>
+              <stop offset="0.42" stop-color="#FBE6C6" stop-opacity="0.42"/>
+              <stop offset="1" stop-color="#FBE6C6" stop-opacity="0"/>
+            </radialGradient>
+            <linearGradient id="pv-desk" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#D3C2AB"/>
+              <stop offset="1" stop-color="#C5B297"/>
+            </linearGradient>
+            <filter id="pv-soft" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="7"/></filter>
+            <filter id="pv-softer" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="16"/></filter>
+          </defs>
+          <rect width="400" height="500" fill="url(#pv-wall)"/>
+          <rect width="400" height="500" fill="url(#pv-shade)"/>
+          <rect width="400" height="500" fill="url(#pv-window)"/>
+          {/* the window's light on the wall: an arched window of four panes, cast at an angle and out of focus */}
+          <g filter="url(#pv-soft)" transform="translate(214 34) skewX(-16) rotate(4)">
+            <path d="M0 196V58C0 26 26 0 58 0C90 0 116 26 116 58V196Z" fill="#FFF9EF" fill-opacity="0.92"/>
+            <path d="M58 6V196M4 104H112" fill="none" stroke="#E2CFB2" stroke-opacity="0.95" stroke-width="7"/>
+            <path d="M8 60C8 32 30 10 58 10C86 10 108 32 108 60" fill="none" stroke="#E2CFB2" stroke-opacity="0.6" stroke-width="4"/>
+          </g>
+          {/* a softly lit shelf line and the edge of a reading desk, far out of focus */}
+          <path d="M-20 300C90 296 300 300 420 292" fill="none" stroke="#DCCDB8" stroke-width="5" filter="url(#pv-soft)" opacity="0.7"/>
+          <path d="M-30 418C110 404 290 410 430 398V530H-30Z" fill="url(#pv-desk)" filter="url(#pv-softer)" opacity="0.85"/>
+          <ellipse cx="64" cy="404" rx="46" ry="30" fill="#E8C189" opacity="0.38" filter="url(#pv-softer)"/>
+          <ellipse cx="318" cy="430" rx="36" ry="18" fill="#9C8466" opacity="0.28" filter="url(#pv-softer)"/>
+        </svg>
+        <picture class="portrait__photo">
+          <source type="image/avif" srcset="/img/about/portrait-backdrop-800w.avif 800w, /img/about/portrait-backdrop-1200w.avif 1200w" sizes="(max-width: 899.98px) 80vw, 500px">
+          <img src="/img/about/portrait-backdrop-800w.webp" srcset="/img/about/portrait-backdrop-800w.webp 800w, /img/about/portrait-backdrop-1200w.webp 1200w" sizes="(max-width: 899.98px) 80vw, 500px" width="800" height="1000" alt="" loading="lazy" decoding="async">
+        </picture>
+        <span class="portrait__glow" data-loop></span>
+        <span class="portrait__light"></span>
+        <span class="portrait__mark">
+          <img class="portrait__seal" src="/img/logo-seal.svg" alt="" width="96" height="96" loading="lazy" decoding="async">
+          <span class="portrait__caption">Vinay&rsquo;s portrait</span>
+          <span class="portrait__rule"><svg class="star4" viewBox="0 0 16 16"><path d="M8 0c.6 3.7 1.6 5.6 3 6.4C12.2 7.1 14 7.6 16 8c-2 .4-3.8.9-5 1.6-1.4.8-2.4 2.7-3 6.4-.6-3.7-1.6-5.6-3-6.4C3.8 8.9 2 8.4 0 8c2-.4 3.8-.9 5-1.6C6.4 5.6 7.4 3.7 8 0z" fill="currentColor"/></svg></span>
+        </span>
+      </div>
+    </div>
+
+    <div class="about__text">
+      <h2 class="t-h2 about__title" id="about-title" data-sc-hide>Meet Vinay</h2>
+      <figure class="about__note">
+        <blockquote class="about__quote" data-sc-hide>
+          <p><span class="q-open">&ldquo;</span>I read your chart the way I would want mine read: calmly, honestly and in plain&nbsp;words.&rdquo;</p>
+        </blockquote>
+        <figcaption class="about__name"><span class="about__ink" data-sc-hide>Vinay</span></figcaption>
+      </figure>
+      <ul class="about__facts" role="list" data-sc-hide>
+        <li><svg class="about__fi about__fi--star" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0c.6 3.7 1.6 5.6 3 6.4C12.2 7.1 14 7.6 16 8c-2 .4-3.8.9-5 1.6-1.4.8-2.4 2.7-3 6.4-.6-3.7-1.6-5.6-3-6.4C3.8 8.9 2 8.4 0 8c2-.4 3.8-.9 5-1.6C6.4 5.6 7.4 3.7 8 0z" fill="currentColor"/></svg>Vedic astrology</li>
+        <li><svg class="about__fi icon" aria-hidden="true"><use href="#i-map-pin"/></svg>{d.city}</li>
+        <li><svg class="about__fi icon" aria-hidden="true"><use href="#i-translate"/></svg>Hindi and English</li>
+      </ul>
+      <div class="actions about__actions" data-sc-hide>
+        <BookButton site={site} class="btn btn--primary" label="Book a reading" />
+        <a class="link about__more" href="/about/" data-feature="about">More about Vinay</a>
+        {site.on('wa-twin') && <a class="link about__wa" href={d.waHref()} data-wa data-wa-twin data-feature="whatsapp" rel="noopener" target="_blank"><svg class="icon" aria-hidden="true"><use href="#i-whatsapp-logo"/></svg>Chat on WhatsApp</a>}
+      </div>
+    </div>
+  </div>
+</section>

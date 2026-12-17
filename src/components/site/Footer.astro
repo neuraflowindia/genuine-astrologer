@@ -1,0 +1,53 @@
+---
+/* Footer.astro — was parts/10-footer.html. On mist with grain; no entrance. The finish kit's star thread on the seam
+   (css/finish.css, js/finish.js). Contact lines, the Book button and the moon are drawn only while on. */
+import BookButton from './BookButton.astro';
+import { FOOTER_LINKS, navHref } from '../../lib/nav.ts';
+import type { SiteState } from '../../lib/site-state.ts';
+
+export interface Props {
+  site: SiteState;
+  isHome: boolean;
+  nav: string;
+  navCurrent: 'page' | 'true';
+}
+const { site, isHome } = Astro.props;
+const d = site.details;
+const links = FOOTER_LINKS.filter((l) => !l.for || site.on(l.for));
+---
+<footer class="site-footer" id="contact" data-ground="mist" data-hide-action-bar="over">
+  <div class="fk-seam fk-seam--thread" data-fk-draw aria-hidden="true"><span class="fk-line"></span><svg class="fk-orn" viewBox="-15 -11 30 22" width="30" height="22" focusable="false"><path class="fk-o-curl" d="M15 0H9.8M-15 0H-9.8"/><g class="fk-o-core"><circle class="fk-o-ring fk-o-medal" r="7.2"/><path class="fk-o-sun" transform="translate(-5.2 -5.2) scale(.65)" d="M8 0c.6 3.7 1.6 5.6 3 6.4C12.2 7.1 14 7.6 16 8c-2 .4-3.8.9-5 1.6-1.4.8-2.4 2.7-3 6.4-.6-3.7-1.6-5.6-3-6.4C3.8 8.9 2 8.4 0 8c2-.4 3.8-.9 5-1.6C6.4 5.6 7.4 3.7 8 0z"/></g></svg><span class="fk-line fk-line--r"></span></div>
+  <div class="wrap site-footer__grid">
+    <div class="site-footer__brand">
+      <img class="seal" src="/img/logo-seal.svg" alt="" width="64" height="64" loading="lazy">
+      <p class="site-footer__name">Genuine Astrologer</p>
+      <p class="site-footer__by">with Vinay&nbsp;· Readings by phone, video or in person</p>
+    </div>
+    <nav class="site-footer__links" aria-label="Footer">
+      <h2 class="site-footer__h">Explore</h2>
+      <ul role="list">
+        {links.map((l) => l.for
+          ? <li data-nav-for={l.for}><a class="link" href={navHref(l.anchor, isHome)}>{l.label}</a></li>
+          : <li><a class="link" href={navHref(l.anchor, isHome)}>{l.label}</a></li>)}
+      </ul>
+    </nav>
+    <div class="site-footer__contact">
+      <h2 class="site-footer__h">Contact</h2>
+      <ul role="list">
+        {site.on('whatsapp') && <li data-feature="whatsapp"><a class="link" data-wa href={d.waHref()} rel="noopener" target="_blank">WhatsApp <span class="nowrap" data-setting="phoneDisplay">{d.phoneDisplay}</span></a></li>}
+        {site.on('call-line') && <li data-show-when-wa-off><a class="link" data-tel href={d.telHref}>Call <span class="nowrap" data-setting="phoneDisplay">{d.phoneDisplay}</span></a></li>}
+        {site.on('email') && <li><a class="link" data-mail href={d.mailHref}><span data-setting="email">{d.email}</span></a></li>}
+        <li>Consultation timings: <span data-setting="timings">{d.timings}</span></li>
+        <li>Based in <span data-setting="city">{d.city}</span></li>
+      </ul>
+    </div>
+    <div class="site-footer__end">
+      <BookButton site={site} class="btn btn--primary" label="Book a reading" />
+      {site.on('moon') && <p class="moon" data-feature="moon" aria-live="off"><svg class="moon__disc" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="17" class="moon__dark"/><path class="moon__lit" d=""/><circle cx="20" cy="20" r="17" class="moon__rim"/></svg><span class="moon__text">Tonight’s moon: <span class="moon__name">a waxing moon</span></span></p>}
+    </div>
+  </div>
+  <div class="wrap site-footer__base">
+    <p>©&nbsp;2026 Genuine Astrologer · <a href="/privacy/">Privacy</a> · <a href="/terms/">Terms</a> · <a href="/booking-policy/">Booking and cancellations</a></p>
+    <p>Vedic astrology readings in Hindi and English</p>
+  </div>
+</footer>

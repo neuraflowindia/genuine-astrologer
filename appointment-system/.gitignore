@@ -1,0 +1,17 @@
+__pycache__/
+*.pyc
+.coverage*
+coverage-results/
+coverage.json
+coverage.xml
+htmlcov/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.venv/
+private/
+node_modules/
+.wrangler/
+# These are source files, not generated build output.
+!tools/build/
+!tools/build/*.mjs

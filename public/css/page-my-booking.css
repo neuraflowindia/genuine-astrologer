@@ -1,0 +1,73 @@
+/* Genuine Astrologer — My booking (/my-booking/). Laid out as Book: the heading column (with a tan star-line) on the
+   left, the card on the right; one column on phones. Fields, rows, alerts and the busy button come from page-book.css.
+   Type: title as Book's (t-title), view headings 28px (phones 24px), list names 19px, lines 17px, small lines 15.5px. */
+.mb { padding-block: clamp(36px, 5.5vh, 64px) clamp(96px, 13vh, 150px); }
+.mb__grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--s-5); align-items: start; }
+.mb-head { grid-column: 1 / span 4; position: sticky; top: calc(var(--header-h) + 24px); display: grid; justify-items: start; }
+.mb-main { grid-column: 5 / span 8; min-width: 0; }
+@media (min-width: 1200px) { .mb-main { grid-column: 6 / span 7; } }
+.mb-head > .mb-motif { position: relative; inset: auto; z-index: 0; margin-top: 52px; width: clamp(190px, 15vw, 240px); }
+
+.mb-card { position: relative; max-width: 44rem; padding: 40px 44px; border-radius: var(--r-xl); background: var(--paper-white); border: 1px solid var(--hairline); box-shadow: var(--shadow-raised); }
+.mb-form > .bk-field:first-child { margin-top: 0; }
+.mb-alert { margin-top: 24px; border-radius: var(--r-md); }
+.mb-alert p { margin: 0; }
+.mb-go { margin-top: 30px; }
+
+.mb-bar { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 18px; }
+.mb-h2 { font-family: var(--font-display); font-size: 28px; font-weight: 600; line-height: 1.2; color: var(--ink); outline: none; }
+.mb-h2:focus-visible, .mb-detail__h:focus-visible { outline: 2px solid var(--primary); outline-offset: 4px; border-radius: var(--r-xs); }
+
+.mb-items { list-style: none; margin: 18px 0 0; padding: 0; border-top: 1px solid var(--hairline); }
+.mb-item {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto 20px; align-items: center; gap: 14px; width: 100%;
+  padding: 18px 10px 18px 4px; border: 0; border-bottom: 1px solid var(--hairline); background: transparent; text-align: left;
+  font: inherit; color: var(--ink); cursor: pointer; border-radius: 0;
+  transition: background-color 200ms var(--ease-out);
+}
+.mb-items li:last-child .mb-item { border-bottom: 0; }
+@media (hover: hover) and (pointer: fine) { .mb-item:hover { background: var(--primary-tint); } .mb-item:hover .mb-item__go { translate: 3px 0; } }
+.mb-item:active { background: var(--primary-tint); }
+.mb-item:focus-visible { outline: 2px solid var(--primary); outline-offset: -2px; border-radius: var(--r-sm); }
+.mb-item__text { display: grid; gap: 3px; min-width: 0; }
+.mb-item__name { font-size: 19px; font-weight: 600; line-height: 1.35; overflow-wrap: anywhere; }
+.mb-item__when { font-size: 17px; line-height: 1.45; color: var(--ink-2); }
+.mb-item__num { font-size: 15.5px; line-height: 1.4; color: var(--ink-2); }
+.mb-item__num .tnum { letter-spacing: 0.02em; font-variant-numeric: tabular-nums; }
+.mb-item__go { width: 20px; height: 20px; color: var(--primary); transition: translate 200ms var(--ease-out); }
+.mb-item.is-past { color: var(--ink-2); }
+.mb-item.is-past .mb-item__name { font-weight: 500; }
+.mb-chip { display: inline-flex; align-items: center; min-height: 28px; padding: 0 12px; border-radius: var(--r-pill); background: var(--secondary-tint); color: var(--warning-ink); font-size: 14px; font-weight: 600; white-space: nowrap; }
+.mb-more { margin-top: 20px; }
+
+.mb-none__line { margin: 12px 0 24px; max-width: 34rem; font-size: 18px; line-height: 1.5; color: var(--ink-2); }
+
+.mb-back { margin: -10px 0 0 -4px; gap: 6px; }
+.mb-back .icon { width: 16px; height: 16px; }
+.mb-detail__h { margin-top: 6px; overflow-wrap: anywhere; }
+.mb-detail .bk-done__ref { flex-wrap: wrap; }
+.mb-rows .bk-review__row dd { display: block; }
+
+.mb-last { margin-top: 28px; }
+
+/* A view arrives with a short rise (content is readable at once; nothing waits for it). */
+@media (prefers-reduced-motion: no-preference) {
+  .mb-view:not([hidden]) { animation: mb-in 260ms var(--ease-out) both; }
+}
+@keyframes mb-in { from { opacity: 0; transform: translateY(6px); } }
+
+html:not(.sc-js) .mb-card { display: none; }
+
+@media (max-width: 899.98px) {
+  .mb { padding-top: 28px; }
+  .mb__grid { display: block; }
+  .mb-head { position: static; }
+  .mb-head > .mb-motif { display: none; }
+  .mb-main { margin-top: 26px; }
+}
+@media (max-width: 599.98px) {
+  .mb-card { padding: 26px 20px; border-radius: var(--r-lg); }
+  .mb-h2 { font-size: 24px; }
+  .mb-item { padding-block: 16px; gap: 10px; }
+  .mb-item__name { font-size: 18px; }
+}

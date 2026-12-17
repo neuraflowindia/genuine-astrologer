@@ -1,0 +1,27 @@
+---
+/* ReadingReview.astro — "What people say": one letter on the pale indigo wash (was section 3 of
+   pages/reading/reading.html). The review is the settings' review the reading names (`review_id`); the page draws this
+   section only while reviews are on and that review is shown. Mirrored on three readings. Scene "rp-review". */
+import type { ReadingView, ReviewView } from '../../lib/site-state.ts';
+
+export interface Props {
+  r: ReadingView;
+  review: ReviewView;
+}
+const { r, review } = Astro.props;
+---
+<section class={`section ground-wash rp-review${r.mirror ? ' rp-review--mirror' : ''}`} id="review" data-scene="rp-review" data-feature="reviews" data-ground="wash" aria-labelledby="rp-review-title">
+  <div class="wrap rp-review__in">
+    <div class="rp-review__side">
+      <h2 class="t-h2 rp-review__h" id="rp-review-title" data-sc-hide>What people say</h2>
+      <div class="rp-ill" aria-hidden="true"><svg class="ill" viewBox="0 0 320 240" focusable="false" data-ill={r.slug}></svg></div>
+    </div>
+    <div class="rp-review__stage">
+      <figure class="rp-letter" data-sc-hide>
+        <span class="rp-letter__edge" aria-hidden="true"></span>
+        <blockquote class="rp-letter__quote"><p><span class="q-open">“</span>{review.quote}”</p></blockquote>
+        <figcaption class="rp-letter__by"><span class={`orb orb--${r.planet.colour} rp-disc`} aria-hidden="true" data-sc-hide><span>{review.initials}</span></span><span class="rp-letter__who" data-sc-hide>—&nbsp;<span class="rp-letter__name">{review.name}</span>{review.place && `, ${review.place}`}<span class="rp-letter__reading"><span class="rp-letter__sep">&nbsp;· </span><Fragment set:html={review.readingName} /></span></span></figcaption>
+      </figure>
+    </div>
+  </div>
+</section>

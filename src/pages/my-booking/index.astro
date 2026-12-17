@@ -1,0 +1,90 @@
+---
+/* My booking (/my-booking/) — a visitor sees her bookings with the full name and mobile number she booked with (the
+   booking system's name-and-number lookup, settings `lookup: "name_phone"`): 2 fields and 1 button show her bookings;
+   one tap opens a booking (with a single booking, it opens at once). Laid out as Book is: the heading column on the
+   left with a star-line motif (tan, the planet of the confirmation), the card on the right; on phones, one column.
+   Behaviour: src/scripts/my-booking.ts (the booking system's format 3 lookup module, bundled) with the wording of
+   src/lib/my-booking.ts. Styles css/page-book.css (fields, rows, alerts) and css/page-my-booking.css. It carries no
+   third-party script (docs/format-3-lookup.md: the page may one day read the private link from its address).
+   Switched off with booking: 302 to /contact/ (the lookup closes with booking). */
+import Base from '../../layouts/Base.astro';
+import { getSiteState } from '../../lib/site-state.ts';
+import { offForward } from '../../lib/nav.ts';
+
+const site = await getSiteState(Astro);
+const off = offForward(site.on, { page: 'my-booking' });
+if (off) return off;
+
+const d = site.details;
+const call = site.on('call');
+const wa = site.on('whatsapp') && !call;
+const mail = site.on('email');
+/* the ways to reach Vinay that are on, for the one-line refusals the script draws */
+const reach = [call || site.on('whatsapp') ? d.phoneDisplay : '', mail ? d.email : ''].filter(Boolean).join(' or ');
+---
+<Base site={site} id="my-booking" title="My booking · Genuine Astrologer" description="See your booking with Vinay: your reading, its day and time, and how you will talk."
+  path="/my-booking/" robots="noindex, nofollow" nav="" pageFeature="booking" pageOff="/contact/" actionBar="off"
+  css={['/css/page-book.css', '/css/page-my-booking.css']}>
+<main id="main" class="page" tabindex="-1">
+<section class="section mb" id="my-booking" data-ground="paper" aria-labelledby="mb-title">
+  <div class="wrap mb__grid">
+    <div class="mb-head">
+      <h1 class="bk-h1 t-title" id="mb-title">My booking</h1>
+      <p class="bk-hindi"><svg class="star4" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 0c.6 3.7 1.6 5.6 3 6.4C12.2 7.1 14 7.6 16 8c-2 .4-3.8.9-5 1.6-1.4.8-2.4 2.7-3 6.4-.6-3.7-1.6-5.6-3-6.4C3.8 8.9 2 8.4 0 8c2-.4 3.8-.9 5-1.6C6.4 5.6 7.4 3.7 8 0z"/></svg><span lang="hi">मेरी बुकिंग</span></p>
+      <p class="bk-lede">Your name and mobile number, as you gave them when booking.</p>
+      <div class="fk-motif fk-place--starline mb-motif" data-fk-motif="starline" data-fk-planet="tan" aria-hidden="true"></div>
+    </div>
+
+    <div class="mb-main">
+      <noscript><p class="bk-noscript">Looking up a booking here needs JavaScript, which is switched off in your browser. Vinay’s details are at the foot of this page.</p></noscript>
+
+      <div class="mb-card" id="mb-card" data-reach={reach}>
+        <form class="mb-view mb-form" id="mb-form" data-view="form" novalidate>
+          <div class="bk-field">
+            <label class="bk-label" for="mb-name">Your name<span class="bk-req" aria-hidden="true">*</span></label>
+            <p class="bk-err" id="mb-name-err" hidden></p>
+            <input class="bk-input" id="mb-name" name="full_name" type="text" required minlength="2" maxlength="100" autocomplete="name" autocapitalize="words" enterkeyhint="next" aria-describedby="mb-name-err">
+          </div>
+          <div class="bk-field">
+            <label class="bk-label" for="mb-phone">Mobile number<span class="bk-req" aria-hidden="true">*</span></label>
+            <p class="bk-err" id="mb-phone-err" hidden></p>
+            <div class="bk-tel">
+              <span class="bk-tel__cc"><span class="bk-tel__plus" aria-hidden="true">+</span><input class="bk-input bk-input--cc" id="mb-cc" name="country_code" type="text" value="91" maxlength="3" inputmode="numeric" autocomplete="tel-country-code" autocorrect="off" spellcheck="false" enterkeyhint="next" aria-label="Country code" aria-describedby="mb-phone-err"></span>
+              <input class="bk-input bk-input--phone" id="mb-phone" name="phone" type="tel" required maxlength="20" autocomplete="tel-national" inputmode="tel" enterkeyhint="go" aria-describedby="mb-phone-err">
+            </div>
+          </div>
+          <div class="bk-alert mb-alert" role="alert" tabindex="-1" hidden><svg class="icon" aria-hidden="true"><use href="#i-warning-circle"/></svg><p class="mb-alert__text"></p></div>
+          <button type="submit" class="btn btn--primary bk-paybtn mb-go"><span class="bk-spin" aria-hidden="true"></span><span class="mb-go__label">Show my bookings</span></button>
+        </form>
+
+        <div class="mb-view mb-list" data-view="list" hidden>
+          <div class="mb-bar">
+            <h2 class="mb-h2" id="mb-list-h" tabindex="-1">Your bookings</h2>
+            <button type="button" class="bk-linkbtn" data-again>Search again</button>
+          </div>
+          <ul class="mb-items" id="mb-items" aria-labelledby="mb-list-h"></ul>
+          <button type="button" class="btn btn--ghost mb-more" data-more hidden>Show more</button>
+        </div>
+
+        <div class="mb-view mb-none" data-view="none" hidden>
+          <h2 class="mb-h2" id="mb-none-h" tabindex="-1">No bookings found</h2>
+          <p class="mb-none__line">Please check your name and number are as you gave them when booking.</p>
+          <button type="button" class="btn btn--ghost" data-again>Try again</button>
+        </div>
+
+        <div class="mb-view mb-detail" data-view="detail" hidden>
+          <button type="button" class="bk-linkbtn mb-back" data-back><svg class="icon" aria-hidden="true"><use href="#i-caret-left"/></svg>Your bookings</button>
+          <h2 class="bk-done__h mb-detail__h" id="mb-detail-h" tabindex="-1"></h2>
+          <p class="bk-done__ref"><span>Booking number: <span class="tnum" data-ref></span></span><span class="mb-chip" data-state hidden></span></p>
+          <dl class="bk-done__rows mb-rows" id="mb-rows"></dl>
+        </div>
+      </div>
+
+      <p class="bk-done__last mb-last">Need to change something? Please {call ? 'contact Vinay at ' : wa ? 'contact Vinay ' : mail ? 'contact Vinay at ' : ''}{call && <a class="link" data-tel href={d.telHref}><span class="nowrap" data-setting="phoneDisplay">{d.phoneDisplay}</span></a>}{wa && <a class="link" data-wa href={d.waHref()} rel="noopener" target="_blank">on WhatsApp</a>}{(call || wa) && mail && (wa ? ' or at ' : ' or ')}{mail && <a class="link" data-mail href={d.mailHref}><span data-setting="email">{d.email}</span></a>}{!call && !wa && !mail && <a class="link" href="/contact/">contact Vinay</a>}.</p>
+      <p class="visually-hidden" id="mb-live" aria-live="polite"></p>
+    </div>
+  </div>
+  <script>import '../../scripts/my-booking.ts';</script>
+</section>
+</main>
+</Base>

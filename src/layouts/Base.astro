@@ -1,0 +1,131 @@
+---
+/* Base.astro — every page's frame (was shared/head.html or Home's parts/00-head.html, parts/01-header.html,
+   10-footer.html, 98-overlays.html, 99-tail.html, joined by build.py). The head carries today's tags in today's order;
+   js/site-public.js takes the place of js/settings.js + js/switches.js. The page's own sections go in the slot,
+   between the header and the footer; a page's <main id="main" class="page" tabindex="-1"> is part of its slot,
+   as today (each page's first part opens it).
+
+   Props (the keys of a page's page.json):
+     site        getSiteState(Astro)                                   required
+     id          the page id: <body class="pg pg--{id}">; 'home' draws Home's own head and a bare <body>
+     title, description                                                required
+     ogDescription  Home's share description (defaults to description)
+     path        the page's address, for canonical (every page, Home's is '/') and og:url (pages other than Home)
+     robots      default "noindex, nofollow"
+     ogImage     default /img/share-1200x630.jpg
+     preloads    raw <link rel="preload"> lines (page.json `preloads`)
+     css, js     the page's own files, added after the shared ones (Home: its full lists come from lib/head.ts)
+     jsonld      an object (written as today, lib/jsonld.ts) or a raw string (Home's hand-written block)
+     nav         which link is current (readings | about | questions | contact); navCurrent 'page' or 'true'
+     pageFeature, pageReading, pageOff, readingName, actionBar   today's <body> data attributes
+                 (actionBar: 'off' leaves the phone action bar out; readingName / pageReading make it book and
+                 message about that reading) */
+import Header from '../components/site/Header.astro';
+import Footer from '../components/site/Footer.astro';
+import Overlays from '../components/site/Overlays.astro';
+import ActionBar from '../components/site/ActionBar.astro';
+import Tail from '../components/site/Tail.astro';
+import { DEFAULT_OG_IMAGE, DEFAULT_ROBOTS, HOME_CSS, HOME_JS, SHARED_CSS, SHARED_JS, SITE_NAME, THEME_COLOUR } from '../lib/head.ts';
+import { pyJson } from '../lib/jsonld.ts';
+import type { SiteState } from '../lib/site-state.ts';
+import type { ReadingSlug } from '../data/site-catalogue.ts';
+
+export interface Props {
+  site: SiteState;
+  id: string;
+  title: string;
+  description: string;
+  ogDescription?: string;
+  path?: string;
+  robots?: string;
+  ogImage?: string;
+  preloads?: string;
+  css?: string[];
+  js?: string[];
+  jsonld?: unknown;
+  nav?: 'readings' | 'about' | 'questions' | 'contact' | '';
+  navCurrent?: 'page' | 'true';
+  pageFeature?: string;
+  pageReading?: ReadingSlug;
+  pageOff?: string;
+  readingName?: string;
+  actionBar?: 'off';
+}
+
+const {
+  site,
+  id,
+  title,
+  description,
+  ogDescription = description,
+  path = '/',
+  robots = DEFAULT_ROBOTS,
+  ogImage = DEFAULT_OG_IMAGE,
+  preloads = '',
+  css = [],
+  js = [],
+  jsonld,
+  nav = '',
+  navCurrent = 'page',
+  pageFeature,
+  pageReading,
+  pageOff,
+  readingName,
+  actionBar,
+} = Astro.props;
+
+const isHome = id === 'home';
+const canonical = site.origin + path;
+const cssList = isHome ? HOME_CSS : [...SHARED_CSS, ...css];
+const jsList = isHome ? HOME_JS : [...SHARED_JS, ...js];
+const jsonText = jsonld === undefined || jsonld === null || jsonld === '' ? '' : typeof jsonld === 'string' ? jsonld : pyJson(jsonld);
+const homeStart = "document.documentElement.classList.add('sc-js');try{if(sessionStorage.getItem('sc:'+location.pathname+':hero'))document.documentElement.classList.add('hero-settled')}catch(e){}";
+const pageStart = "document.documentElement.classList.add('sc-js');";
+const showActionBar = actionBar !== 'off' && site.on('action-bar');
+---
+<!doctype html>
+<html lang="en-IN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>{title}</title>
+<meta name="description" content={description}>
+<meta name="robots" content={robots}>
+<link rel="canonical" href={canonical}>
+<meta name="theme-color" content={THEME_COLOUR}>
+<meta property="og:type" content="website">
+{!isHome && <meta property="og:site_name" content={SITE_NAME}>}
+<meta property="og:title" content={title}>
+<meta property="og:description" content={ogDescription}>
+{!isHome && <meta property="og:url" content={canonical}>}
+<meta property="og:image" content={isHome ? ogImage : site.origin + ogImage}>
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/img/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="/img/favicon-192.png">
+<script is:inline set:html={isHome ? homeStart : pageStart}></script>
+<Fragment set:html={preloads} />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Latin:wght@400;500;600&amp;family=Vesper+Libre:wght@500;700&amp;display=swap">
+{cssList.map((href, i) => <>{i > 0 && '\n'}<link rel="stylesheet" href={href}></>)}
+{jsonText && <script is:inline type="application/ld+json" set:html={`\n${jsonText}\n`}></script>}
+{jsList.map((src, i) => <>{i > 0 && '\n'}<script is:inline defer src={src}></script></>)}
+</head>
+<body
+  class={isHome ? undefined : `pg pg--${id}`}
+  data-page-feature={pageFeature}
+  data-page-reading={pageReading}
+  data-page-off={pageOff}
+  data-reading-name={readingName}
+  data-action-bar={actionBar}
+>
+<a class="skip-link" href="#main">Skip to the main content</a>
+<Header site={site} isHome={isHome} nav={nav} navCurrent={navCurrent} />
+<slot />
+<Footer site={site} isHome={isHome} nav={nav} navCurrent={navCurrent} />
+{showActionBar && <ActionBar site={site} pageReading={pageReading} readingName={readingName} />}
+<Overlays site={site} isHome={isHome} nav={nav} navCurrent={navCurrent} />
+<Tail site={site} />
+</body>
+</html>

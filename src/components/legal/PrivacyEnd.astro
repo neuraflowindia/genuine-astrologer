@@ -1,0 +1,30 @@
+---
+/* PrivacyEnd — was pages/privacy/20-end.html.
+   Privacy: the closing band on mist (owner: page builder A): the rule on its seam, then "Questions and complaints" (with
+   the Grievance Officer) and "Contact", in one paper-white card. */
+import Grievance from './Grievance.astro';
+import LegalContact from './LegalContact.astro';
+import RuleStar from './RuleStar.astro';
+import type { SiteState } from '../../lib/site-state.ts';
+
+export interface Props {
+  site: SiteState;
+}
+const { site } = Astro.props;
+---
+<section class="section section--mist lg-end" id="questions-and-complaints" data-ground="mist" aria-labelledby="questions-and-complaints-h" tabindex="-1">
+  <RuleStar />
+  <div class="wrap">
+    <div class="lg-endcard">
+      <span class="brass-edge" aria-hidden="true"></span>
+      <div class="lg-endcard__col lg-complaints">
+        <h2 id="questions-and-complaints-h">Questions and complaints</h2>
+        <p>Vinay answers questions about your details himself. He is also our Grievance Officer.</p>
+        <Grievance site={site} />
+        <p>We confirm your message within 48&nbsp;hours with a reference number, and send a full reply within one month.</p>
+        <p>If you are not satisfied with our reply, you may complain to the Data Protection Board of India, set up under the Digital Personal Data Protection Act,&nbsp;2023.</p>
+      </div>
+      <LegalContact site={site} />
+    </div>
+  </div>
+</section>

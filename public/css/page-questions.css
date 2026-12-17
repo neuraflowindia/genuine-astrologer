@@ -1,0 +1,175 @@
+/* Genuine Astrologer — Questions (05-other-pages.md §6: "an open pothi, and points down the margin"; Impeccable's Read mode).
+   Owner: page builder A. Markup pages/questions/ (20-groups.html is written by shared/gen-questions.py from
+   data/questions.json), the drawing pages/_questions-layout/pothi.html; script js/page-questions.js.
+   Laptop (one 12-column grid for the whole section): the words (1–5), the drawn pothi under the Saptarishi (7–12, larger
+   since fix round 2); the companion (1–4: the group index and, under it, the invitation to ask Vinay) stays pinned
+   beside the questions while they scroll, marks the group being read, and the orbits motif joins it once pinned (fix
+   round 1: the left column never goes blank). The first group starts close under the art (fix round 2). The four groups
+   (6–12) each have their heading, line and rows right of one brass margin line that runs unbroken through them all, with
+   a point on it for each question. Then "Still have a question?" on mist. Tablets and phones: one column; the art (260 px)
+   between the words and the index; nothing pinned.
+   Type in px (rule 10.6; laptop / phone): h1 .t-title (52 at 1440 / 32–38) · Hindi 24 / 21 · lede 20 / 17.5 · group h2
+   36 / 28 · closing h2 .t-h2 (capped on inner pages) · questions 20 / 19 Vesper Libre 500 (Home's rows) · index names
+   20 / 19 · answers 18 / 17 · group lines 17 / 16.5 · ask link 17 / 16.5 · counts 15.5 / 15. --ink 15.6:1, --ink-2
+   7.9:1 on paper; on mist --ink-2-on-grey. */
+
+/* 1. The section and its first screen ----------------------------------------------------------------------------- */
+.qp { padding-block: clamp(48px, 8vh, 80px) clamp(112px, 14vh, 152px); }
+.qp-layout { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); grid-template-rows: auto auto 1fr; column-gap: var(--s-5); }
+.qp-intro { grid-column: 1 / span 5; grid-row: 1; padding-top: 10px; }
+/* The companion (the group index and the invitation to ask) has a grid area that runs to the end of the groups, so it
+   stays pinned beside them (sticky inside its area). */
+.qp-side { grid-column: 1 / span 4; grid-row: 2 / span 2; align-self: start; position: sticky; top: calc(var(--header-h) + 32px); margin-top: 40px; isolation: isolate; }
+.qp-art { grid-column: 7 / span 6; grid-row: 1 / span 2; align-self: center; position: relative; isolation: isolate; display: grid; justify-items: center; padding-block: 8px; }
+.qp-groups { grid-column: 6 / span 7; grid-row: 3; margin-top: clamp(48px, 7vh, 88px); }
+
+.qp-hindi { display: flex; align-items: center; gap: 12px; margin-top: 12px; font-family: var(--font-display); font-size: 24px; font-weight: 500; line-height: 1.35; color: var(--primary); }
+.qp-hindi .star4 { width: 15px; height: 15px; fill: var(--secondary); }
+.qp-lede { margin-top: 18px; max-width: 26rem; font-size: 20px; line-height: 1.5; color: var(--ink-2); }
+.qp-ask { display: grid; justify-items: start; gap: 2px; margin-top: 28px; font-size: 17px; line-height: 1.5; }
+.qp-ask__line { color: var(--ink-2); }
+.qp-ask .link { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding-bottom: 0; background-position: 0 calc(100% - 8px), 0 calc(100% - 8px); }
+.qp-ask .icon { width: 20px; height: 20px; color: var(--primary); }
+
+/* The group index: four rows with a point that lights, the group's name, its count and an arrow */
+.qp-index__list { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--hairline); }
+.qp-index__row { border-bottom: 1px solid var(--hairline); }
+.qp-index__row a {
+  display: grid; grid-template-columns: 7px minmax(0, 1fr) auto 18px; align-items: center; column-gap: 16px;
+  min-height: 56px; padding: 6px 4px 6px 2px; color: var(--ink); text-decoration: none;
+}
+.qp-index__name { font-family: var(--font-display); font-size: 20px; font-weight: 500; line-height: 1.3; transition: color var(--dur-hover) var(--ease-out); }
+.qp-index__count { font-size: 15.5px; font-weight: 500; line-height: 1.4; color: var(--ink-2); font-variant-numeric: lining-nums tabular-nums; }
+.qp-index__row .icon { width: 18px; height: 18px; color: var(--primary); transition: translate var(--dur-hover) var(--ease-out); }
+.qp-index__row a:hover .qp-index__name { color: var(--primary); }
+.qp-index__row a:hover .icon { translate: 3px 0; }
+.qp-index__row a:focus-visible { outline-offset: 2px; border-radius: var(--r-xs); }
+.qp-index__row a.is-current .qp-index__name { color: var(--primary); }
+.qp-index__row a.is-current .qq-pt__ring { opacity: 1; scale: 1; }
+/* Once pinned beside the questions, the orbits motif joins the companion (kit drawing and loop; it fades in); not on
+   short screens, where it would crowd the list */
+.qp-side > .qp-side__motif { position: relative; display: none; width: clamp(200px, 17vw, 250px); margin: 44px 0 0 12px; }
+.qp-side.is-stuck > .qp-side__motif { display: block; }
+@starting-style { .qp-side.is-stuck > .qp-side__motif { opacity: 0; } }
+@media (max-height: 819.98px) { .qp-side.is-stuck > .qp-side__motif { display: none; } }
+
+/* The points: --stone before they light, saffron after (the lit layer is what the scenes bring in) */
+.qq-pt { position: relative; display: block; width: 7px; height: 7px; border-radius: 50%; background: var(--stone); }
+.qq-pt__lit { position: absolute; inset: 0; border-radius: 50%; background: var(--secondary); }
+.qq-pt__ring { position: absolute; inset: -5px; border-radius: 50%; background: rgba(227, 145, 58, 0.25); opacity: 0; scale: 0.6; }
+
+/* The art: the Saptarishi as the pothi's sky, 48 px above it (the kit draws and loops the motif; this only places it) */
+.qp-art > .qp-sky { position: relative; z-index: -1; width: min(370px, 72%); margin-bottom: 44px; }
+.qp-pothi { width: min(520px, 100%); }
+.qp-pothi__svg { display: block; width: 100%; height: auto; overflow: visible; }
+.qp-pothi .pt-line { fill: none; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1 1.5; stroke-dashoffset: 0; }
+.qp-pothi .pt-brass { stroke: var(--brass-2); stroke-width: 1; }
+.qp-pothi .pt-wood { stroke: #7C5A38; stroke-width: 1; }
+.qp-pothi .pt-thin { stroke-opacity: 0.35; }
+.qp-pothi .pt-edge { stroke-opacity: 0.7; }
+.qp-pothi .pt-ink { stroke: var(--primary); stroke-width: 0.8; stroke-opacity: 0.62; }
+.qp-pothi .pt-cord { stroke: var(--primary); stroke-width: 1.5; }
+.qp-pothi .pt-top { transform-box: view-box; }
+
+/* 2. The groups: heading and line beside the rows; one margin line through all of them --------------------------------- */
+.qg { position: relative; padding-left: 20px; }
+.qg:not(:last-child) { padding-bottom: 96px; }                 /* the gap to the next group; the margin runs through it */
+.qg:focus { outline: none; }
+.qg__head { padding: 2px 0 28px; }
+.qg__h { font-size: 36px; line-height: 1.15; letter-spacing: -0.006em; color: var(--ink); }
+.qg__line { margin-top: 10px; max-width: 30rem; font-size: 17px; line-height: 1.5; color: var(--ink-2); }
+.qg__list { border-top: 1px solid var(--hairline); }
+.qg__rail {
+  position: absolute; left: 4px; top: 0; bottom: 0; width: 1px; transform-origin: 50% 0; pointer-events: none;
+  background: var(--brass-hairline);
+}
+.qg:first-child .qg__rail { background: linear-gradient(180deg, rgba(168, 135, 78, 0), var(--brass-hairline) 24px); }
+.qg:last-child .qg__rail { background: linear-gradient(180deg, var(--brass-hairline) calc(100% - 24px), rgba(168, 135, 78, 0)); }
+
+/* The rows: Home's question row (base.css §12) with a point on the margin */
+.qq summary { position: relative; min-height: 72px; font-family: var(--font-display); font-weight: 500; font-size: 20px; line-height: 1.35; transition: color var(--dur-hover) var(--ease-out); }
+.qq summary:hover { color: var(--primary); }
+.qq summary > .qq-pt { position: absolute; left: -19px; top: 50%; margin-top: -3.5px; }
+.qq__q { flex: 1 1 auto; min-width: 0; }
+.qq .qa__body { max-width: 31em; padding-right: 0; font-size: 18px; line-height: 1.6; }
+.qq .qa__body p + p { margin-top: 12px; }
+@media (prefers-reduced-motion: no-preference) {
+  .qq-pt__ring { transition: opacity 300ms var(--ease-out), scale 300ms var(--ease-out); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .qq::details-content { transition: none; }
+}
+.qq[open] .qq-pt__ring { opacity: 1; scale: 1; }
+
+/* 3. "Still have a question?" on mist ------------------------------------------------------------------------------- */
+.qp-close { --ink-2: var(--ink-2-on-grey); padding-block: clamp(104px, 13vh, 144px); text-align: center; }   /* --ink-2 on grained mist measured 6.98:1 (craft review 12, #7) */
+.qp-close__in { display: grid; justify-items: center; }
+.qp-close__h { max-width: none; }
+.qp-close__line { margin-top: 16px; max-width: 32rem; }
+.qp-close__ways { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 16px 24px; margin-top: 36px; }
+.qp-close__mail { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; font-size: 17px; padding-bottom: 0; background-position: 0 calc(100% - 8px), 0 calc(100% - 8px); }
+.qp-close__mail .icon { width: 20px; height: 20px; color: var(--primary); }
+.qp-close > .qp-close__motif { top: calc(var(--section-pad) - 18px); right: max(var(--gutter), (100% - var(--container)) / 2); width: clamp(200px, 18vw, 270px); }
+
+/* 4. Tablets and phones ------------------------------------------------------------------------------------------- */
+@media (max-width: 1199.98px) {
+  .qp-side { grid-column: 1 / span 5; }
+  .qp-index__row a { grid-template-columns: 7px minmax(0, 1fr) 18px; grid-template-areas: "pt name arrow" ". count arrow"; row-gap: 0; padding-block: 8px; }
+  .qp-index__row .qq-pt { grid-area: pt; } .qp-index__name { grid-area: name; } .qp-index__count { grid-area: count; font-size: 14.5px; } .qp-index__row .icon { grid-area: arrow; }
+  .qp-close > .qp-close__motif { top: 40px; }
+}
+@media (max-width: 1023.98px) {
+  .qp-layout { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; row-gap: 48px; }
+  .qp-intro, .qp-side, .qp-art, .qp-groups { grid-column: 1 / -1; grid-row: auto; }
+  .qp-side { position: static; }
+  .qp-side > .qp-side__motif { display: none !important; }
+  .qp-index__row a { grid-template-columns: 7px minmax(0, 1fr) auto 18px; grid-template-areas: none; padding-block: 6px; }
+  .qp-index__row .qq-pt, .qp-index__name, .qp-index__count, .qp-index__row .icon { grid-area: auto; }
+  .qp-index__count { font-size: 15.5px; }
+  .qp-groups { order: 3; margin-top: 40px; }
+  .qp-art { order: 1; }                 /* the art sits between the words and the index (it holds nothing to focus) */
+  .qp-side { order: 2; margin-top: 0; max-width: 36rem; }
+  .qp-art { justify-items: start; padding-block: 0; }
+  .qp-art > .qp-sky { width: 220px; margin: 0 0 32px 60px; }
+  .qp-pothi { width: min(400px, 100%); }
+  .qg { max-width: 44rem; }
+  .qg:not(:last-child) { padding-bottom: 72px; }
+  .qg__head { padding: 0 0 24px; }
+  .qp-close > .qp-close__motif { display: none; }
+}
+@media (max-width: 599.98px) {
+  .qp { padding-block: 36px 96px; }
+  .qp-layout { row-gap: 44px; }
+  .qp-hindi { font-size: 21px; }
+  .qp-lede { margin-top: 14px; font-size: 17.5px; }
+  .qp-ask { font-size: 16.5px; }
+  .qp-art > .qp-sky { width: 150px; margin: 0 0 24px 48px; }
+  .qp-pothi { width: 260px; }
+  .qp-index__name { font-size: 19px; }
+  .qp-index__count { font-size: 15px; }
+  .qp-groups { margin-top: 44px; }
+  .qg { padding-left: 16px; }
+  .qg:not(:last-child) { padding-bottom: 64px; }
+  .qg__h { font-size: 28px; }
+  .qg__line { font-size: 16.5px; }
+  .qg__rail { left: 3px; }
+  .qq summary > .qq-pt { left: -16px; }
+  .qq summary { font-size: 19px; min-height: 64px; }
+  .qq .qa__body { font-size: 17px; padding-bottom: 20px; }
+  .qp-close { padding-block: 88px; }
+  .qp-close__ways { flex-direction: column; align-items: stretch; width: min(100%, 420px); gap: 12px; }
+  .qp-close__ways .btn { width: 100%; --btn-h: 56px; }
+  .qp-close__mail { justify-content: center; }
+}
+
+/* 5. Other media ------------------------------------------------------------------------------------------------------ */
+@media (forced-colors: active) {
+  .qq-pt, .qq-pt__lit { forced-color-adjust: none; background: CanvasText; }
+  .qg__rail { forced-color-adjust: none; background: CanvasText; }
+}
+@media print {
+  .qp-art, .qg__rail, .qq-pt, .qp-side__motif, .qp-ask, .qp-close { display: none; }
+  .qp-layout { display: block; }
+  .qp-side { position: static; }
+}
+/* end of page-questions.css */

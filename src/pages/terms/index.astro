@@ -1,0 +1,28 @@
+---
+/* Terms (/terms/) — was pages/terms/ (page.json, 10-page, 20-end). A quiet page: never switched off, no phone action bar.
+   Its switch wording, contact details and office address come from the settings (components/legal/). */
+import Base from '../../layouts/Base.astro';
+import TermsPage from '../../components/legal/TermsPage.astro';
+import TermsEnd from '../../components/legal/TermsEnd.astro';
+import { getSiteState } from '../../lib/site-state.ts';
+
+const site = await getSiteState(Astro);
+const description = 'The terms for using this website and booking a reading.';
+const jsonld = {
+  '@context': 'https://schema.org',
+  '@type': 'WebPage',
+  name: 'Terms',
+  description,
+  url: `${site.origin}/terms/`,
+  dateModified: '2026-11-20',
+  inLanguage: 'en-IN',
+  isPartOf: { '@type': 'WebSite', name: 'Genuine Astrologer', url: `${site.origin}/` },
+};
+---
+<Base site={site} id="terms" title="Terms · Genuine Astrologer" description={description} path="/terms/"
+  actionBar="off" css={['/css/page-legal.css']} js={['/js/page-legal.js']} jsonld={jsonld}>
+<main id="main" class="page" tabindex="-1">
+<TermsPage site={site} />
+<TermsEnd site={site} />
+</main>
+</Base>
