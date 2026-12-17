@@ -1213,7 +1213,8 @@
     var t = e.target, n = t.name;
     if (n === 'reading') { setReading(find(t.value)); continueInView(1); }
     else if (n === 'format' || n === 'language') updateSummary();
-    else if (n === 'day') { st.day = t.value; st.slot = 0; keepInView(t.parentNode, true); renderTimes(true); updateSummary(); }
+    // Every day's free times came with the one read (loadTimes), so the chosen day's times are drawn at once; Continue asks again.
+    else if (n === 'day') { st.day = t.value; st.slot = 0; keepInView(t.parentNode, true); renderTimes(false); updateSummary(); }
     else if (n === 'slot') { st.slot = +t.value; $('[data-alert="taken"]').hidden = true; updateSummary(); }
     else if (n === 'whose' || n === 'minor') { updateOther(); updateFamilyBoxes(); renderStep5(); }
     else if (t.hasAttribute('data-tob-unknown')) toggleRough(t);
