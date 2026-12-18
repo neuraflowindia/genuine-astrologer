@@ -16,7 +16,8 @@ jobs:
     if: github.repository == vars.BOOKING_REPOSITORY && github.event.repository.visibility == 'public' && toJSON(github.event.repository.private) == 'false' && toJSON(github.event.repository.fork) == 'false' && github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || (github.event_name == 'schedule' && github.event.schedule == vars.BOOKING_BACKUP_CRON))
     environment: appointment-backup-export
     runs-on: ubuntu-24.04
-    timeout-minutes: 8
+    # 2.0.0-rc.2: room for the dump's 10-minute timer (8 minutes left 2.0 at 0.2 s from the database too little).
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:

@@ -6,7 +6,8 @@ in the operator folder (outside the website's public repository), so an interrup
 
 1. `checked`        the installed package is one of the sealed 1.x releases named below (by digest); booking is OFF and
                     settled; the worker is idle (read-only, migration login); the saved document, the installation and
-                    the facts are read and converted (`tools/format3/convert.py`; nothing is written yet).
+                    the facts are read and converted (`tools/format3/convert.py`; nothing is written yet); a kept
+                    online route needs the 1.x payment account step 6 adopts (refused here without one, 2.0.0-rc.2).
 2. `backed_up`      the 1.x backup, taken and verified with the 1.x package's own export and restore check.
 3. `swapped`        the 1.x package moves to `.appointment-rollbacks/`, this release takes its place.
 4. `settings_written` `appointment-settings/` rewritten: project.json without the team's address (RD-41) and with 2.0's
@@ -25,7 +26,8 @@ in the operator folder (outside the website's public repository), so an interrup
 
 The tool never switches booking on, never restores across the line, and never reads or prints a secret value. The
 plug's hosting values, the provider login's password, the worker's deploy, the payment key rename and booking ON are
-chunk 10's runbook. A refusal prints one code; nothing after the refused step has happened.
+chunk 10's runbook. A refusal prints one code (for a failed backup also the package's own `backup_…` code, as
+`detail`); nothing after the refused step has happened.
 """
 from contextlib import contextmanager
 from dataclasses import dataclass
@@ -67,7 +69,12 @@ LEASES = (('delivery_jobs', 'lease_expires_at'), ('enquiry_delivery_jobs', 'leas
 
 
 class MoveError(Exception):
-    """A refusal; `str(error)` is one code (`move_…`), never a value."""
+    """A refusal; `str(error)` is one code (`move_…`), never a value. `detail` is, for a failed backup, the package's
+    own fixed code (`backup_…`, 2.0.0-rc.2), so the step that refused is known without any value."""
+
+    def __init__(self, code, detail=None):
+        super().__init__(code)
+        self.detail = detail
 
 
 @dataclass(frozen=True)
@@ -446,6 +453,22 @@ def _adopt(conversion):
     return holders
 
 
+def _account_to_adopt(operator, conversion, counts):
+    """Step 1 (2.0.0-rc.2, RD-180): a kept online route needs the 1.x installation's payment account, which step 6
+    adopts (`operator_adopt_site_account`, 066: it refuses `invalid_account` when the website never had one). Without
+    one the move is refused here, read-only, with `move-refusal.json` naming the holders, instead of failing at step 6
+    after step 5's migrations (the clinic's rehearsal B, 18 Dec 2026)."""
+    holders = _adopt(conversion)
+    if holders and counts.get('payment_account') is None:
+        named = ', '.join('the website (one account for every provider)' if h == WEBSITE_ACCOUNT else h for h in holders)
+        _write_atomic(operator / 'move-refusal.json', canonical({'problems': [
+            'The converted settings keep the online payment route for ' + named + ', but the 1.x installation has no '
+            'payment account to adopt. Save the 1.x settings without the online route while booking is off (online '
+            'payment can be added after the move, with its account), or connect the account on 1.x first; then start '
+            'a new move.']}) + b'\n')
+        raise MoveError('move_payment_account_missing')
+
+
 def move(project, *, expected_root, source, operator, facts, names, provider_login, wiring, environment=None,
          stop_after=None):
     """Run or resume the move. `source` is this release's folder; `operator` the operator folder (journal, conversion,
@@ -527,6 +550,7 @@ def move(project, *, expected_root, source, operator, facts, names, provider_log
             judged = installation_replacement(stored, stored, conversion['stored_after'])
             if judged not in ('replace', 'unchanged'):
                 raise MoveError(REPLACEMENT.get(judged, 'move_installation_invalid'))
+            _account_to_adopt(operator, conversion, counts)
             _write_atomic(conversion_path, canonical(conversion) + b'\n')
             _record(operator, journal, 'checked', {'conversion_sha256': hashlib.sha256(conversion_path.read_bytes())
                                                    .hexdigest(), 'saved_before_digest': conversion['saved_before_digest']})
@@ -605,33 +629,41 @@ def _step(step, root, source, release, operator, journal, conversion, patterns, 
 # Run by the package being backed up, inside its own folder, with its own code (1.x before the swap, 2.0 after): its own
 # read-only export over the backup login and its own restore check in an isolated container (backup/database.py).
 BACKUP = r"""
-import hashlib,json,os,sys
-from datetime import datetime,timezone
-from pathlib import Path
-folder,run=Path(sys.argv[1]),sys.argv[2];package=Path.cwd()
-from appointment_system.configuration import load,installation
-load(package.parent/'appointment-settings/project.json')
-from appointment_system.backup.protocol import Identity,unique_json
-from appointment_system.backup.database import migration_hashes,export_age,validate_archive
-from appointment_system.backup.age_stream import hashed
-from tools.install.package import verify
-release=verify(package);installed=installation();binary=os.environ['BOOKING_AGE_BINARY']
-identity=Identity(installed['installation_id'],installed['project_id'],installed['environment'],installed['owners']['client_email'],release['content_digest'])
-archive=folder/('appointment-'+identity.installation_id+'-'+run+'-1.dump.age');archive.unlink(missing_ok=True)
-ledger=migration_hashes(package/'engine/appointment_system/migrations')
-tables=unique_json((package/'database/relations.json').read_bytes())
-facts=export_age(os.environ['BOOKING_BACKUP_DATABASE_URL'],identity,ledger,tables,archive,os.environ['BOOKING_BACKUP_AGE_RECIPIENT'],binary)
-# The manifest the backup pipeline makes around an export (backup/pipeline.py export), for an operator backup made by
-# the move rather than a scheduled run: run 1 (the 1.x backup) or 2 (the 2.0 one), attempt 1, the commit field from
-# the release's own digest.
-sha,size=hashed(archive)
-manifest=dict(version=1,purpose='database-export',**identity.fields(),source_run=run,source_attempt='1',
-    source_commit=release['content_digest'][:40],archive_name=archive.name,archive_sha256=sha,archive_bytes=size,
-    created_at=datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ'),schemas=['appointment_system'],
-    database_contract=release['database_contract'],**{k:v for k,v in facts.items() if k!='snapshot'})
-checked=validate_archive(archive,identity,manifest,os.environ['BOOKING_BACKUP_AGE_IDENTITY'],binary,ledger)
-print(json.dumps({'archive':archive.name,'archive_sha256':manifest['archive_sha256'],'migrations':len(ledger),
- 'tables':len(manifest['table_counts']),'restore':checked['restored_authority']},sort_keys=True))
+import json,re,sys
+try:
+    import hashlib,os
+    from datetime import datetime,timezone
+    from pathlib import Path
+    folder,run=Path(sys.argv[1]),sys.argv[2];package=Path.cwd()
+    from appointment_system.configuration import load,installation
+    load(package.parent/'appointment-settings/project.json')
+    from appointment_system.backup.protocol import Identity,unique_json
+    from appointment_system.backup.database import migration_hashes,export_age,validate_archive
+    from appointment_system.backup.age_stream import hashed
+    from tools.install.package import verify
+    release=verify(package);installed=installation();binary=os.environ['BOOKING_AGE_BINARY']
+    identity=Identity(installed['installation_id'],installed['project_id'],installed['environment'],installed['owners']['client_email'],release['content_digest'])
+    archive=folder/('appointment-'+identity.installation_id+'-'+run+'-1.dump.age');archive.unlink(missing_ok=True)
+    ledger=migration_hashes(package/'engine/appointment_system/migrations')
+    tables=unique_json((package/'database/relations.json').read_bytes())
+    facts=export_age(os.environ['BOOKING_BACKUP_DATABASE_URL'],identity,ledger,tables,archive,os.environ['BOOKING_BACKUP_AGE_RECIPIENT'],binary)
+    # The manifest the backup pipeline makes around an export (backup/pipeline.py export), for an operator backup made by
+    # the move rather than a scheduled run: run 1 (the 1.x backup) or 2 (the 2.0 one), attempt 1, the commit field from
+    # the release's own digest.
+    sha,size=hashed(archive)
+    manifest=dict(version=1,purpose='database-export',**identity.fields(),source_run=run,source_attempt='1',
+        source_commit=release['content_digest'][:40],archive_name=archive.name,archive_sha256=sha,archive_bytes=size,
+        created_at=datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ'),schemas=['appointment_system'],
+        database_contract=release['database_contract'],**{k:v for k,v in facts.items() if k!='snapshot'})
+    checked=validate_archive(archive,identity,manifest,os.environ['BOOKING_BACKUP_AGE_IDENTITY'],binary,ledger)
+    print(json.dumps({'archive':archive.name,'archive_sha256':manifest['archive_sha256'],'migrations':len(ledger),
+     'tables':len(manifest['table_counts']),'restore':checked['restored_authority']},sort_keys=True))
+except Exception as error:
+    # 2.0.0-rc.2: the package's own fixed code on the error stream, one JSON line; a BackupError carries only its code,
+    # and nothing else from an error (its text, a traceback, a value) is printed.
+    code=str(error) if type(error).__name__=='BackupError' else ''
+    print(json.dumps({'code':code if re.fullmatch('backup_[a-z0-9_]{1,60}',code) else 'backup_child_failed'}),file=sys.stderr)
+    raise SystemExit(1)
 """
 
 
@@ -657,9 +689,10 @@ def _connection(installation, address, purpose):
     """The declared login, as every team tool connects (verify-full TLS, channel binding, the declared host)."""
     import certifi
     import psycopg
-    from appointment_system.connection import checked_config
-    target = installation['database_targets'][purpose]
-    config = checked_config(address, target['host'], purpose=purpose)
+    # 2.0.0-rc.2 (the first live move, 18 Dec 2026): judged against the declared installation itself. The move binds none to
+    # the process (its business document is still 1.x's until step 4), so `checked_config` refused every real run.
+    from appointment_system.connection import judged_config
+    config = judged_config(address, installation['database_targets'][purpose], purpose=purpose)
     config.update(sslmode='verify-full', sslrootcert=certifi.where(), channel_binding='require', connect_timeout=3,
                   prepare_threshold=None, autocommit=True)
     with psycopg.connect(**config) as connection:
@@ -681,9 +714,26 @@ def package_backup(environment):
         done = subprocess.run([sys.executable, '-c', BACKUP, str(folder), RUNS[stage]], cwd=package, env=child, text=True,
                               capture_output=True, timeout=1800)
         if done.returncode:
-            raise MoveError('move_backup_failed')
-        return json.loads(done.stdout)
+            raise MoveError('move_backup_failed', _child_code(done.stderr))
+        try:
+            return json.loads(done.stdout)
+        except ValueError:
+            raise MoveError('move_backup_failed', 'backup_answer_invalid') from None
     return run
+
+
+def _child_code(stream):
+    """The backup child's own code from its last error line (2.0.0-rc.2), else one fixed word; never any other text."""
+    for line in reversed((stream or '').strip().splitlines()):
+        try:
+            value = json.loads(line)
+        except ValueError:
+            continue
+        code = value.get('code') if type(value) is dict else None
+        if type(code) is str and re.fullmatch('backup_[a-z0-9_]{1,60}', code):
+            return code
+        break
+    return 'backup_child_failed'
 
 
 def main(argv=None, environment=None):
@@ -723,7 +773,10 @@ def main(argv=None, environment=None):
         return 1
     except (MoveError, PackageError) as error:
         code = str(error) if isinstance(error, MoveError) else 'move_package_refused'
-        print(json.dumps({'status': 'failed', 'code': code}), file=sys.stderr)
+        refusal = {'status': 'failed', 'code': code}
+        if getattr(error, 'detail', None):
+            refusal['detail'] = error.detail
+        print(json.dumps(refusal), file=sys.stderr)
         return 1
     except Exception:
         print(json.dumps({'status': 'failed', 'code': 'move_failed'}), file=sys.stderr)

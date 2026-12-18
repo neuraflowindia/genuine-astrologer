@@ -42,8 +42,8 @@ Nothing here calls a provider, a hosting service or the room. Every item of `fol
   ([contained-setup.md](contained-setup.md)).
 - In that terminal's environment, never typed on the command line (for example `read -rs NAME` then `export NAME`):
   `BOOKING_MAINTENANCE_DATABASE_URL` (the maintenance login's address on the declared host; the same value the
-  backup workflow's removal step uses); `BOOKING_TEAM_EMAIL` when the project file names no team address (it never
-  does since RD-41); and, while a development build is hosted, `BOOKING_DEVELOPMENT_HOSTING` with the **old** origin.
+  backup workflow's removal step uses); and `BOOKING_TEAM_EMAIL` when the project file names no team address (it never
+  does since RD-41). Never `BOOKING_DEVELOPMENT_HOSTING`: since 2.0.0-rc.2 the command refuses it wherever it is present.
   Optional: `BOOKING_SITE_PURGE_URL` and `BOOKING_SITE_PURGE_KEY` (the page clearing).
 
 ## 2. Run it
@@ -62,7 +62,7 @@ python appointment-system/tools/setup.py change-address --origin https://www.exa
 | `setup_installation_missing` | the database has no installation | the website was never set up: [contained-setup.md](contained-setup.md) |
 | `setup_target_invalid`, `setup_connection_unavailable` | the project file declares no maintenance login, or its address was not accepted (host, database, login, TLS) | correct `BOOKING_MAINTENANCE_DATABASE_URL` |
 | `setup_project_file_unverified` | the database changed, but the rewritten project file did not read back | run the same command again: it answers `address_unchanged` and writes the file |
-| `setup_development_hosting_refused` | `BOOKING_DEVELOPMENT_HOSTING` does not match the project file | give it the old origin for this run |
+| `setup_development_hosting_refused` | `BOOKING_DEVELOPMENT_HOSTING` is in the environment (since 2.0.0-rc.2 nothing accepts it) | remove it from the environment and run again |
 | `setup_failed` | anything else; nothing private is printed | run again; if it repeats, look at the database's own log |
 
 Going back is the same command with the old address.
@@ -89,7 +89,6 @@ its host name (the aliases' hosts beside it where the row says so).
 | 13 | the SMS registry (DLT) | the URL whitelist lists `<host>` and the aliases' hosts | for templates that carry the address |
 | 14 | the website's hosting | keep the old host on the project: the website's own page guard answers **308** to the same path on `<new>` | the package's own answers (`/api/…`) answer 421 on the old host |
 | 15 | the room | this website's address in the room's list of websites = `<new>` (`room.ops website address <slug> <new>`, with the website's slug in the room) | the room's tokens name the website's address (`htu`); until it changes, every plug call is refused |
-| 16 | `BOOKING_DEVELOPMENT_HOSTING` | its `"origin"` = `<new>` | only while a development build is hosted |
 
 ## 4. Check
 

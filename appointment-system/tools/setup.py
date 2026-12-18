@@ -7,6 +7,11 @@ no password, no set-up link, nothing asked and nothing secret printed. Running i
 also approves the five removal policies (`tools.privacy.approve_all`, chunk 04 D7), so the daily removal after the
 backup works from the first day.
 
+`bind-worker` (2.0.0-rc.2) binds the website's worker to this installed release: as the owner login, after the check
+that the stored installation is this one, `configure_worker_release` with the package's own content digest (the value
+the website and the worker's `BOOKING_RELEASE_DIGEST` carry), only when `worker_release` does not already name it.
+Until then every worker run answers `release_mismatch`. Running it again changes nothing.
+
 `change-address --origin <new address> [--alias <address>]...` (chunk 04 item D3) moves the installation to a new website
 address after installation: as the maintenance login, migration 082's `operator_change_address` replaces the stored
 installation with the same one whose address and aliases alone are new; then `appointment-settings/project.json` gets the
@@ -151,6 +156,26 @@ def register(connection,installation):
         return {'status':'registered','purposes':list(purposes),'passwords_changed':False}
 
 
+# `bind-worker` (2.0.0-rc.2, RD-176): the worker's every run starts with `begin_recovery_run`, which answers
+# `release_mismatch` until `worker_release` names the release the worker and the website run; only the schema owner's
+# `configure_worker_release` writes that row.
+WORKER_RELEASE='SELECT release_digest FROM appointment_system.worker_release WHERE singleton FOR UPDATE'
+DIGEST=re.compile(r'[a-f0-9]{64}')
+
+
+def bind_worker(connection,installation,digest):
+    """`bind-worker`: the worker bound to the installed package's own content digest, inside the owner step after the
+    installation check. A row that already names it is left alone (`configure_worker_release` also ends the worker's
+    active run); the answer says how the row stood before: absent, same or other."""
+    if not isinstance(digest,str) or DIGEST.fullmatch(digest) is None:raise SetupError('setup_release_invalid')
+    with owner(connection,installation):
+        installed(connection,installation)
+        row=connection.execute(WORKER_RELEASE).fetchone()
+        before='absent' if row is None else 'same' if row[0]==digest else 'other'
+        if before!='same':connection.execute('SELECT appointment_system.configure_worker_release(%s)',(digest,))
+    return {'status':'bound','before':before,'changed':before!='same','release_digest':digest}
+
+
 def enroll(connection,installation):
     """`enroll-company`: the two company identities, made once (062's `plug_provision_identities`)."""
     with owner(connection,installation):
@@ -212,7 +237,6 @@ def follow_list(old_origin,origin,aliases,purge_url=''):
         'the old address forwards to the new: keep '+old_origin.split('://',1)[1]+" on the website's hosting; the "
         "website's own guard answers 308 to the same path on "+origin,
         "the room's record of this website: "+origin,
-        'BOOKING_DEVELOPMENT_HOSTING, only while a development build is hosted: "origin" = '+origin,
     ]
 
 
@@ -261,7 +285,7 @@ def change_address(connection,installation,project_file,origin,aliases,*,purge_u
 
 def main(argv=None,environment=None):
     parser=argparse.ArgumentParser(description='Configure this contained booking installation; secrets are never command arguments or printed.')
-    parser.add_argument('action',choices=('install-schema','initialize','register-logins','enroll-company','change-address'))
+    parser.add_argument('action',choices=('install-schema','initialize','register-logins','enroll-company','bind-worker','change-address'))
     parser.add_argument('--origin',help='change-address: the website\'s new address, https:// and the host only')
     parser.add_argument('--alias',action='append',default=[],help='change-address: another address of the same website (repeat for each)')
     args=parser.parse_args(argv)
@@ -270,16 +294,14 @@ def main(argv=None,environment=None):
         parser.error('--origin (required) and --alias belong to change-address only')
     source=dict(os.environ if environment is None else environment)
     try:
-        from appointment_system.runtime import operator_release,recheck_operator
+        from appointment_system.runtime import operator_release
         from appointment_system.configuration import load
-        from appointment_system.development_hosting import NAME,DevelopmentHostingRefused
-        # D-116's rule 2: without BOOKING_DEVELOPMENT_HOSTING the strict check, as before; with it, a
-        # development build only for this project file's installation and its declared database host.
+        from tools.install.package import DevelopmentHostingRefused
+        # The strict check; D-116's value is refused wherever it is present (its relaxation ended with 2.0.0-rc.2).
         login='BOOKING_MAINTENANCE_DATABASE_URL' if address else 'BOOKING_MIGRATION_DATABASE_URL'
-        value=source.get(NAME);urls=[source.get(login,'')]
+        urls=[source.get(login,'')]
         try:
-            root,_=operator_release(value,urls);profile=load(root.parent/'appointment-settings/project.json')
-            recheck_operator(value,profile.installation.document,urls)
+            root,digest=operator_release(source);profile=load(root.parent/'appointment-settings/project.json')
         except DevelopmentHostingRefused:raise SetupError('setup_development_hosting_refused') from None
         # The page-clearing call (S16) after each committed change of the read; off unless both values are set.
         from appointment_system import site_purge
@@ -304,6 +326,7 @@ def main(argv=None,environment=None):
                         if after!=before:site_purge.committed(after)
                 elif args.action=='initialize':result=initialize(connection,profile.installation,profile.initial_business)
                 elif args.action=='register-logins':result=register(connection,profile.installation)
+                elif args.action=='bind-worker':result=bind_worker(connection,profile.installation,digest)
                 else:result=enroll(connection,profile.installation)
         print(json.dumps({'project':profile.installation.document['project_id'],'action':args.action,**result},sort_keys=True))
         return 0

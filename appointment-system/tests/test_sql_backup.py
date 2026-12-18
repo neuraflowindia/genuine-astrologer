@@ -169,6 +169,87 @@ class BackupSQL(BookingFixture):
             self.assertEqual(proof['migration_count'],len(self.ledger));self.assertEqual(proof['restored_authority'],'off_new_generation')
             self.assertEqual(len(proof['invariants_digest']),64)
 
+    def test_a_neon_made_dump_restores_without_its_own_column_options_and_any_other_unknown_option_still_refuses(self):
+        """2.0.0-rc.2 (fix E, the first live move, 18 Dec 2026): a dump of a Neon database carries Neon's own column option
+        (`ALTER TABLE ONLY appointment_system.<table> ALTER COLUMN <column> SET (pg_attver=N);`), which the pinned
+        PostgreSQL 16 refuses. A real export is made here with ordinary column options at four places; in the decrypted
+        archive (its table of contents is stored uncompressed) two of them are turned, byte for byte at the same length,
+        into Neon's statement, and the archive is encrypted again. Its restore leaves those two out and keeps the others;
+        an unknown option of any other name still refuses the whole restore, and so does pg_attver beside another option
+        where the server does not know it (16). The pinned PostgreSQL 18 keeps an option of that name of its own on every
+        column (its pg_dump leaves it out, and it accepts the statement, keeping its own value), so there the restored
+        columns carry the restore server's own pg_attver and nothing from the dump."""
+        columns=(('starts_at','n_distinct=5'),('ends_at','n_distinct=6'),('created_at','n_distinct=7'),
+                 ('hold_expires_at','n_distinct=8, n_distinct_inherited=3'))
+        for column,options in columns:
+            self.db.sql('ALTER TABLE appointment_system.bookings ALTER COLUMN '+column+' SET ('+options+');')
+            self.addCleanup(self.db.sql,'ALTER TABLE appointment_system.bookings ALTER COLUMN '+column+' RESET (n_distinct,n_distinct_inherited);')
+        from appointment_system.backup.age_stream import authenticated_archive,encrypt,restore_stream
+        import io
+        with tempfile.TemporaryDirectory() as directory:
+            exported=Path(directory)/'exported.age'
+            with self.connection() as connection:
+                with connection.transaction():
+                    facts=export_connection(connection,self.scope,self.ledger,self.tables,exported,self.recipient,self.binary,dump_factory=self.dump)
+            plain=io.BytesIO()
+            with authenticated_archive(exported,self.identity,self.binary,*hashed(exported)) as archive:restore_stream(archive,plain)
+            plain=plain.getvalue()
+            # The pinned tools' own dump names no pg_attver on either version: every one below is the test's.
+            self.assertNotIn(b'pg_attver',plain)
+            def archive(name,replacements):
+                body=plain
+                for old,new in replacements:
+                    self.assertEqual((len(old),body.count(old)),(len(new),1),old)
+                    body=body.replace(old,new)
+                path=Path(directory)/name
+                encrypt(io.BytesIO(body),path,self.recipient,self.binary)
+                sha,size=hashed(path)
+                return path,dict(version=1,purpose='database-export',**self.scope.fields(),source_commit='b'*40,source_run='12346',
+                    source_attempt='1',archive_name='appointment-'+self.scope.installation_id+'-12346-1.dump.age',archive_sha256=sha,
+                    archive_bytes=size,created_at=datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ'),schemas=['appointment_system'],
+                    database_contract=2,**{key:value for key,value in facts.items() if key!='snapshot'})
+            neon=((b'(n_distinct=5)',b'(pg_attver=12)'),(b'(n_distinct=6)',b'(pg_attver=16)'))
+            left_out=[];options=[];original_load=IsolatedPostgres.load;original_query=IsolatedPostgres.query
+            def load(target,stream):
+                left_out.append(original_load(target,stream));return left_out[-1]
+            def query(target,statement):
+                if 'jsonb_object_agg(version,sha256)' in statement:
+                    options.append(json.loads(original_query(target,"SELECT jsonb_object_agg(attname,coalesce(attoptions,'{}')) FROM "
+                        "pg_attribute WHERE attrelid='appointment_system.bookings'::regclass AND attname IN "
+                        "('id','starts_at','ends_at','created_at','hold_expires_at');")))
+                return original_query(target,statement)
+            def restored():
+                """The restored columns' options, and the restore server's own on a column the dump sets nothing on."""
+                answer,=options;own=answer.pop('id')
+                if facts['postgres_major']==16:self.assertEqual(own,[])
+                else:self.assertEqual(len(own),1);self.assertRegex(own[0],'^pg_attver=[0-9]+$')
+                self.assertFalse({'pg_attver=12','pg_attver=16','pg_attver=17'}&{o for v in answer.values() for o in v})
+                return {column:sorted(set(values)-set(own)) for column,values in answer.items()},own
+            with patch.object(IsolatedPostgres,'load',load),patch.object(IsolatedPostgres,'query',query):
+                path,manifest=archive('neon.age',neon)
+                proof=validate_archive(path,self.scope,manifest,self.identity,self.binary,self.ledger)
+                self.assertEqual(proof['restored_authority'],'off_new_generation')
+                self.assertEqual(left_out,[2])
+                kept,own=restored()
+                self.assertEqual(kept,{'starts_at':[],'ends_at':[],'created_at':['n_distinct=7'],
+                                       'hold_expires_at':['n_distinct=8','n_distinct_inherited=3']})
+                self.assertTrue(all(set(own)<=set(values) for values in options[0].values()))
+                # Every other unknown option still refuses the whole restore; so does pg_attver beside another option
+                # where the server does not know it (16). The pinned 18 knows it, so there the restore stands with the
+                # other option kept and the server's own pg_attver.
+                for name,extra in (('unknown.age',(b'(n_distinct=7)',b'(zz_unknown=7)')),
+                                   ('beside.age',(b'(n_distinct=8, ',b'(pg_attver=17, '))):
+                    path,manifest=archive(name,neon+(extra,));left_out.clear();options.clear()
+                    with self.subTest(archive=name,major=facts['postgres_major']):
+                        if name=='beside.age' and facts['postgres_major']==18:
+                            validate_archive(path,self.scope,manifest,self.identity,self.binary,self.ledger)
+                            self.assertEqual(left_out,[2])
+                            self.assertEqual(restored()[0]['hold_expires_at'],['n_distinct_inherited=3'])
+                        else:
+                            with self.assertRaisesRegex(BackupError,'^backup_restore_failed$'):
+                                validate_archive(path,self.scope,manifest,self.identity,self.binary,self.ledger)
+                            self.assertEqual((left_out,options),([],[]))
+
     def test_backup_login_is_readonly_and_release_and_relation_allowlist_are_checked(self):
         with self.connection() as connection:
             with connection.transaction():

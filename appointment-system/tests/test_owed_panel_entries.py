@@ -3,8 +3,8 @@ No database, no network.
 
 G1: the guarded `ENTRY` (`api/index.py`) — a copy that cannot load answers the plain ASGI 503
 (`temporarily_unavailable`, `Content-Length`, `no-store`, `no-referrer`, `nosniff`) on every path and completes the
-server's lifespan; `app` is bound by one plain statement; a missing, linked, changed or unrelaxed development package →
-503. K6 (review (b)): its one log line carries only the stage and the class name. G2: `api/openings.py` is byte for
+server's lifespan; `app` is bound by one plain statement; a missing, linked or changed package, a development build,
+and any package given D-116's value (refused in every form since 2.0.0-rc.2, RD-72) → 503. K6 (review (b)): its one log line carries only the stage and the class name. G2: `api/openings.py` is byte for
 byte `api/public-read.py`; `ENTRIES`, `prepare`'s `openings_entry`, `source.py`'s `REQUIRED` and the website file
 list. A7: the installed copy carries the session's new files and `release.json`'s inventory names them.
 """
@@ -29,18 +29,17 @@ RELEASE = Path(__file__).resolve().parents[1]
 UNAVAILABLE = b'{"code": "temporarily_unavailable", "message": "We cannot complete this request right now. Please try again shortly."}'
 SECRETS = {'BOOKING_SITE_PURGE_KEY': 'synthetic.purge-key-value', 'BOOKING_SITE_PURGE_URL': 'https://hidden.example.test/x',
            'BOOKING_MIGRATION_DATABASE_URL': 'postgresql://owner:synthetic.pw@db.example.test/postgres'}
-# A well-formed value that names another installation (rule 1 refuses it).
+# D-116's value in its old shape, naming another installation; since 2.0.0-rc.2 every value is refused.
 FOREIGN = json.dumps({'installation_id': '00000000-0000-4000-8000-000000000041', 'origin': 'https://foreign.example.test',
                       'database_host': 'foreign-db.example.test', 'until': 'sealed-release'})
-# The files session 2.3 added to the package (register A7).
+# The files session 2.3 added to the package (register A7), less D-116's module, which 2.0.0-rc.2 removed (RD-72).
 NEW_FILES = ('tools/initialize_profiles.py', 'engine/appointment_system/migrations/057_format_3_initial_profiles.sql',
-             'engine/appointment_system/development_hosting.py', 'engine/appointment_system/site_purge.py',
+             'engine/appointment_system/site_purge.py',
              'hosting/site-purge.mjs', 'browser/booking/format-3.mjs', 'browser/booking/format-3-phone-code.mjs',
              'browser/booking/format-3-lookup.mjs', 'browser/enquiry/interest.mjs')
 # The smallest package that imports the entry's own modules (the guard needs nothing else to answer).
 MINIMAL = ('engine/appointment_system/__init__.py', 'engine/appointment_system/runtime.py',
-           'engine/appointment_system/development_hosting.py', 'tools/__init__.py', 'tools/install/__init__.py',
-           'tools/install/package.py')
+           'tools/__init__.py', 'tools/install/__init__.py', 'tools/install/package.py')
 
 CHILD = r'''import asyncio,importlib.util,json,sys
 from pathlib import Path
@@ -115,7 +114,7 @@ class GuardedEntry(unittest.TestCase):
     def test_a_missing_package_answers_503(self):
         self.assert_unavailable(self.project / 'api/index.py', 'import', 'ModuleNotFoundError')
 
-    def test_a_development_build_without_its_relaxation_answers_503(self):
+    def test_a_development_build_answers_503(self):
         self.package('2.0.0-dev.1')
         self.assert_unavailable(self.project / 'api/index.py', 'start', 'PackageError')
 
@@ -123,6 +122,15 @@ class GuardedEntry(unittest.TestCase):
         self.package('2.0.0-dev.1')
         self.assert_unavailable(self.project / 'api/index.py', 'start', 'DevelopmentHostingRefused',
                                 BOOKING_DEVELOPMENT_HOSTING=FOREIGN)
+
+    def test_a_development_build_with_its_own_installation_s_value_answers_503(self):
+        # The value D-116's rule 1 once accepted (this installation, on Vercel's production) is refused too.
+        facts = installation()
+        own = json.dumps({'installation_id': facts['installation_id'], 'origin': facts['origin'],
+                          'database_host': facts['database_targets']['web']['host'], 'until': 'sealed-release'})
+        self.package('2.0.0-dev.1')
+        self.assert_unavailable(self.project / 'api/index.py', 'start', 'DevelopmentHostingRefused',
+                                BOOKING_DEVELOPMENT_HOSTING=own)
 
     def test_a_sealed_package_with_the_value_answers_503(self):
         self.package('2.0.0-rc.1', test_copy=True)
@@ -241,6 +249,8 @@ class InstalledCopy(unittest.TestCase):
                 self.assertIn(name, manifest['files'])
                 data = (RELEASE / name).read_bytes()
                 self.assertEqual(manifest['files'][name], {'sha256': hashlib.sha256(data).hexdigest(), 'bytes': len(data)})
+        # 2.0.0-rc.2 (RD-72): D-116's module left the package.
+        self.assertNotIn('engine/appointment_system/development_hosting.py', manifest['files'])
 
     def test_an_installed_copy_carries_the_new_files(self):
         listed = json.loads((RELEASE / 'release.json').read_text())['files']

@@ -120,13 +120,15 @@ class TwinVectors(unittest.TestCase):
 class FollowList(unittest.TestCase):
     def test_every_follower_carries_the_new_address(self):
         listed = setup.follow_list(OLD, MOVED, [ALIAS])
-        self.assertEqual(len(listed), 16)
+        # 2.0.0-rc.2 (RD-72): D-116's value left with its relaxation, so it no longer follows the address.
+        self.assertEqual(len(listed), 15)
+        self.assertFalse([line for line in listed if 'BOOKING_DEVELOPMENT_HOSTING' in line or '"origin"' in line])
         for name in ('PUBLIC_READ_ORIGIN = ' + MOVED, 'SITE_URL = ' + MOVED, 'BOOKING_SITE_PURGE_URL = ' + MOVED + '/site/clear-pages',
                      "BOOKING_PUBLIC_ORIGIN = " + MOVED, MOVED + '/api/webhooks/razorpay', MOVED + '/api/webhooks/resend',
                      MOVED + '/api/company/resources/callback', MOVED + '/api/webhooks/msg91', 'site = ' + MOVED,
                      "Turnstile's hostnames: moved.example.test, www.moved.example.test",
                      "URL whitelist: moved.example.test, www.moved.example.test", 'keep practice.example.test',
-                     'answers 308', "the room's record of this website: " + MOVED, '"origin" = ' + MOVED):
+                     'answers 308', "the room's record of this website: " + MOVED):
             with self.subTest(name):
                 self.assertEqual(sum(name in line for line in listed), 1, name)
 
@@ -191,7 +193,7 @@ class ChangeAddress(unittest.TestCase):
         self.change(Connection(changed_answer()))
         result = self.change(Connection(changed_answer(False)))
         self.assertEqual((result['status'], result['changed'], result['project_file_written']), ('address_unchanged', False, False))
-        self.assertEqual(len(result['follow']), 16)
+        self.assertEqual(len(result['follow']), 15)
 
     def test_an_invalid_address_is_refused_before_the_database(self):
         for origin, aliases in (('http://moved.example.test', ()), (MOVED, (MOVED,)), (MOVED.upper(), ())):
@@ -278,7 +280,7 @@ class Command(unittest.TestCase):
         code, output, errors, release, opened = self.run_main(['change-address', '--origin', MOVED, '--alias', ALIAS],
                                                               environment, Connection(changed_answer()))
         self.assertEqual((code, errors), (0, ''))
-        release.assert_called_once_with(None, ['synthetic-private-maintenance'])
+        release.assert_called_once_with(environment)
         opened.assert_called_once_with('synthetic-private-maintenance', self.profile.installation)
         printed = json.loads(output)
         self.assertEqual((printed['project'], printed['action'], printed['status'], printed['aliases']),

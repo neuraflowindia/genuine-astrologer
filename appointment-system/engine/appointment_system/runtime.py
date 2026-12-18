@@ -1,10 +1,10 @@
 """Verify this whole contained copy once, then bind its own immutable identity.
 
-`contained_release()` is the strict check every tool and entry used before version 2.0's switch: it
-refuses a development build. Two callers may instead accept a development build under D-116's one
-named relaxation (`development_hosting.py`): the hosted entries through `hosted_binding()` (rule 1)
-and the operator tools on this computer (`tools/setup.py`, `tools/initialize_profiles.py`, the
-installer) through `operator_release()` (rule 2). Every other caller keeps the strict check.
+`contained_release()` is the strict check every tool and entry uses: it refuses a development build. The hosted
+entries bind through `hosted_release()` and the set-up tools through `operator_release()`, both the same strict check.
+D-116's value (`BOOKING_DEVELOPMENT_HOSTING`) once let those two accept a development build for one named
+installation; that relaxation was removed in 2.0.0-rc.2 (RD-72), and both refuse the value wherever it is present
+(`tools/install/package.refuse_development_hosting`), before the copy is verified.
 """
 from pathlib import Path
 from functools import lru_cache
@@ -33,78 +33,38 @@ def contained_release():
 
 
 @lru_cache(maxsize=4)
-def _hosted(project_file,value,vercel,vercel_env):
+def _hosted(project_file):
     root=_package_root()
-    path=_bound_project(root,project_file)
-    from .development_hosting import NAME,DevelopmentHostingRefused,hosted_allowed,project_facts,refuse_sealed
-    refuse_sealed(root,value is not None)
-    development=value is not None
-    if development:
-        environment={NAME:value,'VERCEL':vercel,'VERCEL_ENV':vercel_env}
-        if not hosted_allowed(root,project_facts(path),environment):
-            raise DevelopmentHostingRefused('Development hosting does not match this installation or host.')
+    _bound_project(root,project_file)
     from tools.install.package import verify
-    return root,verify(root,development=development)['content_digest'],development
-
-
-def hosted_binding(project_file,environment):
-    """Rule 1 (development_hosting.py), once per process at load: (root, digest, development).
-
-    Without `BOOKING_DEVELOPMENT_HOSTING` this is exactly the strict check. With it, a development build
-    is accepted only on Vercel's production environment for the installation the value names; a sealed
-    release, or any other installation, origin, host or environment, refuses (the entry then answers 503).
-    """
-    from .development_hosting import NAME
-    return _hosted(str(Path(project_file).absolute()),environment.get(NAME),
-                   environment.get('VERCEL'),environment.get('VERCEL_ENV'))
+    return root,verify(root)['content_digest']
 
 
 def hosted_release(project_file,environment):
-    """The hosted entries' binding: (root, digest)."""
-    return hosted_binding(project_file,environment)[:2]
+    """The hosted entries' binding, once per process at load: (root, digest), the strict check of this copy for its own
+    project file. With D-116's value present it refuses before anything is verified or cached (the entry then answers
+    503)."""
+    from tools.install.package import refuse_development_hosting
+    refuse_development_hosting(environment)
+    return _hosted(str(Path(project_file).absolute()))
 
 
-def recheck_hosted(root,document,environment):
-    """After the strict settings parser: the parsed installation must still be the one rule 1 accepted."""
-    from .development_hosting import DevelopmentHostingRefused,hosted_allowed
-    if not hosted_allowed(root,document,environment):
-        raise DevelopmentHostingRefused('Development hosting does not match this installation.')
-
-
-def operator_release(value,urls):
-    """Rule 2 (development_hosting.py) for the set-up tool: (root, digest).
-
-    `value` is the process environment's `BOOKING_DEVELOPMENT_HOSTING` (None when absent: the strict
-    check, as before); `urls` are every connection string the tool will open.
-    """
-    if value is None:
-        return contained_release()
-    root=_package_root()
-    from .development_hosting import operator_development
-    operator_development(root,root.parent/'appointment-settings/project.json',value,urls)
-    from tools.install.package import verify
-    return root,verify(root,development=True)['content_digest']
-
-
-def recheck_operator(value,document,urls):
-    """After the strict settings parser, for rule 2: nothing to do without the value."""
-    if value is None:
-        return
-    from .development_hosting import DevelopmentHostingRefused,operator_allowed
-    if not operator_allowed(_package_root(),document,value,urls):
-        raise DevelopmentHostingRefused('Development hosting does not match this installation.')
+def operator_release(environment):
+    """The set-up tools' binding: (root, digest), the strict check; refused when D-116's value is present."""
+    from tools.install.package import refuse_development_hosting
+    refuse_development_hosting(environment)
+    return contained_release()
 
 
 def create_application(project_file,environment):
-    root,digest,development=hosted_binding(project_file,environment)
+    root,digest=hosted_release(project_file,environment)
     path=_bound_project(root,project_file)
     from .configuration import load
-    document=load(path).installation.document
-    if development:recheck_hosted(root,document,environment)
+    load(path)
     # The page-clearing call (S16) of this process: after each committed change of the public read.
     from . import site_purge
     site_purge.configure(environment)
     # Provider modules are imported only after the process identity is bound.
     from .hosting import create_hosted_application
-    application=create_hosted_application(environment,release_digest=digest,development_hosting=development)
+    application=create_hosted_application(environment,release_digest=digest)
     return site_purge.after_response(application)

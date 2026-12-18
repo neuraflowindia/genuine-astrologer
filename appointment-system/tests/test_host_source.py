@@ -160,7 +160,8 @@ class HostingSource(unittest.TestCase):
    runpy.run_module('tools.install.host',run_name='__main__')
   # Chunk 04 D2: the answer also says whether the website's vercel.json forwards /admin (this one, `{}`, does not).
   self.assertEqual(json.loads(output.getvalue())|{'release_digest':None},{'status':'existing','entry':'api/index.py',
-   'public_read_entry':'api/public-read.py','openings_entry':'api/openings.py','release_digest':None,'admin_forwarding':False})
+   'public_read_entry':'api/public-read.py','openings_entry':'api/openings.py','release_digest':None,'admin_forwarding':False,
+   'google_repair_forwarding':False})
   (self.project/'api/public-read.py').write_text('import synthetic_do_not_print\n')
   with patch.object(sys,'argv',arguments),self.assertRaises(SystemExit) as error:
    runpy.run_module('tools.install.host',run_name='__main__')

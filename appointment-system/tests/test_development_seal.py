@@ -8,6 +8,10 @@ from tools.install import development,package
 from tools.install.package import PackageError,build,identical,install,inventory,verify
 from . import test_owed_panel_development_hosting as hosting_tests
 from . import test_owed_panel_operator as operator_tests
+
+# The line this folder is on (RD-72; the release's status rule 4): 'sealed' since 2.0.0-rc.2's seal, which set
+# `LINE='sealed'` in tools/install/package.py and here (plan chunk 07 section 9.2 step 3).
+FOLDER_LINE='sealed'
 from . import test_package as package_tests
 from .fixtures import installation
 
@@ -29,13 +33,14 @@ class DevelopmentSeal(unittest.TestCase):
             with self.subTest(name=name),self.assertRaises(PackageError):build(self.source,release=name,test_copy=True)
 
     def test_the_sealed_line_writes_a_sealed_name_and_a_development_line_only_in_tests(self):
-        # RD-72 (plan chunk 07 section 9.2 step 3): since the seal this folder's line is sealed, so `build` writes a sealed
-        # name without test_copy; a later version's folder is on the development line until its own seal, where only the
-        # tests write one. Before the flip this test was "until part P8 only tests may seal a sealed-looking name".
-        for name in ('2.0.0','2.1.0-rc.3','2.0.0-rc.1'):
-            with self.subTest(name=name):
-                self.assertEqual(build(self.source,release=name)['release'],name)
-                self.assertEqual(verify(self.source)['release'],name)
+        # RD-72 (plan chunk 07 section 9.2 step 3): on the sealed line `build` writes a sealed name without test_copy; a
+        # version's folder is on the development line until its own seal, where only the tests write one. Both lines are
+        # set here as the seal sets them, so this proof holds whichever line this folder is on (FOLDER_LINE).
+        with patch.object(package,'LINE','sealed'):
+            for name in ('2.0.0','2.1.0-rc.3','2.0.0-rc.1'):
+                with self.subTest(name=name):
+                    self.assertEqual(build(self.source,release=name)['release'],name)
+                    self.assertEqual(verify(self.source)['release'],name)
         sealed=self.manifest()
         with patch.object(package,'LINE','development'):
             for name in ('2.0.0-rc.2','2.0.0','2.1.0-rc.3'):
@@ -44,7 +49,8 @@ class DevelopmentSeal(unittest.TestCase):
             self.assertEqual(self.manifest(),sealed)
             self.assertEqual(build(self.source,release='2.0.0-rc.2',test_copy=True)['release'],'2.0.0-rc.2')
             self.assertEqual(build(self.source,release='2.0.0-dev.2')['release'],'2.0.0-dev.2')
-        self.assertEqual(build(self.source,release='2.0.0-rc.1')['release'],'2.0.0-rc.1')
+        with patch.object(package,'LINE','sealed'):
+            self.assertEqual(build(self.source,release='2.0.0-rc.1')['release'],'2.0.0-rc.1')
         with self.assertRaises(TypeError):build(self.source)
         for name in ('1.0.0-rc.1','1.2.0-rc.2'):
             with self.subTest(name=name),self.assertRaisesRegex(PackageError,'Invalid release name'):build(self.source,release=name,test_copy=True)
@@ -130,9 +136,15 @@ class DevelopmentSeal(unittest.TestCase):
         self.assertEqual(self.command('tools.install.package','verify',self.source,'--development')['release'],development.RELEASE)
         # runpy re-executes the module, so its PackageError is a fresh subclass of ValueError.
         with self.assertRaisesRegex(ValueError,'Development builds'):self.command('tools.install.package','verify',self.source)
-        # RD-72: on the sealed line the command writes a sealed name (before the flip it answered 'still in development').
-        self.assertEqual(self.command('tools.install.package','build',self.source,'--release','2.0.0-rc.4')['release'],'2.0.0-rc.4')
-        self.assertEqual(self.command('tools.install.package','verify',self.source)['release'],'2.0.0-rc.4')
+        # RD-72: the command runs this folder's own line (runpy re-executes the module, so it cannot be patched): on the
+        # development line it refuses a sealed name, on the sealed line it writes one.
+        if FOLDER_LINE=='development':
+            with self.assertRaisesRegex(ValueError,'still in development'):
+                self.command('tools.install.package','build',self.source,'--release','2.0.0-rc.4')
+            self.assertEqual(json.loads((self.source/'release.json').read_text())['release'],development.RELEASE)
+        else:
+            self.assertEqual(self.command('tools.install.package','build',self.source,'--release','2.0.0-rc.4')['release'],'2.0.0-rc.4')
+            self.assertEqual(self.command('tools.install.package','verify',self.source)['release'],'2.0.0-rc.4')
         self.assertEqual(self.command('tools.install.package','build',self.source,'--release','2.0.0-dev.2')['release'],'2.0.0-dev.2')
         for module,args in (('tools.install.package',('build',self.source,'--development')),
                             ('tools.install.package',('build',self.source)),
@@ -150,36 +162,33 @@ class NoProductPathAcceptsDevelopment(unittest.TestCase):
             text=path.read_text()
             if 'development=True' in text or 'development=arguments' in text or 'test_copy=True' in text:
                 found.append(path.relative_to(root).as_posix())
-        # D-116 (the first installation's decision log): the operator's tools accept a development build only through
-        # `runtime.operator_release` (rule 2), and only while `BOOKING_DEVELOPMENT_HOSTING` names this installation.
-        self.assertEqual(found,['engine/appointment_system/runtime.py','tools/install/development.py','tools/install/package.py'])
-        self.assertEqual(package.LINE,'sealed')  # RD-72: flipped at the seal (plan chunk 07 section 9.2 step 3)
+        # 2.0.0-rc.2 (RD-72): D-116's rule 2 (`runtime.operator_release` accepting one named installation's development
+        # build) left with its module; only the development tool and the package's own command ask for one now.
+        self.assertEqual(found,['tools/install/development.py','tools/install/package.py'])
+        self.assertEqual(package.LINE,FOLDER_LINE)  # RD-72: set at the seal (plan chunk 07 section 9.2 step 3)
 
 
 class TheRealLineRefusesDevelopmentHosting(unittest.TestCase):
     """RD-72, plan chunk 07 sections 6.8 and 9.2 step 3: the outsider's M-2 refusals hold on this folder's own line,
-    unpatched (tests/test_sealed_line_development_hosting.py proves them with the line patched, both ways)."""
-    setUp=operator_tests.PackageRuleTwo.setUp
-    install=operator_tests.PackageRuleTwo.install
-    installed=operator_tests.PackageRuleTwo.installed
+    unpatched (tests/test_sealed_line_development_hosting.py proves them with the line set both ways). Since 2.0.0-rc.2
+    the refusal no longer depends on the line, so it holds before the seal as after it."""
+    setUp=operator_tests.PackageRefusesTheValue.setUp
+    install=operator_tests.PackageRefusesTheValue.install
+    installed=operator_tests.PackageRefusesTheValue.installed
 
-    def test_the_real_line_refuses_the_value_in_both_rules_the_hosted_entry_and_the_installer(self):
-        from appointment_system import development_hosting as dh,runtime
-        self.assertEqual(package.LINE,'sealed');self.assertIs(dh.line_sealed(),True)
-        layout=hosting_tests.Layout(self);facts=hosting_tests.facts();value=hosting_tests.value()
-        url='postgresql://owner@'+hosting_tests.HOST+'/postgres';hosted={dh.NAME:value,**hosting_tests.PRODUCTION}
-        self.assertTrue(dh.development_release(layout.root))
-        self.assertFalse(dh.hosted_allowed(layout.root,facts,hosted))
-        self.assertFalse(dh.operator_allowed(layout.root,facts,value,[url]))
-        with self.assertRaisesRegex(dh.DevelopmentHostingRefused,'sealed release'):dh.operator_development(layout.root,layout.file,value,[url])
+    def test_the_real_line_refuses_the_value_in_the_hosted_entry_the_set_up_tools_and_the_installer(self):
+        from appointment_system import runtime
+        self.assertEqual(package.LINE,FOLDER_LINE)
+        layout=hosting_tests.Layout(self);value=hosting_tests.value()
+        hosted={hosting_tests.NAME:value,**hosting_tests.PRODUCTION}
         checked=[]
         with patch.object(runtime,'_package_root',lambda:layout.root),patch.object(package,'verify',lambda *a,**k:checked.append(a)):
             runtime._hosted.cache_clear();self.addCleanup(runtime._hosted.cache_clear)
-            with self.assertRaisesRegex(dh.DevelopmentHostingRefused,'sealed release'):runtime.hosted_binding(layout.file,hosted)
+            runtime.contained_release.cache_clear();self.addCleanup(runtime.contained_release.cache_clear)
+            with self.assertRaisesRegex(package.DevelopmentHostingRefused,'sealed release'):runtime.hosted_release(layout.file,hosted)
+            with self.assertRaisesRegex(package.DevelopmentHostingRefused,'sealed release'):runtime.operator_release(hosted)
         self.assertEqual(checked,[])
-        with self.assertRaisesRegex(PackageError,'sealed release'):
-            package.development_install(self.source,self.target,self.target,self.identity['installation_id'],{dh.NAME:self.value})
-        for environment in ({dh.NAME:self.value},{}):
+        for environment in ({hosting_tests.NAME:self.value},{}):
             with self.subTest(environment=sorted(environment)),self.assertRaises(PackageError):self.install(environment)
         self.assertFalse(self.installed());self.assertFalse((self.target/package.INTENT).exists())
 

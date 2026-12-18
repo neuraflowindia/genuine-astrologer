@@ -121,23 +121,9 @@ from appointment_system.configuration import load,installation
 load(package.parent/'appointment-settings/project.json')
 from appointment_system.backup.protocol import Identity,unique_json
 from appointment_system.backup.database import migration_hashes,export_connection,validate_archive
-from appointment_system.backup import database as restore
 from appointment_system.backup.age_stream import hashed
-import re
-# This computer's container calls take about 0.4 s each under the other lanes' load, so the restore check's one call
-# per table exceeds its own 30-second counting deadline. The proof reads every table's count from the restored
-# database in one call instead; each count is still the restored database's and is still compared by the check.
-original=restore.IsolatedPostgres.query
-def counted(target,statement):
-    found=re.fullmatch(r"SET statement_timeout='3s'; SELECT count\(\*\) FROM \"?(\w+)\"?\.\"?(\w+)\"?",statement)
-    if not found:return original(target,statement)
-    if not hasattr(target,'counts'):
-        target.counts=json.loads(original(target,"SELECT jsonb_object_agg(n.nspname||'.'||c.relname,(xpath('/row/c/text()',"
-            "query_to_xml('SELECT count(*) AS c FROM '||quote_ident(n.nspname)||'.'||quote_ident(c.relname),false,true,'')))[1]::text) "
-            "FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname='appointment_system' AND c.relkind IN ('r','p') "
-            "AND NOT c.relispartition"))
-    return target.counts[found.group(1)+'.'+found.group(2)]
-restore.IsolatedPostgres.query=counted
+# 2.0.0-rc.2: the restore check runs as each package ships it, with no replaced query (rc.2 counts every table in one
+# container call, fix C; the 1.x package counts as 1.x does).
 from tools.install.package import verify
 release=verify(package);installed=installation();binary=os.environ['BOOKING_AGE_BINARY']
 identity=Identity(installed['installation_id'],installed['project_id'],installed['environment'],installed['owners']['client_email'],release['content_digest'])
@@ -325,7 +311,7 @@ class Move:
         source = cls.folder / 'release'
         shutil.copytree(RELEASE, source, ignore=shutil.ignore_patterns('__pycache__', '.coverage*', 'node_modules'))
         (source / 'release.json').unlink()
-        build(source, release='2.0.0-rc.1', test_copy=True)
+        build(source, release='2.0.0-rc.2', test_copy=True)
         operator = cls.folder / 'operator'
         operator.mkdir()
         facts = dict(cls.fixture['facts'])

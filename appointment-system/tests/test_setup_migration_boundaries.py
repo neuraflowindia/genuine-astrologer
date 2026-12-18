@@ -60,6 +60,69 @@ class SetupMigrationBoundaries(unittest.TestCase):
                 self.assertEqual(json.loads(output.getvalue())['action'],action);operation.assert_called_once();database.assert_called_once()
                 self.assertNotIn('Synthetic secret',output.getvalue()+errors.getvalue());self.assertNotIn('synthetic-private-connection',output.getvalue()+errors.getvalue())
 
+    def test_bind_worker_routes_with_the_installed_package_s_own_digest(self):
+        # 2.0.0-rc.2 (RD-176): a new installation's set-up has a step that binds the worker to the installed release.
+        profile=self.profile();digest='c'*64
+        with ExitStack() as stack:
+            stack.enter_context(patch('appointment_system.runtime.contained_release',return_value=(Path('/synthetic/appointment-system'),digest)))
+            stack.enter_context(patch('appointment_system.configuration.load',return_value=profile))
+            connection=Mock()
+            database=stack.enter_context(patch('tools.install.connections.migration_connection',return_value=nullcontext(connection)))
+            bound=stack.enter_context(patch('tools.setup.bind_worker',return_value={'status':'bound','before':'absent','changed':True,'release_digest':digest}))
+            output=stack.enter_context(redirect_stdout(io.StringIO()));errors=stack.enter_context(redirect_stderr(io.StringIO()))
+            self.assertEqual(setup.main(['bind-worker'],environment={'BOOKING_MIGRATION_DATABASE_URL':'synthetic-private-connection'}),0)
+        bound.assert_called_once_with(connection,profile.installation,digest)
+        database.assert_called_once_with('synthetic-private-connection',profile.installation)
+        answer=json.loads(output.getvalue())
+        self.assertEqual(answer,{'project':profile.installation.document['project_id'],'action':'bind-worker','status':'bound',
+                                 'before':'absent','changed':True,'release_digest':digest})
+        self.assertEqual(errors.getvalue(),'')
+        self.assertNotIn('synthetic-private-connection',output.getvalue())
+
+    def bind_connection(self,profile,row,*,stored=None):
+        """A connection double for `bind_worker`: the owner check passes; `row` is what `worker_release` holds."""
+        target=profile.installation.document['database_targets']['migration']
+        connection=Mock(autocommit=True);connection.transaction.return_value=nullcontext()
+        def execute(query,values=None):
+            if 'current_database()' in query:return Mock(fetchone=lambda:(target['database'],target['role'],True))
+            if 'SELECT specification' in query:return Mock(fetchone=lambda:((stored or profile.installation.document),))
+            if 'FROM appointment_system.worker_release' in query:return Mock(fetchone=lambda:row)
+            if 'site_purge' in query or 'public_read_state' in query:return Mock(fetchone=lambda:None)
+            return Mock(fetchone=lambda:None)
+        connection.execute.side_effect=execute
+        return connection
+
+    def test_bind_worker_binds_only_when_the_row_does_not_name_the_release(self):
+        profile=self.profile();digest='d'*64
+        for row,before in ((None,'absent'),(('e'*64,),'other'),((digest,),'same')):
+            connection=self.bind_connection(profile,row)
+            with patch('appointment_system.site_purge.pending',return_value=None),patch('appointment_system.site_purge.committed'):
+                answer=setup.bind_worker(connection,profile.installation,digest)
+            self.assertEqual(answer,{'status':'bound','before':before,'changed':before!='same','release_digest':digest})
+            queries=[call.args for call in connection.execute.call_args_list]
+            binds=[query for query in queries if 'configure_worker_release' in query[0]]
+            self.assertEqual(binds,[] if before=='same' else [('SELECT appointment_system.configure_worker_release(%s)',(digest,))])
+            # The row is read under the owner step's locks, after the installation check, and locked for the change.
+            texts=[query[0] for query in queries]
+            read=texts.index(setup.WORKER_RELEASE)
+            self.assertIn('FOR UPDATE',setup.WORKER_RELEASE)
+            self.assertLess(texts.index('SELECT pg_advisory_xact_lock(83124,4)'),read)
+            self.assertLess(next(i for i,text in enumerate(texts) if 'SELECT specification' in text),read)
+            connection.transaction.assert_called_once()
+
+    def test_bind_worker_refuses_another_installation_and_a_malformed_digest_before_writing(self):
+        profile=self.profile();digest='d'*64
+        other=dict(profile.installation.document,installation_id='22222222-2222-4222-8222-222222222222')
+        connection=self.bind_connection(profile,None,stored=other)
+        with patch('appointment_system.site_purge.pending',return_value=None),patch('appointment_system.site_purge.committed') as committed:
+            with self.assertRaisesRegex(setup.SetupError,'setup_installation_mismatch'):setup.bind_worker(connection,profile.installation,digest)
+        committed.assert_not_called()
+        self.assertFalse(any('worker_release' in call.args[0] for call in connection.execute.call_args_list))
+        for wrong in ('D'*64,'d'*63,'d'*65,{},None,'d'*63+'\n'):
+            connection=self.bind_connection(profile,None)
+            with self.assertRaisesRegex(setup.SetupError,'setup_release_invalid'):setup.bind_worker(connection,profile.installation,wrong)
+            connection.execute.assert_not_called();connection.transaction.assert_not_called()
+
     def test_setup_schema_wrong_database_is_refused_before_migration(self):
         profile=self.profile();connection=Mock();connection.execute.return_value.fetchone.return_value=('wrong','wrong')
         with patch('appointment_system.runtime.contained_release',return_value=(Path('/synthetic/appointment-system'),{})),patch('appointment_system.configuration.load',return_value=profile),\

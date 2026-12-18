@@ -72,8 +72,9 @@ def _messages(value):
 
 
 def _hosting(development_hosting,site_purge):
-    """Format 3's hosting side (the first installation's session 2.3): whether D-116's named relaxation hosts this copy,
-    and whether the page-clearing call's two values are declared and the call is on; never a value."""
+    """Format 3's hosting side (the first installation's session 2.3): `development_hosting` (always false since
+    2.0.0-rc.2, which removed D-116's relaxation, RD-72; kept so the evidence keeps its shape), and whether the
+    page-clearing call's two values are declared and the call is on; never a value."""
     if development_hosting is None and site_purge is None:return None
     if (type(development_hosting) is not bool or type(site_purge) is not dict or set(site_purge)!=SITE_PURGE_FIELDS
             or any(type(v) is not bool for v in site_purge.values()) or (site_purge['usable'] and not site_purge['declared'])):
@@ -117,6 +118,6 @@ def add_configuration_route(app,key,evidence,release_digest,*,payments=None,mess
             # Every format: whether the plug is configured and how many room keys it holds (contract §21).
             answer['plug']=dict(plug_side)
         if hosting_side is not None:
-            # `development_hosting: true` while the named relaxation hosts this development build.
+            # `development_hosting` is always false since 2.0.0-rc.2 (no release hosts a development build).
             answer.update(deepcopy(hosting_side))
         return answer

@@ -7,7 +7,7 @@ A repeat answers `existing`; a row the company area has already saved with other
 call and nothing is written. Docs: docs/format-3-initial-profiles.md.
 
 Run it exactly as the set-up tool, from the project folder, with the same environment
-(`BOOKING_MIGRATION_DATABASE_URL`, and `BOOKING_DEVELOPMENT_HOSTING` only under D-116's rule 2):
+(`BOOKING_MIGRATION_DATABASE_URL`; `BOOKING_DEVELOPMENT_HOSTING` is refused, as by tools/setup.py):
   python appointment-system/tools/initialize_profiles.py
 or from `appointment-system/`: python -m tools.initialize_profiles
 """
@@ -76,15 +76,12 @@ def main(argv=None,environment=None):
     source=dict(os.environ if environment is None else environment)
     try:
         from tools.setup import SetupError
-        from appointment_system.runtime import operator_release,recheck_operator
+        from appointment_system.runtime import operator_release
         from appointment_system.configuration import load
-        from appointment_system.development_hosting import NAME,DevelopmentHostingRefused
-        # D-116's rule 2, exactly as tools/setup.py: strict without BOOKING_DEVELOPMENT_HOSTING; with it, a
-        # development build only for this project file's installation and its declared database host.
-        value=source.get(NAME);urls=[source.get('BOOKING_MIGRATION_DATABASE_URL','')]
+        from tools.install.package import DevelopmentHostingRefused
+        # Exactly as tools/setup.py: the strict check; D-116's value refused wherever it is present.
         try:
-            root,_=operator_release(value,urls);profile=load(root.parent/'appointment-settings/project.json')
-            recheck_operator(value,profile.installation.document,urls)
+            root,_=operator_release(source);profile=load(root.parent/'appointment-settings/project.json')
         except DevelopmentHostingRefused:raise SetupError('setup_development_hosting_refused') from None
         document=profiles(root.parent/'appointment-settings')
         # The page-clearing call (S16) after the committed change of the read; off unless both values are set.

@@ -61,6 +61,9 @@ with patch.object(connections,'migration_connection',isolated_connection):
     with patch('getpass.getpass',side_effect=AssertionError('asked')), patch('builtins.input',side_effect=AssertionError('asked')):
         assert module.main(['enroll-company'],environment)==0
         assert module.main(['enroll-company'],environment)==0
+    # 2.0.0-rc.2 (RD-176): the worker bound to this installed release, once; the second run changes nothing.
+    assert module.main(['bind-worker'],environment)==0
+    assert module.main(['bind-worker'],environment)==0
 from appointment_system.runtime import contained_release
 package,digest=contained_release()
 assert package==root
@@ -118,8 +121,10 @@ class ContainedSetup(unittest.TestCase):
             output=[json.loads(line) for line in result.stdout.splitlines()]
             self.assertEqual([row['status'] for row in output],
                 ['schema_verified','schema_verified','initialized','existing','registered','enrolled','enrolled',
-                 'contained_setup_passed'])
+                 'bound','bound','contained_setup_passed'])
             self.assertEqual([row['changed'] for row in output[5:7]],[True,False])
+            self.assertEqual([(row['before'],row['changed'],row['release_digest']) for row in output[7:9]],
+                [('absent',True,release['content_digest']),('same',False,release['content_digest'])])
             self.assertEqual(output[-1]['release_digest'],release['content_digest'])
         with psycopg.connect(host=db_socket,dbname=DATABASE,user='postgres',autocommit=True) as connection:
             self.assertIs(connection.execute('SELECT enabled FROM appointment_system.control_product_state').fetchone()[0],False)
@@ -127,6 +132,8 @@ class ContainedSetup(unittest.TestCase):
             self.assertEqual(connection.execute("SELECT subject FROM appointment_system.control_company_identities "
                 "WHERE subject LIKE 'plug-%' ORDER BY subject").fetchall(),[('plug-client',),('plug-team',)])
             self.assertEqual(connection.execute('SELECT count(*) FROM appointment_system.control_company_sessions').fetchone()[0],0)
+            self.assertEqual(connection.execute('SELECT release_digest FROM appointment_system.worker_release').fetchall(),
+                [(release['content_digest'],)])
             applied=dict(connection.execute('SELECT version,sha256 FROM appointment_system.schema_migrations').fetchall())
             expected={path.name:hashlib.sha256(path.read_bytes()).hexdigest()
                 for path in (ROOT/'engine/appointment_system/migrations').glob('[0-9][0-9][0-9]_*.sql')}

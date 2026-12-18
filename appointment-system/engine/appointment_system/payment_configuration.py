@@ -130,10 +130,9 @@ def _named_provider(name):
 def development_build(root=None):
     """True unless this contained copy's own manifest names a sealed release.
 
-    The runtime binds its copy through `runtime.contained_release()`, whose strict `verify()` refuses a
-    development build (`2.0.0-dev.N`, `tools/install/package.py`), or, for the one installation D-116's
-    relaxation names, through `runtime.hosted_binding()`, which accepts one; the manifest it verified
-    sits at the copy's root. Anything unreadable counts as a development build, which accepts practice keys only.
+    The runtime binds its copy through `runtime.contained_release()` or `runtime.hosted_release()`, whose strict
+    `verify()` refuses a development build (`2.0.0-dev.N`, `tools/install/package.py`); the manifest it verified sits
+    at the copy's root. Anything unreadable counts as a development build, which accepts practice keys only.
     """
     path=(Path(__file__).absolute().parents[2] if root is None else Path(root))/'release.json'
     try:

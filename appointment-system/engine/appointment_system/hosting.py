@@ -80,7 +80,7 @@ def unavailable_application():
     return app
 
 
-def create_hosted_application(environment,*,release_digest,development=None,development_hosting=False):
+def create_hosted_application(environment,*,release_digest,development=None):
     from .application import create_application
     from .secret_configuration import booking_settings
     from .studio import StudioServices
@@ -201,9 +201,10 @@ def create_hosted_application(environment,*,release_digest,development=None,deve
                                     'link_keys':booking_link_keys is not None,
                                     'turnstile':turnstile.evidence() if turnstile is not None else
                                     {'configured':False,'test_secret':False,'usable':False}}},
-            # The first installation's session 2.3: whether D-116's named relaxation hosts this copy, and whether the
-            # page-clearing call is declared and on (every installation 2.0 serves is format 3).
-            development_hosting=development_hosting is True,site_purge=site_purge_evidence())
+            # The first installation's session 2.3: whether the page-clearing call is declared and on (every
+            # installation 2.0 serves is format 3). `development_hosting` stays in the evidence's shape and is always
+            # false: D-116's relaxation, which once hosted a development build, was removed in 2.0.0-rc.2 (RD-72).
+            development_hosting=False,site_purge=site_purge_evidence())
         app.add_middleware(CanonicalHost)
         return app
     except (KeyError,ValueError,TypeError,Rejected,ControlError,StorageUnavailable) as error:

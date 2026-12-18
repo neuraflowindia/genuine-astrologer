@@ -49,9 +49,9 @@ print(json.dumps({"status":"passed","installation_id":facts["installation_id"],"
 # The light read (S19) in its own process: the generated file, only the modules it needs, 503 when the
 # database cannot be reached. The connection itself is replaced, so nothing outside is contacted. Each of the two
 # generated files (`api/public-read.py` and its byte-for-byte twin `api/openings.py`, booking panel C4) runs alone and
-# answers its own address. The allowed set gained `development_hosting` (D-116's rule 1, which `runtime.hosted_binding`
-# applies: booking panel A2) and `site_catalogue` (the catalogue parser `settings.py` imports, 065-067); both are
-# standard-library only. The request names the website's own host (session 3.1, C8: any other host answers 421).
+# answers its own address. The allowed set gained `site_catalogue` (the catalogue parser `settings.py` imports,
+# 065-067; standard-library only); `development_hosting` (D-116's rule 1, booking panel A2) left it with its module in
+# 2.0.0-rc.2. The request names the website's own host (session 3.1, C8: any other host answers 421).
 READ_CHILD = '''import importlib.util,json,sys
 from pathlib import Path
 import psycopg
@@ -65,7 +65,7 @@ assert type(module.app).__name__=="PublicRead",module.app
 engine={name for name in sys.modules if name.split(".")[0]=="appointment_system"}
 allowed={"appointment_system","appointment_system.public_read","appointment_system.runtime","appointment_system.configuration",
          "appointment_system.connection","appointment_system.settings","appointment_system.serialization","appointment_system.errors",
-         "appointment_system.development_hosting","appointment_system.site_catalogue"}
+         "appointment_system.site_catalogue"}
 assert engine<=allowed,sorted(engine-allowed)
 assert not any(name.split(".")[0] in ("fastapi","starlette","pydantic","httpx","uvicorn","google","cryptography","svix") for name in sys.modules)
 host=json.loads((project/"appointment-settings/project.json").read_bytes())["origin"].split("://",1)[1]
@@ -141,10 +141,11 @@ class ContainedHost(unittest.TestCase):
         self.assertEqual(prepare(self.project,expected_root=self.project)['status'],'created')
         self.assertEqual((path/'public-read.py').read_text(),PUBLIC_READ_ENTRY)
         self.assertEqual((path/'openings.py').read_text(),PUBLIC_READ_ENTRY)
-        # Chunk 04 D2: the answer also says whether the website's vercel.json forwards /admin (no such file here).
+        # Chunk 04 D2: the answer also says whether the website's vercel.json forwards /admin (no such file here); 2.0.0-rc.2
+        # (RD-177): and the calendar-approval page.
         self.assertEqual(prepare(self.project,expected_root=self.project),{'status':'existing','entry':'api/index.py',
             'public_read_entry':'api/public-read.py','openings_entry':'api/openings.py','release_digest':self.release['content_digest'],
-            'admin_forwarding':False})
+            'admin_forwarding':False,'google_repair_forwarding':False})
 
     def test_three_entries_are_generated_and_the_openings_entry_is_the_light_read_byte_for_byte(self):
         # Booking panel C4: Vercel gives each file its own address; the one light module answers by the request's path.

@@ -69,7 +69,7 @@ class StaysTheWebsites(Fixture):
             group = next(iter(document))
             rule = dict(document[group][0], **({'dest': '/api/index.py'} if group == 'routes' else {'destination': '/api/index.py'}))
             with self.subTest(form=name):
-                self.assertEqual(self.check({group: [rule]}), {'admin_forwarding': False})
+                self.assertEqual(self.check({group: [rule]}), {'admin_forwarding': False, 'google_repair_forwarding': False})
 
     def test_catch_all_fall_backs_and_page_rules_are_the_website_s_own(self):
         rules = FORWARD + [{'source': '/api/:path*', 'destination': '/api/index.py'},
@@ -79,19 +79,19 @@ class StaysTheWebsites(Fixture):
                            {'source': '/blog/:post+', 'destination': '/blog.html'},
                            {'source': '/files/*', 'destination': '/files.html'},
                            {'source': '/a\\(b', 'destination': '/odd.html'}]
-        self.assertEqual(self.check({'rewrites': rules}), {'admin_forwarding': True})
+        self.assertEqual(self.check({'rewrites': rules}), {'admin_forwarding': True, 'google_repair_forwarding': False})
         # A redirect for another host's addresses (the common one-address redirect) is a catch-all too.
         redirect = {'source': '/:path*', 'has': [{'type': 'host', 'value': 'other.example.com'}],
                     'destination': 'https://www.example.com/:path*'}
-        self.assertEqual(self.check({'redirects': [redirect], 'rewrites': FORWARD}), {'admin_forwarding': True})
+        self.assertEqual(self.check({'redirects': [redirect], 'rewrites': FORWARD}), {'admin_forwarding': True, 'google_repair_forwarding': False})
 
     def test_an_unconditional_catch_all_before_the_admin_lines_ends_the_forwarding(self):
         for catch_all in ({'source': '/:slug', 'destination': '/pages/:slug.html'},
                           {'source': '/((?!api/).*)', 'destination': '/index.html'}):
             with self.subTest(rule=catch_all):
-                self.assertEqual(self.check({'rewrites': [catch_all] + FORWARD}), {'admin_forwarding': False})
+                self.assertEqual(self.check({'rewrites': [catch_all] + FORWARD}), {'admin_forwarding': False, 'google_repair_forwarding': False})
         routes = [{'src': '^/', 'dest': '/index.html'}, {'src': '^/admin$', 'dest': '/api/index.py'}]
-        self.assertEqual(self.check({'routes': routes, 'rewrites': FORWARD[1:]}), {'admin_forwarding': False})
+        self.assertEqual(self.check({'routes': routes, 'rewrites': FORWARD[1:]}), {'admin_forwarding': False, 'google_repair_forwarding': False})
 
 
 class Conditional(Fixture):
@@ -99,8 +99,8 @@ class Conditional(Fixture):
         for condition in ({'has': [{'type': 'header', 'key': 'x-team'}]}, {'missing': [{'type': 'query', 'key': 'a'}]}):
             with self.subTest(condition=condition):
                 rules = [dict(FORWARD[0], **condition), FORWARD[1]]
-                self.assertEqual(self.check({'rewrites': rules}), {'admin_forwarding': False})
-                self.assertEqual(self.check({'rewrites': FORWARD + rules}), {'admin_forwarding': True})
+                self.assertEqual(self.check({'rewrites': rules}), {'admin_forwarding': False, 'google_repair_forwarding': False})
+                self.assertEqual(self.check({'rewrites': FORWARD + rules}), {'admin_forwarding': True, 'google_repair_forwarding': False})
 
     def test_a_conditional_rule_that_sends_a_package_address_elsewhere_is_refused(self):
         rule = {'source': '/api/plug/:path*', 'has': [{'type': 'header', 'key': 'x-a'}], 'destination': ELSEWHERE}
@@ -109,7 +109,7 @@ class Conditional(Fixture):
 
     def test_a_conditional_catch_all_does_not_end_the_forwarding(self):
         catch_all = {'source': '/(.*)', 'missing': [{'type': 'cookie', 'key': 'seen'}], 'destination': '/welcome.html'}
-        self.assertEqual(self.check({'rewrites': [catch_all] + FORWARD}), {'admin_forwarding': True})
+        self.assertEqual(self.check({'rewrites': [catch_all] + FORWARD}), {'admin_forwarding': True, 'google_repair_forwarding': False})
 
 
 class PatternReader(Fixture):

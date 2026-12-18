@@ -27,7 +27,7 @@ import psycopg
 
 from .configuration import load, origin
 from .connection import checked_config
-from .runtime import hosted_binding, recheck_hosted
+from .runtime import hosted_release
 
 PURPOSE = 'public_read'
 HEADERS = (('Cache-Control', 'no-store'), ('Referrer-Policy', 'no-referrer'), ('X-Content-Type-Options', 'nosniff'))
@@ -160,12 +160,12 @@ class PublicRead:
 def create_public_read(project_file, environment):
     """Bound once per process, like the hosted application: its own verified copy and settings.
 
-    The copy is bound by `runtime.hosted_binding` (the strict check, or D-116's rule 1 for the one
-    named development installation; a sealed release refuses that value), exactly as `api/index.py`.
+    The copy is bound by `runtime.hosted_release` (the strict check; D-116's value refused wherever it is present),
+    exactly as `api/index.py`.
     """
     stage = 'release'
     try:
-        root, _, development = hosted_binding(project_file, environment)
+        root, _ = hosted_release(project_file, environment)
         stage = 'settings'
         path = Path(project_file).absolute()
         # The binding runtime.create_application makes, without importing what that one starts.
@@ -177,9 +177,6 @@ def create_public_read(project_file, environment):
         if (environment.get('VERCEL') != '1' or environment.get('VERCEL_ENV') != 'production'
                 or facts['environment'] != 'production'):
             raise ValueError('Only the production host serves the public read.')
-        if development:
-            stage = 'development hosting'
-            recheck_hosted(root, facts, environment)
         stage = 'site key'
         key = site_key(environment)
         stage = 'connection settings'

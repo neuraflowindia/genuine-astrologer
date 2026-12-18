@@ -41,12 +41,15 @@ def migration_hashes(root):
     return {path.name:hashlib.sha256(path.read_bytes()).hexdigest() for path in paths}
 
 @contextmanager
-def source_connection(dsn):
+def source_connection(dsn,*,before=None):
+    """The backup login's read-only connection, inside one transaction. `before` is called with the server's major
+    version once the connection is open and before the transaction begins (2.0.0-rc.2: the dump image's fetch)."""
     try:
         target=installation()['database_targets']['backup'];config=checked_config(dsn,target['host'],purpose='backup')
         config.update(sslmode='verify-full',sslrootcert=certifi.where(),channel_binding='require',connect_timeout=3,
             options='-c default_transaction_read_only=on -c lock_timeout=2000',prepare_threshold=None)
         with psycopg.connect(**config) as connection:
+            if before is not None:before(connection.info.server_version//10000)
             with connection.transaction():yield connection,config
     except BackupError:raise
     except (StorageUnavailable,psycopg.Error):raise BackupError('backup_snapshot_unavailable') from None
@@ -66,10 +69,31 @@ def start_dump(config,snapshot):
     try:return subprocess.Popen(args,env=SAFE_ENV()|settings,stdout=subprocess.PIPE,stderr=subprocess.DEVNULL)
     except OSError:raise BackupError('backup_dump_start_failed') from None
 
+# 2.0.0-rc.2 (fix D, the first live move, 18 Dec 2026): pg_dump of 2.0's schema took about 173 of its 240 seconds at the
+# 0.2-second round trip from GitHub's runners to the Singapore databases (about 860 round trips), and a first-time image
+# pull counted inside that timer. The dump's timer is now 600 seconds (the snapshot's idle limit, snapshot.py, is 660),
+# and the pinned image is fetched before the snapshot is opened, with its own limit.
+DUMP_TIMEOUT=600
+PULL_TIMEOUT=300
+
+def pull_image(major,*,timeout=PULL_TIMEOUT):
+    """The pinned dump image of this major version present on this computer, fetched by its digest when it is not; run
+    before the source snapshot is opened, so a first-time fetch counts against neither the snapshot nor the dump."""
+    if type(major) is not int or major not in IMAGES:raise BackupError('backup_dump_tool_invalid')
+    try:
+        present=subprocess.run(DOCKER+['image','inspect',IMAGES[major]],env=SAFE_ENV(),stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,timeout=30)
+        if present.returncode==0:return 'present'
+        pulled=subprocess.run(DOCKER+['pull','--quiet',IMAGES[major]],env=SAFE_ENV(),stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,timeout=timeout)
+    except (OSError,subprocess.SubprocessError):raise BackupError('backup_dump_image_unavailable') from None
+    if pulled.returncode:raise BackupError('backup_dump_image_unavailable')
+    return 'pulled'
+
 def export_connection(connection,identity,ledger,tables,destination,recipient,binary,*,dump_factory):
     """Native proof may supply its labelled local dump process; serving cannot."""
     snapshot=capture(connection,identity,ledger,tables)
-    process=dump_factory(snapshot);timer=threading.Timer(240,stop,args=(process,));timer.start()
+    process=dump_factory(snapshot);timer=threading.Timer(DUMP_TIMEOUT,stop,args=(process,));timer.start()
     try:
         encrypt(process.stdout,destination,recipient,binary)
         if process.wait(timeout=10):raise BackupError('backup_dump_failed')
@@ -81,7 +105,7 @@ def export_connection(connection,identity,ledger,tables,destination,recipient,bi
     finally:timer.cancel();process.stdout.close();stop(process);process.wait(timeout=10)
 
 def export_age(dsn,identity,ledger,tables,destination,recipient,binary):
-    with source_connection(dsn) as (connection,config):
+    with source_connection(dsn,before=pull_image) as (connection,config):
         return export_connection(connection,identity,ledger,tables,destination,recipient,binary,
             dump_factory=lambda snapshot:start_dump(config,snapshot))
 
@@ -106,6 +130,10 @@ class IsolatedPostgres:
         return output.decode().strip()
 
     def __enter__(self):
+        # 2.0.0-rc.2 (review S1): the pinned image fetched first, with its own limit (`pull_image`, its own code
+        # `backup_dump_image_unavailable`), so a first-time fetch on a fresh runner (the daily validation's) never counts
+        # against `docker run`'s 45 seconds. No container exists yet, so there is nothing to remove.
+        pull_image(self.major)
         try:
             password=secrets.token_urlsafe(32)
             args=DOCKER+['run','--detach','--name',self.name,'--label',LABEL+'='+self.owner,'--network','none',
@@ -144,12 +172,17 @@ class IsolatedPostgres:
     def __exit__(self,*_):self.close()
 
     def load(self,archive):
+        """The authenticated archive restored into this container (2.0.0-rc.2, fix E). The decrypted dump is streamed
+        into a file on the container's own tmpfs; its three sections are then restored in order (pre-data, data,
+        post-data) through one psql session in one transaction that stops at the first error, as `pg_restore
+        --single-transaction --exit-on-error` did. Only the pre-data section passes `without_neon_column_options`;
+        rows are never filtered. Answers how many of Neon's own column options were left out; the file is deleted."""
+        deadline=time.monotonic()+RESTORE_TIMEOUT
         try:
-            process=subprocess.Popen(DOCKER+['exec','-i','--user','postgres',self.name,'pg_restore','-U','postgres',
-                '-d','appointment_restore','--no-owner','--no-privileges','--single-transaction','--exit-on-error'],
+            process=subprocess.Popen(DOCKER+['exec','-i','--user','postgres',self.name,'sh','-c','umask 077 && cat >'+RESTORE_FILE],
                 env=SAFE_ENV(),stdin=subprocess.PIPE,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
         except OSError:raise BackupError('backup_restore_command_failed') from None
-        timer=threading.Timer(240,stop,args=(process,));timer.start()
+        timer=threading.Timer(RESTORE_TIMEOUT,stop,args=(process,));timer.start()
         try:
             restore_stream(archive,process.stdin);process.stdin.close()
             if process.wait(timeout=10):raise BackupError('backup_restore_failed')
@@ -159,6 +192,74 @@ class IsolatedPostgres:
                 try:process.stdin.close()
                 except OSError:pass
             stop(process);process.wait(timeout=10)
+        schema,left_out=without_neon_column_options(self.section('pre-data',subprocess.PIPE,deadline))
+        self.restore(schema,deadline)
+        # The dump's copy leaves the container's memory before the check; after a failure the container goes whole.
+        self.run(['exec','--user','postgres',self.name,'rm','-f',RESTORE_FILE])
+        return left_out
+
+    def section(self,name,stdout,deadline):
+        """One section of the dump as SQL (`pg_restore -f -`, no owner, no privileges): answered as bytes when
+        `stdout` is a pipe (bounded), else written straight into `stdout`. Any failure is `backup_restore_failed`."""
+        remaining=deadline-time.monotonic()
+        if remaining<=0:raise BackupError('backup_restore_failed')
+        try:
+            done=subprocess.run(DOCKER+['exec','--user','postgres',self.name,'pg_restore','--no-owner','--no-privileges',
+                '--section='+name,'--file=-',RESTORE_FILE],env=SAFE_ENV(),stdout=stdout,stderr=subprocess.DEVNULL,timeout=remaining)
+        except (OSError,subprocess.SubprocessError):raise BackupError('backup_restore_failed') from None
+        if done.returncode or (stdout is subprocess.PIPE and len(done.stdout)>PRE_DATA_LIMIT):
+            raise BackupError('backup_restore_failed')
+        return done.stdout
+
+    def restore(self,schema,deadline):
+        """The three sections in one psql session: `--single-transaction` (BEGIN before, COMMIT after) and
+        `ON_ERROR_STOP=1` (the first error ends the session and nothing is committed)."""
+        try:
+            session=subprocess.Popen(DOCKER+['exec','-i','--user','postgres',self.name,'psql','-X','-q','-U','postgres',
+                '-d','appointment_restore','-v','ON_ERROR_STOP=1','--single-transaction','--file=-'],
+                env=SAFE_ENV(),stdin=subprocess.PIPE,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
+        except OSError:raise BackupError('backup_restore_command_failed') from None
+        timer=threading.Timer(max(deadline-time.monotonic(),0),stop,args=(session,));timer.start()
+        try:
+            # The next section starts on a line of its own, whatever the schema's last line was.
+            session.stdin.write(schema if schema.endswith(b'\n') or not schema else schema+b'\n');session.stdin.flush()
+            for name in ('data','post-data'):self.section(name,session.stdin,deadline)
+            session.stdin.close()
+            if session.wait(timeout=max(deadline-time.monotonic(),1)):raise BackupError('backup_restore_failed')
+        except (OSError,subprocess.SubprocessError):raise BackupError('backup_restore_failed') from None
+        finally:
+            timer.cancel()
+            if not session.stdin.closed:
+                try:session.stdin.close()
+                except OSError:pass
+            stop(session);session.wait(timeout=10)
+
+# 2.0.0-rc.2 (fix E, the first live move, 18 Dec 2026): Neon's server keeps a column option of its own, `pg_attver`, on
+# columns added after a project's creation (299 of them in that website's 2.0 schema), and pg_dump faithfully writes it:
+# `ALTER TABLE ONLY appointment_system.bookings ALTER COLUMN resource_id SET (pg_attver=24705952);`. Its value is the
+# server's write-ahead log position in bytes when the column was made, so any length up to 20 digits (a 64-bit
+# position; review M1: 9 digits would end at about 0.93 GiB of the server's life). The pinned PostgreSQL 16
+# in the restore container refuses it (`unrecognized parameter "pg_attver"`), so every Neon-made 2.0 dump failed its
+# restore check. (The pinned PostgreSQL 18 keeps an option of that name on every column itself, its pg_dump leaves it
+# out, and it accepts the statement while keeping its own value.) Exactly that statement, alone on its line, is left out
+# of the pre-data section; any other column option and any other unknown option stay, and so does a pg_attver beside
+# another option, which the server judges (16 refuses it). No migration of this package names pg_attver
+# (tests/test_backup_neon_column_options.py), so the line cannot be part of a function body.
+IDENTIFIER=rb'(?:[a-z_][a-z0-9_$]*|"(?:[^"]|"")+")'
+NEON_COLUMN_OPTION=re.compile(rb'ALTER TABLE ONLY appointment_system\.'+IDENTIFIER+rb' ALTER COLUMN '+IDENTIFIER
+                              +rb' SET \(pg_attver=[0-9]{1,20}\);')
+RESTORE_FILE='/tmp/appointment-restore.dump'
+RESTORE_TIMEOUT=240
+PRE_DATA_LIMIT=64*1024*1024
+
+def without_neon_column_options(pre_data):
+    """(the pre-data SQL without Neon's own column-option statements, how many were left out); every other byte kept."""
+    if type(pre_data) is not bytes:raise BackupError('backup_restore_failed')
+    kept=[];left_out=0
+    for line in pre_data.split(b'\n'):
+        if NEON_COLUMN_OPTION.fullmatch(line):left_out+=1
+        else:kept.append(line)
+    return b'\n'.join(kept),left_out
 
 # Chunk 04 (076, build map 11 section 3.6): a payment order may be on its person's own account or on the website's (holder
 # `*`, RD-90); a receipt number is checked against its prefix's series (receipt counters by prefix and year).
@@ -220,12 +321,19 @@ def check_restored(target,identity,manifest,ledger):
     if restored!=ledger:raise BackupError('backup_restored_migrations_mismatch')
     names=unique_json(target.query("SELECT jsonb_agg(n.nspname||'.'||c.relname ORDER BY c.relname) FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname='appointment_system' AND c.relkind IN ('r','p') AND NOT c.relispartition;"))
     if set(names)!=set(manifest['table_counts']):raise BackupError('backup_restored_relations_mismatch')
+    # 2.0.0-rc.2 (fix C): every manifest table is counted in the restored database by one container call (one call per
+    # table took 0.11-0.13 s each when idle and about 0.4 s under load, against the same 30-second budget); each count is
+    # still the restored database's own and is compared with the manifest's exactly.
     deadline=time.monotonic()+30
-    for table,count in manifest['table_counts'].items():
-        if time.monotonic()>deadline:raise BackupError('backup_restore_count_timeout')
-        schema,name=table.split('.')
-        query=sql.SQL("SET statement_timeout='3s'; SELECT count(*) FROM {}.{}").format(sql.Identifier(schema),sql.Identifier(name)).as_string()
-        if target.query(query)!=str(count):raise BackupError('backup_restore_counts_mismatch')
+    rows=[sql.SQL('({},(SELECT count(*) FROM {}.{}))').format(sql.Literal(table),sql.Identifier(table.split('.')[0]),
+          sql.Identifier(table.split('.')[1])) for table in manifest['table_counts']]
+    query=sql.SQL("SET statement_timeout='25s'; SELECT coalesce(jsonb_object_agg(t,n),'{{}}'::jsonb) FROM (VALUES {}) v(t,n)"
+                  ).format(sql.SQL(',').join(rows)).as_string()
+    restored_counts=unique_json(target.query(query))
+    if time.monotonic()>deadline:raise BackupError('backup_restore_count_timeout')
+    if (type(restored_counts) is not dict or set(restored_counts)!=set(manifest['table_counts'])
+        or any(type(restored_counts[table]) is not int or restored_counts[table]!=count for table,count in manifest['table_counts'].items())):
+        raise BackupError('backup_restore_counts_mismatch')
     invariants=unique_json(target.query(INVARIANTS))
     from .protocol import INVARIANT_NAMES
     if (type(invariants) is not dict or set(invariants)!=set(INVARIANT_NAMES)

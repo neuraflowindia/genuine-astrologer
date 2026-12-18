@@ -10,6 +10,7 @@ migrations leave; read the way the backup tool reads it (`unique_json(bounded_fi
 `snapshot.capture` against a scripted source database. The SQL side (the backup login's grants, the dump's counts, the
 invariants on a real copy) is `test_sql_backup`'s and `test_sql_owed_p3_backup`'s.
 """
+from contextlib import contextmanager
 import json
 from pathlib import Path
 import re
@@ -194,11 +195,22 @@ class Connection:
     """A scripted read-only source database for `snapshot.capture`: answers by statement, records each one."""
 
     def __init__(self, tables, ledger):
-        self.tables, self.ledger, self.statements = tables, ledger, []
+        self.tables, self.ledger, self.statements, self.piped, self.pipelines = tables, ledger, [], None, 0
+
+    @contextmanager
+    def pipeline(self):
+        """2.0.0-rc.2 (fix B): capture sends its counts in one pipeline; the double records what went in it."""
+        self.piped, self.pipelines = [], self.pipelines + 1
+        try:
+            yield
+        finally:
+            self.sent, self.piped = self.piped, None
 
     def execute(self, statement, parameters=None):
         text = statement.as_string(None) if isinstance(statement, sql.Composable) else statement
         self.statements.append(text)
+        if self.piped is not None:
+            self.piped.append(text)
         answer = Answer()
         if text.startswith('SELECT count(*) FROM'):  # first: a table's own name may match the checks below
             answer.rows = [(len(text),)]
@@ -249,6 +261,10 @@ class CaptureChecksTheList(unittest.TestCase):
         for prefix, names in P4_TABLES.items():
             for name in names:
                 self.assertIn('SELECT count(*) FROM "appointment_system"."' + name + '"', connection.statements)
+        # 2.0.0-rc.2 (fix B): every table counted by its own statement, all of them and nothing else in one pipeline.
+        self.assertEqual(connection.pipelines, 1)
+        self.assertEqual(connection.sent, ['SELECT count(*) FROM "appointment_system"."' + table.split('.')[1] + '"'
+                                           for table in sorted(tables)])
         self.assertEqual((taken['postgres_major'], taken['generation_sequence']), (18, '4'))
         self.assertEqual(taken['migrations'], self.ledger)
 

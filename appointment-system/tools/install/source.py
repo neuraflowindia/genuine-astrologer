@@ -1,10 +1,10 @@
 """Export reviewed website files plus the whole contained engine, without deploying."""
 from pathlib import Path,PurePosixPath
-import hashlib,json,re,shutil,tempfile
+import hashlib,json,os,re,shutil,tempfile
 from appointment_system.configuration import with_team_email
 from appointment_system.settings import Installation
-from .host import ENTRIES,development_hosting
-from .package import PackageError,_pairs,canonical,git_root,verify
+from .host import ENTRIES
+from .package import PackageError,_pairs,canonical,git_root,refuse_development_hosting,verify
 
 REQUIRED={'api/index.py','api/public-read.py','api/openings.py','requirements.txt','vercel.json','package.json',
  'appointment-settings/project.json','appointment-settings/business-settings.json'}
@@ -66,15 +66,15 @@ def prepare(target,*,expected_root,environment=None):
   if regular(root,'api/'+name).read_text()!=body:raise PackageError('Hosting entry does not use the contained engine.')
  # RD-41: the team's address from BOOKING_TEAM_EMAIL when the committed file holds none (configuration.with_team_email).
  profile=Installation.parse(with_team_email(json.loads(regular(root,'appointment-settings/project.json').read_text(),object_pairs_hook=_pairs),environment))
- # D-116's rule 2: a development build only for the installation the operator's value names (no connection is opened).
- development=development_hosting(root,environment)
- release=verify(root/'appointment-system',development=development)
+ # D-116's value is refused wherever it is present (its relaxation ended with 2.0.0-rc.2, RD-72).
+ refuse_development_hosting(os.environ if environment is None else environment)
+ release=verify(root/'appointment-system')
  files+=['appointment-system/'+name for name in release['files']]+['appointment-system/release.json']
  destination=Path(tempfile.mkdtemp(prefix='appointment-hosting-source-')).resolve();report_path=Path(str(destination)+'.manifest.json');report_created=False
  try:
   manifest=[copy_checked(root,name,destination) for name in sorted(files)]
-  if (verify(root/'appointment-system',development=development)!=release
-      or verify(destination/'appointment-system',development=development)!=release):
+  if (verify(root/'appointment-system')!=release
+      or verify(destination/'appointment-system')!=release):
    raise PackageError('The contained release changed during hosting preparation.')
   if read_manifest(root)!=read_manifest(destination):raise PackageError('The website manifest changed during preparation.')
   for item in manifest:

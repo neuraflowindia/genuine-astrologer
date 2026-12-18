@@ -14,7 +14,7 @@ says so) before any database, Drive or age work. Skipped when `age` (v1.3.2) is 
 (`BOOKING_AGE_BINARY`, else the user's `~/.local/bin/age`).
 """
 import base64
-from contextlib import ExitStack, redirect_stdout
+from contextlib import ExitStack, contextmanager, redirect_stdout
 from datetime import datetime, timedelta, timezone
 import io
 import json
@@ -33,7 +33,7 @@ from appointment_system.backup.protocol import INVARIANT_NAMES, BackupError, can
 from tools.automation import backup
 from tools.automation.eligibility import WORKFLOW
 from . import test_backup_pipeline as pipeline_tests
-from .backup_fixtures import SCOPE, proven
+from .backup_fixtures import SCOPE, counting_answer, proven
 from . import test_backup_protocol as crypto_tests
 
 RELEASE = Path(__file__).resolve().parents[1]
@@ -67,7 +67,13 @@ class Source:
     """The read-only source database `snapshot.capture` reads, answering by statement."""
 
     def __init__(self, tables, ledger):
-        self.tables, self.ledger, self.statements = tables, ledger, []
+        self.tables, self.ledger, self.statements, self.pipelines = tables, ledger, [], 0
+
+    @contextmanager
+    def pipeline(self):
+        """2.0.0-rc.2 (fix B): capture sends its counts in one pipeline; answering by statement needs nothing more."""
+        self.pipelines += 1
+        yield
 
     def execute(self, statement, parameters=None):
         text = statement.as_string(None) if isinstance(statement, sql.Composable) else statement
@@ -142,9 +148,8 @@ class Restored:
             return json.dumps(answers['ledger'])
         if 'jsonb_agg(n.nspname' in statement:
             return json.dumps(answers['names'])
-        if statement.startswith("SET statement_timeout='3s'; SELECT count(*) FROM "):
-            name = statement.split('FROM ', 1)[1].replace('"', '')
-            return str(COUNTS.get(name, 0))
+        if 'jsonb_object_agg(t,n)' in statement:  # 2.0.0-rc.2 (fix C): every table's count in one call
+            return counting_answer(statement, lambda name: COUNTS.get(name, 0))
         if "'unvalidated_constraints'" in statement:
             self.round.invariant_reads += 1
             return json.dumps(answers['invariants'])
@@ -291,6 +296,7 @@ class BackupRound(unittest.TestCase):
         # The export: every listed table counted, the copy encrypted to the recipient and readable only with its identity.
         source, = self.sources
         self.assertEqual(sum(s.startswith('SELECT count(*)') for s in source.statements), len(self.tables))
+        self.assertEqual(source.pipelines, 1)
         archive = self.drive.find('encrypted-backup', RUN, ATTEMPT)
         description = self.drive.find('backup-manifest', RUN, ATTEMPT)
         ciphertext = self.drive.objects[archive['id']][1]

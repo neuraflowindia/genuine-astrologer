@@ -3,10 +3,10 @@ import json
 import os
 from pathlib import Path
 import re
-from .package import NotGitRoot,PackageError,git_root,verify
+from .package import NotGitRoot,PackageError,git_root,refuse_development_hosting,verify
 
 # The booking application (the first installation's session 2.3, C21): guarded like the light read below. A copy that
-# cannot load (a preview, a development build without its named relaxation, a missing file or
+# cannot load (a preview, a development build, a missing file or
 # dependency) answers 503 `temporarily_unavailable` with no-store on every path, never the host's own
 # error page. The fall-back is a plain ASGI callable that needs nothing but the standard library, and it
 # completes the server's lifespan start and stop. `app` is bound by one plain top-level statement (P1-R6).
@@ -106,24 +106,15 @@ app = _load()
 ENTRIES = {'index.py':ENTRY,'public-read.py':PUBLIC_READ_ENTRY,'openings.py':PUBLIC_READ_ENTRY}
 
 
-def development_hosting(root, environment=None):
-    """D-116's rule 2 for this operator tool (`appointment_system.development_hosting`): False without the
-    value (the strict check, as before); True only for the named project file's own installation;
-    refused for a sealed release or another installation. It opens no connection."""
-    value=(os.environ if environment is None else environment).get('BOOKING_DEVELOPMENT_HOSTING')
-    if value is None:return False
-    try:
-        from appointment_system.development_hosting import DevelopmentHostingRefused,operator_development
-    except ImportError:raise PackageError('Development hosting needs the package engine on the module path.') from None
-    try:return operator_development(root/'appointment-system',root/'appointment-settings/project.json',value)
-    except DevelopmentHostingRefused as error:raise PackageError(str(error)) from None
-
-
 # The website's `vercel.json` (chunk 04 D1, D2). `/admin` and `/admin/:path*` go to the booking application, which
 # answers the one redirect to the room for this website (a documented line, added per website at wiring); nothing
 # sends them, a package booking address or a protected address anywhere else. The page addresses (`page_prefixes`) are
 # the website's own and are not checked.
 ADMIN_ROUTES=('/admin','/admin/:path*')
+# 2.0.0-rc.2 (RD-177): the calendar-approval page (`resource_consent.APPROVAL_PAGE`), where a staff member's Google
+# approval comes back, is kept by the websites as its own line; it is reported beside `/admin`, and a rule that sends it
+# anywhere but the application, or redirects it, is refused (the `/company` probes do not reach an exact-route rule).
+GOOGLE_REPAIR='/company/google-repair'
 # This package's own address contract (the same file the application and the website guard read).
 CONTRACT=Path(__file__).resolve().parents[2]/'contracts/surfaces.json'
 APPLICATION='/api/index.py'
@@ -212,13 +203,14 @@ def _probes(prefixes):
 
 
 def routing_checks(root):
-    """Whether the website's `vercel.json` forwards `/admin` (both lines, unconditionally, before any catch-all rule);
-    refused when any rule that reaches `/admin`, a package booking address or a protected address sends it anywhere but
-    `api/index.py`, or redirects it. Without the file there is no forwarding yet. The addresses come from this
-    package's own contract."""
+    """Whether the website's `vercel.json` forwards `/admin` (both lines, unconditionally, before any catch-all rule)
+    and `/company/google-repair` (an unconditional rule to `api/index.py` that reaches it, before any catch-all rule);
+    refused when any rule that reaches `/admin`, the calendar-approval page, a package booking address or a protected
+    address sends it anywhere but `api/index.py`, or redirects it. Without the file there is no forwarding yet. The
+    addresses come from this package's own contract."""
     path=root/'vercel.json'
     if path.is_symlink():raise PackageError('Project hosting file links are forbidden.')
-    if not path.exists():return {'admin_forwarding':False}
+    if not path.exists():return {'admin_forwarding':False,'google_repair_forwarding':False}
     unreadable='The website hosting file is not readable JSON.'
     try:
         document=json.loads(path.read_text(encoding='utf-8'))
@@ -228,9 +220,10 @@ def routing_checks(root):
     except (OSError,UnicodeError,ValueError,KeyError,TypeError):raise PackageError(unreadable) from None
     if type(document) is not dict:raise PackageError(unreadable)
     addresses=((_probes(['/admin']),'Send /admin and /admin/:path* to /api/index.py and nowhere else.'),
+               (_probes([GOOGLE_REPAIR]),'Send /company/google-repair to /api/index.py and nowhere else.'),
                (_probes(prefixes[0]),'Package booking addresses must reach /api/index.py.'),
                (_probes(prefixes[1]),'Package protected addresses must reach /api/index.py.'))
-    forwarded,caught=set(),False
+    forwarded,caught,repair=set(),False,False
     for group,target in (('rewrites','destination'),('redirects','destination'),('routes','dest')):
         rules=document.get(group,[])
         if type(rules) is not list or not all(type(rule) is dict for rule in rules):raise PackageError(unreadable)
@@ -247,12 +240,15 @@ def routing_checks(root):
                 if elsewhere and any(matches(probe) for probe in probes):raise PackageError(refusal)
             spelled=source.lower().removeprefix('^').removesuffix('$')
             if not elsewhere and not conditional and not caught and spelled in ADMIN_ROUTES:forwarded.add(spelled)
-    return {'admin_forwarding':set(ADMIN_ROUTES)<=forwarded}
+            if not elsewhere and not conditional and not caught and matches(GOOGLE_REPAIR):repair=True
+    return {'admin_forwarding':set(ADMIN_ROUTES)<=forwarded,'google_repair_forwarding':repair}
 
 
 def prepare(target, *, expected_root, environment=None):
     root=git_root(target,expected_root)
-    release=verify(root/'appointment-system',development=development_hosting(root,environment))
+    # D-116's value is refused wherever it is present (its relaxation ended with 2.0.0-rc.2, RD-72).
+    refuse_development_hosting(os.environ if environment is None else environment)
+    release=verify(root/'appointment-system')
     checks=routing_checks(root)
     directory=root/'api'
     if directory.is_symlink():raise PackageError('Project entry directory links are forbidden.')

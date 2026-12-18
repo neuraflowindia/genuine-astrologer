@@ -3,7 +3,7 @@
 Since session 3.1 (C6, R1) one module answers two addresses, `/api/public-read` and `/api/openings`, and a request must
 name the installation's own website address first (421 `website_address_required`); since the first installation's session 2.3 (C6)
 an optional site key (`BOOKING_PUBLIC_READ_KEY`, sent as `X-Site-Read`) is checked after the path and before the method;
-the entry binds through `runtime.hosted_binding` (D-116's rule 1). The order is host, path, key, method (P2 H5, L S3.5;
+the entry binds through `runtime.hosted_release` (the strict check; D-116's value refused since 2.0.0-rc.2). The order is host, path, key, method (P2 H5, L S3.5;
 booking panel A1, G3).
 """
 import io
@@ -262,11 +262,9 @@ class StartTests(EntryFixture):
         temp=tempfile.TemporaryDirectory();self.addCleanup(temp.cleanup)
         self.project=Path(temp.name)/'client';(self.project/'appointment-settings').mkdir(parents=True)
         self.file=self.project/'appointment-settings/project.json'
-        # The entry binds its copy through `runtime.hosted_binding` (root, digest, development), D-116's rule 1 (BP A1).
-        released=patch.object(public_read,'hosted_binding',return_value=(self.project/'appointment-system','d'*64,False))
+        # The entry binds its copy through `runtime.hosted_release` (root, digest), the strict check (BP A1).
+        released=patch.object(public_read,'hosted_release',return_value=(self.project/'appointment-system','d'*64))
         self.binding=released.start();self.addCleanup(released.stop)
-        rechecked=patch.object(public_read,'recheck_hosted')
-        self.recheck=rechecked.start();self.addCleanup(rechecked.stop)
         self.facts=facts(environment='production')
         loaded=patch.object(public_read,'load',side_effect=lambda path:SimpleNamespace(installation=SimpleNamespace(document=self.facts)))
         self.load=loaded.start();self.addCleanup(loaded.stop)
@@ -277,17 +275,19 @@ class StartTests(EntryFixture):
         self.assertEqual((application.dsn,application.host),(DSN,'db.example.test'))
         self.assertIsNone(application.key);self.assertEqual(application.site,SITE)
         self.load.assert_called_once_with(self.file)
-        self.binding.assert_called_once_with(self.file,PRODUCTION);self.recheck.assert_not_called()
+        self.binding.assert_called_once_with(self.file,PRODUCTION)
 
-    def test_a_development_copy_is_rechecked_against_the_parsed_installation(self):
-        root=self.project/'appointment-system';self.binding.return_value=(root,'d'*64,True)
-        environment=PRODUCTION|{'BOOKING_DEVELOPMENT_HOSTING':'synthetic'}
-        self.assertIsInstance(public_read.create_public_read(self.file,environment),public_read.PublicRead)
-        self.recheck.assert_called_once_with(root,self.facts,environment)
-        self.recheck.side_effect=ValueError('Development hosting does not match this installation.')
-        log=io.StringIO()
-        with redirect_stderr(log):self.assertIs(public_read.create_public_read(self.file,environment),public_read.unavailable)
-        self.assertEqual(log.getvalue(),'appointment-system: the public read is unavailable (development hosting): ValueError\n')
+    def test_d116_s_value_answers_503_before_the_copy_or_its_settings_are_read(self):
+        # 2.0.0-rc.2 (RD-72): the real binding refuses the value in every form, so the read never starts.
+        from appointment_system import runtime
+        for value in ('synthetic','',json.dumps({'installation_id':installation()['installation_id']})):
+            with self.subTest(value=value),patch.object(public_read,'hosted_release',runtime.hosted_release):
+                log=io.StringIO()
+                with redirect_stderr(log):
+                    entry=public_read.create_public_read(self.file,PRODUCTION|{'BOOKING_DEVELOPMENT_HOSTING':value})
+                self.assertIs(entry,public_read.unavailable)
+                self.assertEqual(log.getvalue(),'appointment-system: the public read is unavailable (release): DevelopmentHostingRefused\n')
+        self.load.assert_not_called()
 
     def test_the_site_key_is_bound_at_the_start_and_a_malformed_one_answers_503_on_every_request(self):
         application=public_read.create_public_read(self.file,PRODUCTION|{'BOOKING_PUBLIC_READ_KEY':KEY})

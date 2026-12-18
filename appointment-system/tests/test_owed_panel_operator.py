@@ -1,11 +1,14 @@
-"""Tests owed by the booking panel register (BP F3, F4, F5; chunk 03, lane T2). No database, no connection.
+"""Tests owed by the booking panel register (BP F3, F4, F5; chunk 03, lane T2), as they stand since 2.0.0-rc.2. No
+database, no connection.
 
-F3: `tools/setup.py` — D-116's rule 2 for every action, `setup_development_hosting_refused`. F4: the package's
-`install()` — rule 2 (the `--installation-id` match, the sealed refusal, every internal `verify`). F5: every other
-caller of `verify()` / `contained_release()` (worker, monitor, `migrate`, `tools/payments.py`, `tools/messages.py`,
-`tools/privacy.py`, the hand-over, the plug tool, the projection set-up, the automation monitor, trigger and backup)
-refuses a development build with the value present and never connects; `verify()` itself is unchanged.
-Every identity, host and value is invented.
+D-116's rule 2 (one named installation's development build accepted by the set-up tools and the installer) was removed
+in 2.0.0-rc.2 with its module (RD-72); its value is refused wherever it is present. F3: `tools/setup.py` — every action
+answers `setup_development_hosting_refused` for every form of the value, before any verify or connection, and keeps the
+strict check without it. F4: the package's `install()` — the value refused before anything is read or written, the
+identity checked first, a development build never installed. F5: every other caller of `verify()` /
+`contained_release()` (worker, monitor, `migrate`, `tools/payments.py`, `tools/messages.py`, `tools/privacy.py`, the
+plug tool, the projection set-up, the automation monitor, trigger and backup) refuses a development build with the
+value present and never connects; `verify()` itself is unchanged. Every identity, host and value is invented.
 """
 from contextlib import contextmanager, redirect_stderr, redirect_stdout
 import hashlib
@@ -13,25 +16,18 @@ from io import StringIO
 import json
 import os
 from pathlib import Path
+import re
 import subprocess
 import tempfile
 import unittest
 from unittest import mock
 
-from appointment_system import development_hosting as dh
 from appointment_system import runtime, site_purge
 from tools.install import package
 from tools.install.package import PackageError, build, install, verify
 from .fixtures import installation
 from .format_3_twin import business_3
-from .test_owed_panel_development_hosting import HOST, Layout, development_line, facts
-
-# RD-72 (plan chunk 07 section 9.2 step 3): D-116's relaxation exists only on a development line. Since the seal this
-# folder's line is sealed and refuses the value everywhere (tests/test_sealed_line_development_hosting.py,
-# tests/test_ar1_sealed_line_refuses_development.py), so this module proves the development line's rules on that line.
-def setUpModule():
-    unittest.enterModuleContext(development_line())
-
+from .test_owed_panel_development_hosting import FORMS, HOST, NAME, Layout, facts
 
 RELEASE = Path(__file__).resolve().parents[1]
 URL = 'postgresql://abs_owner@' + HOST + ':5432/postgres'
@@ -44,6 +40,15 @@ def value(**changes):
     return json.dumps(document)
 
 
+def development_release(root):
+    """Whether the copy's own manifest names a development build (anything unreadable counts as sealed)."""
+    try:
+        name = json.loads((Path(root) / 'release.json').read_text()).get('release')
+    except (OSError, ValueError, AttributeError):
+        return False
+    return type(name) is str and re.fullmatch(package.DEVELOPMENT, name) is not None
+
+
 class Reached(Exception):
     """The tool got as far as opening its database connection."""
 
@@ -51,16 +56,16 @@ class Reached(Exception):
 def strict_verify(calls):
     def verify_double(root, *, development=False):
         calls.append((root, development))
-        if not development and dh.development_release(root):
+        if not development and development_release(root):
             raise PackageError('Development builds are never installed, hosted or run against a real database.')
         return {'content_digest': 'e' * 64}
     return verify_double
 
 
-class SetupRuleTwo(unittest.TestCase):
+class SetupRefusesTheValue(unittest.TestCase):
     """F3: `tools/setup.py main`, each action, with the copy's root moved to a project folder."""
 
-    ACTIONS = ('install-schema', 'initialize', 'register-logins', 'enroll-company')
+    ACTIONS = ('install-schema', 'initialize', 'register-logins', 'enroll-company', 'bind-worker')
 
     def setUp(self):
         from tools import setup
@@ -101,53 +106,43 @@ class SetupRuleTwo(unittest.TestCase):
         for leaked in (HOST, 'abs_owner', installation()['installation_id'], 'other.example.test'):
             self.assertNotIn(leaked, err)
 
-    def test_the_matching_value_reaches_each_action_s_connection_after_a_development_verify(self):
-        for action in self.ACTIONS:
-            with self.subTest(action=action):
-                self.verified.clear(), self.connections.clear()
-                self.refused(action, {dh.NAME: value(), 'BOOKING_MIGRATION_DATABASE_URL': URL}, 'setup_failed')
-                self.assertEqual(self.connections, [URL])
-                self.assertEqual(self.verified, [(self.layout.root, True)])
-
     def test_without_the_value_each_action_keeps_the_strict_check(self):
-        for action in self.ACTIONS:
-            with self.subTest(action=action):
-                self.verified.clear()
-                runtime.contained_release.cache_clear()
-                self.refused(action, {'BOOKING_MIGRATION_DATABASE_URL': URL}, 'setup_failed')
-                self.assertEqual(self.verified, [(self.layout.root, False)])
-        self.assertEqual(self.connections, [])
+        for release, reached in (('2.0.0-dev.4', False), ('2.0.0-rc.3', True)):
+            for action in self.ACTIONS:
+                with self.subTest(release=release, action=action):
+                    self.layout.release(release)
+                    self.verified.clear(), self.connections.clear()
+                    runtime.contained_release.cache_clear()
+                    self.refused(action, {'BOOKING_MIGRATION_DATABASE_URL': URL}, 'setup_failed')
+                    self.assertEqual(self.verified, [(self.layout.root, False)])
+                    # A sealed copy goes on to its connection; a development build is refused by the strict check.
+                    self.assertEqual(self.connections, [URL] if reached else [])
 
-    def test_every_mismatch_is_setup_development_hosting_refused_before_any_connection(self):
-        cases = {'another host': ({dh.NAME: value(), 'BOOKING_MIGRATION_DATABASE_URL': 'postgresql://abs_owner@other.example.test/postgres'}, None),
-                 'no address': ({dh.NAME: value()}, None),
-                 'another installation': ({dh.NAME: value(installation_id='00000000-0000-4000-8000-000000000011'),
-                                           'BOOKING_MIGRATION_DATABASE_URL': URL}, None),
-                 'another origin': ({dh.NAME: value(origin='https://other.example.test'), 'BOOKING_MIGRATION_DATABASE_URL': URL}, None),
-                 'malformed': ({dh.NAME: value()[:-1], 'BOOKING_MIGRATION_DATABASE_URL': URL}, None),
-                 'empty': ({dh.NAME: '', 'BOOKING_MIGRATION_DATABASE_URL': URL}, None),
-                 'a sealed release': ({dh.NAME: value(), 'BOOKING_MIGRATION_DATABASE_URL': URL}, 'sealed'),
-                 'the parsed installation differs': ({dh.NAME: value(), 'BOOKING_MIGRATION_DATABASE_URL': URL}, 'parsed')}
+    def test_every_form_of_the_value_is_refused_before_any_verify_or_connection(self):
+        cases = dict({name: {NAME: item, 'BOOKING_MIGRATION_DATABASE_URL': URL} for name, item in FORMS.items()},
+                     **{'another host': {NAME: value(), 'BOOKING_MIGRATION_DATABASE_URL':
+                                         'postgresql://abs_owner@other.example.test/postgres'},
+                        'no address': {NAME: value()},
+                        'another origin': {NAME: value(origin='https://other.example.test'),
+                                           'BOOKING_MIGRATION_DATABASE_URL': URL}})
         for action in self.ACTIONS:
-            for name, (environment, change) in cases.items():
-                with self.subTest(action=action, case=name):
-                    self.layout.release('2.0.0-rc.3' if change == 'sealed' else '2.0.0-dev.4')
-                    self.document['origin'] = 'https://other.example.test' if change == 'parsed' else installation()['origin']
-                    self.refused(action, environment, 'setup_development_hosting_refused')
-        self.assertEqual(self.connections, [])
+            for release in ('2.0.0-dev.4', '2.0.0-rc.3'):
+                for name, environment in cases.items():
+                    with self.subTest(action=action, release=release, case=name):
+                        self.layout.release(release)
+                        self.refused(action, environment, 'setup_development_hosting_refused')
+        self.assertEqual((self.verified, self.connections), ([], []))
 
     def test_the_value_is_read_from_the_process_environment_only_when_none_is_given(self):
-        with mock.patch.dict(os.environ, {dh.NAME: value(), 'BOOKING_MIGRATION_DATABASE_URL': URL}):
-            code, out, err = self.main('initialize', None)
-            self.assertEqual(self.verified, [(self.layout.root, True)])
-            self.assertEqual(self.connections, [URL])
-            self.verified.clear()
+        with mock.patch.dict(os.environ, {NAME: value(), 'BOOKING_MIGRATION_DATABASE_URL': URL}):
+            self.refused('initialize', None, 'setup_development_hosting_refused')
+            self.assertEqual((self.verified, self.connections), ([], []))
             self.refused('initialize', {'BOOKING_MIGRATION_DATABASE_URL': URL}, 'setup_failed')
             self.assertEqual(self.verified, [(self.layout.root, False)])
 
 
-class PackageRuleTwo(unittest.TestCase):
-    """F4: `install()` under rule 2, on a real (small) development build and a real Git target."""
+class PackageRefusesTheValue(unittest.TestCase):
+    """F4: `install()` on a real (small) development build and a real Git target."""
 
     def setUp(self):
         temporary = tempfile.TemporaryDirectory(prefix='owed-panel-install-')
@@ -176,30 +171,16 @@ class PackageRuleTwo(unittest.TestCase):
     def installed(self):
         return (self.target / 'appointment-system').exists()
 
-    def test_the_named_installation_installs_its_development_build_and_every_verify_accepts_it(self):
-        calls = []
-        real = package.verify
-
-        def recorded(root, *, development=False):
-            calls.append(development)
-            return real(root, development=development)
-
-        with mock.patch.object(package, 'verify', recorded), \
+    def test_the_value_is_refused_for_the_installation_it_names_and_nothing_is_verified_or_written(self):
+        with mock.patch.object(package, 'verify', side_effect=AssertionError('verified')), \
                 mock.patch('psycopg.connect', side_effect=AssertionError('the installer opens no connection')):
-            report = self.install({dh.NAME: self.value})
-            self.assertEqual(report['status'], 'installed')
-            self.assertEqual(self.install({dh.NAME: self.value})['status'], 'existing')
-            (self.source / 'engine/appointment_system/application.py').write_text('VALUE=2\n')
-            build(self.source, release='2.0.0-dev.2')
-            upgraded = self.install({dh.NAME: self.value}, upgrade=True)
-        self.assertEqual(upgraded['status'], 'installed')
-        self.assertTrue(calls)
-        self.assertTrue(all(calls), calls)
-        self.assertEqual(verify(self.target / 'appointment-system', development=True)['release'], '2.0.0-dev.2')
-        self.assertEqual(verify(self.target / upgraded['rollback'], development=True)['release'], '2.0.0-dev.1')
-        # The installed copy is still refused by the strict check.
-        with self.assertRaisesRegex(PackageError, 'Development builds'):
-            verify(self.target / 'appointment-system')
+            for environment in ({NAME: self.value}, {NAME: self.value, 'UNRELATED': 'x'}):
+                for changes in ({}, {'upgrade': True}):
+                    with self.subTest(environment=sorted(environment), changes=changes), \
+                            self.assertRaisesRegex(PackageError, 'sealed release refuses development hosting'):
+                        self.install(environment, **changes)
+        self.assertFalse(self.installed())
+        self.assertFalse((self.target / package.INTENT).exists())
 
     def test_without_the_value_the_development_build_is_refused(self):
         for environment in ({}, {'UNRELATED': 'x'}):
@@ -208,22 +189,20 @@ class PackageRuleTwo(unittest.TestCase):
         self.assertFalse(self.installed())
 
     def test_the_value_is_taken_from_the_process_environment_only_when_none_is_given(self):
-        with mock.patch.dict(os.environ, {dh.NAME: self.value}):
+        with mock.patch.dict(os.environ, {NAME: self.value}):
             with self.assertRaisesRegex(PackageError, 'Development builds'):
                 self.install({})
+            with self.assertRaisesRegex(PackageError, 'sealed release'):
+                self.install(None)
             self.assertFalse(self.installed())
-            self.assertEqual(self.install(None)['status'], 'installed')
 
-    def test_every_mismatch_is_refused_before_anything_is_written(self):
+    def test_every_form_of_the_value_is_refused_before_anything_is_written(self):
         other = '00000000-0000-4000-8000-000000000021'
-        cases = {'another installation in the value': ({dh.NAME: value(installation_id=other, database_host='localhost')}, {}, 'does not match'),
-                 'another installation id given to the installer': ({dh.NAME: self.value}, {'installation_id': other}, 'does not match'),
-                 'another origin': ({dh.NAME: value(origin='https://other.example.test', database_host='localhost')}, {}, 'does not match'),
-                 'another host': ({dh.NAME: value()}, {}, 'does not match'),
-                 'malformed': ({dh.NAME: self.value[:-1]}, {}, 'does not match'),
-                 'empty': ({dh.NAME: ''}, {}, 'does not match')}
-        for name, (environment, changes, words) in cases.items():
-            with self.subTest(case=name), self.assertRaisesRegex(PackageError, words):
+        cases = dict({name: ({NAME: item}, {}) for name, item in FORMS.items()},
+                     **{'another installation id given to the installer': ({NAME: self.value}, {'installation_id': other}),
+                        'another host': ({NAME: value()}, {})})
+        for name, (environment, changes) in cases.items():
+            with self.subTest(case=name), self.assertRaisesRegex(PackageError, 'sealed release'):
                 self.install(environment, **changes)
         self.assertFalse(self.installed())
         self.assertFalse((self.target / package.INTENT).exists())
@@ -231,22 +210,22 @@ class PackageRuleTwo(unittest.TestCase):
     def test_a_sealed_source_refuses_the_value(self):
         build(self.source, release='2.0.0-rc.1', test_copy=True)
         with self.assertRaisesRegex(PackageError, 'sealed release refuses development hosting'):
-            self.install({dh.NAME: self.value})
+            self.install({NAME: self.value})
         self.assertFalse(self.installed())
         # Without the value the sealed copy installs as before.
         self.assertEqual(self.install({})['status'], 'installed')
 
     def test_an_invalid_identity_is_refused_before_the_value_is_read(self):
-        with mock.patch.object(package, 'development_install', side_effect=AssertionError('read too early')):
+        with mock.patch.object(package, 'refuse_development_hosting', side_effect=AssertionError('read too early')):
             for changes in ({'installation_id': 'not-a-uuid'}, {'project_id': 'Bad Project'},
                             {'installation_id': '00000000-0000-0000-0000-000000000000'}):
                 with self.subTest(changes=changes), self.assertRaisesRegex(PackageError, 'Explicit project identity'):
-                    self.install({dh.NAME: self.value}, **changes)
+                    self.install({NAME: self.value}, **changes)
 
     def test_a_refusal_names_no_value_host_or_identity(self):
         secret = value(origin='https://secret-origin.example.test', database_host='secret-host.example.test')
         with self.assertRaises(PackageError) as caught:
-            self.install({dh.NAME: secret})
+            self.install({NAME: secret})
         text = str(caught.exception)
         for leaked in ('secret', installation()['installation_id'], 'localhost'):
             self.assertNotIn(leaked, text)
@@ -257,7 +236,7 @@ class OtherCallersRefuse(unittest.TestCase):
     build this release is, and never connects."""
 
     def setUp(self):
-        self.assertTrue(dh.development_release(RELEASE), 'this suite runs from a development build')
+        self.assertTrue(development_release(RELEASE), 'this suite runs from a development build')
         self.connections = []
 
         def blocked(*arguments, **keywords):
@@ -278,7 +257,7 @@ class OtherCallersRefuse(unittest.TestCase):
         patcher = mock.patch('tools.install.connections.migration_connection', migration_connection)
         patcher.start()
         self.addCleanup(patcher.stop)
-        self.environment = {dh.NAME: value(), 'VERCEL': '1', 'VERCEL_ENV': 'production',
+        self.environment = {NAME: value(), 'VERCEL': '1', 'VERCEL_ENV': 'production',
                             'BOOKING_MIGRATION_DATABASE_URL': URL, 'BOOKING_MAINTENANCE_DATABASE_URL': URL,
                             'BOOKING_PROFILE': '{}'}
         patcher = mock.patch.dict(os.environ, self.environment)
@@ -361,14 +340,14 @@ class OtherCallersRefuse(unittest.TestCase):
         with self.assertRaisesRegex(Exception, 'monitor_private_authority_rejected'):
             monitor.run(dict(self.environment))
         with self.assertRaisesRegex(BackupError, 'backup_trigger_private_authority_rejected'):
-            trigger.main({dh.NAME: value(), 'BOOKING_PROFILE': '{}'})
+            trigger.main({NAME: value(), 'BOOKING_PROFILE': '{}'})
         # Their own `verify(ROOT)` is the strict check even with the value in the process environment.
         self.assertEqual(Path(monitor.ROOT), RELEASE)
         self.assertEqual(Path(trigger.ROOT), RELEASE)
         self.assertEqual(Path(backup.ROOT), RELEASE)
         with mock.patch.object(backup, 'settings', return_value=('keys', 'keys')), \
                 self.assertRaisesRegex(PackageError, 'Development builds'):
-            backup.main(['export'], source={'BOOKING_PROFILE': '{}', dh.NAME: value()})
+            backup.main(['export'], source={'BOOKING_PROFILE': '{}', NAME: value()})
         self.assertEqual(self.connections, [])
 
 
@@ -377,7 +356,7 @@ class InstallToolsRefuse(unittest.TestCase):
 
     def test_worker_and_monitor_preparation_refuse_a_development_copy_with_the_value_present(self):
         from tools.install import monitor, worker
-        layout = PackageRuleTwo('test_without_the_value_the_development_build_is_refused')
+        layout = PackageRefusesTheValue('test_without_the_value_the_development_build_is_refused')
         layout.setUp()
         self.addCleanup(layout.doCleanups)
         build(layout.source, release='2.0.0-rc.1', test_copy=True)
@@ -388,7 +367,7 @@ class InstallToolsRefuse(unittest.TestCase):
         (layout.target / 'appointment-settings/project.json').write_text(json.dumps(production))
         config = layout.target / 'wrangler.json'
         config.write_text('{}')
-        with mock.patch.dict(os.environ, {dh.NAME: layout.value}):
+        with mock.patch.dict(os.environ, {NAME: layout.value}):
             with self.assertRaisesRegex(PackageError, 'Development builds'):
                 monitor.prepare(layout.target, expected_root=layout.target, repository='example-owner/example-site')
             with self.assertRaisesRegex(PackageError, 'Development builds'):

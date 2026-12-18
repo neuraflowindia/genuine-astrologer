@@ -12,6 +12,7 @@ import psycopg
 from appointment_system.backup import database
 from appointment_system.backup.protocol import INVARIANT_NAMES,BackupError,invariant_digest
 from appointment_system.connection import StorageUnavailable
+from .backup_fixtures import counting_answer
 
 class BackupProcessBoundaries(unittest.TestCase):
  def test_migration_manifest_requires_real_release_files(self):
@@ -63,13 +64,17 @@ class BackupProcessBoundaries(unittest.TestCase):
    with database.source_connection('synthetic-dsn'):raise BackupError('backup_inner_failure')
 
  def test_export_hands_the_opened_source_to_the_dump(self):
+  hooks=[]
   @contextmanager
-  def opened(dsn):yield 'synthetic-connection',{'host':'synthetic.invalid'}
+  def opened(dsn,*,before=None):
+   # 2.0.0-rc.2 (fix D): the pinned dump image is fetched once the source is open, before its snapshot.
+   hooks.append(before);yield 'synthetic-connection',{'host':'synthetic.invalid'}
   with patch.object(database,'source_connection',opened),patch.object(database,'export_connection',return_value={'saved':True}) as export,patch.object(database,'start_dump') as dump:
    self.assertEqual(database.export_age('synthetic-dsn','identity','ledger','tables','destination','recipient','binary'),{'saved':True})
    export.call_args.kwargs['dump_factory']({'snapshot':'x'})
   self.assertEqual(export.call_args.args,('synthetic-connection','identity','ledger','tables','destination','recipient','binary'))
   dump.assert_called_once_with({'host':'synthetic.invalid'},{'snapshot':'x'})
+  self.assertEqual(hooks,[database.pull_image])
 
  def test_failed_dump_removes_partial_ciphertext_and_always_closes_process(self):
   for failure in [BackupError('encryption_failed'),OSError('private-detail'),subprocess.TimeoutExpired('synthetic',1),None]:
@@ -114,15 +119,47 @@ class BackupProcessBoundaries(unittest.TestCase):
    with self.assertRaisesRegex(BackupError,'cleanup_unconfirmed'):target.close()
 
  def test_restore_start_and_wait_failures_cleanup_only_the_new_owned_container(self):
+  # The image's fetch before the start is its own boundary (2.0.0-rc.2, review S1; the next test): here it is present.
   for failure in [OSError('private'),subprocess.TimeoutExpired('synthetic',1),SimpleNamespace(returncode=1)]:
    target=database.IsolatedPostgres(16)
-   with patch.object(database.subprocess,'run',**({'side_effect':failure} if isinstance(failure,Exception) else {'return_value':failure})),patch.object(target,'close') as close:
+   with patch.object(database,'pull_image',return_value='present'),patch.object(database.subprocess,'run',**({'side_effect':failure} if isinstance(failure,Exception) else {'return_value':failure})),patch.object(target,'close') as close:
     with self.assertRaisesRegex(BackupError,'start_failed'):target.__enter__()
     close.assert_called_once()
   target=database.IsolatedPostgres(16)
   with patch.object(database.subprocess,'run',return_value=SimpleNamespace(returncode=0)),patch.object(database.time,'monotonic',side_effect=[0,36]),patch.object(target,'close') as close:
    with self.assertRaisesRegex(BackupError,'not_ready'):target.__enter__()
    close.assert_called_once()
+
+ def test_the_restore_image_is_fetched_before_the_container_starts_and_its_failure_keeps_its_own_code(self):
+  # 2.0.0-rc.2 (review S1): on a fresh runner (the daily validation's) `docker run` would fetch the image inside its own
+  # 45 seconds; the fetch now comes first, with its own limit, and a failed fetch starts and removes nothing.
+  for major in (16,18):
+   calls=[]
+   def run(args,**kwargs):
+    calls.append((args[len(database.DOCKER):],kwargs.get('timeout')))
+    if args[len(database.DOCKER):][:2]==['image','inspect']:return SimpleNamespace(returncode=1)
+    if args[len(database.DOCKER):][0]=='run':raise OSError('stop after the start')
+    return SimpleNamespace(returncode=0,stdout=b'')
+   target=database.IsolatedPostgres(major)
+   with self.subTest(major=major),patch.object(database.subprocess,'run',side_effect=run),patch.object(target,'close') as close:
+    with self.assertRaisesRegex(BackupError,'^backup_restore_start_failed$'):target.__enter__()
+   self.assertEqual([c[0][:2] for c in calls],[['image','inspect'],['pull','--quiet'],['run','--detach']])
+   self.assertEqual((calls[1][0][2],calls[1][1]),(database.IMAGES[major],database.PULL_TIMEOUT))
+   self.assertEqual((calls[2][0][-1],calls[2][1]),(database.IMAGES[major],45))
+  for failure in (SimpleNamespace(returncode=1),OSError('private'),subprocess.TimeoutExpired('docker',300)):
+   calls=[]
+   def run(args,failure=failure,**kwargs):
+    calls.append(args[len(database.DOCKER):])
+    if args[len(database.DOCKER):][:2]==['image','inspect']:return SimpleNamespace(returncode=1)
+    if args[len(database.DOCKER):][0]=='pull':
+     if isinstance(failure,Exception):raise failure
+     return failure
+    raise AssertionError('started after a failed fetch')
+   target=database.IsolatedPostgres(16)
+   with self.subTest(failure=failure),patch.object(database.subprocess,'run',side_effect=run),patch.object(target,'close') as close:
+    with self.assertRaisesRegex(BackupError,'^backup_dump_image_unavailable$'):target.__enter__()
+   close.assert_not_called();self.assertFalse(target.started)
+   self.assertEqual([c[0] for c in calls],['image','pull'])
 
  def test_restore_stream_creation_and_failed_exit_never_claim_success(self):
   target=database.IsolatedPostgres(16)
@@ -155,10 +192,11 @@ class RestoreProofBoundaries(unittest.TestCase):
    def load(self,archive):pass
    def query(self,statement):
     for mark,value in (('jsonb_object_agg(version,sha256)',json.dumps(answers['ledger'])),('jsonb_agg(n.nspname',json.dumps(answers['names'])),
-                       ('SET statement_timeout',answers['count']),("'unvalidated_constraints'",json.dumps(answers['invariants'])),
+                       ('jsonb_object_agg(t,n)',None),("'unvalidated_constraints'",json.dumps(answers['invariants'])),
                        ('control_snapshot',json.dumps(answers['config'])),('control_restore_barrier',json.dumps({'snapshot':answers['recovered']})),
                        ('enabled OR requested_enabled',answers['closed'])):
-     if mark in statement:return value
+     # 2.0.0-rc.2 (fix C): every table's count in one call, each the scripted count.
+     if mark in statement:return counting_answer(statement,lambda table:int(answers['count'])) if value is None else value
     return ''
   return Target()
 

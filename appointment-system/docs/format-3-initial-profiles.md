@@ -24,7 +24,7 @@ The file holds only facts the website shows anyway (shown contact lines, hours);
 
 ## The command
 
-From the project folder, with exactly the set-up tool's environment (`BOOKING_MIGRATION_DATABASE_URL`, and `BOOKING_DEVELOPMENT_HOSTING` only under D-116's rule 2), right after `initialize`:
+From the project folder, with exactly the set-up tool's environment (`BOOKING_MIGRATION_DATABASE_URL`), right after `initialize`:
 
 ```
 python appointment-system/tools/initialize_profiles.py
@@ -34,7 +34,7 @@ python appointment-system/tools/initialize_profiles.py
 
 What it checks, in order:
 
-1. The release, exactly as `tools/setup.py`: strict (`runtime.contained_release()`), or, with `BOOKING_DEVELOPMENT_HOSTING`, rule 2 (`runtime.operator_release`, `development_hosting.operator_allowed`: this project file's installation and every connection on its declared host). A sealed release behaves as every set-up tool does today.
+1. The release, exactly as `tools/setup.py`: strict (`runtime.operator_release`, which is `runtime.contained_release()` after refusing `BOOKING_DEVELOPMENT_HOSTING` wherever it is present; D-116's relaxation was removed in 2.0.0-rc.2). A development build is refused.
 2. The file: a regular file (no link), at most 128 KiB, unique keys, no decimals, an object of 1–50 entries, each key a provider id (`[a-z0-9][a-z0-9-]{0,79}`, never `default`), each value an object passed through `settings.provider_profile` (canonical form, no control character), as the company area checks a body before the database judges it.
 3. The connection, exactly as set-up's: `migration_connection` (`verify-full`, channel binding, the declared host, database and login), then set-up's own owner transaction (`tools/setup.py owner()`: the 2-second lock and 10-second statement limits, the maintenance barrier 83124/5 then 83124/4, the migration login must be a member of `appointment_system_owner`), and `installed()` (the saved installation must be this manifest's).
 4. Then one call: `appointment_system.initialize_provider_profiles(<the file>)`.
@@ -64,8 +64,8 @@ A later company save simply continues: the company area reads her row at revisio
 | `settings_version_not_supported` | the saved settings are not format 3 (`P0422 settings version not supported here`) |
 | `setup_owner_required` | the connection's login is not the declared migration login, or not a member of the owner role |
 | `setup_installation_mismatch` | no installation yet (run `initialize` first), or another installation |
-| `setup_development_hosting_refused` | `BOOKING_DEVELOPMENT_HOSTING` does not match this installation or host (rule 2) |
-| `setup_failed` | anything else, including a development build without the relaxation and an unreachable database |
+| `setup_development_hosting_refused` | `BOOKING_DEVELOPMENT_HOSTING` is present (any value; since 2.0.0-rc.2 nothing accepts it): remove it from the environment |
+| `setup_failed` | anything else, including a development build and an unreachable database |
 
 ## The starting message settings beside it (chunk 04 B5, RD-79, RD-81)
 

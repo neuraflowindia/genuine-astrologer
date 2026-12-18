@@ -308,8 +308,73 @@ class MoveRefusals(unittest.TestCase):
             self.assertNotIn('OTHER', called.kwargs['env'])
             self.assertIn('BOOKING_BACKUP_DATABASE_URL', called.kwargs['env'])
             run.return_value = subprocess.CompletedProcess([], 1, stdout='', stderr='secret')
-            with self.assertRaisesRegex(MoveError, 'move_backup_failed'):
+            with self.assertRaisesRegex(MoveError, 'move_backup_failed') as refused:
                 backup('2.0', folder, self.operator)
+            self.assertEqual(refused.exception.detail, 'backup_child_failed')
+            # 2.0.0-rc.2: the package's own code is kept (its last error line); any other text never is.
+            run.return_value = subprocess.CompletedProcess(
+                [], 1, stdout='', stderr='Traceback secret\n{"code": "backup_restore_failed"}\n')
+            with self.assertRaises(MoveError) as refused:
+                backup('2.0', folder, self.operator)
+            self.assertEqual((str(refused.exception), refused.exception.detail),
+                             ('move_backup_failed', 'backup_restore_failed'))
+            for stderr in ('{"code": "secret value"}\n', '{"code": "backup_x"}\n{"code": "move_failed"}\n',
+                           '{"code": ["backup_restore_failed"]}\n', '["backup_restore_failed"]\n', '', 'backup_restore_failed\n',
+                           '{"code": "backup_' + 'a' * 61 + '"}\n', '{"code": "backup_restore_failed\\n"}\n'):
+                with self.subTest(stderr=stderr):
+                    run.return_value = subprocess.CompletedProcess([], 1, stdout='', stderr=stderr)
+                    with self.assertRaises(MoveError) as refused:
+                        backup('2.0', folder, self.operator)
+                    self.assertEqual(refused.exception.detail, 'backup_child_failed')
+            run.return_value = subprocess.CompletedProcess([], 0, stdout='not json', stderr='')
+            with self.assertRaises(MoveError) as refused:
+                backup('2.0', folder, self.operator)
+            self.assertEqual((str(refused.exception), refused.exception.detail), ('move_backup_failed', 'backup_answer_invalid'))
+
+    def test_the_backup_child_prints_only_its_own_code(self):
+        # 2.0.0-rc.2: the child's refusal line, run for real. An unloadable project ends with the fixed word; a
+        # BackupError with its code; nothing else (an error's text, a traceback, a value) reaches the error stream.
+        import sys
+        folder = self.folder / 'child'
+        (folder / 'package').mkdir(parents=True)
+        done = subprocess.run([sys.executable, '-c', tool.BACKUP, str(self.operator), '2'], cwd=folder / 'package',
+                              env={'PATH': '/usr/bin:/bin'}, text=True, capture_output=True, timeout=60)
+        self.assertEqual((done.returncode, done.stdout), (1, ''))
+        self.assertEqual([json.loads(line) for line in done.stderr.splitlines()], [{'code': 'backup_child_failed'}])
+        self.assertEqual(tool._child_code(done.stderr), 'backup_child_failed')
+        # A BackupError from the package's own code: its code alone. The package here is a stand-in whose
+        # `appointment_system.configuration.load` raises the package's error class with a code, then with a value.
+        engine = folder / 'package' / 'appointment_system'
+        engine.mkdir()
+        (engine / '__init__.py').write_text('')
+        for raised, expected in (("BackupError('backup_snapshot_limit')", 'backup_snapshot_limit'),
+                                 ("BackupError('postgresql://user:secret@host/db')", 'backup_child_failed'),
+                                 ("RuntimeError('backup_snapshot_limit')", 'backup_child_failed')):
+            with self.subTest(raised=raised):
+                (engine / 'configuration.py').write_text(
+                    'class BackupError(Exception):\n    pass\n\ndef installation():\n    return {}\n\n'
+                    'def load(path):\n    raise ' + raised + '\n')
+                done = subprocess.run([sys.executable, '-c', tool.BACKUP, str(self.operator), '2'],
+                                      cwd=folder / 'package', env={'PATH': '/usr/bin:/bin', 'PYTHONPATH': str(folder / 'package'),
+                                                                   'PYTHONDONTWRITEBYTECODE': '1'},
+                                      text=True, capture_output=True, timeout=60)
+                self.assertEqual((done.returncode, done.stdout), (1, ''))
+                self.assertEqual([json.loads(line) for line in done.stderr.splitlines()], [{'code': expected}])
+                self.assertNotIn('secret', done.stderr)
+        self.assertEqual(tool._child_code('{"code": "backup_snapshot_limit"}'), 'backup_snapshot_limit')
+
+    def test_the_refusal_names_the_backup_s_own_code(self):
+        arguments = [str(self.project), '--expected-root', str(self.project), '--operator-folder', str(self.operator),
+                     '--facts', str(self.folder / 'facts.json'), '--names', str(self.folder / 'names.json'),
+                     '--provider-login', 'abs_provider']
+        (self.folder / 'names.json').write_text('["synthetic"]')
+        for error, printed in ((MoveError('move_backup_failed', 'backup_restore_failed'),
+                                {'status': 'failed', 'code': 'move_backup_failed', 'detail': 'backup_restore_failed'}),
+                               (MoveError('move_booking_not_off'), {'status': 'failed', 'code': 'move_booking_not_off'})):
+            with self.subTest(code=str(error)), mock.patch.object(tool, 'declared_installation', return_value={}), \
+                    mock.patch.object(tool, 'move', side_effect=error), mock.patch('sys.stderr') as stream:
+                self.assertEqual(tool.main(arguments, {}), 1)
+            self.assertEqual(json.loads(''.join(call.args[0] for call in stream.write.call_args_list).strip()), printed)
 
 
 class Journal(unittest.TestCase):
@@ -508,6 +573,101 @@ class FirstSteps(unittest.TestCase):
                                                                  'google_resources': {}, 'payment_account': 'adopted_live'})
 
 
+WRITES = ('INSERT ', 'UPDATE ', 'DELETE ', 'configure_', 'operator_', 'provision_', 'ALTER ', 'CREATE ', 'DROP ')
+
+
+@unittest.skipUnless((OLDER / 'release.json').is_file(), 'The 1.x release beside this one is required.')
+class AccountToAdopt(unittest.TestCase):
+    """2.0.0-rc.2 (RD-180, RD-88): a converted website whose kept online route has no 1.x payment account to adopt is
+    refused at step 1, read-only, with its own code; step 6 refused it only after step 5's migrations
+    (`operator_adopt_site_account`: `invalid_account`), as the clinic's rehearsal B found on 18 Dec 2026."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.folder = Path(tempfile.mkdtemp(prefix='move-account-'))
+        cls.addClassCleanup(shutil.rmtree, cls.folder, True)
+        cls.source = cls.folder / 'release'
+        cls.release = tiny_release(cls.source)
+        cls.clinic = json.loads((FIXTURE.parent / 'clinic.json').read_text())
+        cls.single = json.loads(FIXTURE.read_text())
+        from .fixtures import installation
+        cls.single['installation'] = installation()
+
+    def project(self, fixture):
+        project = Path(tempfile.mkdtemp(prefix='website-', dir=self.folder))
+        manifest = json.loads((OLDER / 'release.json').read_text())
+        for item in list(manifest['files']) + ['release.json']:
+            target = project / 'appointment-system' / item
+            target.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(OLDER / item, target)
+        (project / 'appointment-settings').mkdir()
+        (project / 'appointment-settings/project.json').write_text(json.dumps(fixture['installation']))
+        subprocess.run(['git', 'init', '-q', str(project)], check=True)
+        operator = Path(tempfile.mkdtemp(prefix='operator-', dir=self.folder))
+        (operator / 'facts.json').write_text(json.dumps(fixture['facts']))
+        return project, operator
+
+    def run_move(self, fixture, saved, account):
+        project, operator = self.project(fixture)
+        upcoming = [(provider, count) for provider, count in fixture['counts']['upcoming_bookings'].items()]
+        google = sorted(fixture['counts']['google_resources'].items())
+        connection = Fake(rules(saved, fixture['installation'], **{'GROUP BY 1': upcoming, 'google_resources r': google,
+                                                                    'payment_cases WHERE resolved_at': (0,),
+                                                                    'payment_mode END': (account,)}))
+
+        @contextmanager
+        def owner():
+            yield connection
+        team = fixture['installation']['owners']['agency_email']
+        try:
+            return tool.move(project, expected_root=project, source=self.source, operator=operator,
+                             facts=operator / 'facts.json', names=['synthetic-team-name'], provider_login='abs_provider',
+                             wiring=tool.Wiring(owner, owner, None), environment={'BOOKING_TEAM_EMAIL': team},
+                             stop_after='checked'), operator, connection
+        except MoveError as error:
+            error.operator, error.connection = operator, connection
+            raise
+
+    def refused(self, fixture, saved):
+        with self.assertRaisesRegex(MoveError, '^move_payment_account_missing$') as refused:
+            self.run_move(fixture, saved, None)
+        operator, connection = refused.exception.operator, refused.exception.connection
+        self.assertFalse((operator / 'conversion.json').exists())
+        self.assertFalse((operator / tool.JOURNAL).exists())
+        self.assertFalse([s for s in connection.statements if any(word in s for word in WRITES)])
+        self.assertEqual(sorted(path.name for path in operator.iterdir()), ['facts.json', 'move-refusal.json'])
+        problems = json.loads((operator / 'move-refusal.json').read_text())['problems']
+        self.assertEqual(len(problems), 1)
+        return problems[0]
+
+    def test_a_version_2_website_offering_online_with_no_account_is_refused_at_step_1(self):
+        saved = self.clinic['saved']
+        self.assertEqual((saved['version'], saved['payment_methods']), (2, ['online', 'at_clinic']))
+        problem = self.refused(self.clinic, saved)
+        self.assertIn('no payment account to adopt', problem)
+        self.assertIn('the website (one account for every provider)', problem)
+
+    def test_a_version_1_website_with_no_account_is_refused_at_step_1_too(self):
+        # Version 1 knows one route only (online), so step 6 would adopt for its provider and fail the same way.
+        problem = self.refused(self.single, self.single['saved'])
+        self.assertIn('online payment route for default,', problem)
+
+    def test_pay_at_the_clinic_only_or_an_account_to_adopt_moves_on(self):
+        at_clinic = dict(self.clinic['saved'], payment_methods=['at_clinic'])
+        journal, operator, _ = self.run_move(self.clinic, at_clinic, None)
+        self.assertEqual(list(journal['steps']), ['checked'])
+        conversion = json.loads((operator / 'conversion.json').read_text())
+        self.assertEqual(tool._adopt(conversion), [])
+        self.assertFalse((operator / 'move-refusal.json').exists())
+        for fixture in (self.clinic, self.single):
+            with self.subTest(version=fixture['saved']['version']):
+                journal, operator, _ = self.run_move(fixture, fixture['saved'], 'test')
+                self.assertEqual(list(journal['steps']), ['checked'])
+                conversion = json.loads((operator / 'conversion.json').read_text())
+                self.assertEqual(conversion['report']['counts']['payment_account'], 'adopted_test')
+                self.assertTrue(tool._adopt(conversion))
+
+
 class StepSix(unittest.TestCase):
     """Step 6: the worker bound on the owner login; the replacement and the saves in one maintenance transaction."""
     conversion = {'document': {'providers': [{'id': 'default', 'payment': {'online': True}}]},
@@ -593,15 +753,53 @@ class StepSix(unittest.TestCase):
         self.assertFalse(any('operator_' in statement for statement in connection.statements))
 
     def test_the_declared_login_comes_from_the_installation_read_at_the_start(self):
+        target = {'host': 'db.example.test'}
         with mock.patch('psycopg.connect') as connect, \
-                mock.patch('appointment_system.connection.checked_config', return_value={}) as checked:
+                mock.patch('appointment_system.connection.judged_config', return_value={}) as judged:
             connect.return_value.__enter__.return_value = 'connection'
-            with tool._connection({'database_targets': {'migration': {'host': 'db.example.test'}}}, 'postgresql://x',
+            with tool._connection({'database_targets': {'migration': target}}, 'postgresql://x',
                                   'migration') as connection:
                 self.assertEqual(connection, 'connection')
-        checked.assert_called_once_with('postgresql://x', 'db.example.test', purpose='migration')
+        judged.assert_called_once_with('postgresql://x', target, purpose='migration')
         self.assertEqual((connect.call_args.kwargs['sslmode'], connect.call_args.kwargs['channel_binding']),
                          ('verify-full', 'require'))
+
+    def test_the_declared_login_connects_with_no_installation_bound_to_the_process(self):
+        # 2.0.0-rc.2 (the first live move, 18 Dec 2026): the move binds no installation (its business document is still 1.x's),
+        # so judging the login against the process's installation refused every real run at step 1 (move_failed).
+        target = {'host': 'ep-synthetic.example.test', 'database': 'neondb', 'role': 'migration_login', 'port': 5432,
+                  'pooling': False}
+        address = ('host=ep-synthetic.example.test port=5432 dbname=neondb user=migration_login password=synthetic '
+                   'sslmode=verify-full channel_binding=require')
+        from appointment_system import configuration
+        from appointment_system.connection import StorageUnavailable
+        with mock.patch.object(configuration, '_profile', None), mock.patch('psycopg.connect') as connect:
+            with self.assertRaises(Exception):
+                configuration.installation()
+            connect.return_value.__enter__.return_value = 'connection'
+            with tool._connection({'database_targets': {'migration': target}}, address, 'migration') as connection:
+                self.assertEqual(connection, 'connection')
+        self.assertEqual((connect.call_args.kwargs['host'], connect.call_args.kwargs['user'],
+                          connect.call_args.kwargs['dbname'], connect.call_args.kwargs['autocommit']),
+                         ('ep-synthetic.example.test', 'migration_login', 'neondb', True))
+        # Every rule still holds against the declared target: another host, database, login, port, a pooled address
+        # for the owner's work, a missing password, a weaker TLS mode; each refused before any connection.
+        for wrong in (dict(target, host='other.example.test'), dict(target, database='other'), dict(target, role='other'),
+                      dict(target, port=6543), dict(target, pooling=True), {k: v for k, v in target.items() if k != 'port'}):
+            with self.subTest(target=wrong), mock.patch.object(configuration, '_profile', None), \
+                    mock.patch('psycopg.connect') as connect:
+                with self.assertRaises(StorageUnavailable):
+                    with tool._connection({'database_targets': {'migration': wrong}}, address, 'migration'):
+                        pass
+                connect.assert_not_called()
+        for wrong in (address.replace(' password=synthetic', ''), address.replace('verify-full', 'prefer'),
+                      address + ' options=-csearch_path=x', ''):
+            with self.subTest(address=wrong), mock.patch.object(configuration, '_profile', None), \
+                    mock.patch('psycopg.connect') as connect:
+                with self.assertRaises(StorageUnavailable):
+                    with tool._connection({'database_targets': {'migration': target}}, wrong, 'migration'):
+                        pass
+                connect.assert_not_called()
 
     def test_the_numbered_bookings_are_counted_once_step_6_has_committed(self):
         connection = Fake([('booking_number IS NOT NULL', (3,))])

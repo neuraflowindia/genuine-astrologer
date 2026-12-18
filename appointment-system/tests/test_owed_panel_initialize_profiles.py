@@ -2,8 +2,8 @@
 the connection is a recorded double at the tool's own seam (`migration_connection`); the SQL side (057's refusals and
 writes, BP E1, E2, E4) is `test_sql_*`'s.
 
-Rule 2 cases as the `test_setup*` modules (strict without `BOOKING_DEVELOPMENT_HOSTING`; with it only this project
-file's installation on its declared host; `setup_development_hosting_refused`); the file checks (missing, a link,
+The release check as the `test_setup*` modules (the strict check; `BOOKING_DEVELOPMENT_HOSTING` refused in every form
+since 2.0.0-rc.2 removed D-116's rule 2, `setup_development_hosting_refused`); the file checks (missing, a link,
 oversize, duplicate keys, floats, a list, a bad id, `default`, control characters); the refusal-code mapping
 (`setup_owner_required`, `profiles_invalid`, `settings_version_not_supported`, `profiles_already_saved`,
 `read_too_large`); one printed line; `owner()`'s clear call after the commit. Every person and number is invented.
@@ -19,19 +19,15 @@ from unittest import mock
 
 import psycopg
 
-from appointment_system import development_hosting as dh
 from appointment_system import runtime, site_purge as sp
 from appointment_system.settings import Installation
 from tools import initialize_profiles as tool
 from tools.setup import SetupError
-from .test_owed_panel_development_hosting import HOST, Layout, development_line, facts
+from .test_owed_panel_development_hosting import FORMS, HOST, NAME, Layout, facts
 from .test_owed_panel_operator import URL, strict_verify, value
 
-# RD-72 (plan chunk 07 section 9.2 step 3): D-116's relaxation exists only on a development line. Since the seal this
-# folder's line is sealed and refuses the value everywhere (tests/test_sealed_line_development_hosting.py,
-# tests/test_ar1_sealed_line_refuses_development.py), so this module proves the development line's rules on that line.
-def setUpModule():
-    unittest.enterModuleContext(development_line())
+SEALED = '2.0.0-rc.4'
+ENVIRONMENT = {'BOOKING_MIGRATION_DATABASE_URL': URL}
 
 
 REVISION = 'c3' * 32
@@ -231,10 +227,10 @@ class Fill(unittest.TestCase):
 
 
 class Main(unittest.TestCase):
-    """The command: rule 2, the file before the connection, one printed line."""
+    """The command: the release check, the file before the connection, one printed line."""
 
     def setUp(self):
-        self.layout = Layout(self, project=project())
+        self.layout = Layout(self, project=project(), release=SEALED)
         (self.layout.settings / tool.FILE).write_text(json.dumps({'asha': row(), 'meera': row()}))
         self.installation = Installation.parse(project())
         self.profile = mock.Mock()
@@ -271,21 +267,22 @@ class Main(unittest.TestCase):
         for leaked in (HOST, 'abs_owner', '+91980000010', 'asha@example.test', value()):
             self.assertNotIn(leaked, err)
 
-    def test_the_matching_value_fills_the_rows_and_prints_one_line(self):
-        status, out, err = self.main({dh.NAME: value(), 'BOOKING_MIGRATION_DATABASE_URL': URL})
+    def test_a_sealed_release_fills_the_rows_and_prints_one_line(self):
+        status, out, err = self.main(dict(ENVIRONMENT))
         self.assertEqual((status, err), (0, ''))
         self.assertEqual(out.splitlines(), [json.dumps({'project': project()['project_id'], 'action': 'initialize-profiles',
                                                         'status': 'initialized', 'providers': 2}, sort_keys=True)])
-        self.assertEqual(self.verified, [(self.layout.root, True)])
+        self.assertEqual(self.verified, [(self.layout.root, False)])
         self.assertEqual(self.opened, [(URL, self.installation)])
         self.assertIn(('profiles', {'asha': row(), 'meera': row()}), self.connection.events)
         for leaked in (HOST, URL, '+91'):
             self.assertNotIn(leaked, out)
         self.connection.answer = {'status': 'existing', 'providers': 2}
-        status, out, err = self.main({dh.NAME: value(), 'BOOKING_MIGRATION_DATABASE_URL': URL})
+        status, out, err = self.main(dict(ENVIRONMENT))
         self.assertEqual(json.loads(out)['status'], 'existing')
 
     def test_without_the_value_the_development_build_is_refused_by_the_strict_check(self):
+        self.layout.release('2.0.0-dev.4')
         self.assert_failed({'BOOKING_MIGRATION_DATABASE_URL': URL}, 'setup_failed')
         self.assertEqual(self.verified, [(self.layout.root, False)])
         self.assertEqual(self.opened, [])
@@ -296,28 +293,23 @@ class Main(unittest.TestCase):
         self.assertEqual(status, 0, err)
         self.assertEqual(self.verified, [(self.layout.root, False)])
 
-    def test_every_rule_two_mismatch_is_refused_before_the_file_or_a_connection(self):
-        cases = {'another host': ({dh.NAME: value(), 'BOOKING_MIGRATION_DATABASE_URL': 'postgresql://abs_owner@other.example.test/postgres'}, None),
-                 'no address': ({dh.NAME: value()}, None),
-                 'another installation': ({dh.NAME: value(installation_id='00000000-0000-4000-8000-000000000052'),
-                                           'BOOKING_MIGRATION_DATABASE_URL': URL}, None),
-                 'another origin': ({dh.NAME: value(origin='https://other.example.test'), 'BOOKING_MIGRATION_DATABASE_URL': URL}, None),
-                 'malformed': ({dh.NAME: '{"installation_id"', 'BOOKING_MIGRATION_DATABASE_URL': URL}, None),
-                 'a sealed release': ({dh.NAME: value(), 'BOOKING_MIGRATION_DATABASE_URL': URL}, 'sealed'),
-                 'the parsed installation differs': ({dh.NAME: value(), 'BOOKING_MIGRATION_DATABASE_URL': URL}, 'parsed')}
-        for name, (environment, change) in cases.items():
-            with self.subTest(case=name):
-                self.layout.release('2.0.0-rc.4' if change == 'sealed' else '2.0.0-dev.4')
-                document = project()
-                if change == 'parsed':
-                    document['origin'] = 'https://other.example.test'
-                self.profile.installation = mock.Mock(document=document)
-                with mock.patch.object(tool, 'profiles', side_effect=AssertionError('the file is read after rule 2')):
-                    self.assert_failed(environment, 'setup_development_hosting_refused')
-        self.assertEqual(self.opened, [])
+    def test_every_form_of_the_value_is_refused_before_the_file_or_a_connection(self):
+        cases = dict({name: {NAME: item, 'BOOKING_MIGRATION_DATABASE_URL': URL} for name, item in FORMS.items()},
+                     **{'another host': {NAME: value(), 'BOOKING_MIGRATION_DATABASE_URL':
+                                         'postgresql://abs_owner@other.example.test/postgres'},
+                        'no address': {NAME: value()},
+                        'another origin': {NAME: value(origin='https://other.example.test'),
+                                           'BOOKING_MIGRATION_DATABASE_URL': URL}})
+        for release in ('2.0.0-dev.4', SEALED):
+            for name, environment in cases.items():
+                with self.subTest(release=release, case=name):
+                    self.layout.release(release)
+                    with mock.patch.object(tool, 'profiles', side_effect=AssertionError('the file is read first')):
+                        self.assert_failed(environment, 'setup_development_hosting_refused')
+        self.assertEqual((self.verified, self.opened), ([], []))
 
     def test_the_file_is_checked_before_any_connection(self):
-        environment = {dh.NAME: value(), 'BOOKING_MIGRATION_DATABASE_URL': URL}
+        environment = dict(ENVIRONMENT)
         (self.layout.settings / tool.FILE).write_text('{"Asha": {}}')
         self.assert_failed(environment, 'profiles_invalid')
         (self.layout.settings / tool.FILE).unlink()
@@ -325,7 +317,7 @@ class Main(unittest.TestCase):
         self.assertEqual(self.opened, [])
 
     def test_each_refusal_reaches_the_operator_as_its_code(self):
-        environment = {dh.NAME: value(), 'BOOKING_MIGRATION_DATABASE_URL': URL}
+        environment = dict(ENVIRONMENT)
         for (sqlstate, message), code in tool.REFUSALS.items():
             with self.subTest(code=code):
                 self.connection.error = failure(sqlstate, message)
@@ -334,7 +326,7 @@ class Main(unittest.TestCase):
         self.assert_failed(environment, 'setup_failed')
 
     def test_an_answer_of_any_other_shape_is_a_failure(self):
-        environment = {dh.NAME: value(), 'BOOKING_MIGRATION_DATABASE_URL': URL}
+        environment = dict(ENVIRONMENT)
         for answer in (None, [], {'status': 'initialized'}, {'status': 'initialized', 'providers': 2, 'extra': 1},
                        {'status': 'saved', 'providers': 2}, {'status': 'existing', 'providers': '2'},
                        {'status': 'existing', 'providers': 2.0}):
@@ -344,7 +336,7 @@ class Main(unittest.TestCase):
 
     def test_the_clear_call_is_configured_from_the_environment_and_follows_the_commit(self):
         sent = []
-        environment = {dh.NAME: value(), 'BOOKING_MIGRATION_DATABASE_URL': URL, **PURGE}
+        environment = {**ENVIRONMENT, **PURGE}
         with mock.patch.object(sp.SitePurge, 'send', lambda self, revision: sent.append(revision)):
             status, out, err = self.main(environment)
         self.assertEqual((status, sent), (0, [REVISION]))
@@ -354,16 +346,18 @@ class Main(unittest.TestCase):
 
     def test_an_interruption_is_cancelled_plainly_and_arguments_are_refused(self):
         with mock.patch.object(tool, 'profiles', side_effect=KeyboardInterrupt()):
-            status, out, err = self.main({dh.NAME: value(), 'BOOKING_MIGRATION_DATABASE_URL': URL})
+            status, out, err = self.main(dict(ENVIRONMENT))
         self.assertEqual((status, out, err), (1, '', 'Setup cancelled.\n'))
         with redirect_stderr(StringIO()), self.assertRaises(SystemExit):
             tool.main(['--provider', 'asha'], environment={})
 
     def test_the_value_is_read_from_the_process_environment_only_when_none_is_given(self):
-        with mock.patch.dict(os.environ, {dh.NAME: value(), 'BOOKING_MIGRATION_DATABASE_URL': URL}):
-            status, out, err = self.main(None)
+        with mock.patch.dict(os.environ, {NAME: value(), 'BOOKING_MIGRATION_DATABASE_URL': URL}):
+            self.assert_failed(None, 'setup_development_hosting_refused')
+            self.assertEqual((self.verified, self.opened), ([], []))
+            status, out, err = self.main(dict(ENVIRONMENT))
         self.assertEqual(status, 0, err)
-        self.assertEqual(self.verified, [(self.layout.root, True)])
+        self.assertEqual(self.verified, [(self.layout.root, False)])
 
 
 if __name__ == '__main__':

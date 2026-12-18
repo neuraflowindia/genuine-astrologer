@@ -1,19 +1,18 @@
 """Keep a version under construction sealed as a development build that nothing installs or hosts.
 
-A development build is named like 2.0.0-dev.1. `verify()` refuses it unless the caller asks for a
-development check: the migration, hand-over and recovery commands verify through
-`runtime.contained_release()`, and the worker and monitor preparation verify strictly. This local
-tool and the tests accept it, and so, for one named installation only, does D-116's relaxation
-(`appointment_system/development_hosting.py`, the value `BOOKING_DEVELOPMENT_HOSTING`): the hosted
-entries (rule 1) and the set-up tools, the installer and the hosting preparation and export (rule 2)
-accept it while that value matches, and refuse it as before without it. Reseal after every change,
-before tests and before each commit.
+A development build is named like 2.0.0-dev.2. `verify()` refuses it unless the caller asks for a
+development check: the hosted entries, the set-up, migration, hand-over and recovery commands, the
+installer, the hosting preparation and export and the worker and monitor preparation all verify
+strictly. Only this local tool and the tests accept it. (D-116's relaxation, which once let one named
+installation host a development build, was removed in 2.0.0-rc.2; its value `BOOKING_DEVELOPMENT_HOSTING`
+is refused wherever it is present, `tools/install/package.refuse_development_hosting`.) Reseal after
+every change, before tests and before each commit.
 """
 from pathlib import Path
 import json,re
 from .package import DEVELOPMENT,MANIFEST,PackageError,_pairs,build,verify
 
-RELEASE='2.0.0-dev.1'
+RELEASE='2.0.0-dev.2'
 
 
 def seal(root,*,replacing=None):

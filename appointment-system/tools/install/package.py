@@ -17,14 +17,32 @@ DEVELOPMENT=r'[0-9]+\.[0-9]+\.[0-9]+-dev\.[1-9][0-9]*'
 # Version 2 changes the settings format, the database and the worker lanes: no 1.x tool may accept it.
 CONTRACTS={'engine_contract':2,'database_contract':2,'worker_contract':2}
 MAJOR='2'
-# The line this folder is on (RD-72). 'sealed' since 2.0.0-rc.1's seal: `build` writes a sealed name, a development name
-# is still sealed only through tools/install/development.py and refused by every strict `verify`, and D-116's value is
-# refused everywhere (appointment_system/development_hosting.line_sealed). A later version's folder (2.0.0-rc.2 with
-# 2.0.0-dev.2) is on 'development' until its own seal: there only the tests write a sealed name (test_copy=True).
+# The line this folder is on (RD-72). 'sealed' since 2.0.0-rc.2's seal: `build` writes a sealed name, a development name
+# is still sealed only through tools/install/development.py and refused by every strict `verify`. A later version's
+# folder (2.0.0-rc.3 with 2.0.0-dev.3) is on 'development' until its own seal: there only the tests write a sealed name
+# (test_copy=True). The line does not touch D-116's value: that relaxation was removed in 2.0.0-rc.2 and the value is
+# refused on every line (`refuse_development_hosting`, below).
 LINE='sealed'
 EXTENSIONS={'.py','.sql','.md','.mjs','.js','.json','.yml','.yaml','.ps1','.css','.html','.txt','.sh','.lock','.svg','.ttf'}
 
 class PackageError(ValueError):pass
+
+# D-116's value (RD-72; the outsider's M-2 in AR-1). Its one named relaxation, which let a development build be hosted
+# and installed for one installation, was removed in 2.0.0-rc.2 with its module. What stays is its refusal: wherever
+# the value is present, every hosted entry (`appointment_system.runtime`), set-up tool, `tools/install/host.py`
+# prepare, `tools/install/source.py` prepare and `install` refuses before any copy is verified, on every line and for
+# any copy, so no release ever installs or hosts a development build. Without it nothing changes (the strict check).
+DEVELOPMENT_HOSTING='BOOKING_DEVELOPMENT_HOSTING'
+
+
+class DevelopmentHostingRefused(PackageError):
+    """D-116's value is present; nothing accepts it. The message names no value, host or identity."""
+
+
+def refuse_development_hosting(environment):
+    """Refuses when `environment` (the process environment, or the one a tool or entry is handed) holds the value."""
+    if environment.get(DEVELOPMENT_HOSTING) is not None:
+        raise DevelopmentHostingRefused('A sealed release refuses development hosting.')
 
 # Chunk 04 D5 (RD-86): the tools write the hosting files and workflows at the folder's Git root, so they refuse any other
 # folder, and say which route works: a website kept as a folder inside a bigger repository (a mirror) is installed
@@ -145,20 +163,6 @@ def locked(root):
             if os.name=='nt':handle.seek(0);msvcrt.locking(handle.fileno(),msvcrt.LK_UNLCK,1)
             else:fcntl.flock(handle,fcntl.LOCK_UN)
 
-def development_install(source,target,expected_root,installation_id,environment=None):
-    """D-116's rule 2 for the installer (`appointment_system.development_hosting`): False without the
-    process environment's `BOOKING_DEVELOPMENT_HOSTING` (the strict check, as before). With it, the source
-    must be a development build and the value must name the target's own written project file and this
-    exact installation id; a sealed source, or any other installation, refuses. It opens no connection."""
-    value=(os.environ if environment is None else environment).get('BOOKING_DEVELOPMENT_HOSTING')
-    if value is None:return False
-    root=git_root(target,expected_root)
-    try:
-        from appointment_system.development_hosting import DevelopmentHostingRefused,operator_development
-    except ImportError:raise PackageError('Development hosting needs the package engine on the module path.') from None
-    try:return operator_development(Path(source),root/'appointment-settings/project.json',value,installation_id=installation_id)
-    except DevelopmentHostingRefused as error:raise PackageError(str(error)) from None
-
 def install(source,target,*,expected_root,installation_id,project_id,upgrade=False,environment=None):
     from uuid import UUID
     try:valid=(type(installation_id) is str and str(UUID(installation_id))==installation_id and bool(UUID(installation_id).int)
@@ -167,8 +171,8 @@ def install(source,target,*,expected_root,installation_id,project_id,upgrade=Fal
     if not valid:
         raise PackageError('Explicit project identity is required.')
     # Every package this installation reads (source, stage, current copy, rollback) is checked the same way.
-    development=development_install(source,target,expected_root,installation_id,environment)
-    release=verify(source,development=development);root=git_root(target,expected_root)
+    refuse_development_hosting(os.environ if environment is None else environment)
+    release=verify(source);root=git_root(target,expected_root)
     source=Path(source).resolve()
     if source==root.resolve() or root.resolve() in source.parents:raise PackageError('Source cannot be inside the target project.')
     destination=root/'appointment-system'
@@ -208,26 +212,26 @@ def install(source,target,*,expected_root,installation_id,project_id,upgrade=Fal
             staged=root/pending['stage'];rollback=root/pending['rollback'] if pending['rollback'] else None
             if rollback is not None and rollback.parent.is_symlink():raise PackageError('Rollback links are forbidden.')
             if destination.exists():
-                previous_digest=verify(destination,development=development)['content_digest']
+                previous_digest=verify(destination)['content_digest']
                 if previous_digest!=release['content_digest']:
                     if (rollback is None or rollback.exists() or previous_digest!=rollback.name.split('-')[0]
-                        or not staged.exists() or verify(staged,development=development)['content_digest']!=release['content_digest']):
+                        or not staged.exists() or verify(staged)['content_digest']!=release['content_digest']):
                         raise PackageError('Unexpected package during interrupted installation.')
                     os.replace(destination,rollback);os.replace(staged,destination)
             elif staged.exists():
-                if verify(staged,development=development)['content_digest']!=release['content_digest']:raise PackageError('Interrupted staged package differs.')
+                if verify(staged)['content_digest']!=release['content_digest']:raise PackageError('Interrupted staged package differs.')
                 os.replace(staged,destination)
             elif rollback is not None and rollback.exists():
-                verify(rollback,development=development);os.replace(rollback,destination);journal.unlink()
+                verify(rollback);os.replace(rollback,destination);journal.unlink()
                 raise PackageError('Previous package restored; repeat the explicit upgrade.')
             else:raise PackageError('Interrupted installation has no recoverable package.')
-            verify(destination,development=development)
+            verify(destination)
             if staged.exists():
-                if verify(staged,development=development)['content_digest']!=release['content_digest']:raise PackageError('Interrupted staged package differs.')
+                if verify(staged)['content_digest']!=release['content_digest']:raise PackageError('Interrupted staged package differs.')
                 shutil.rmtree(staged)
             journal.unlink()
             return dict(status='resumed',release_digest=release['content_digest'],**binding,rollback=pending['rollback'])
-        previous=verify(destination,development=development) if destination.exists() else None
+        previous=verify(destination) if destination.exists() else None
         if previous and previous['content_digest']==release['content_digest']:
             return dict(status='existing',release_digest=release['content_digest'],**binding)
         if previous is not None and not upgrade:raise PackageError('Use an explicit package upgrade.')
@@ -236,7 +240,7 @@ def install(source,target,*,expected_root,installation_id,project_id,upgrade=Fal
         try:
             for name in release['files']:
                 path=staged/name;path.parent.mkdir(parents=True,exist_ok=True);shutil.copyfile(source/name,path)
-            shutil.copyfile(source/MANIFEST,staged/MANIFEST);verify(staged,development=development)
+            shutil.copyfile(source/MANIFEST,staged/MANIFEST);verify(staged)
             current=read_profile()
             if (fingerprint(current.facts())!=binding['project_digest']
                 or fingerprint(current.initial_business.document)!=binding['bootstrap_business_digest']):
@@ -256,7 +260,7 @@ def install(source,target,*,expected_root,installation_id,project_id,upgrade=Fal
                 if rollback is not None and not destination.exists():os.replace(rollback,destination)
                 journal.unlink()
                 raise
-            verify(destination,development=development)
+            verify(destination)
             journal.unlink()
         finally:
             if staged.exists() and not journal.exists():shutil.rmtree(staged)

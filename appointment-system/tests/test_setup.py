@@ -3,6 +3,7 @@ from concurrent.futures import ThreadPoolExecutor
 import os
 from pathlib import Path
 import unittest
+import uuid
 import psycopg
 from psycopg import sql
 from tests.fixtures import installation
@@ -118,5 +119,34 @@ class SetupSQL(unittest.TestCase):
  def test_company_enrolment_needs_the_installed_specification(self):
   with self.assertRaisesRegex(setup.SetupError,'installation_mismatch'):setup.enroll(self.connection,self.installation)
   self.assertEqual(self.identities(),[])
+
+ def worker_release(self):
+  return self.connection.execute('SELECT release_digest,active_run,active_until FROM appointment_system.worker_release').fetchall()
+
+ def test_bind_worker_binds_the_installed_release_once_and_leaves_its_own_row_alone(self):
+  # 2.0.0-rc.2 (RD-176): without this step a new installation's worker answered release_mismatch at every run.
+  with self.assertRaisesRegex(setup.SetupError,'installation_mismatch'):setup.bind_worker(self.connection,self.installation,'a'*64)
+  self.assertEqual(self.worker_release(),[])
+  setup.initialize(self.connection,self.installation,self.business)
+  first=setup.bind_worker(self.connection,self.installation,'a'*64)
+  self.assertEqual(first,{'status':'bound','before':'absent','changed':True,'release_digest':'a'*64})
+  self.assertEqual(self.worker_release(),[('a'*64,None,None)])
+  # The worker's own run would hold the row; binding the same release again must not end it.
+  run=uuid.uuid4()
+  self.connection.execute("UPDATE appointment_system.worker_release SET active_run=%s,active_until=now()+interval '90 seconds'",(run,))
+  again=setup.bind_worker(self.connection,self.installation,'a'*64)
+  self.assertEqual(again,{'status':'bound','before':'same','changed':False,'release_digest':'a'*64})
+  self.assertEqual(self.worker_release()[0][:2],('a'*64,run))
+  moved=setup.bind_worker(self.connection,self.installation,'b'*64)
+  self.assertEqual(moved,{'status':'bound','before':'other','changed':True,'release_digest':'b'*64})
+  self.assertEqual(self.worker_release(),[('b'*64,None,None)])
+
+ def test_bind_worker_needs_the_schema_owner(self):
+  setup.initialize(self.connection,self.installation,self.business)
+  web=self.facts['database_targets']['web']['role']
+  with self.connect() as other:
+   other.execute(sql.SQL('SET SESSION AUTHORIZATION {}').format(sql.Identifier(web)))
+   with self.assertRaisesRegex(setup.SetupError,'setup_owner_required'):setup.bind_worker(other,self.installation,'a'*64)
+  self.assertEqual(self.worker_release(),[])
 
 if __name__=='__main__':unittest.main(verbosity=2)
