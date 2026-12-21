@@ -43,7 +43,7 @@ const pic = band
   ? { files: (ext: string) => `/img/readings/${r.picture.base}-band-960w.${ext} 960w, /img/readings/${r.picture.base}-band-1536w.${ext} 1536w`,
       src: `/img/readings/${r.picture.base}-band-1536w.webp`, sizes: '(min-width: 600px) min(1200px, 88vw), calc(100vw - 40px)', width: 1536, height: 860 }
   : { files: (ext: string) => `/img/readings/${r.picture.base}-480w.${ext} 480w, /img/readings/${r.picture.base}-960w.${ext} 960w`,
-      src: `/img/readings/${r.picture.base}-960w.webp`, sizes: '(min-width: 1024px) 460px, 64vw', width: r.picture.width, height: r.picture.height };
+      src: `/img/readings/${r.picture.base}-960w.webp`, sizes: '(min-width: 1680px) and (min-height: 860px) 552px, (min-width: 1024px) 460px, 64vw', width: r.picture.width, height: r.picture.height };
 ---
 <section class={classes} id="reading" data-layout={layout} data-mirror={mirror ? '' : undefined} data-scene={scene} data-scene-trigger="load" data-scene-once="visit" data-ground="paper" aria-labelledby="rp-title">
   <div class="rp-window" aria-hidden="true"><span class="rp-window__pool"></span><span class="rp-window__bars"></span></div>
@@ -84,7 +84,7 @@ const pic = band
         <dl class="rp-facts" data-sc-hide>
           {site.on('fees') && <div class="rp-fact rp-fact--fee" data-feature="fees"><dt>Fee</dt><dd class="rp-fee tnum">{r.fee}</dd></div>}
           <div class="rp-fact rp-fact--len"><dt>Length</dt><dd class="rp-len">{r.length}</dd></div>
-          <div class="rp-fact rp-fact--ways"><dt>Ways to talk</dt><dd><span class="rp-ways">{r.meetingItems.map((m) => <span class="rp-way" data-format={m.key}>{m.label}</span>)}</span><span class="rp-lang">{r.languages}</span></dd></div>
+          <div class="rp-fact rp-fact--ways"><dt>{r.meetingItems.length === 1 ? 'Way to talk' : 'Ways to talk'}</dt><dd><span class="rp-ways">{r.meetingItems.map((m) => <span class="rp-way" data-format={m.key}>{m.label}</span>)}</span><span class="rp-lang">{r.languages}</span></dd></div>
         </dl>
         <div class="actions rp-actions" data-hide-action-bar="over" data-sc-hide>
           <BookButton site={site} class="btn btn--shine" label="Book this reading" kind="this" slug={r.slug} reading={r.reading_name} />

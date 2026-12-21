@@ -39,8 +39,10 @@
     "id": "q-match-online",
     "group": "before",
     "question": "Can Vinay match charts for marriage online?",
-    "answer": "Yes. Send both people’s birth details and talk on a phone or video&nbsp;call.",
-    "variants": {},
+    "answer": "Yes. Send both people’s birth details and talk to Vinay&nbsp;{remote}.",
+    "variants": {
+      "remote_off": null
+    },
     "shown_on": [
       "home",
       "marriage-matching",
@@ -79,9 +81,10 @@
     "id": "q-in-person",
     "group": "before",
     "question": "Do I need to come in person?",
-    "answer": "No. Most readings are by phone or video. The birth chart, marriage matching, career and family readings can also be in person, at Vinay’s office in&nbsp;Delhi.",
+    "answer": "No. Most readings are {remote}. The birth chart, marriage matching, career and family readings can also be in person, at Vinay’s office in&nbsp;Delhi.",
     "variants": {
-      "in_person_off": "No. Every reading is by phone or&nbsp;video."
+      "remote_off": null,
+      "in_person_off": "No. Every reading is&nbsp;{remote}."
     },
     "shown_on": [
       "questions"
@@ -252,7 +255,7 @@
     "question": "How do I pay?",
     "answer": "You pay when you book, by UPI or card. There are no extra charges&nbsp;later.",
     "variants": {
-      "online_payment_off": "You pay Vinay at the start of your reading, by UPI or card. There are no extra charges&nbsp;later."
+      "online_payment_off": "You pay Vinay at the start of your reading. There are no extra charges&nbsp;later."
     },
     "shown_on": [
       "home",
@@ -290,7 +293,7 @@
     "id": "q-who-sees",
     "group": "payment",
     "question": "Who can see my birth details?",
-    "answer": "Vinay, to prepare your reading. The companies that run our bookings, messages, payments and video calls handle them only to do that job. They are never sold, and we delete them when you ask, keeping only what the law&nbsp;requires.",
+    "answer": "Vinay, to prepare your reading. The companies that help run our bookings handle them only to do that job. They are never sold, and we delete them when you ask, keeping only what the law&nbsp;requires.",
     "variants": {},
     "shown_on": [
       "questions"

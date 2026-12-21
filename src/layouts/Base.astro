@@ -75,6 +75,7 @@ const {
 } = Astro.props;
 
 const isHome = id === 'home';
+const CLOSING = new Set(['home', 'readings', 'reading', 'about', 'questions', 'book']);   // pages with their own last Book button
 const canonical = site.origin + path;
 const cssList = isHome ? HOME_CSS : [...SHARED_CSS, ...css];
 const jsList = isHome ? HOME_JS : [...SHARED_JS, ...js];
@@ -123,7 +124,7 @@ const showActionBar = actionBar !== 'off' && site.on('action-bar');
 <a class="skip-link" href="#main">Skip to the main content</a>
 <Header site={site} isHome={isHome} nav={nav} navCurrent={navCurrent} />
 <slot />
-<Footer site={site} isHome={isHome} nav={nav} navCurrent={navCurrent} />
+<Footer site={site} isHome={isHome} nav={nav} navCurrent={navCurrent} closing={CLOSING.has(id)} />
 {showActionBar && <ActionBar site={site} pageReading={pageReading} readingName={readingName} />}
 <Overlays site={site} isHome={isHome} nav={nav} navCurrent={navCurrent} />
 <Tail site={site} />

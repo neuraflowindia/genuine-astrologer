@@ -123,9 +123,9 @@ test('Contact’s and the legal pages’ channel wording', () => {
   assert.equal(contactLede(board('call', 'email')), 'The quickest way to reach Vinay is WhatsApp.');
   assert.equal(contactLede(board('whatsapp', 'email')), 'You can call Vinay.');
   assert.equal(contactLede(board('whatsapp', 'email', 'call')), null);
-  assert.equal(contactFormLine(board()), 'Write your question here. Send opens WhatsApp or your email app with it ready to go.');
-  assert.equal(contactFormLine(board('whatsapp')), 'Write your question here. Send opens your email app with it ready to go.');
-  assert.equal(contactFormLine(board('email')), 'Write your question here. Send opens WhatsApp with it ready to go.');
+  assert.equal(contactFormLine(board()), 'Your message opens in WhatsApp or email, ready to send.');
+  assert.equal(contactFormLine(board('whatsapp')), 'Your message opens in email, ready to send.');
+  assert.equal(contactFormLine(board('email')), 'Your message opens in WhatsApp, ready to send.');
   assert.equal(contactFormLine(board('email', 'whatsapp')), null);
   assert.equal(questionsCloseLine(board()), 'Ask Vinay on WhatsApp or by email. He replies himself.');
   assert.equal(questionsCloseLine(board('whatsapp')), 'Ask Vinay by email. He replies himself.');
@@ -162,7 +162,7 @@ test('answers: variants of §0.13', () => {
   assert.equal(answerFor(which, board('one-question', 'whatsapp')), which.variants.whatsapp_one_question_off);
   assert.equal(answerFor(q('q-someone-else'), board('for-someone-else')), null);
   assert.equal(answerFor(q('q-full-price'), board('fees')), null);
-  assert.equal(answerFor(q('q-in-person'), board('in-person')), 'No. Every reading is by phone or&nbsp;video.');
+  assert.equal(answerFor(q('q-in-person'), board('in-person')), 'No. Every reading is&nbsp;{remote}.');
   assert.equal(answerFor(q('q-pay'), board('online-payment')), q('q-pay').variants.online_payment_off);
   assert.equal(answerFor({ answer: 'a' }, board('whatsapp')), 'a');
   assert.equal(answerFor({ answer: 'a', variants: null }, board()), 'a');

@@ -24,8 +24,9 @@ import type { CollectionEntry } from 'astro:content';
 import groups from '../data/question-groups.json' with { type: 'json' };
 import places from '../data/review-places.json' with { type: 'json' };
 import questionFile from '../content/questions.json' with { type: 'json' };
-import { READING_SLUGS, type Meeting, type ReadingSlug } from '../data/site-catalogue.ts';
+import { MEETINGS, READING_SLUGS, type Meeting, type ReadingSlug } from '../data/site-catalogue.ts';
 import {
+  byMeetings,
   feeLength,
   feeLengthShort,
   initials,
@@ -40,6 +41,7 @@ import {
   rupees,
   timingsLine,
 } from './format.ts';
+import type { MessageChannel } from './booking-messages.ts';
 import type { Review, SiteSettings } from './settings-source.ts';
 import {
   answerFor,
@@ -55,6 +57,7 @@ import {
   phrase,
   policyReach,
   reachPhrase,
+  remotePhrase,
   questionsCloseLine,
   telHref,
   timingsMeta,
@@ -165,6 +168,10 @@ export interface SiteState {
     telHref: string;
     mailHref: string;
   };
+  /** the ways to talk that are on: "by phone, video or in person", "by phone" */
+  ways: string;
+  /** the channels that carry the booking confirmation; empty while nothing is sent */
+  confirmationBy: readonly MessageChannel[];
   readings: ReadingView[];
   readingsOn: ReadingView[];
   reading: (slug: string) => ReadingView;
@@ -257,8 +264,8 @@ export function joinSite(input: JoinInput): SiteState {
   const questionRank = new Map(questionFile.map((q, i) => [q.id, i]));
   const inFileOrder = [...input.questions].sort((x, y) => (questionRank.get(x.id) ?? 0) - (questionRank.get(y.id) ?? 0));
   for (const q of inFileOrder) {
-    /* `{reach}`: how to reach Vinay, naming only the ways that are on (switches.ts reachPhrase) */
-    const answer = answerFor(q, board)?.replaceAll('{reach}', reachPhrase(board, d)) ?? null;
+    /* `{reach}`: how to reach Vinay; `{remote}`: how to talk without a visit. Both name only what is on (switches.ts) */
+    const answer = answerFor(q, board)?.replaceAll('{reach}', reachPhrase(board, d)).replaceAll('{remote}', remotePhrase(board)) ?? null;
     const name = groupName.get(q.group);
     if (!name) throw new Error(`Unknown question group "${q.group}"`);
     allQuestions.set(q.id, {
@@ -306,7 +313,7 @@ export function joinSite(input: JoinInput): SiteState {
       meetingsLine: meetingsLine(s.meetings),
       meetingsShort: meetingsShort(s.meetings),
       inPerson: s.meetings.includes('in-person'),
-      preloads: `<link rel="preload" as="image" type="image/avif" imagesrcset="/img/readings/${p.picture.base}-480w.avif 480w, /img/readings/${p.picture.base}-960w.avif 960w" imagesizes="(min-width: 1024px) 460px, 64vw" fetchpriority="high">`,
+      preloads: `<link rel="preload" as="image" type="image/avif" imagesrcset="/img/readings/${p.picture.base}-480w.avif 480w, /img/readings/${p.picture.base}-960w.avif 960w" imagesizes="(min-width: 1680px) and (min-height: 860px) 552px, (min-width: 1024px) 460px, 64vw" fetchpriority="high">`,
       review: on('reviews') && named ? reviewView(named, p) : null,
       questions: on('questions') ? qs.filter((q): q is QuestionView => q !== null) : [],
     };
@@ -389,6 +396,8 @@ export function joinSite(input: JoinInput): SiteState {
       telHref: telHref(d),
       mailHref: mailHref(d),
     },
+    ways: byMeetings(MEETINGS.filter((m) => on(`format:${m}`))),
+    confirmationBy: settings.booking.confirmation_channels,
     readings,
     readingsOn: readings.filter((x) => x.on),
     reading: (slug) => {

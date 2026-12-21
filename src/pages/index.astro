@@ -51,15 +51,15 @@ const preloads = [
 ].join('\n');
 const jsonld = `{"@context":"https://schema.org","@graph":[
  {"@type":"Person","@id":"#vinay","name":"Vinay","jobTitle":"Vedic astrologer","knowsLanguage":["hi","en"]},
- {"@type":"ProfessionalService","name":"Genuine Astrologer","founder":{"@id":"#vinay"},"description":"Birth chart readings explained in plain, calm words, by phone, video or in person.","areaServed":"IN","availableLanguage":["Hindi","English"]}
+ {"@type":"ProfessionalService","name":"Genuine Astrologer","founder":{"@id":"#vinay"},"description":"Birth chart readings explained in plain, calm words, ${site.ways}.","areaServed":"IN","availableLanguage":["Hindi","English"]}
 ]}`;
 ---
 <Base
   site={site}
   id="home"
   title="Vinay, Vedic astrologer · Genuine Astrologer"
-  description="Vinay reads your birth chart and explains it in plain, calm words. Readings by phone, video or in person, in Hindi or English."
-  ogDescription="Your birth chart, explained in plain, calm words. Readings by phone, video or in person, in Hindi or English."
+  description={`Vinay reads your birth chart and explains it in plain, calm words. Readings ${site.ways}, in Hindi or English.`}
+  ogDescription={`Your birth chart, explained in plain, calm words. Readings ${site.ways}, in Hindi or English.`}
   preloads={preloads}
   jsonld={jsonld}
 >

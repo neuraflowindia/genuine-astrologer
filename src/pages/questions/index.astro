@@ -14,9 +14,9 @@ if (off) return off;
 const jsonld = faqJsonLd(site.origin, site.questionGroups.flatMap((g) => g.questions));
 ---
 <Base site={site} id="questions" title="Questions about readings · Genuine Astrologer"
-  description="Short, plain answers about readings, birth details, booking, payment and privacy." path="/questions/"
+  description="Clear answers about readings, birth details, booking, payment and privacy." path="/questions/"
   nav="questions" navCurrent="page" pageFeature="questions" pageOff="/"
-  css={['/css/page-questions.css']} js={['/js/page-questions.js']} jsonld={jsonld}>
+  css={['/css/page-questions.css']} js={['/js/night-window.js', '/js/page-questions.js']} jsonld={jsonld}>
 <main id="main" class="page" tabindex="-1">
 <QuestionsFirst site={site} />
 <QuestionsClose site={site} />

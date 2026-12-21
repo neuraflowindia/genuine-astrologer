@@ -39,7 +39,7 @@
       tl.add(q(el, '.ab-top__lede'), { opacity: [0, 1], transform: rise(ctx.px(12)) }, { at: 180, dur: 420 });
       tl.add([q(el, '.ab-top__actions'), q(el, '.ab-facts')], { opacity: [0, 1] }, { at: 300, dur: 400, stagger: 60 });
       tl.add(q(el, '.ab-jk'), { opacity: [0, 1], transform: ['scale(0.98)', 'none'] }, { at: 100, dur: 600 });
-      tl.add(qa(el, '.ab-jk__shutter'), { transform: ['scaleX(1)', 'scaleX(0.13)'] }, { at: 650, dur: 1250, ease: 'inout' });
+      tl.add(qa(el, '.ab-jk__shutter'), { transform: ['scaleX(1)', 'scaleX(0)'] }, { at: 650, dur: 1250, ease: 'inout' });
       tl.add(qa(el, '.ab-jk__shade'), { opacity: [0, 0.35] }, { at: 650, dur: 1250, ease: 'inout' });
       tl.add(q(el, '.ab-jk__veil'), { opacity: [0.18, 0] }, { at: 1200, dur: 1300 });
       tl.add(q(el, '.ab-jk__band'), { opacity: [0, 1], transform: ['translate(-7.6%, -6.5%)', 'none'] }, { at: 1200, dur: 1300 });

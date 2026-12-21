@@ -62,7 +62,7 @@
   var CORNERS = 4;
   function geom(t) {
     var f = t.querySelector('.rg-frame'), cs = getComputedStyle(f);
-    var w = f.clientWidth, h = f.clientHeight, hl = parseFloat(cs.getPropertyValue('--hl')) || 8, fr = parseFloat(cs.getPropertyValue('--fr')) || 24;
+    var w = f.clientWidth, h = f.clientHeight, hl = Scenes.px(cs, '--hl', 8), fr = Scenes.px(cs, '--fr', 24);
     return { w: w, h: h, hl: hl, W: w + 2 * hl, H: h + 2 * hl, R: fr + hl };
   }
   // a point at distance s along the hairline, clockwise from its top centre (SVG box coordinates)

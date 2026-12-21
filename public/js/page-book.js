@@ -117,7 +117,6 @@
   }
   function whenShort(ms) { var t = ist(ms); return WDS[t.wd] + ' ' + t.d + ' ' + MONS[t.mo] + ', ' + clock(t.h, t.mi); }
   function whenLong(ms, year) { var t = ist(ms); return WD[t.wd] + ' ' + t.d + ' ' + MON[t.mo] + (year ? ' ' + t.y : '') + ', ' + clock(t.h, t.mi) + ' (Indian time)'; }
-  function dateLong(ms) { var t = ist(ms); return WD[t.wd] + ' ' + t.d + ' ' + MON[t.mo] + ' ' + t.y; }
   function isoIST(ms) { var t = ist(ms); return t.y + '-' + pad(t.mo + 1) + '-' + pad(t.d) + 'T' + pad(t.h) + ':' + pad(t.mi) + ':00+05:30'; }
   function dateText(y, m, d) { return d + ' ' + MONS[m - 1] + ' ' + y; }
   function isoDateText(v) { var p = String(v || '').split('-'); return p.length === 3 ? dateText(+p[0], +p[1], +p[2]) : ''; }
@@ -128,6 +127,7 @@
   var st = { open: 1, done: {}, r: null, day: '', slot: 0, verified: '', members: 0, mseq: 0, confirmed: false, paying: false, retried: false, ref: '', checkedTaken: false };
   var DAYS = [];
   var FORMAT_NAME = { phone: 'Phone call', video: 'Video call', 'in-person': 'In person' };
+  var ONE_WAY = Object.keys(FORMAT_NAME).filter(formatOn).length === 1;     // nothing to choose: step 2 is the language
   var LANG_TEXT = { Hindi: 'Hindi', English: 'English', Either: 'Hindi or English' };
   var WHOSE = {     // the readings that ask "Whose chart should Vinay read?": [label, what 2.0 receives]
     'birth-chart': { a: ['Mine', 'self'], b: ['Someone else’s (a parent, a child or another family member)', 'other'] },
@@ -512,7 +512,9 @@
       muhurat: v === 'muhurat', question: v === 'question', nobirth: nb && (v === 'birth' || v === 'family' || v === 'match') };
     $$('[data-variant]', steps[4]).forEach(function (el) { setHidden(el, !show[el.getAttribute('data-variant')]); });
     var more = $('[data-needs-birth]'); if (more) more.hidden = nb;
-    $('[data-legend="main"]').textContent = mainLegend();
+    var legend = $('[data-legend="main"]');
+    legend.textContent = mainLegend();
+    legend.classList.toggle('visually-hidden', v === 'birth' && whose() !== 'other');     // the step's own heading says it
     setBday('bk-main', whose() === 'self');
     $$('[data-oq-link]').forEach(function (el) { el.hidden = !readingOn('one-question') || (st.r && st.r.slug === 'one-question'); });
     var h = head5();
@@ -684,7 +686,7 @@
   function answer(n) {
     var r = st.r;
     if (n === 1) return r ? r.name + NB + '· ' + plain(FEES ? r.fee_length_short : r.length_short) : '';
-    if (n === 2) return talkText();
+    if (n === 2) return ONE_WAY ? LANG_TEXT[checked('language')] || '' : talkText();
     if (n === 3) return st.slot ? whenShort(st.slot) + (AWAY ? ' (' + yourTime(st.slot) + ' your time)' : '') : '';
     if (n === 4) {
       var who = whose() === 'other' ? ' · for ' + val('bk-their-name') : '';
@@ -874,7 +876,7 @@
     rows.push(reviewRow('Reading', r.name, 1));
     rows.push(reviewRow('Way to talk', esc(talkText()), 2));
     rows.push(reviewRow('Day and time', whenLong(st.slot, false) + (AWAY ? '<span class="bk-sub">' + yourTime(st.slot) + ' your time</span>' : ''), 3));
-    rows.push(reviewRow('Length', r.length, 1, 'the reading'));
+    rows.push(reviewRow('Length', r.length));
     if (whoseConf()) rows.push(reviewRow('Whose chart', whoseText(), 4));
     step5Rows().forEach(function (x) { rows.push(reviewRow(x[0], x[1], 5)); });
     var email = val('bk-email');
@@ -1062,20 +1064,13 @@
     var q = (S.office && S.office.mapsQuery) || office();
     return 'In person<span class="bk-sub">' + esc(office()) + '</span><span class="bk-sub"><a class="link" href="https://www.google.com/maps/search/?api=1&amp;query=' + encodeURIComponent(q) + '" target="_blank" rel="noopener">Open in Google Maps<span class="visually-hidden"> (opens in a new tab)</span></a></span>';
   }
-  function messageText(first, phone) {
-    var r = st.r, t = ist(st.slot), f = checked('format');
-    var contact = reachText();
-    var talk = f === 'video' ? 'Video call on Google Meet' : f === 'phone' ? 'Phone call' : 'In person, at ' + office();
-    var lines = [
-      'Namaste ' + first + ' ji, your reading with Vinay is booked.', '',
-      'Reading: ' + r.name_plain, 'Day: ' + dateLong(st.slot), 'Time: ' + clock(t.h, t.mi) + ' (Indian time)', 'Length: ' + plain(r.length),
-      'Way to talk: ' + talk, 'Booking number: ' + st.ref, '',
-      (ONLINE ? 'Paid: ' : 'To pay at the reading: ') + plain(r.fee), ''
-    ];
-    if (f === 'video') lines.push(MEET);
-    if (f === 'phone') lines.push('Vinay will call you on ' + phone.replace(/\u00a0/g, ' ') + '.');
-    if (contact) lines.push('To change or cancel, please contact Vinay at ' + contact + '.');
-    return lines.join('\n');
+  /* Where the copy of the confirmation goes: the channels the booking system really sends it on (none: no line). */
+  function sentLine(phone, email) {
+    var to = [];
+    if (CHANNELS.indexOf('email') >= 0 && email) to.push(email);
+    if (CHANNELS.indexOf('whatsapp') >= 0) to.push(phone + ' on WhatsApp');
+    else if (CHANNELS.indexOf('sms') >= 0) to.push(phone);
+    return to.length ? 'A copy is on its way to ' + to.join(' and ') + '.' : '';
   }
   function printFooter(phone, email) {
     var t = ist(Date.now()), lines = [
@@ -1101,7 +1096,8 @@
     ];
     byId('bk-done-rows').innerHTML = rows.join('');
     $$('#bk-done-rows .bk-review__row').forEach(function (row, i) { row.style.setProperty('--i', i); });
-    byId('bk-msg').textContent = messageText(first, phone);
+    var sent = $('[data-sent]');
+    sent.textContent = sentLine(phone, email); sent.hidden = !sent.textContent;
     printFooter(phone, email);
     var cardSeal = $('.bk-done__seal');                 // phones: the panel is hidden, so the card carries its own seal
     if (cardSeal && !cardSeal.firstChild) { cardSeal.appendChild($('.bk-seal__light').cloneNode(true)); cardSeal.appendChild($('.bk-seal__svg').cloneNode(true)); }
@@ -1308,7 +1304,6 @@
   $('[data-bk="office"]').textContent = office();
   var helpKey = (readingOn('birth-chart') ? 'bc ' : '') + (WA ? 'wa' : 'mail');
   $$('[data-help]').forEach(function (el) { el.hidden = el.getAttribute('data-help') !== helpKey; });
-  $('.bk-msg').hidden = !CHANNELS.length;                     // nothing is sent: the confirmation is this card and its receipt
   $$('.bk-wa-on').forEach(function (el) { el.hidden = !WA; });
   $$('.bk-wa-off').forEach(function (el) { el.hidden = WA; });
   $$('.bk-paid-online').forEach(function (el) { el.hidden = !ONLINE; });

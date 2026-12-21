@@ -1,4 +1,4 @@
-/* Genuine Astrologer — Questions (05-other-pages.md §6). Owner: page builder A. Classic script, loaded last (defer), after
+/* Genuine Astrologer — Questions (05-other-pages.md §6; photograph and night panel: chunk 06). Owner: page builder A. Classic script, loaded last (defer), after
    js/switches.js has applied the switches; no globals.
    1. Switches (the bank's own rules, written into the rows by notes/questions-list-gen.py):
         <template data-q-variant="whatsapp_off|one_question_off|in_person_off|online_payment_off|fees_off|…">  the full
@@ -8,18 +8,15 @@
    2. Scenes (js/scene.js; one easing family; words readable by 600 ms, links usable by 1 s):
         "questions" (first screen, about 1.4 s, the first view in a visit):
           words   h1 0 → 450 ms, Hindi 100 → 500, lede 180 → 600 (rise 12 px); the ask link fades 300 → 700
-          1       the pothi is drawn: its lines (stroke-dashoffset, 20 ms apart) 100 → about 960 ms, ease-in-out; its
-                  fills (opacity) 550 → 1,000 ms
+          1       the photograph fades in (0 → 450 ms) and settles in its frame (scale 1.05 → 1, 0 → 1,400 ms)
           2       the index rows arrive (opacity, y 8 → 0) 150 ms on, 80 ms apart; their points light in turn
                   (saffron over stone, scale 0.8 → 1) 330 ms on
-          3       the Saptarishi arrive after scene:done (js/finish.js)
         "qgroup" (each group, once per page view, as it comes into view): heading 0 → 450 ms, line 100 → 520 ms; the
           margin line draws down 0 → 700 ms (ease-in-out); the rows arrive 150 ms on, 60 ms apart, each point lighting
           as its row lands
         "qclose": heading and line rise; the middle way (Book) first 0 → 400 ms, the two beside it 200 → 700 ms
-   3. Living layer: the Saptarishi twinkle (the kit's loop); every 12–16 s the pothi's top leaf lifts about its bound end
-      (rotate 0 → −6° → 0, 1.6 s, ease-in-out) and settles: only after the opening, on screen, on a visible tab, never
-      under reduced motion.
+   3. Living layer: soft light drifts over the photograph, only on screen, on a visible tab, never under reduced motion;
+      the closing panel's sky and moon ring (js/night-window.js, js/finish.js).
    4. Deep links: #q-… opens that answer on load and when the address changes.
    5. The companion (laptops, fix round 1): .qp-side (the group index and the invitation to ask) is sticky beside the
       questions; .is-stuck once it is pinned (the orbits motif joins it), and the group being read is marked
@@ -74,9 +71,8 @@
       rise(tl, el.querySelector('.qp-hindi'), 100, 400, y);
       rise(tl, el.querySelector('.qp-lede'), 180, 420, y);
       tl.add(el.querySelector('.qp-ask'), { opacity: [0, 1] }, { at: 300, dur: 400, ease: 'out' });
-      tl.add(el.querySelector('.qp-pothi'), { opacity: [1, 1] }, { at: 0, dur: 100 });
-      tl.add(el.querySelectorAll('.qp-pothi .pt-line'), { strokeDashoffset: [1.02, 0] }, { at: 100, dur: 500, ease: 'inout', stagger: 20 });
-      tl.add(el.querySelectorAll('.qp-pothi .pt-fill'), { opacity: [0, 1] }, { at: 550, dur: 450, ease: 'out' });
+      tl.add(el.querySelector('.qp-photo'), { opacity: [0, 1] }, { at: 0, dur: 450, ease: 'out' });
+      tl.add(el.querySelector('.qp-photo__media img'), { transform: ['scale(1.05)', 'none'] }, { at: 0, dur: 1400, ease: 'soft' });
       var rows = all('.qp-index__row', el).filter(function (r) { return !r.hidden; });
       tl.add(rows, { opacity: [0, 1], transform: ['translateY(' + ctx.px(8) + 'px)', 'none'] }, { at: 150, dur: 420, ease: 'out', stagger: 80 });
       tl.add(rows.map(function (r) { return r.querySelector('.qq-pt__lit'); }), { opacity: [0, 1], transform: ['scale(0.8)', 'none'] }, { at: 330, dur: 300, ease: 'out', stagger: 80 });
@@ -99,27 +95,14 @@
     });
   }
 
-  /* 3. The pothi's leaf ------------------------------------------------------------------------------------------- */
-  var section = document.querySelector('.qp');
-  var pothi = document.querySelector('.qp-pothi');
-  var leaf = pothi && pothi.querySelector('.pt-top');
-  if (section && pothi && leaf && typeof leaf.animate === 'function') {
-    var started = false, visible = false, timer = 0;
-    var live = function () { return started && visible && document.visibilityState === 'visible' && !mq.matches; };
-    var lift = function () {
-      if (!live()) return;
-      leaf.animate([{ transform: 'none' }, { transform: 'rotate(-6deg)', offset: 0.45 }, { transform: 'none' }],
-        { duration: 1600, easing: 'cubic-bezier(0.65, 0, 0.35, 1)' });
-      schedule();
-    };
-    var schedule = function () { clearTimeout(timer); if (live()) timer = setTimeout(lift, 12000 + Math.random() * 4000); };
-    var refresh = function () { pothi.classList.toggle('is-live', live()); schedule(); };
-    section.addEventListener('scene:done', function (e) { if (e.target === section && !started) { started = true; refresh(); } });
-    if ('IntersectionObserver' in window) {
-      new IntersectionObserver(function (es) { es.forEach(function (e) { visible = e.isIntersecting; }); refresh(); }, { threshold: 0.2 }).observe(pothi);
-    } else { visible = true; }
-    document.addEventListener('visibilitychange', refresh);
-    if (mq.addEventListener) mq.addEventListener('change', refresh);
+  /* 3. The light over the photograph: runs only on screen, on a visible tab ------------------------------------------- */
+  var photo = document.querySelector('.qp-photo');
+  if (photo && 'IntersectionObserver' in window) {
+    var seen = false;
+    var lit = function () { photo.classList.toggle('is-live', seen && document.visibilityState === 'visible' && !mq.matches); };
+    new IntersectionObserver(function (es) { es.forEach(function (e) { seen = e.isIntersecting; }); lit(); }).observe(photo);
+    document.addEventListener('visibilitychange', lit);
+    if (mq.addEventListener) mq.addEventListener('change', lit);
   }
 
   /* 4. Deep links ------------------------------------------------------------------------------------------------------ */

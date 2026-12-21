@@ -22,19 +22,23 @@ const { site } = Astro.props;
 const d = site.details;
 const wa = d.waHref();
 /* "Phone, video or in person" (no-break space inside "in person", as today) */
-const waysLine = meetingsLine(MEETINGS.filter((m) => site.on(`format:${m}`))).replace(/in person$/, `in${NBSP}person`);
+const ways = MEETINGS.filter((m) => site.on(`format:${m}`));
+const waysLine = ways.length === 1 && ways[0] !== 'in-person' ? `By ${ways[0]}` : meetingsLine(ways).replace(/in person$/, `in${NBSP}person`);
 ---
 <section class="hero" id="top" data-scene="hero" data-scene-trigger="load" data-scene-once="visit" aria-labelledby="hero-title">
   <div class="hero__scene" aria-hidden="true" data-loop>
     <div class="hero__stage">
       <div class="hero__photo">
         <span class="hero__night"></span>
-        <picture class="hero__pic">
+        {/* the photograph; where it is narrower than the screen, its own plain wall and ledge carry on to the left edge (the same file, mirrored) */}
+        {['hero__pic', 'hero__pic hero__pic--more'].map((part) => (
+        <picture class={part}>
           <source media="(max-aspect-ratio: 4/5)" type="image/avif" srcset="/img/hero/hero-niche2-portrait-noplant-640w.avif 640w, /img/hero/hero-niche2-portrait-noplant-1024w.avif 1024w, /img/hero/hero-niche2-portrait-noplant-1536w.avif 1536w" sizes="130vw">
           <source media="(max-aspect-ratio: 4/5)" type="image/webp" srcset="/img/hero/hero-niche2-portrait-noplant-640w.webp 640w, /img/hero/hero-niche2-portrait-noplant-1024w.webp 1024w, /img/hero/hero-niche2-portrait-noplant-1536w.webp 1536w" sizes="130vw">
           <source type="image/avif" srcset="/img/hero/hero-niche2-landscape-noplant-960w.avif 960w, /img/hero/hero-niche2-landscape-noplant-1536w.avif 1536w, /img/hero/hero-niche2-landscape-noplant-2400w.avif 2400w, /img/hero/hero-niche2-landscape-noplant-2880w.avif 2880w" sizes="(max-aspect-ratio: 3/2) 150vh, 100vw">
           <img class="hero__img" src="/img/hero/hero-niche2-landscape-noplant-1536w.webp" srcset="/img/hero/hero-niche2-landscape-noplant-960w.webp 960w, /img/hero/hero-niche2-landscape-noplant-1536w.webp 1536w, /img/hero/hero-niche2-landscape-noplant-2400w.webp 2400w, /img/hero/hero-niche2-landscape-noplant-2880w.webp 2880w" sizes="(max-aspect-ratio: 3/2) 150vh, 100vw" width="1536" height="1024" alt="" fetchpriority="high" decoding="async">
         </picture>
+        ))}
         <svg class="hero__jali hero__jali--land" viewBox="0 0 1536 1024" preserveAspectRatio="none" focusable="false">
           <defs>
             <pattern id="hj-pat-l" width="54" height="54" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0H54M0 0V54" fill="none" stroke="#3B2B1D" stroke-width="12"/></pattern>
@@ -192,7 +196,7 @@ const waysLine = meetingsLine(MEETINGS.filter((m) => site.on(`format:${m}`))).re
         <BookButton site={site} class="btn btn--shine" label="Book a reading" />
         {site.on('wa-twin') && <a class="btn btn--ghost hero__wa" href={wa} data-wa data-wa-twin data-feature="whatsapp" rel="noopener" target="_blank"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-whatsapp-logo"/></svg><span><span class="hero__wa-pre">Chat on </span>WhatsApp</span></a>}
       </div>
-      <p class="hero__meta" data-sc-hide>{waysLine && <><span class="nowrap">{waysLine}</span><span class="hero__sep">&nbsp;· </span></>}<span class="nowrap">Hindi or English</span></p>
+      <p class="hero__meta" data-sc-hide>{ways.length === 1 ? <span>{waysLine}, in Hindi or&nbsp;English</span> : <>{waysLine && <><span class="nowrap">{waysLine}</span><span class="hero__sep">&nbsp;· </span></>}<span class="nowrap">Hindi or English</span></>}</p>
       {site.on('no-actions') && <p class="hero__meta hero__meta--quiet" data-show-when-no-actions>Consultation timings: <span data-setting="timings">{d.timings}</span>{site.on('email') && <>&nbsp;· <a class="link" data-mail href={d.mailHref}><span data-setting="email">{d.email}</span></a></>}&nbsp;· <span data-setting="city">{d.city}</span></p>}
     </div>
   </div>

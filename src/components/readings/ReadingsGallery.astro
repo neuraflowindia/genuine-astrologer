@@ -10,6 +10,7 @@
    (today's page-readings.js wording). The first two tiles drawn load their pictures at once. */
 import BookButton from '../site/BookButton.astro';
 import { NBSP, numberWord } from '../../lib/format.ts';
+import { MEETINGS } from '../../data/site-catalogue.ts';
 import type { SiteState } from '../../lib/site-state.ts';
 
 export interface Props {
@@ -20,11 +21,12 @@ const wa = site.on('whatsapp');
 const bc = site.on('reading:birth-chart');
 const waHref = site.details.waHref();
 const tiles = site.readingsOn;
+const ways = MEETINGS.filter((m) => site.on(`format:${m}`)).length;   // with only one, the tiles do not repeat it
 /* the count follows the readings that are on ("Five readings, …"; one: "One reading, …") */
 const n = tiles.length;
 const lede = n === 1
-  ? `One reading, starting from one question. Vinay explains it in plain, calm${NBSP}words.`
-  : `${numberWord(n, true)} readings, each starting from one question. Vinay explains every one in plain, calm${NBSP}words.`;
+  ? `One reading, starting from one${NBSP}question.`
+  : `${numberWord(n, true)} readings, each starting from one${NBSP}question.`;
 ---
 <section class="section rg" id="gallery" data-scene="rg-intro" data-scene-trigger="load" data-scene-once="visit" data-ground="paper" aria-labelledby="rg-title">
   <div class="rg-window" aria-hidden="true"><span class="rg-window__pool"></span><span class="rg-window__bars"></span></div>
@@ -62,7 +64,7 @@ const lede = n === 1
           </div>
           <p class="rg-q" data-sc-hide set:html={r.question}></p>
           <p class="rg-meta tnum" data-sc-hide>{site.on('fees') && <span data-feature="fees">{r.fee}&nbsp;· </span>}{r.length}</p>
-          {r.meetingsLine && <p class="rg-meta" data-formats={r.meetingKeys} data-sc-hide>{r.meetingsLine}</p>}
+          {ways > 1 && r.meetingsLine && <p class="rg-meta" data-formats={r.meetingKeys} data-sc-hide>{r.meetingsLine}</p>}
           {a && <a class="rg-book" href={a.href} data-book data-feature="booking" data-wa-reading={r.reading_name} data-sc-hide target={a.external ? '_blank' : undefined} rel={a.external ? 'noopener' : undefined}>{a.whatsappIcon && <svg class="icon" aria-hidden="true"><use href="#i-whatsapp-logo"/></svg>}<span class="btn__label">{a.label}</span><svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg></a>}
         </div>
       </li>

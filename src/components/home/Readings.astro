@@ -9,7 +9,7 @@
    the card's title) is in HOME below; the photograph's alt text is the reading's own, the same wherever it shows. */
 import BookButton from '../site/BookButton.astro';
 import { keepTogether, NBSP } from '../../lib/format.ts';
-import type { ReadingSlug } from '../../data/site-catalogue.ts';
+import { MEETINGS, type ReadingSlug } from '../../data/site-catalogue.ts';
 import type { SiteState } from '../../lib/site-state.ts';
 
 export interface Props {
@@ -17,6 +17,8 @@ export interface Props {
 }
 const { site } = Astro.props;
 const fees = site.on('fees');
+/* one way to talk on the whole site: the first screen says it, so the cards do not repeat it */
+const ways = MEETINGS.filter((m) => site.on(`format:${m}`)).length;
 
 /* Home's art: `symbol` is one of the section's own SVG symbols (#rd-em-…), `art` a js/art.js piece. */
 const HOME: Record<ReadingSlug, { symbol?: string; art?: string; title?: string }> = {
@@ -98,7 +100,7 @@ const frameSizes = '(max-width: 899.98px) calc(100vw - 40px), min(45vh, 460px)';
             <div class="rd-card__body">
               <h3 class="t-h3 rd-card__title"><svg class="star4" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 0c.6 3.7 1.6 5.6 3 6.4C12.2 7.1 14 7.6 16 8c-2 .4-3.8.9-5 1.6-1.4.8-2.4 2.7-3 6.4-.6-3.7-1.6-5.6-3-6.4C3.8 8.9 2 8.4 0 8c2-.4 3.8-.9 5-1.6C6.4 5.6 7.4 3.7 8 0z"/></svg><Fragment set:html={title} /></h3>
               <p class="rd-card__text" set:html={r.card}></p>
-              <p class="rd-ways"><span class="rd-ways__label">Ways to talk:</span> <span class="rd-ways__list">{r.meetingItems.map((m) => <span data-format={m.key}>{keepTogether(m.label)}</span>)}</span></p>
+              {ways > 1 && <p class="rd-ways"><span class="rd-ways__label">{r.meetingItems.length === 1 ? 'Way to talk:' : 'Ways to talk:'}</span> <span class="rd-ways__list">{r.meetingItems.map((m) => <span data-format={m.key}>{keepTogether(m.label)}</span>)}</span></p>}
               <BookButton site={site} class="btn btn--primary rd-book" label="Book this reading" kind="this" slug={r.slug} reading={r.reading_name} />
               <a class="link rd-more" href={r.path} data-reading={r.slug}>More about this reading</a>
             </div>

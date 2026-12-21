@@ -52,7 +52,7 @@
 }
 .site-header.is-scrolled, .site-header.site-header--solid {
   background: transparent; -webkit-backdrop-filter: none; backdrop-filter: none;
-  box-shadow: 0 3px 4px -2px rgba(30,26,23,0.18), 0 14px 26px -16px rgba(var(--tint-shadow), 0.36);
+  box-shadow: 0 0.1875rem 0.25rem -2px rgba(30,26,23,0.18), 0 0.875rem 1.625rem -1rem rgba(var(--tint-shadow), 0.36);
 }
 .site-header.is-scrolled::before, .site-header.is-scrolled::after,
 .site-header--solid::before, .site-header--solid::after { opacity: 1; }
@@ -67,7 +67,7 @@
 }
 .sheet--menu .sheet__top { position: relative; }
 .sheet--menu .sheet__top::after {
-  content: ""; position: absolute; left: calc(-1 * var(--gutter) + 2px); right: calc(-1 * var(--gutter)); bottom: -10px; height: 2px; pointer-events: none;
+  content: ""; position: absolute; left: calc(-1 * var(--gutter) + 2px); right: calc(-1 * var(--gutter)); bottom: -0.625rem; height: 2px; pointer-events: none;
   background: var(--fk-run-wide) top / 100% 1px no-repeat, linear-gradient(rgba(255,253,246,0.92), rgba(255,253,246,0.92)) bottom / 100% 1px no-repeat;
 }
 .sheet--menu .brand__by, .sheet--menu .sheet__note { color: var(--fk-strip-ink-2); }
@@ -76,9 +76,9 @@
 /* 2. Meet Vinay's warmer ground (H8), fading in around the rule above it */
 :is(body:not(.pg), .pg--home) #about { isolation: isolate; --ink-2: #4A433E; }   /* --ink-2 a shade deeper here: 7.7:1 on the grained sand */
 :is(body:not(.pg), .pg--home) #about::before {
-  content: ""; position: absolute; inset: -112px 0 0; z-index: -1; pointer-events: none;
+  content: ""; position: absolute; inset: -7rem 0 0; z-index: -1; pointer-events: none;
   background-color: var(--fk-sand); background-image: var(--grain);
-  -webkit-mask: linear-gradient(180deg, transparent, #000 224px); mask: linear-gradient(180deg, transparent, #000 224px);
+  -webkit-mask: linear-gradient(180deg, transparent, #000 14rem); mask: linear-gradient(180deg, transparent, #000 14rem);
 }
 :is(body:not(.pg), .pg--home) #reviews { --fk-prev: var(--fk-sand); }
 :is(body:not(.pg), .pg--home) #about[hidden] + #reviews { --fk-prev: var(--paper); }
@@ -86,7 +86,7 @@
 /* 3. Dividers: the "brass thread" family (H2) ------------------------------------------------------------------- */
 .fk-seam { position: absolute; z-index: 2; pointer-events: none; }
 .fk-line {                       /* tapers to nothing outward; light line under */
-  flex: 1 1 0; min-width: 0; height: 2.5px;
+  flex: 1 1 0; min-width: 0; height: 0.15625rem;
   background: var(--fk-run) top / 100% 1.5px no-repeat, var(--fk-lift) bottom / 100% 1px no-repeat;
   clip-path: polygon(0 50%, 100% 0, 100% 100%);
   transform-origin: right center;
@@ -103,49 +103,49 @@
 .fk-orn .fk-o-core { transform-box: fill-box; transform-origin: center; }
 
 /* a. Ornate rule */
-.fk-seam--rule { left: 50%; top: 0; translate: -50% -50%; width: min(720px, 60%); height: 28px; display: flex; align-items: center; }
+.fk-seam--rule { left: 50%; top: 0; translate: -50% -50%; width: min(45rem, 60%); height: 1.75rem; display: flex; align-items: center; }
 
 /* c. Star thread; .fk-ledge: a photograph's lower edge */
-.fk-seam--thread { left: 50%; top: 0; translate: -50% -50%; width: min(100% - 2 * var(--gutter), var(--container)); height: 24px; display: flex; align-items: center; }
+.fk-seam--thread { left: 50%; top: 0; translate: -50% -50%; width: min(100% - 2 * var(--gutter), var(--container)); height: 1.5rem; display: flex; align-items: center; }
 .fk-ledge { position: absolute; z-index: 2; inset: 0 0 auto; height: 0; pointer-events: none; }
 .fk-ledge::before {              /* contact shadow on the paper */
-  content: ""; position: absolute; left: 0; right: 0; top: 0; height: 36px;
+  content: ""; position: absolute; left: 0; right: 0; top: 0; height: 2.25rem;
   background: linear-gradient(180deg, rgba(58,44,30,0.12), rgba(58,44,30,0.045) 34%, rgba(58,44,30,0));
 }
 .fk-ledge::after {               /* the edge turns under (nosing) */
-  content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 12px;
+  content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 0.75rem;
   background: linear-gradient(180deg, rgba(70,52,34,0), rgba(70,52,34,0.13));
 }
 
 /* b. Deckled edge: the ground above bites into this sheet in a torn line with a soft shadow; a thread runs inside. */
-.fk-seam--deckle { left: 0; right: 0; top: 0; height: 16px; }
+.fk-seam--deckle { left: 0; right: 0; top: 0; height: 1rem; }
 .fk-deckle {
   position: absolute; inset: 0; background: rgba(30,26,23,0.11);
-  -webkit-mask: var(--fk-deckle) 0 0 / 360px 16px repeat-x; mask: var(--fk-deckle) 0 0 / 360px 16px repeat-x;
+  -webkit-mask: var(--fk-deckle) 0 0 / 22.5rem 1rem repeat-x; mask: var(--fk-deckle) 0 0 / 22.5rem 1rem repeat-x;
 }
 .fk-deckle::before, .fk-deckle::after {
   content: ""; position: absolute; inset: 0;
   background-color: var(--fk-prev, var(--paper)); background-image: var(--grain);
-  -webkit-mask: var(--fk-deckle) 0 -1px / 360px 16px repeat-x; mask: var(--fk-deckle) 0 -1px / 360px 16px repeat-x;
+  -webkit-mask: var(--fk-deckle) 0 -1px / 22.5rem 1rem repeat-x; mask: var(--fk-deckle) 0 -1px / 22.5rem 1rem repeat-x;
 }
 .fk-deckle::before { opacity: 0.5; }
-.fk-deckle::after { -webkit-mask-position: 0 -2.5px; mask-position: 0 -2.5px; }
-.fk-seam__thread { position: absolute; left: 50%; top: 24px; translate: -50% -50%; width: min(560px, 56%); height: 22px; display: flex; align-items: center; }
+.fk-deckle::after { -webkit-mask-position: 0 -0.15625rem; mask-position: 0 -0.15625rem; }
+.fk-seam__thread { position: absolute; left: 50%; top: 1.5rem; translate: -50% -50%; width: min(35rem, 56%); height: 1.375rem; display: flex; align-items: center; }
 .fk-seam--bottom { top: auto; bottom: 0; }
 .fk-seam--bottom .fk-deckle { scale: 1 -1; }
 .fk-seam--bottom .fk-deckle::before, .fk-seam--bottom .fk-deckle::after { background-color: var(--fk-next, var(--paper)); }
-.fk-seam--bottom .fk-seam__thread { top: auto; bottom: 24px; translate: -50% 50%; }
+.fk-seam--bottom .fk-seam__thread { top: auto; bottom: 1.5rem; translate: -50% 50%; }
 
 @media (max-width: 899.98px) {
-  .fk-seam--rule { width: min(560px, 84%); }
-  .fk-seam--rule .fk-orn { width: 112px; height: 24px; }
-  .fk-seam__thread { width: min(520px, 80%); }
-  .fk-deckle, .fk-deckle::before, .fk-deckle::after { -webkit-mask-size: 270px 12px; mask-size: 270px 12px; }
-  .fk-seam--deckle { height: 12px; }
+  .fk-seam--rule { width: min(35rem, 84%); }
+  .fk-seam--rule .fk-orn { width: 7rem; height: 1.5rem; }
+  .fk-seam__thread { width: min(32.5rem, 80%); }
+  .fk-deckle, .fk-deckle::before, .fk-deckle::after { -webkit-mask-size: 16.875rem 0.75rem; mask-size: 16.875rem 0.75rem; }
+  .fk-seam--deckle { height: 0.75rem; }
   .fk-deckle::before { -webkit-mask-position: 0 -0.75px; mask-position: 0 -0.75px; }
   .fk-deckle::after { -webkit-mask-position: 0 -2px; mask-position: 0 -2px; }
-  .fk-seam__thread { top: 21px; }
-  .fk-seam--bottom .fk-seam__thread { bottom: 21px; }
+  .fk-seam__thread { top: 1.3125rem; }
+  .fk-seam--bottom .fk-seam__thread { bottom: 1.3125rem; }
 }
 
 /* override (home-frame.css): the thread replaces the footer's grey hairline */
@@ -163,13 +163,13 @@
 .fk-planet--tan { --fk-acc: var(--planet-tan); }
 .fk-planet--saffron { --fk-acc: var(--planet-saffron); }
 /* A thread inside a panel's top edge (.fk-seam--inset), and in pearl on night grounds (.fk-seam--night: never brass on navy) */
-.fk-seam--inset { top: var(--fk-inset, 28px); width: min(100% - 96px, 960px); }
+.fk-seam--inset { top: var(--fk-inset, 1.75rem); width: min(100% - 6rem, 60rem); }
 .fk-seam--night .fk-line { height: 2px; background: linear-gradient(90deg, rgba(244,243,241,0), rgba(244,243,241,0.38) 30%, rgba(244,243,241,0.72)) top / 100% 1px no-repeat, linear-gradient(rgba(0,0,0,0.28), rgba(0,0,0,0.28)) bottom / 100% 1px no-repeat; }
 .fk-seam--night .fk-line--r { background: linear-gradient(270deg, rgba(244,243,241,0), rgba(244,243,241,0.38) 30%, rgba(244,243,241,0.72)) top / 100% 1px no-repeat, linear-gradient(rgba(0,0,0,0.28), rgba(0,0,0,0.28)) bottom / 100% 1px no-repeat; }
 .fk-seam--night .fk-orn :is(.fk-o-curl, .fk-o-ring) { stroke: var(--on-night-2); }
 .fk-seam--night .fk-orn :is(.fk-o-sun, .fk-o-dot) { fill: var(--on-night); }
 .fk-seam--night .fk-orn .fk-o-medal { fill: var(--night); }
-@media (max-width: 899.98px) { .fk-seam--inset { width: calc(100% - 48px); --fk-inset: 22px; } }
+@media (max-width: 899.98px) { .fk-seam--inset { width: calc(100% - 3rem); --fk-inset: 1.375rem; } }
 
 /* 4. Motifs (H3), drawn by js/finish.js ----------------------------------------------------------------------- */
 .fk-motif { position: absolute; z-index: -1; pointer-events: none; color: var(--primary); transition: opacity 1600ms var(--ease-out); }
@@ -177,12 +177,12 @@
 .fk-motif.fk-motif--crowded { display: none; }   /* no room ≥ 40 px from the words on this screen */
 :where(section, .section):has(> .fk-motif) { isolation: isolate; }
 /* An inner page's first screen may carry one motif: .fk-motif--first (smaller; hidden on phones unless .fk-motif--phone) */
-.fk-motif--first { width: clamp(160px, 15vw, 230px); }
-:where(section, .section) > .fk-motif--first { top: clamp(24px, 5vh, 56px); right: max(var(--gutter), (100% - var(--container)) / 2); }
+.fk-motif--first { width: clamp(10rem, 15vw, 14.375rem); }
+:where(section, .section) > .fk-motif--first { top: clamp(1.5rem, 5vh, 3.5rem); right: max(var(--gutter), (100% - var(--container)) / 2); }
 @media (max-width: 599.98px) {
   .fk-motif--first:not(.fk-motif--phone) { display: none; }
-  .fk-motif--first.fk-motif--phone { width: min(130px, 34vw); }
-  :where(section, .section) > .fk-motif--first.fk-motif--phone { top: 16px; }
+  .fk-motif--first.fk-motif--phone { width: min(8.125rem, 34vw); }
+  :where(section, .section) > .fk-motif--first.fk-motif--phone { top: 1rem; }
 }
 
 /* i. Saptarishi */
@@ -218,21 +218,21 @@
 /* 5. Home placements (each page adds its own) -------------------------------------------------------------- */
 :is(body:not(.pg), .pg--home) #readings > .fk-ledge .fk-seam--thread { translate: -50% calc(-50% - 0.5px); }
 :is(body:not(.pg), .pg--home) #readings > .fk-place--orbits {   /* the flat orbit ('long') in the air above the picture, clear of its frame */
-  --w: clamp(220px, 24vw, 340px); width: var(--w); top: calc(var(--section-pad) / 2 + 2px - 0.244 * var(--w)); right: max(var(--gutter), (100% - var(--container)) / 2); left: auto;
+  --w: clamp(13.75rem, 24vw, 21.25rem); width: var(--w); top: calc(var(--section-pad) / 2 + 2px - 0.244 * var(--w)); right: max(var(--gutter), (100% - var(--container)) / 2); left: auto;
 }
 :is(body:not(.pg), .pg--home) #about > .fk-place--saptarishi {   /* larger, in the band above "Meet Vinay" (with the breeze on the left and the rule between) */
-  --fk-grow-max: 1; top: clamp(14px, 2.4vh, 26px); right: max(var(--gutter), (100% - var(--container)) / 2); width: clamp(270px, 25vw, 360px);
+  --fk-grow-max: 1; top: clamp(0.875rem, 2.4vh, 1.625rem); right: max(var(--gutter), (100% - var(--container)) / 2); width: clamp(16.875rem, 25vw, 22.5rem);
 }
-:is(body:not(.pg), .pg--home) #about > .fk-place--breeze { --fk-grow-max: 1; top: clamp(34px, 5vh, 52px); left: max(var(--gutter), (100% - var(--container)) / 2); width: clamp(220px, 19vw, 290px); }
-:is(body:not(.pg), .pg--home) #reviews > .fk-place--moons { top: clamp(20px, 2.4vw - 3px, 32px); left: calc(50% - 30px); width: clamp(200px, 21.6vw - 11px, 300px); }
+:is(body:not(.pg), .pg--home) #about > .fk-place--breeze { --fk-grow-max: 1; top: clamp(2.125rem, 5vh, 3.25rem); left: max(var(--gutter), (100% - var(--container)) / 2); width: clamp(13.75rem, 19vw, 18.125rem); }
+:is(body:not(.pg), .pg--home) #reviews > .fk-place--moons { top: clamp(1.25rem, 2.4vw - 0.1875rem, 2rem); left: calc(50% - 1.875rem); width: clamp(12.5rem, 21.6vw - 0.6875rem, 18.75rem); }
 :is(body:not(.pg), .pg--home) #questions { --fk-prev: var(--paper); --fk-next: var(--paper); }
 :is(body:not(.pg), .pg--home) #sky[hidden] + #questions > .fk-seam--deckle:not(.fk-seam--bottom) { display: none; }
-:is(body:not(.pg), .pg--home) #questions > .fk-place--breeze { top: 26px; left: max(var(--gutter), (100% - var(--container)) / 2); width: clamp(240px, 23vw, 330px); }
+:is(body:not(.pg), .pg--home) #questions > .fk-place--breeze { top: 1.625rem; left: max(var(--gutter), (100% - var(--container)) / 2); width: clamp(15rem, 23vw, 20.625rem); }
 @media (max-width: 899.98px) {
-  :is(body:not(.pg), .pg--home) #readings > .fk-place--orbits { top: 4px; left: auto; right: var(--gutter); width: min(144px, 36vw); }
+  :is(body:not(.pg), .pg--home) #readings > .fk-place--orbits { top: 0.25rem; left: auto; right: var(--gutter); width: min(9rem, 36vw); }
   /* beside the heading, under the portrait (min(80%, 360px) wide, 4:5) */
-  :is(body:not(.pg), .pg--home) #about > .fk-place--saptarishi { top: calc(clamp(80px, 11vh, 96px) + min(88vw, 450px) + 34px); right: var(--gutter); width: min(100px, 26vw); }
-  :is(body:not(.pg), .pg--home) #reviews > .fk-place--moons { top: 44px; left: auto; right: var(--gutter); width: min(160px, 40vw); }
+  :is(body:not(.pg), .pg--home) #about > .fk-place--saptarishi { top: calc(clamp(5rem, 11vh, 6rem) + min(88vw, 28.125rem) + 2.125rem); right: var(--gutter); width: min(6.25rem, 26vw); }
+  :is(body:not(.pg), .pg--home) #reviews > .fk-place--moons { top: 2.75rem; left: auto; right: var(--gutter); width: min(10rem, 40vw); }
   :is(body:not(.pg), .pg--home) #questions > .fk-place--breeze, :is(body:not(.pg), .pg--home) #about > .fk-place--breeze { display: none; }   /* no 40 px of air beside the words here */
 }
 @media (max-width: 599.98px) { :is(body:not(.pg), .pg--home) #reviews > .fk-place--moons { display: none; } }   /* the quotation mark fills that corner */

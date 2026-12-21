@@ -9,7 +9,7 @@ import { READING_SLUGS, type ReadingSlug } from '../data/site-catalogue.ts';
 import type { OnKey } from './switches.ts';
 import { switchedOffForward } from './query.ts';
 
-export type Anchor = '#top' | '#readings' | '#about' | '#questions' | '#contact' | '#how';
+export type Anchor = '#top' | '#readings' | '#about' | '#questions' | '#contact' | '#how' | '#my-booking';
 
 const TARGET: Record<Anchor, { home: string; other: string }> = {
   '#top': { home: '#top', other: '/' },
@@ -18,6 +18,7 @@ const TARGET: Record<Anchor, { home: string; other: string }> = {
   '#questions': { home: '/questions/', other: '/questions/' },
   '#contact': { home: '/contact/', other: '/contact/' },
   '#how': { home: '#how', other: '/#how' },
+  '#my-booking': { home: '/my-booking/', other: '/my-booking/' },
 };
 
 export function navHref(anchor: Anchor, isHome: boolean): string {
@@ -29,7 +30,7 @@ export function navHref(anchor: Anchor, isHome: boolean): string {
 export interface NavLink {
   label: string;
   anchor: Anchor;
-  nav?: 'readings' | 'about' | 'questions' | 'contact';
+  nav?: 'readings' | 'about' | 'questions' | 'contact' | 'my-booking';
   for?: OnKey;
 }
 
@@ -46,6 +47,7 @@ export const MENU_LINKS: NavLink[] = [
   { label: 'How it works', anchor: '#how', for: 'how-it-works' },
   { label: 'Questions', anchor: '#questions', nav: 'questions', for: 'questions' },
   { label: 'Contact', anchor: '#contact', nav: 'contact' },
+  { label: 'My booking', anchor: '#my-booking', nav: 'my-booking', for: 'booking' },
 ];
 
 export const FOOTER_LINKS: NavLink[] = [
@@ -53,6 +55,8 @@ export const FOOTER_LINKS: NavLink[] = [
   { label: 'About Vinay', anchor: '#about', for: 'about' },
   { label: 'How it works', anchor: '#how', for: 'how-it-works' },
   { label: 'Questions', anchor: '#questions', for: 'questions' },
+  { label: 'Contact', anchor: '#contact' },
+  { label: 'My booking', anchor: '#my-booking', for: 'booking' },
 ];
 
 /* ---------- switched-off pages ---------- */

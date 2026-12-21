@@ -15,8 +15,10 @@ test('section links (build.py’s nav map)', () => {
   assert.equal(navHref('#readings', true), '/readings/');
   assert.equal(navHref('#contact', false), '/contact/');
   assert.deepEqual(HEADER_LINKS.map((l) => l.label), ['Readings', 'About Vinay', 'Questions', 'Contact']);
-  assert.equal(MENU_LINKS.length, 5);
-  assert.equal(FOOTER_LINKS.length, 4);
+  assert.equal(navHref('#my-booking', true), '/my-booking/');
+  assert.deepEqual(MENU_LINKS.map((l) => l.label), ['Readings', 'About Vinay', 'How it works', 'Questions', 'Contact', 'My booking']);
+  assert.deepEqual(FOOTER_LINKS.map((l) => l.label), ['Readings', 'About Vinay', 'How it works', 'Questions', 'Contact', 'My booking']);
+  for (const list of [MENU_LINKS, FOOTER_LINKS]) assert.equal(list.find((l) => l.label === 'My booking')?.for, 'booking');
 });
 
 test('switched-off pages answer 302', () => {

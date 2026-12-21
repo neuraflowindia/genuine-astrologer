@@ -54,7 +54,7 @@ const bkBooking = JSON.stringify({
   turnstile_site_key: process.env.PUBLIC_TURNSTILE_SITE_KEY || TURNSTILE_SITE_KEY,
 }).replace(/</g, '\\u003c');
 ---
-<Base site={site} id="book" title="Book a reading · Genuine Astrologer" description="Choose a reading, a way to talk and a time, then pay."
+<Base site={site} id="book" title="Book a reading · Genuine Astrologer" description={`Choose a reading and a time with Vinay, then ${site.on('online-payment') ? 'pay' : 'confirm'}.`}
   path="/book/" robots="noindex, nofollow" nav="" pageFeature="booking" pageOff="/contact/" actionBar="off"
   css={['/css/page-book.css']} js={['/js/page-book.js']}>
 <main id="main" class="page" tabindex="-1">
@@ -63,7 +63,7 @@ const bkBooking = JSON.stringify({
 <section class="section bk" id="book" data-scene="book" data-scene-trigger="load" data-ground="paper" aria-labelledby="bk-title">
   <div class="wrap bk__grid">
 
-<BookPanel />
+<BookPanel site={site} />
 
     <div class="bk-main">
 <BookHead />

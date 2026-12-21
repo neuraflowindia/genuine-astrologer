@@ -241,8 +241,8 @@ export function contactLede(board: Board): string | null {
 
 /** Contact's message-form line (drawn only while `contact-form-shown`). */
 export function contactFormLine(board: Board): string | null {
-  const ways = [board.whatsapp ? 'WhatsApp' : '', board.email ? 'your email app' : ''].filter(Boolean);
-  return ways.length ? `Write your question here. Send opens ${orList(ways)} with it ready to go.` : null;
+  const ways = [board.whatsapp ? 'WhatsApp' : '', board.email ? 'email' : ''].filter(Boolean);
+  return ways.length ? `Your message opens in ${orList(ways)}, ready to send.` : null;
 }
 
 /** Questions' closing line: "Ask Vinay on WhatsApp or by email. He replies himself." */
@@ -307,6 +307,12 @@ export function reachPhrase(board: Board, details: Details): string {
   return ways.join(' or ');
 }
 
+/** `{remote}` in an answer: the ways to talk that need no visit ("by phone or video call"). */
+export function remotePhrase(board: Board): string {
+  const ways = [board['format:phone'] && 'phone', board['format:video'] && 'video call'].filter(Boolean);
+  return ways.length ? `by ${ways.join(' or ')}` : '';
+}
+
 /* ---------- answers ---------- */
 
 export type VariantKey =
@@ -315,6 +321,7 @@ export type VariantKey =
   | 'whatsapp_one_question_off'
   | 'booking_for_someone_else_off'
   | 'in_person_off'
+  | 'remote_off'
   | 'online_payment_off'
   | 'fees_off';
 
@@ -327,6 +334,7 @@ export function activeVariants(board: Board): Record<VariantKey, boolean> {
     whatsapp_one_question_off: wa && oq,
     booking_for_someone_else_off: !board['for-someone-else'],
     in_person_off: !board['format:in-person'],
+    remote_off: !board['format:phone'] && !board['format:video'],
     online_payment_off: !board['online-payment'],
     fees_off: !board.fees,
   };

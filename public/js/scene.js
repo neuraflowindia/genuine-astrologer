@@ -38,6 +38,12 @@
     var v = parseFloat(getComputedStyle(root).getPropertyValue('--travel'));
     return isFinite(v) && v > 0 ? v : 1;
   }
+  /* A length custom property in pixels: the stylesheets write sizes in rem, and a custom property reads back as written. */
+  function px(cs, name, fallback) {
+    var v = cs.getPropertyValue(name), n = parseFloat(v);
+    if (!isFinite(n)) return fallback;
+    return /rem\s*$/.test(v) ? n * parseFloat(getComputedStyle(root).fontSize) : n;
+  }
   function list(t) {
     if (!t) return [];
     if (t.nodeType === 1) return [t];
@@ -164,6 +170,7 @@
     define: function (name, fn) { defs[name] = fn; },
     ease: EASE,
     play: play,
+    px: px,
     reduced: function () { return mqReduce.matches; }
   };
   // Section scripts load after this one (defer, in order) and call Scenes.define; start once they have all run.

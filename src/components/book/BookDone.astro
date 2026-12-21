@@ -1,6 +1,6 @@
 ---
 /* BookDone.astro — the confirmation (was pages/book/10-book.html): it replaces the steps and focus moves to its heading;
-   the seal's ringed centre sets. The WhatsApp or email wording is chosen by public/js/page-book.js; the closing line's
+   the seal's ringed centre sets. The line on where the copy goes is written by public/js/page-book.js; the closing line's
    phone number and address are drawn by the server from the settings. */
 import type { SiteState } from '../../lib/site-state.ts';
 
@@ -20,18 +20,15 @@ const mail = site.on('email');
           <div class="bk-done__seal" aria-hidden="true"></div>
           <h2 class="bk-done__h" id="bk-done-h" tabindex="-1">Your reading is booked</h2>
           <p class="bk-done__line">Thank you, <span data-bk="first-name"></span>. Vinay looks forward to talking with you.</p>
+          <p class="bk-done__sent" data-sent hidden></p>
           <p class="bk-done__ref"><span>Booking number: <span class="tnum" data-bk="ref"></span></span><button type="button" class="bk-copy" data-copy><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg><span data-copy-label>Copy</span></button></p>
           <dl class="bk-done__rows" id="bk-done-rows"></dl>
           <div class="bk-done__actions">
             <button type="button" class="btn btn--primary" data-ics><svg class="icon" aria-hidden="true"><use href="#i-calendar-blank"/></svg>Add to my calendar</button>
-            <button type="button" class="btn btn--ghost" data-receipt>Download receipt</button>
+            <button type="button" class="btn btn--ghost" data-receipt>{site.on('online-payment') ? 'Download receipt' : 'Print or save'}</button>
             <a class="link bk-done__view" href="/my-booking/">View my booking</a>
           </div>
           <div class="bk-done__print" data-bk="print"></div>
-        </div>
-        <div class="bk-msg" hidden>
-          <h3 class="bk-msg__h"><span class="bk-msg__icon bk-wa-on"><svg class="icon" aria-hidden="true"><use href="#i-whatsapp-logo"/></svg></span><span class="bk-msg__icon bk-wa-off" hidden><svg class="icon" aria-hidden="true"><use href="#i-envelope-simple"/></svg></span><span class="bk-wa-on">Your confirmation on WhatsApp</span><span class="bk-wa-off" hidden>Your confirmation by email</span></h3>
-          <div class="bk-msg__card" id="bk-msg"></div>
         </div>
         <p class="bk-done__last">Need to change something? Please {call ? 'contact Vinay at ' : wa ? 'contact Vinay ' : mail ? 'contact Vinay at ' : ''}{call && <a class="link" data-tel href={d.telHref}><span class="nowrap" data-setting="phoneDisplay">{d.phoneDisplay}</span></a>}{wa && <a class="link" data-wa href={d.waHref()} rel="noopener" target="_blank">on WhatsApp</a>}{(call || wa) && mail && (wa ? ' or at ' : ' or ')}{mail && <a class="link" data-mail href={d.mailHref}><span data-setting="email">{d.email}</span></a>}{!call && !wa && !mail && <a class="link" href="/contact/">contact Vinay</a>}.</p>
       </section>

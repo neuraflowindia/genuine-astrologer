@@ -68,7 +68,7 @@
     if (m && o.mapsQuery) m.href = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(o.mapsQuery);
   }
 
-  /* With in-person readings off, "Who runs this website" becomes the section's heading (h2). */
+  /* With in-person readings off, "Business details" becomes the section's heading (h2). */
   function visitHeading() {
     if (!(F.formats && F.formats['in-person'] === false)) return;
     var h3 = document.getElementById('contact-runs-title'), sec = document.getElementById('contact-visit');

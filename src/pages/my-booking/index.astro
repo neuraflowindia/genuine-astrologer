@@ -2,7 +2,8 @@
 /* My booking (/my-booking/) — a visitor sees her bookings with the full name and mobile number she booked with (the
    booking system's name-and-number lookup, settings `lookup: "name_phone"`): 2 fields and 1 button show her bookings;
    one tap opens a booking (with a single booking, it opens at once). Laid out as Book is: the heading column on the
-   left with a star-line motif (tan, the planet of the confirmation), the card on the right; on phones, one column.
+   left over a small framed night sky with a star line (tan, the planet of the confirmation), the card on the right; on
+   phones, one column without the sky.
    Behaviour: src/scripts/my-booking.ts (the booking system's format 3 lookup module, bundled) with the wording of
    src/lib/my-booking.ts. Styles css/page-book.css (fields, rows, alerts) and css/page-my-booking.css. It carries no
    third-party script (docs/format-3-lookup.md: the page may one day read the private link from its address).
@@ -24,7 +25,7 @@ const reach = [call || site.on('whatsapp') ? d.phoneDisplay : '', mail ? d.email
 ---
 <Base site={site} id="my-booking" title="My booking · Genuine Astrologer" description="See your booking with Vinay: your reading, its day and time, and how you will talk."
   path="/my-booking/" robots="noindex, nofollow" nav="" pageFeature="booking" pageOff="/contact/" actionBar="off"
-  css={['/css/page-book.css', '/css/page-my-booking.css']}>
+  css={['/css/page-book.css', '/css/page-my-booking.css']} js={['/js/night-window.js']}>
 <main id="main" class="page" tabindex="-1">
 <section class="section mb" id="my-booking" data-ground="paper" aria-labelledby="mb-title">
   <div class="wrap mb__grid">
@@ -32,7 +33,11 @@ const reach = [call || site.on('whatsapp') ? d.phoneDisplay : '', mail ? d.email
       <h1 class="bk-h1 t-title" id="mb-title">My booking</h1>
       <p class="bk-hindi"><svg class="star4" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 0c.6 3.7 1.6 5.6 3 6.4C12.2 7.1 14 7.6 16 8c-2 .4-3.8.9-5 1.6-1.4.8-2.4 2.7-3 6.4-.6-3.7-1.6-5.6-3-6.4C3.8 8.9 2 8.4 0 8c2-.4 3.8-.9 5-1.6C6.4 5.6 7.4 3.7 8 0z"/></svg><span lang="hi">मेरी बुकिंग</span></p>
       <p class="bk-lede">Your name and mobile number, as you gave them when booking.</p>
-      <div class="fk-motif fk-place--starline mb-motif" data-fk-motif="starline" data-fk-planet="tan" aria-hidden="true"></div>
+      <div class="nw nw--panel on-night mb-sky" data-nw-glow="0.66 0.7" data-nw-dawn="0.35" data-nw-depth="0.72" data-nw-stars="16" data-nw-sparkles="2" data-nw-stars-area="0.05 0.06 0.95 0.86" data-nw-stars-area-phone="0.05 0.06 0.95 0.86" data-nw-seed="41" aria-hidden="true">
+        <div class="nw-ink"></div>
+        <span class="brass-edge"></span>
+        <div class="fk-motif mb-motif" data-fk-motif="starline" data-fk-planet="tan"></div>
+      </div>
     </div>
 
     <div class="mb-main">

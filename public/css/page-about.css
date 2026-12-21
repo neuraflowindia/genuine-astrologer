@@ -9,29 +9,29 @@
    on the night panel pearl only. Breakpoints: 899.98 (one column, phone travel), 599.98 (phone type). */
 
 /* 1. First screen: words, and the jharokha whose shutters part onto the desk ------------------------------------------ */
-.ab-top { padding-block: clamp(40px, 6vh, 72px) clamp(72px, 9vh, 112px); }
+.ab-top { padding-block: clamp(2.5rem, 6vh, 4.5rem) clamp(4.5rem, 9vh, 7rem); }
 @media (min-width: 900px) { .ab-top { min-height: calc(100svh - var(--header-h)); display: grid; align-items: center; } }
 .ab-top__grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--s-5); align-items: center; }
-.ab-top__words { grid-column: 1 / span 6; display: grid; justify-items: start; padding-top: 8px; }
-.ab-top__twin { margin-top: 16px; }
-.ab-top__twin .star4 { width: 15px; height: 15px; fill: var(--secondary); }
-.ab-top__lede { margin-top: 22px; max-width: 30rem; font-size: 20px; line-height: 1.5; color: var(--ink-2); }
-.ab-top__actions { margin-top: 34px; }
+.ab-top__words { grid-column: 1 / span 6; display: grid; justify-items: start; padding-top: 0.5rem; }
+.ab-top__twin { margin-top: 1rem; }
+.ab-top__twin .star4 { width: 0.9375rem; height: 0.9375rem; fill: var(--secondary); }
+.ab-top__lede { margin-top: 1.375rem; max-width: 30rem; font-size: 1.25rem; line-height: 1.5; color: var(--ink-2); }
+.ab-top__actions { margin-top: 2.125rem; }
 .ab-top__wa .icon { color: var(--primary); }
-.ab-facts { display: flex; flex-wrap: wrap; gap: 10px 26px; margin: 26px 0 0; padding: 0; list-style: none; font-size: 16px; font-weight: 500; line-height: 1.45; color: var(--ink-2); }
-.ab-facts li { display: inline-flex; align-items: center; gap: 9px; }
-.ab-facts__i { width: 18px; height: 18px; flex: none; color: var(--primary); }
-.ab-facts__i--star { width: 13px; height: 13px; color: var(--secondary); }
+.ab-facts { display: flex; flex-wrap: wrap; gap: 0.625rem 1.625rem; margin: 1.625rem 0 0; padding: 0; list-style: none; font-size: 1rem; font-weight: 500; line-height: 1.45; color: var(--ink-2); }
+.ab-facts li { display: inline-flex; align-items: center; gap: 0.5625rem; }
+.ab-facts__i { width: 1.125rem; height: 1.125rem; flex: none; color: var(--primary); }
+.ab-facts__i--star { width: 0.8125rem; height: 0.8125rem; color: var(--secondary); }
 
 .ab-top__art { grid-column: 7 / span 6; display: grid; justify-items: center; }
 /* one quiet motif on the plain ground under the words (laptops; phones stack the words and the window, so no empty
    corner there): the moons' row, at the words' left edge, as far above the section's foot as the cornice is below its top */
-.ab-top > .fk-place--moons { top: auto; right: auto; bottom: clamp(36px, 7vh, 76px); left: max(var(--gutter), (100% - var(--container)) / 2); width: clamp(200px, 16vw, 270px); }
+.ab-top > .fk-place--moons { top: auto; right: auto; bottom: clamp(2.25rem, 7vh, 4.75rem); left: max(var(--gutter), (100% - var(--container)) / 2); width: clamp(12.5rem, 16vw, 16.875rem); }
 /* The jharokha: a 460 × 604 drawing (cornice, carved frame, sill, brackets); the opening is the photograph's window.
    Its size follows the screen height so it always fits the first screen (at most 72 % of the view's height). */
 .ab-jk {
   position: relative; isolation: isolate; aspect-ratio: 460 / 604;
-  width: min(100%, 460px, calc(72svh * 460 / 604));
+  width: min(100%, 28.75rem, calc(72svh * 460 / 604));
 }
 .ab-jk__opening {
   position: absolute; z-index: 0; left: 15.652%; top: 14.238%; width: 68.696%; height: 65.397%;
@@ -39,7 +39,7 @@
 }
 .ab-jk__opening::after {        /* the frame's soffit and right jamb shade the recessed opening (light from the upper right) */
   content: ""; position: absolute; inset: 0; z-index: 4; pointer-events: none; border-radius: inherit;
-  box-shadow: inset -12px 14px 18px -12px rgba(52, 38, 22, 0.34), inset 0 0 0 1px rgba(52, 38, 22, 0.12);
+  box-shadow: inset -0.75rem 0.875rem 1.125rem -0.75rem rgba(52, 38, 22, 0.34), inset 0 0 0 1px rgba(52, 38, 22, 0.12);
 }
 .ab-jk__photo, .ab-jk__photo img { position: absolute; inset: 0; width: 100%; height: 100%; }
 .ab-jk__photo img { object-fit: cover; object-position: 50% 28%; }   /* the portrait file: the wheel whole (the phone file is 4:5 and fits exactly) */
@@ -51,7 +51,7 @@
 }
 .ab-jk__motes { position: absolute; inset: 0; z-index: 1; pointer-events: none; opacity: 0; }
 .ab-jk__motes i {
-  position: absolute; width: 3px; height: 3px; border-radius: 50%;
+  position: absolute; width: 0.1875rem; height: 0.1875rem; border-radius: 50%;
   background: radial-gradient(circle, rgba(255, 253, 246, 0.95), rgba(255, 245, 225, 0) 70%);
 }
 .ab-jk__motes i:nth-child(1) { left: 62%; top: 30%; }
@@ -60,12 +60,12 @@
 .ab-jk__motes i:nth-child(4) { left: 82%; top: 36%; width: 2px; height: 2px; }
 .ab-jk__motes i:nth-child(5) { left: 68%; top: 52%; }
 
-/* The shutters: indigo panels with pearl hairlines (never brass on indigo). They rest open, folded into the window's
-   sides; the scene opens them from closed (each turns about its outer hinge). */
+/* The shutters: indigo panels with pearl hairlines (never brass on indigo). They rest open, folded flat against the
+   window's sides, so the photograph fills it; the scene opens them from closed (each turns about its outer hinge). */
 .ab-jk__shutter {
   position: absolute; top: 0; bottom: 0; z-index: 3; width: 50%; overflow: hidden;
   background: linear-gradient(90deg, #2D4176, #26386B 48%, #22325F);
-  transform: scaleX(0.13);
+  transform: scaleX(0);
 }
 .ab-jk__shutter--l { left: 0; transform-origin: 0 50%; box-shadow: inset -1px 0 0 rgba(244, 243, 241, 0.42); }
 .ab-jk__shutter--r { right: 0; transform-origin: 100% 50%; background: linear-gradient(270deg, #2D4176, #26386B 48%, #22325F); box-shadow: inset 1px 0 0 rgba(244, 243, 241, 0.42); }
@@ -81,7 +81,7 @@
 /* The carved frame (pearl, brass hairlines, a bead moulding) with a soft shadow cast down and to the left */
 .ab-jk__frame {
   position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; overflow: visible;
-  filter: drop-shadow(-12px 20px 18px rgba(74, 54, 32, 0.2)) drop-shadow(-1px 2px 1.5px rgba(74, 54, 32, 0.16));
+  filter: drop-shadow(-0.75rem 1.25rem 1.125rem rgba(74, 54, 32, 0.2)) drop-shadow(-1px 2px 1.5px rgba(74, 54, 32, 0.16));
 }
 .ab-jk__frame .jk-face { fill: url(#abjk-face); }
 .ab-jk__frame .jk-slab { fill: url(#abjk-slab); stroke: rgba(140, 111, 66, 0.5); stroke-width: 0.8; }
@@ -124,34 +124,34 @@
 .ab-way__text { grid-column: 7 / span 6; position: relative; }
 .ab-way { isolation: isolate; }   /* the motif sits inside the words' column, above the sand */
 .ab-way__text > .fk-place--orbits {   /* above the heading at the column's far end: on plain sand, clear of the seam's rosette */
-  --fk-grow-max: 1; right: 0; bottom: calc(100% + 28px); width: clamp(150px, 12vw, 200px);
+  --fk-grow-max: 1; right: 0; bottom: calc(100% + 1.75rem); width: clamp(9.375rem, 12vw, 12.5rem);
 }
-@media (max-width: 1199.98px) { .ab-way__text > .fk-place--orbits { bottom: calc(100% + 20px); width: 132px; } }   /* less sand above the heading */
-.ab-way__body { display: grid; gap: 18px; margin-top: 28px; max-width: 34rem; font-size: 18px; line-height: 1.6; color: var(--ink); }
-.ab-way__more { margin-top: 30px; }
-.ab-way__more .link, .ab-readings__more .link { display: inline-flex; align-items: center; gap: 8px; }
-.ab-way__more .icon, .ab-readings__more .icon { width: 18px; height: 18px; color: var(--primary); transition: translate var(--dur-hover) var(--ease-out); }
-.ab-way__more .link:hover .icon, .ab-readings__more .link:hover .icon { translate: 3px 0; }
+@media (max-width: 1199.98px) { .ab-way__text > .fk-place--orbits { bottom: calc(100% + 1.25rem); width: 8.25rem; } }   /* less sand above the heading */
+.ab-way__body { display: grid; gap: 1.125rem; margin-top: 1.75rem; max-width: 34rem; font-size: 1.125rem; line-height: 1.6; color: var(--ink); }
+.ab-way__more { margin-top: 1.875rem; }
+.ab-way__more .link, .ab-readings__more .link { display: inline-flex; align-items: center; gap: 0.5rem; }
+.ab-way__more .icon, .ab-readings__more .icon { width: 1.125rem; height: 1.125rem; color: var(--primary); transition: translate var(--dur-hover) var(--ease-out); }
+.ab-way__more .link:hover .icon, .ab-readings__more .link:hover .icon { translate: 0.1875rem 0; }
 
 .ab-mat {
-  width: min(100%, 420px, calc(62svh * 0.75 + 32px));
-  filter: drop-shadow(-10px 18px 16px rgba(70, 52, 32, 0.17)) drop-shadow(0 1px 1px rgba(70, 52, 32, 0.14));
+  width: min(100%, 26.25rem, calc(62svh * 0.75 + 2rem));
+  filter: drop-shadow(-0.625rem 1.125rem 1rem rgba(70, 52, 32, 0.17)) drop-shadow(0 1px 1px rgba(70, 52, 32, 0.14));
 }
 .ab-mat__sheet {
-  padding: 16px; background-color: var(--paper-white); background-image: var(--grain);
+  padding: 1rem; background-color: var(--paper-white); background-image: var(--grain);
   background-size: auto; clip-path: polygon(0% 0%,2.27% 0.28%,4.55% 0.19%,6.82% 0.03%,9.09% 0.53%,11.36% 0.25%,13.64% 0.32%,15.91% 0.29%,18.18% 0.29%,20.45% 0.17%,22.73% 0.14%,25% 0.44%,27.27% 0.09%,29.55% 0.24%,31.82% 0.36%,34.09% 0.51%,36.36% 0.24%,38.64% 0.05%,40.91% 0.13%,43.18% 0.46%,45.45% 0.37%,47.73% 0.34%,50% 0.3%,52.27% 0.15%,54.55% 0.19%,56.82% 0.49%,59.09% 0.01%,61.36% 0.12%,63.64% 0.36%,65.91% 0.44%,68.18% 0.01%,70.45% 0.24%,72.73% 0.55%,75% 0.32%,77.27% 0.06%,79.55% 0.38%,81.82% 0.59%,84.09% 0.2%,86.36% 0.56%,88.64% 0.01%,90.91% 0.44%,93.18% 0.5%,95.45% 0.59%,97.73% 0.18%,99.87% 0%,99.36% 2.27%,99.24% 4.55%,99.41% 6.82%,99.19% 9.09%,99.35% 11.36%,99.65% 13.64%,99.79% 15.91%,99.5% 18.18%,99.98% 20.45%,99.23% 22.73%,99.33% 25%,99.72% 27.27%,99.3% 29.55%,100% 31.82%,99.46% 34.09%,99.23% 36.36%,99.56% 38.64%,99.45% 40.91%,99.59% 43.18%,99.31% 45.45%,99.65% 47.73%,99.25% 50%,99.2% 52.27%,99.66% 54.55%,99.35% 56.82%,99.59% 59.09%,99.82% 61.36%,99.96% 63.64%,99.96% 65.91%,99.33% 68.18%,99.91% 70.45%,99.72% 72.73%,99.56% 75%,99.7% 77.27%,99.62% 79.55%,99.91% 81.82%,99.69% 84.09%,99.86% 86.36%,99.54% 88.64%,99.56% 90.91%,99.25% 93.18%,99.92% 95.45%,99.21% 97.73%,100% 99.38%,97.73% 99.52%,95.45% 99.65%,93.18% 99.77%,90.91% 99.47%,88.64% 99.6%,86.36% 99.69%,84.09% 99.81%,81.82% 99.67%,79.55% 99.84%,77.27% 99.4%,75% 99.65%,72.73% 99.44%,70.45% 99.91%,68.18% 99.9%,65.91% 99.4%,63.64% 99.57%,61.36% 99.82%,59.09% 99.49%,56.82% 99.77%,54.55% 99.46%,52.27% 99.7%,50% 99.68%,47.73% 99.86%,45.45% 99.94%,43.18% 99.51%,40.91% 99.46%,38.64% 99.84%,36.36% 99.53%,34.09% 99.79%,31.82% 99.47%,29.55% 99.73%,27.27% 100%,25% 99.99%,22.73% 99.98%,20.45% 99.65%,18.18% 99.82%,15.91% 99.5%,13.64% 99.8%,11.36% 99.6%,9.09% 99.39%,6.82% 99.69%,4.55% 99.53%,2.27% 99.89%,0.53% 100%,0.4% 97.73%,0.2% 95.45%,0.21% 93.18%,0.4% 90.91%,0.5% 88.64%,0.37% 86.36%,0.24% 84.09%,0.4% 81.82%,0.41% 79.55%,0.09% 77.27%,0.51% 75%,0.66% 72.73%,0.4% 70.45%,0.45% 68.18%,0.17% 65.91%,0.62% 63.64%,0.3% 61.36%,0.08% 59.09%,0.46% 56.82%,0.31% 54.55%,0.16% 52.27%,0.41% 50%,0.74% 47.73%,0.32% 45.45%,0.13% 43.18%,0.68% 40.91%,0.67% 38.64%,0.59% 36.36%,0.19% 34.09%,0.23% 31.82%,0.19% 29.55%,0.25% 27.27%,0.74% 25%,0.56% 22.73%,0.45% 20.45%,0.34% 18.18%,0.41% 15.91%,0.36% 13.64%,0.6% 11.36%,0.01% 9.09%,0.63% 6.82%,0.63% 4.55%,0.02% 2.27%);
 }
 .ab-way.is-near .ab-mat__sheet {
   background-image: var(--grain), image-set(url("../img/textures/texture-handmade-paper-800w.avif") type("image/avif"), url("../img/textures/texture-handmade-paper-800w.webp") type("image/webp"));
-  background-size: auto, 520px;
+  background-size: auto, 32.5rem;
 }
 .ab-panel {                     /* fix round 2: warmed to the desk room's pearl and sand light (fit review 15) */
   position: relative; isolation: isolate; overflow: hidden; display: grid; place-items: center;
   aspect-ratio: 3 / 4; border-radius: var(--r-lg);
   background: linear-gradient(180deg, #F8F1E5 0%, #F2E7D6 56%, #EADCC6 100%);
   box-shadow:
-    inset 0 0 0 1px rgba(30, 26, 23, 0.06), inset 0 3px 8px -2px rgba(90, 64, 36, 0.14),
-    0 0 0 5px var(--paper-white), 0 0 0 6px rgba(168, 135, 78, 0.6);      /* a fine brass line on the mat, 5 px out */
+    inset 0 0 0 1px rgba(30, 26, 23, 0.06), inset 0 0.1875rem 0.5rem -2px rgba(90, 64, 36, 0.14),
+    0 0 0 0.3125rem var(--paper-white), 0 0 0 0.375rem rgba(168, 135, 78, 0.6);      /* a fine brass line on the mat, 5 px out */
 }
 .ab-panel::before {             /* the plaster's grain, warmed: multiplied faintly over the pearl, its light from the upper left */
   content: ""; position: absolute; inset: 0; z-index: -2; transform: scaleX(-1); opacity: 0.3; mix-blend-mode: multiply;
@@ -163,19 +163,19 @@
 .ab-panel__photo, .ab-panel__photo img { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; }
 .ab-panel__photo img { object-fit: cover; object-position: 50% 100%; }   /* a corner of the reading room: the shelf low down, plain wall above */
 .ab-panel::after {              /* a fine brass hairline set 10 px inside the panel, like a mount line */
-  content: ""; position: absolute; inset: 10px; border-radius: calc(var(--r-lg) - 8px); pointer-events: none;
+  content: ""; position: absolute; inset: 0.625rem; border-radius: calc(var(--r-lg) - 0.5rem); pointer-events: none;
   padding: 1px; background: var(--brass-line); opacity: 0.6;
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
   mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
 }
-.ab-panel__mark { position: relative; display: grid; justify-items: center; gap: 14px; translate: 0 -30%; }   /* on the plain wall, clear of the shelf */
+.ab-panel__mark { position: relative; display: grid; justify-items: center; gap: 0.875rem; translate: 0 -30%; }   /* on the plain wall, clear of the shelf */
 .ab-panel__mark::before {       /* a soft pearl light behind the seal */
-  content: ""; position: absolute; left: 50%; top: 48px; width: 200px; height: 200px; translate: -50% -50%; z-index: -1; border-radius: 50%;
+  content: ""; position: absolute; left: 50%; top: 3rem; width: 12.5rem; height: 12.5rem; translate: -50% -50%; z-index: -1; border-radius: 50%;
   background: radial-gradient(closest-side, rgba(255, 252, 246, 0.8), rgba(255, 249, 238, 0.35) 55%, rgba(255, 249, 238, 0));
 }
-.ab-panel__seal { width: 96px; height: 96px; filter: drop-shadow(-4px 7px 9px rgba(90, 64, 36, 0.24)); }
-.ab-panel__caption { font-family: var(--font-display); font-weight: 500; font-size: 20px; line-height: 1.3; color: var(--primary); }
-.ab-panel__star { width: 12px; height: 12px; color: var(--secondary); fill: var(--secondary); }
+.ab-panel__seal { width: 6rem; height: 6rem; filter: drop-shadow(-0.25rem 0.4375rem 0.5625rem rgba(90, 64, 36, 0.24)); }
+.ab-panel__caption { font-family: var(--font-display); font-weight: 500; font-size: 1.25rem; line-height: 1.3; color: var(--primary); }
+.ab-panel__star { width: 0.75rem; height: 0.75rem; color: var(--secondary); fill: var(--secondary); }
 
 /* 3. "What I suggest, and what I never sell": the pale indigo wash; the balance --------------------------------------- */
 .ab-promise { --ink-2: var(--ink-2-on-grey); isolation: isolate; background-color: var(--primary-tint); }
@@ -185,23 +185,23 @@
 }
 .ab-promise.is-near::before {
   background-image: var(--grain), image-set(url("../img/textures/texture-handmade-paper-800w.avif") type("image/avif"), url("../img/textures/texture-handmade-paper-800w.webp") type("image/webp"));
-  background-size: auto, 640px;
+  background-size: auto, 40rem;
 }
 .ab-promise__title { margin-inline: auto; max-width: 20ch; text-align: center; }
-.ab-promise__grid { position: relative; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--s-5); margin-top: clamp(48px, 7vh, 72px); }
+.ab-promise__grid { position: relative; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--s-5); margin-top: clamp(3rem, 7vh, 4.5rem); }
 .ab-list--yes { grid-column: 2 / span 5; }
 .ab-list--no { grid-column: 8 / span 5; }
-.ab-list__h { font-size: 24px; font-weight: 500; line-height: 1.25; color: var(--ink); }
-.ab-list__items { display: grid; gap: 22px; margin: 24px 0 0; padding: 0; list-style: none; }
-.ab-list__items li { display: grid; grid-template-columns: 22px minmax(0, 1fr); column-gap: 12px; row-gap: 3px; }
-.ab-list__mark { grid-row: 1 / span 2; display: grid; place-items: center; width: 22px; height: 24px; }
-.ab-list__mark svg { width: 13px; height: 13px; color: var(--secondary); }
-.ab-list__mark--no svg { width: 15px; height: 15px; fill: none; stroke: var(--primary); stroke-width: 1.4; stroke-linecap: round; }
-.ab-list__t { font-family: var(--font-display); font-weight: 700; font-size: 19px; line-height: 1.3; color: var(--ink); }
-.ab-list__d { font-size: 17px; line-height: 1.55; color: var(--ink-2); max-width: 26rem; }
+.ab-list__h { font-size: 1.5rem; font-weight: 500; line-height: 1.25; color: var(--ink); }
+.ab-list__items { display: grid; gap: 1.375rem; margin: 1.5rem 0 0; padding: 0; list-style: none; }
+.ab-list__items li { display: grid; grid-template-columns: 1.375rem minmax(0, 1fr); column-gap: 0.75rem; row-gap: 0.1875rem; }
+.ab-list__mark { grid-row: 1 / span 2; display: grid; place-items: center; width: 1.375rem; height: 1.5rem; }
+.ab-list__mark svg { width: 0.8125rem; height: 0.8125rem; color: var(--secondary); }
+.ab-list__mark--no svg { width: 0.9375rem; height: 0.9375rem; fill: none; stroke: var(--primary); stroke-width: 1.4; stroke-linecap: round; }
+.ab-list__t { font-family: var(--font-display); font-weight: 700; font-size: 1.1875rem; line-height: 1.3; color: var(--ink); }
+.ab-list__d { font-size: 1.0625rem; line-height: 1.55; color: var(--ink-2); max-width: 26rem; }
 /* The balance: a fine brass beam on a pivot, with two small pans, centred in the gap between the two lists */
-.ab-balance { position: absolute; left: 50%; top: 1px; width: 140px; translate: -50% 0; pointer-events: none; }
-.ab-balance svg { display: block; width: 140px; height: 64px; overflow: visible; }
+.ab-balance { position: absolute; left: 50%; top: 1px; width: 8.75rem; translate: -50% 0; pointer-events: none; }
+.ab-balance svg { display: block; width: 8.75rem; height: 4rem; overflow: visible; }
 .ab-balance path { fill: none; stroke: var(--brass-2); stroke-width: 1.2; stroke-linecap: round; stroke-linejoin: round; }
 .ab-balance .ab-balance__bar { stroke-width: 1.5; }
 .ab-balance .ab-balance__dish { fill: rgba(168, 135, 78, 0.14); }
@@ -216,20 +216,20 @@
   html.sc-ready .ab-promise:not(.sc-done):not(.sc-playing) .ab-balance__pan--r { transform: translateY(3.9px); }
 }
 .ab-promise > .fk-place--saptarishi {
-  top: calc(var(--section-pad) - 64px); right: calc(max(var(--gutter), (100% - var(--container)) / 2) + 1%);
-  width: clamp(200px, 17vw, 260px);
+  top: calc(var(--section-pad) - 4rem); right: calc(max(var(--gutter), (100% - var(--container)) / 2) + 1%);
+  width: clamp(12.5rem, 17vw, 16.25rem);
 }
-@media (max-width: 1199.98px) { .ab-promise > .fk-place--saptarishi { width: 164px; top: calc(var(--section-pad) - 76px); } }
+@media (max-width: 1199.98px) { .ab-promise > .fk-place--saptarishi { width: 10.25rem; top: calc(var(--section-pad) - 4.75rem); } }
 
 /* 4. "Readings with Vinay": mist; six rows, each planet named ---------------------------------------------------------- */
 .ab-readings { --ink-2: var(--ink-2-on-grey); }   /* secondary words a shade deeper on the grained mist (craft review 12, #7) */
 .ab-readings__top { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--s-5); align-items: center; }
 .ab-readings__head { grid-column: 1 / span 5; }
-.ab-readings__line { margin-top: 18px; max-width: 24rem; font-size: 17px; line-height: 1.55; color: var(--ink-2); }
-.ab-readings__more--top { margin-top: 24px; }
+.ab-readings__line { margin-top: 1.125rem; max-width: 24rem; font-size: 1.0625rem; line-height: 1.55; color: var(--ink-2); }
+.ab-readings__more--top { margin-top: 1.5rem; }
 .ab-readings__more--end { display: none; }
 /* The seal's six planets on a tilted ring round its ringed centre planet */
-.ab-sky { grid-column: 7 / span 6; justify-self: end; width: min(100%, 440px); margin-right: 1%; }
+.ab-sky { grid-column: 7 / span 6; justify-self: end; width: min(100%, 27.5rem); margin-right: 1%; }
 .ab-sky__svg { display: block; width: 100%; height: auto; overflow: visible; }
 .ab-sky__ring { fill: none; stroke: url(#ab-sky-brass); stroke-width: 1.2; }
 .ab-sky__inner { fill: none; stroke: var(--brass-2); stroke-width: 1; stroke-dasharray: 0.5 5; stroke-linecap: round; opacity: 0.55; }
@@ -259,37 +259,38 @@
 
 /* The six readings: three columns of two rows, each with its picture and its planet */
 .ab-rows {
-  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 36px;
-  margin: clamp(40px, 6vh, 56px) 0 0; padding: 0; list-style: none; border-top: 1px solid var(--hairline);
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 2.25rem;
+  margin: clamp(2.5rem, 6vh, 3.5rem) 0 0; padding: 0; list-style: none; border-top: 1px solid var(--hairline);
 }
 .ab-row {
-  display: flex; align-items: center; gap: 18px; min-height: 96px; padding: 14px 2px;
+  display: flex; align-items: center; gap: 1.125rem; min-height: 6rem; padding: 0.875rem 2px;
   border-bottom: 1px solid var(--hairline); color: var(--ink); text-decoration: none;
 }
 .ab-row:hover .ab-row__name { color: var(--primary); }
-.ab-row:hover .ab-row__go { translate: 3px 0; }
+.ab-row:hover .ab-row__go { translate: 0.1875rem 0; }
 .ab-row:hover .ab-row__pic img { transform: translateY(-2px); box-shadow: var(--shadow-raised); }
 .ab-row:focus-visible { outline-offset: 2px; border-radius: var(--r-xs); }
-.ab-row__pic { position: relative; flex: none; width: 64px; height: 64px; }
-.ab-row__pic picture, .ab-row__pic img { display: block; width: 64px; height: 64px; }
+.ab-row__pic { position: relative; flex: none; width: 4rem; height: 4rem; }
+.ab-row__pic picture, .ab-row__pic img { display: block; width: 4rem; height: 4rem; }
 .ab-row__pic img {
-  border-radius: 14px; object-fit: cover; background: var(--paper-white);
+  border-radius: 0.875rem; object-fit: cover; background: var(--paper-white);
   box-shadow: 0 0 0 1px rgba(168, 135, 78, 0.45), var(--shadow-rest);
   transition: transform var(--dur-hover) var(--ease-out), box-shadow var(--dur-hover) var(--ease-out);
 }
-.ab-row__pic .ab-orb { position: absolute; right: -7px; bottom: -6px; box-shadow: 0 0 0 2px var(--mist), var(--shadow-planet); }
-.ab-row__text { display: grid; gap: 3px; flex: 1; min-width: 0; }
-.ab-row__name { font-family: var(--font-display); font-weight: 700; font-size: 19px; line-height: 1.25; transition: color var(--dur-hover) var(--ease-out); }
-.ab-row__meta { font-size: 15.5px; line-height: 1.4; color: var(--ink-2); }
-.ab-row__go { width: 18px; height: 18px; flex: none; color: var(--primary); transition: translate var(--dur-hover) var(--ease-out); }
+.ab-row__pic .ab-orb { position: absolute; right: -0.4375rem; bottom: -0.375rem; box-shadow: 0 0 0 2px var(--mist), var(--shadow-planet); }
+.ab-row__text { display: grid; gap: 0.1875rem; flex: 1; min-width: 0; }
+.ab-row__name { font-family: var(--font-display); font-weight: 700; font-size: 1.1875rem; line-height: 1.25; transition: color var(--dur-hover) var(--ease-out); }
+.ab-row__meta { font-size: 0.96875rem; line-height: 1.4; color: var(--ink-2); }
+.ab-row__go { width: 1.125rem; height: 1.125rem; flex: none; color: var(--primary); transition: translate var(--dur-hover) var(--ease-out); }
 /* The logo's ceramic planets (the Premium seal's body gradients, base.css's shared sphere to come) */
 .ab-orb {
-  --s: 20px; flex: none; width: var(--s); height: var(--s); border-radius: 50%; box-shadow: var(--shadow-planet);
+  --s: 1.25rem; flex: none; width: var(--s); height: var(--s); border-radius: 50%; box-shadow: var(--shadow-planet);
   background: radial-gradient(circle farthest-corner at 34% 30%, var(--o0) 0%, var(--o1) 14%, var(--o2) 30%, var(--o3) 48%, var(--o4) 66%, var(--o5) 82%, var(--o6) 92%, var(--o7) 100%);
 }
 .ab-orb--ink { --o0: #463E39; --o1: #342E2A; --o2: #241F1C; --o3: #1E1A17; --o4: #13100E; --o5: #0A0807; --o6: #26201E; --o7: #3C3430; }
 .ab-orb--charcoal { --o0: #8F817A; --o1: #776A64; --o2: #615550; --o3: #594E49; --o4: #403734; --o5: #2C2522; --o6: #4F4540; --o7: #6C5F58; }
 .ab-orb--saffron { --o0: #F7BE88; --o1: #EEAC74; --o2: #E59C61; --o3: #E2965B; --o4: #C07340; --o5: #A4572A; --o6: #C17441; --o7: #D98B53; }
+.ab-orb--tan { --o0: #DDC4A1; --o1: #CDB28E; --o2: #BFA27C; --o3: #BA9C76; --o4: #967958; --o5: #785D40; --o6: #977B59; --o7: #B0936E; }
 .ab-orb--sand { --o0: #F8EDDC; --o1: #F2E1C9; --o2: #ECD6B8; --o3: #EAD2B2; --o4: #D0B38F; --o5: #BA9A73; --o6: #CDB18D; --o7: #DCC4A2; }
 /* Before the scene: rows readable at 88 %, planets waiting at 35 % (the scene lights them in turn) */
 @media (prefers-reduced-motion: no-preference) {
@@ -300,25 +301,25 @@
 /* 5. Closing: the night panel; the moon rises in the same window ------------------------------------------------------ */
 .ab-close__panel {
   --frame-r: var(--r-xl); border-radius: var(--r-xl);
-  box-shadow: 0 2px 4px rgba(30, 26, 23, 0.06), 0 40px 80px -48px rgba(var(--tint-shadow), 0.6);
+  box-shadow: 0 2px 0.25rem rgba(30, 26, 23, 0.06), 0 2.5rem 5rem -3rem rgba(var(--tint-shadow), 0.6);
 }
 .ab-close__panel .brass-edge {
-  --brass-edge-inset: 10px; opacity: 1;
+  --brass-edge-inset: 0.625rem; opacity: 1;
   background: linear-gradient(135deg, rgba(244, 243, 241, 0.16), rgba(244, 243, 241, 0.3) 30%, rgba(230, 210, 164, 0.42) 50%, rgba(244, 243, 241, 0.3) 70%, rgba(244, 243, 241, 0.16));
 }
 .ab-close__panel > .nw-stars circle, .ab-close__panel > .nw-stars .sparkle { fill: #FFFDF9; }
 .ab-close__in {
   display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); align-items: center; column-gap: var(--s-6);
-  min-height: 480px; padding: clamp(56px, 8vh, 80px) clamp(40px, 6vw, 96px);
+  min-height: 30rem; padding: clamp(3.5rem, 8vh, 5rem) clamp(2.5rem, 6vw, 6rem);
 }
 .ab-close__copy { display: grid; gap: var(--s-4); justify-items: start; max-width: 34rem; }
 .ab-close__title { color: var(--on-night); max-width: 15em; text-wrap: wrap; }
-.ab-close__line { font-size: 20px; line-height: 1.5; color: var(--on-night-2); }
+.ab-close__line { font-size: 1.25rem; line-height: 1.5; color: var(--on-night-2); }
 .ab-close__sign { font-family: var(--font-display); font-weight: 500; color: var(--on-night); white-space: nowrap; }
 .ab-close__actions { margin-top: var(--s-4); }
-.ab-close__timings { display: flex; align-items: flex-start; gap: 10px; margin-top: var(--s-2); font-size: 16px; line-height: 1.55; color: var(--on-night-2); }
-.ab-close__timings .icon { width: 18px; height: 18px; margin-top: 3px; color: var(--on-night-2); }
-.ab-close__art { justify-self: center; width: 280px; }
+.ab-close__timings { display: flex; align-items: flex-start; gap: 0.625rem; margin-top: var(--s-2); font-size: 1rem; line-height: 1.55; color: var(--on-night-2); }
+.ab-close__timings .icon { width: 1.125rem; height: 1.125rem; margin-top: 0.1875rem; color: var(--on-night-2); }
+.ab-close__art { justify-self: center; width: 17.5rem; }
 .ab-moonwin { display: block; width: 100%; height: auto; overflow: visible; }
 .ab-mw__outline :is(path, rect, circle) { fill: none; stroke: rgba(244, 243, 241, 0.45); stroke-width: 1; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
 .ab-mw__stars :is(path, circle) { fill: #FBF7EF; transform-box: fill-box; transform-origin: center; }
@@ -333,61 +334,61 @@
 /* 6. Laptops of middle width -------------------------------------------------------------------------------------------- */
 @media (max-width: 1099.98px) {
   .ab-close__in { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); }
-  .ab-close__art { width: 240px; }
-  .ab-rows { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 32px; }
+  .ab-close__art { width: 15rem; }
+  .ab-rows { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 2rem; }
 }
 
 /* 7. Phones and small tablets: one column ------------------------------------------------------------------------------ */
 @media (max-width: 899.98px) {
-  .ab-top { padding-block: 32px 80px; }
+  .ab-top { padding-block: 2rem 5rem; }
   .ab-top__grid, .ab-way__grid, .ab-readings__top { grid-template-columns: minmax(0, 1fr); }
   .ab-top__words, .ab-top__art, .ab-way__art, .ab-way__text, .ab-readings__head, .ab-sky { grid-column: 1 / -1; }
-  .ab-top__art { margin-top: 56px; }
-  .ab-jk { width: min(80%, 400px); }
-  .ab-way__text { margin-top: 56px; }
-  .ab-mat { width: min(80%, 400px); }
+  .ab-top__art { margin-top: 3.5rem; }
+  .ab-jk { width: min(80%, 25rem); }
+  .ab-way__text { margin-top: 3.5rem; }
+  .ab-mat { width: min(80%, 25rem); }
   .ab-promise > .fk-place--saptarishi { display: none; }
   .ab-promise__grid { grid-template-columns: minmax(0, 1fr); row-gap: 0; }
   .ab-list--yes, .ab-list--no { grid-column: 1 / -1; }
-  .ab-balance { position: static; translate: none; justify-self: center; width: 100px; margin: 36px 0 32px; }
-  .ab-balance svg { width: 100px; height: auto; }
-  .ab-sky { justify-self: center; width: min(88%, 380px); margin: 36px 0 0; }
+  .ab-balance { position: static; translate: none; justify-self: center; width: 6.25rem; margin: 2.25rem 0 2rem; }
+  .ab-balance svg { width: 6.25rem; height: auto; }
+  .ab-sky { justify-self: center; width: min(88%, 23.75rem); margin: 2.25rem 0 0; }
   .ab-readings__more--top { display: none; }
-  .ab-readings__more--end { display: block; margin-top: 28px; }
-  .ab-rows { grid-template-columns: minmax(0, 1fr); margin-top: 36px; }
-  .ab-row { min-height: 88px; gap: 16px; }
-  .ab-row__pic, .ab-row__pic picture, .ab-row__pic img { width: 56px; height: 56px; }
-  .ab-close__panel { --frame-r: 22px; border-radius: 22px; }
-  .ab-close__panel .brass-edge { --brass-edge-inset: 8px; }
-  .ab-close__in { grid-template-columns: minmax(0, 1fr); min-height: 0; row-gap: var(--s-6); padding: 48px clamp(22px, 6vw, 40px) 36px; }
-  .ab-close__art { width: 190px; }
+  .ab-readings__more--end { display: block; margin-top: 1.75rem; }
+  .ab-rows { grid-template-columns: minmax(0, 1fr); margin-top: 2.25rem; }
+  .ab-row { min-height: 5.5rem; gap: 1rem; }
+  .ab-row__pic, .ab-row__pic picture, .ab-row__pic img { width: 3.5rem; height: 3.5rem; }
+  .ab-close__panel { --frame-r: 1.375rem; border-radius: 1.375rem; }
+  .ab-close__panel .brass-edge { --brass-edge-inset: 0.5rem; }
+  .ab-close__in { grid-template-columns: minmax(0, 1fr); min-height: 0; row-gap: var(--s-6); padding: 3rem clamp(1.375rem, 6vw, 2.5rem) 2.25rem; }
+  .ab-close__art { width: 11.875rem; }
   .ab-close__copy { position: relative; }
   .ab-close__copy::before {   /* a soft indigo scrim under the words, so the timings stay clear of the lighter sky */
-    content: ""; position: absolute; inset: -48px -40px -36px; z-index: -1; pointer-events: none;
+    content: ""; position: absolute; inset: -3rem -2.5rem -2.25rem; z-index: -1; pointer-events: none;
     background: linear-gradient(180deg, rgba(27, 39, 84, 0) 0%, rgba(27, 39, 84, 0.42) 22%, rgba(27, 39, 84, 0.7) 62%, rgba(27, 39, 84, 0.64) 84%, rgba(27, 39, 84, 0) 100%);
   }
   .ab-close__timings { color: var(--on-night); }
 }
 @media (max-width: 599.98px) {
-  .ab-top__lede { font-size: 17.5px; margin-top: 18px; }
-  .ab-top__actions { margin-top: 28px; flex-wrap: nowrap; gap: 10px; width: 100%; }
-  .ab-top__actions .btn { --btn-h: 48px; flex: 1 1 auto; padding: 0 16px; font-size: 16px; }
+  .ab-top__lede { font-size: 1.09375rem; margin-top: 1.125rem; }
+  .ab-top__actions { margin-top: 1.75rem; flex-wrap: nowrap; gap: 0.625rem; width: 100%; }
+  .ab-top__actions .btn { --btn-h: 3rem; flex: 1 1 auto; padding: 0 1rem; font-size: 1rem; }
   .ab-top__wa-pre { display: none; }
-  .ab-facts { font-size: 15.5px; gap: 8px 20px; }
-  .ab-way__body { font-size: 17px; }
-  .ab-list__h { font-size: 22px; }
-  .ab-list__t { font-size: 18.5px; }
-  .ab-list__d { font-size: 16.5px; }
-  .ab-row__name { font-size: 18px; }
-  .ab-row__meta { font-size: 15px; }
-  .ab-panel__caption { font-size: 19px; }
-  .ab-panel__seal { width: 72px; height: 72px; }
-  .ab-panel__mark { gap: 10px; translate: 0 -36%; }
-  .ab-close__line { font-size: 18px; }
+  .ab-facts { font-size: 0.96875rem; gap: 0.5rem 1.25rem; }
+  .ab-way__body { font-size: 1.0625rem; }
+  .ab-list__h { font-size: 1.375rem; }
+  .ab-list__t { font-size: 1.15625rem; }
+  .ab-list__d { font-size: 1.03125rem; }
+  .ab-row__name { font-size: 1.125rem; }
+  .ab-row__meta { font-size: 0.9375rem; }
+  .ab-panel__caption { font-size: 1.1875rem; }
+  .ab-panel__seal { width: 4.5rem; height: 4.5rem; }
+  .ab-panel__mark { gap: 0.625rem; translate: 0 -36%; }
+  .ab-close__line { font-size: 1.125rem; }
   .ab-close__copy { grid-template-columns: minmax(0, 1fr); }   /* keeps to the panel's width at 320 px (fit review 19) */
-  .ab-close__actions { flex-direction: column; align-self: stretch; justify-self: stretch; width: 100%; gap: 10px; }
-  .ab-close__actions .btn { width: 100%; --btn-h: 56px; }
-  .ab-close__timings { font-size: 15.5px; color: var(--on-night); }
+  .ab-close__actions { flex-direction: column; align-self: stretch; justify-self: stretch; width: 100%; gap: 0.625rem; }
+  .ab-close__actions .btn { width: 100%; --btn-h: 3.5rem; }
+  .ab-close__timings { font-size: 0.96875rem; color: var(--on-night); }
 }
 @media (forced-colors: active) { .ab-jk__band, .ab-jk__motes, .ab-jk__veil, .ab-jk__shade { display: none; } }
 /* end of page-about.css */

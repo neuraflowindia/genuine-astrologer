@@ -229,9 +229,9 @@
     var w = stage.clientWidth, h = stage.clientHeight;
     if (!w || !h) return null;
     var cs = getComputedStyle(stage);
-    var extra = parseFloat(cs.getPropertyValue('--ring-x')) || 96;
-    var clear = parseFloat(cs.getPropertyValue('--clear')) || 30;
-    var orb = parseFloat(cs.getPropertyValue('--orb')) || 36;
+    var extra = Scenes.px(cs, '--ring-x', 96);
+    var clear = Scenes.px(cs, '--clear', 30);
+    var orb = Scenes.px(cs, '--orb', 36);
     var g = { w: w, h: h, clear: clear, orb: orb, layout: LAYOUT, mirror: MIRROR };
     if (LAYOUT === 'band') return bandGeom(g);
     if (LAYOUT === 'half') {    // a half-ring under the picture, its tips a little past the frame's sides; rest at the right tip
@@ -443,7 +443,7 @@
        one question — a folded slip of paper, a single bright star above it
      Strokes marked .ill-d draw themselves in once (stroke-dashoffset); .ill-f parts fade in after. ---------- */
   var PSTOPS = { ink: ['#463E39', '#1E1A17', '#0A0807', '#3C3430'], charcoal: ['#8F817A', '#594E49', '#2C2522', '#6C5F58'],
-    sand: ['#F8EDDC', '#EAD2B2', '#BA9A73', '#DCC4A2'], saffron: ['#F7BE88', '#E2965B', '#A4572A', '#D98B53'] };
+    sand: ['#F8EDDC', '#EAD2B2', '#BA9A73', '#DCC4A2'], saffron: ['#F7BE88', '#E2965B', '#A4572A', '#D98B53'], tan: ['#DDC4A1', '#BA9C76', '#785D40', '#B0936E'] };
   var illN = 0;
   function illustrate(svg) {
     if (!svg) return null;
@@ -529,7 +529,7 @@
         D(segS, 'br ill-f');
       }
       var top = cross[0] || [160, 80];
-      live.a = planetAt(top[0] - 17, top[1] - 6, 11, 'ink');
+      live.a = planetAt(top[0] - 17, top[1] - 6, 11, 'tan');
       live.b = planetAt(top[0] + 16, top[1] - 4, 9, 'sand');
       live.star = star(top[0], top[1] - 34, 5.5);
       C(A[0], A[1], 1.8, 'ill-f fill-br'); C(B[0], B[1], 1.8, 'ill-f fill-br');
@@ -559,7 +559,7 @@
       live.tree = tree;
       var jx = 236, jy = 70;
       D('M' + (jx - 32) + ' ' + jy + 'A32 11 -14 1 1 ' + (jx + 32) + ' ' + (jy - 0.1) + 'A32 11 -14 1 1 ' + (jx - 32) + ' ' + jy, 'ill-dot');
-      planetAt(jx, jy, 13, 'charcoal');
+      planetAt(jx, jy, 13, 'tan');
       live.moon = sv('g', { class: 'ill-f ill-moonling' }, svg);
       sv('circle', { r: 4, fill: gpl('sand'), class: 'ill-sphere' }, live.moon);
       live.moonC = [jx, jy];

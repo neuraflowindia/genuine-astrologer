@@ -3,6 +3,12 @@
    Session 2 additions (owner, 19 Nov 2026): the brass accent family ("a slight shine … metallic feel here and there"),
    the wider page frame and gutters ("padding … to the viewport"), larger frame corners, scene timing. */
 
+/* Every size on the site is in rem, so the whole composition grows with one number. Up to 1679 px wide it is 16 px (the
+   sizes as designed at 1440); on a full-size laptop or desktop screen it is a fifth larger (the 1200 px frame becomes
+   1440 px, body text 21.6 px), and on a very large one half as large again. Low, wide windows keep the normal size. */
+@media (min-width: 1680px) and (min-height: 860px) { html { font-size: 120%; } }
+@media (min-width: 2240px) and (min-height: 1150px) { html { font-size: 150%; } }
+
 :root {
   color-scheme: light;
 
@@ -77,23 +83,23 @@
   --font-text: 'Anek Latin', system-ui, 'Segoe UI', Roboto, sans-serif;
 
   /* Shape */
-  --r-xs: 4px; --r-sm: 8px; --r-btn: 10px; --r-md: 14px; --r-lg: 20px; --r-xl: 28px; --r-pill: 999px;
+  --r-xs: 0.25rem; --r-sm: 0.5rem; --r-btn: 0.625rem; --r-md: 0.875rem; --r-lg: 1.25rem; --r-xl: 1.75rem; --r-pill: 62.4375rem;
 
   /* Space */
-  --s-1: 4px; --s-2: 8px; --s-3: 12px; --s-4: 16px; --s-5: 24px; --s-6: 32px;
-  --s-7: 48px; --s-8: 64px; --s-9: 96px; --s-10: 128px; --s-11: 160px;
-  --gutter: clamp(20px, 6vw, 96px);      /* nothing but grounds touches the screen edge */
-  --container: 1200px;
-  --inset: clamp(12px, 1.8vw, 28px);     /* inset frames (hero photograph, panels) stand this far from the screen edge */
-  --section-pad: clamp(96px, 13vh, 160px);
-  --header-h: 84px;
+  --s-1: 0.25rem; --s-2: 0.5rem; --s-3: 0.75rem; --s-4: 1rem; --s-5: 1.5rem; --s-6: 2rem;
+  --s-7: 3rem; --s-8: 4rem; --s-9: 6rem; --s-10: 8rem; --s-11: 10rem;
+  --gutter: clamp(1.25rem, 6vw, 6rem);      /* nothing but grounds touches the screen edge */
+  --container: 75rem;
+  --inset: clamp(0.75rem, 1.8vw, 1.75rem);     /* inset frames (hero photograph, panels) stand this far from the screen edge */
+  --section-pad: clamp(6rem, 13vh, 10rem);
+  --header-h: 5.25rem;
 
   /* Shadows (always offset and soft) */
-  --shadow-rest: 0 1px 2px rgba(30, 26, 23, 0.06), 0 8px 24px -12px rgba(30, 26, 23, 0.14);
-  --shadow-raised: 0 2px 4px rgba(30, 26, 23, 0.06), 0 18px 40px -16px rgba(var(--tint-shadow), 0.28);
-  --shadow-primary: 0 6px 16px -8px rgba(var(--tint-shadow), 0.55);
-  --shadow-float: 0 24px 64px -20px rgba(20, 24, 40, 0.35);
-  --shadow-planet: 0 6px 14px -6px rgba(30, 26, 23, 0.35);
+  --shadow-rest: 0 1px 2px rgba(30, 26, 23, 0.06), 0 0.5rem 1.5rem -0.75rem rgba(30, 26, 23, 0.14);
+  --shadow-raised: 0 2px 0.25rem rgba(30, 26, 23, 0.06), 0 1.125rem 2.5rem -1rem rgba(var(--tint-shadow), 0.28);
+  --shadow-primary: 0 0.375rem 1rem -0.5rem rgba(var(--tint-shadow), 0.55);
+  --shadow-float: 0 1.5rem 4rem -1.25rem rgba(20, 24, 40, 0.35);
+  --shadow-planet: 0 0.375rem 0.875rem -0.375rem rgba(30, 26, 23, 0.35);
 
 
   /* Brass (pital): the metallic accent (session 2): a pale, slightly green brass, never yellow gold (critique 01, must-fix 3). Fine lines, rims and one travelling glint per view; never
@@ -118,5 +124,5 @@
   --dur-enter: 800ms;
 }
 
-@media (max-width: 899.98px) { :root { --header-h: 68px; --travel: 0.6; } }
+@media (max-width: 899.98px) { :root { --header-h: 4.25rem; --travel: 0.6; } }
 /* end of tokens.css */

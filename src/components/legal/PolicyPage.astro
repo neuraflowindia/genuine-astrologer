@@ -7,6 +7,7 @@
 import ArtBooking from './ArtBooking.astro';
 import RulePetal from './RulePetal.astro';
 import { legalFormats, legalRemote, officeLine } from './legal.ts';
+import { MEETINGS } from '../../data/site-catalogue.ts';
 import type { SiteState } from '../../lib/site-state.ts';
 
 export interface Props {
@@ -16,6 +17,7 @@ const { site } = Astro.props;
 const d = site.details;
 const phone = site.legalPhoneShown();
 const remote = legalRemote(site);
+const oneWay = MEETINGS.filter((m) => site.on(`format:${m}`)).length === 1;   // nothing to choose: the steps name the language
 const reachVerb = site.policyReach('verb');
 const reachBy = site.policyReach('by');
 ---
@@ -24,7 +26,7 @@ const reachBy = site.policyReach('by');
     <div class="lg-intro">
       <h1 class="t-title lg-h1" id="lg-title" data-sc-hide>Booking and cancellations</h1>
       <p class="lg-lede" data-sc-hide>How to book a reading with Vinay, how readings are given, and what happens if a booking changes.</p>
-      <p class="lg-date" data-sc-hide><svg class="icon" aria-hidden="true"><use href="#i-calendar-blank"/></svg><span>Last updated: <time datetime="2026-11-20">20&nbsp;November 2026</time></span></p>
+      <p class="lg-date" data-sc-hide><svg class="icon" aria-hidden="true"><use href="#i-calendar-blank"/></svg><span>Last updated: <time datetime="2026-12-22">22&nbsp;December 2026</time></span></p>
       <div class="lg-scene" aria-hidden="true">
         <div class="lg-art" data-sc-hide>
           <ArtBooking />
@@ -36,7 +38,7 @@ const reachBy = site.policyReach('by');
       <span class="brass-edge" aria-hidden="true"></span>
       <h2 class="lg-short__h" id="lg-short-title"><svg class="star4" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 0c.6 3.7 1.6 5.6 3 6.4C12.2 7.1 14 7.6 16 8c-2 .4-3.8.9-5 1.6-1.4.8-2.4 2.7-3 6.4-.6-3.7-1.6-5.6-3-6.4C3.8 8.9 2 8.4 0 8c2-.4 3.8-.9 5-1.6C6.4 5.6 7.4 3.7 8 0z"/></svg>In short</h2>
       <ul class="lg-list lg-short__list" role="list">
-        {site.on('booking') && <li data-feature="booking">Book online: choose a reading, a way to talk and a time, share your details, and {site.on('online-payment') && <span data-feature="onlinePayment">pay</span>}{!site.on('online-payment') && <span data-legal-when-off="onlinePayment">confirm</span>}.</li>}
+        {site.on('booking') && <li data-feature="booking">Book online: choose a reading{oneWay ? ' and' : ', a way to talk and'} a time, share your details, and {site.on('online-payment') && <span data-feature="onlinePayment">pay</span>}{!site.on('online-payment') && <span data-legal-when-off="onlinePayment">confirm</span>}.</li>}
         <li>Vinay gives readings <span data-legal-formats="by phone|by Google Meet video call|in person in Delhi">{legalFormats(site, 'by phone|by Google Meet video call|in person in Delhi', 'by phone, by Google Meet video call or in person in Delhi')}</span>, <span data-setting="timings">{d.timings}</span>, Indian time.</li>
         <li>Your written summary comes to you <span data-off-whatsapp="by email">{site.phrase('legal.on-whatsapp')}</span> within 48&nbsp;hours.</li>
         <li>If Vinay has to cancel or move your reading, you choose a new time or the full fee back.</li>
@@ -75,14 +77,15 @@ const reachBy = site.policyReach('by');
         {site.on('booking') && (
 <ol class="lg-steps" role="list" data-feature="booking">
           <li><strong>Choose your reading.</strong> Each reading’s page shows what it covers, how long it lasts and its fee.</li>
-          <li><strong>Choose how to talk:</strong> <span data-legal-formats="phone|video|in person">{legalFormats(site, 'phone|video|in person', 'phone, video or in person')}</span>, where the reading offers it.</li>
+          {oneWay ? <li><strong>Choose your language:</strong> Hindi, English or either.</li>
+          : <li><strong>Choose how to talk:</strong> <span data-legal-formats="phone|video|in person">{legalFormats(site, 'phone|video|in person', 'phone, video or in person')}</span>, where the reading offers it.</li>}
           <li><strong>Choose a day and time.</strong> Times are shown in Indian time, and also in your own time if you are outside India.</li>
-          <li><strong>Give your name, mobile number, and your email if you’d like a receipt by email.</strong>{site.on('code-step') && <span data-feature="verifyCode"> We send a short code to your mobile to check the number.</span>}</li>
+          <li><strong>Give your {site.confirmationBy.includes('email') ? 'name, mobile number and email' : 'name and mobile number'}.</strong>{site.on('code-step') && <span data-feature="verifyCode"> We send a short code to your mobile to check the number.</span>}</li>
           <li><strong>Share your birth details and your question.</strong> For marriage matching, add the other person’s details. For a child’s reading, confirm that you are the parent or guardian.</li>
           <li><strong>Check everything, agree to how your details are used, and {site.on('online-payment') && <span data-feature="onlinePayment">pay</span>}{!site.on('online-payment') && <span data-legal-when-off="onlinePayment">confirm your booking</span>}.</strong></li>
         </ol>
 )}
-        {site.on('booking') && <p data-feature="booking">You then see your booking number and your confirmation, with a receipt to download. Please keep your booking number; it helps us find your booking quickly.</p>}
+        {site.on('booking') && <p data-feature="booking">You then see your booking number and your confirmation, {site.on('online-payment') ? 'with a receipt to download' : 'which you can print or save'}. Please keep your booking number in case you need to contact Vinay.</p>}
         {!site.on('booking') && <p data-legal-when-off="booking">To book a reading, please contact Vinay at {phone && <><a class="link" data-tel href={d.telHref}><span class="nowrap" data-setting="phoneDisplay">{d.phoneDisplay}</span></a> or </>}<a class="link" data-mail href={d.mailHref}><span data-setting="email">{d.email}</span></a>.</p>}
       </section>
 
@@ -135,7 +138,7 @@ const reachBy = site.policyReach('by');
       <section class="lg-sec" id="if-you-miss-your-reading" aria-labelledby="if-you-miss-your-reading-h" tabindex="-1">
         <h2 id="if-you-miss-your-reading-h">If you miss your reading</h2>
         <p>If Vinay cannot reach you at the booked time, he keeps trying {reachBy && <><span data-off-whatsapp="by phone">{reachBy}</span> </>}for 15&nbsp;minutes. If you miss your reading, please contact Vinay at {phone && <><a class="link" data-tel href={d.telHref}><span class="nowrap" data-setting="phoneDisplay">{d.phoneDisplay}</span></a> or </>}<a class="link" data-mail href={d.mailHref}><span data-setting="email">{d.email}</span></a>.</p>
-        <p>If a phone or video call drops during your reading, Vinay calls you back straight away.</p>
+        <p>If the call drops during your reading, Vinay calls you back straight away.</p>
       </section>
 
       {site.on('online-payment') && (

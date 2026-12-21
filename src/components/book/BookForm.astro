@@ -6,13 +6,15 @@
    readings, up to three more family members for Children and family, both people for Marriage matching, the occasion
    for Muhurat, the question for One question) · 6 review and pay (sand).
    public/js/page-book.js runs every step and shows or hides its parts from the switches (window.SITE_FEATURES): the
-   help line's four wordings, the WhatsApp or email wording, "pay" or "confirm", the format cards for the chosen
+   help line's four wordings, "pay" or "confirm", the format cards for the chosen
    reading. The server draws the links and the office line, and leaves the "no free times" WhatsApp button out while
    WhatsApp is off. Rule 10.11 ("say less, ask for less", forms pass of 7 Dec 2026): a required field's label or legend
    carries a star (.bk-req, hidden from screen readers, which hear the field's own "required"); optional fields carry
    nothing; a choice that is always made for the visitor (the day) carries none. The mobile number keeps its country code
    in its own small box (+91 filled in; the "+" is drawn, so it cannot be lost). A way to talk that no reading offers is drawn hidden (as switches.js left it), not left out: the
    script reads the in-person card's office line and shows or hides each card itself once a reading is chosen. */
+import { agreedMessages } from '../../lib/booking-messages.ts';
+import { MEETINGS } from '../../data/site-catalogue.ts';
 import type { SiteState } from '../../lib/site-state.ts';
 
 export interface Props {
@@ -20,6 +22,9 @@ export interface Props {
 }
 const { site } = Astro.props;
 const d = site.details;
+/* one way to talk on the whole site: nothing to choose, so step 2 asks for the language and says how Vinay talks */
+const oneWay = MEETINGS.filter((m) => site.on(`format:${m}`)).length === 1;
+const step2 = oneWay ? 'Language' : 'How you’d like to talk';
 const waHref = d.waHref();
 const office = [d.office.line1, d.office.line2].filter(Boolean).join(', ');
 ---
@@ -58,13 +63,13 @@ const office = [d.office.line1, d.office.line2].filter(Boolean).join(', ');
         <section class="bk-step" id="bk-step-2" data-step="2" data-state="todo" aria-labelledby="bk-h-2">
           <div class="bk-step__top">
             <span class="bk-ldot bk-ldot--char" aria-hidden="true"></span>
-            <h2 class="bk-step__h" id="bk-h-2" tabindex="-1"><span data-head="2">How you’d like to talk</span><span class="visually-hidden">, step 2 of 6</span></h2>
+            <h2 class="bk-step__h" id="bk-h-2" tabindex="-1"><span data-head="2">{step2}</span><span class="visually-hidden">, step 2 of 6</span></h2>
             <p class="bk-step__ans" data-ans="2"></p>
-            <button type="button" class="bk-change" data-change="2">Change<span class="visually-hidden"> how you’d like to talk</span></button>
+            <button type="button" class="bk-change" data-change="2">Change<span class="visually-hidden"> {step2.charAt(0).toLowerCase() + step2.slice(1)}</span></button>
           </div>
           <div class="bk-step__body"><div class="bk-step__in">
             <div class="bk-errors" role="alert" tabindex="-1" hidden></div>
-            <fieldset class="bk-group" id="bk-format" data-err="Please choose how you’d like to talk.">
+            <fieldset class="bk-group" id="bk-format" hidden={oneWay} data-err="Please choose how you’d like to talk.">
               <legend class="bk-label">Way to talk<span class="bk-req" aria-hidden="true">*</span></legend>
               <p class="bk-err" id="bk-format-err" hidden></p>
               <div class="bk-cards">
@@ -73,8 +78,9 @@ const office = [d.office.line1, d.office.line2].filter(Boolean).join(', ');
                 <label class="bk-card" data-format="in-person" hidden={!site.on('format:in-person')} data-switched-off={site.on('format:in-person') ? undefined : ''}><input type="radio" name="format" value="in-person" required><svg class="icon" aria-hidden="true"><use href="#i-map-pin"/></svg><span class="bk-card__text"><span class="bk-card__name">In person</span><span class="bk-card__line">At Vinay’s office in <span data-bk="office">{office}</span>.</span></span><span class="bk-tick" aria-hidden="true"></span></label>
               </div>
             </fieldset>
+            {oneWay && <p class="bk-oneway">{site.on('format:phone') ? 'Vinay calls you on your mobile at your booked time.' : site.on('format:video') ? 'You talk on Google Meet. Vinay sends you the link before the reading.' : `You meet at Vinay’s office in ${office}.`}</p>}
             <fieldset class="bk-group" id="bk-lang" data-err="Please choose a language.">
-              <legend class="bk-label">Language<span class="bk-req" aria-hidden="true">*</span></legend>
+              <legend class="bk-label">{oneWay ? 'Which language would you like to talk in?' : 'Language'}<span class="bk-req" aria-hidden="true">*</span></legend>
               <p class="bk-err" id="bk-lang-err" hidden></p>
               <div class="bk-chips">
                 <label class="bk-chip"><input type="radio" name="language" value="Hindi" required><span class="chip">Hindi</span></label>
@@ -336,7 +342,7 @@ const office = [d.office.line1, d.office.line2].filter(Boolean).join(', ');
               <p class="bk-err" id="bk-consent-err" hidden></p>
               <div class="bk-check bk-check--box">
                 <input type="checkbox" id="bk-consent" name="consent" required aria-describedby="bk-consent-err" data-err="Please tick this box to book.">
-                <span><label for="bk-consent"><span class="bk-wa-on">I agree that Vinay may use these details to prepare my reading, and send my booking messages and written summary on WhatsApp.</span><span class="bk-wa-off" hidden>I agree that Vinay may use these details to prepare my reading, and send my booking messages and written summary by email.</span><span class="bk-req" aria-hidden="true">*</span></label> <a class="link" href="/privacy/" target="_blank" rel="noopener">Privacy policy<span class="visually-hidden"> (opens in a new tab)</span></a></span>
+                <span><label for="bk-consent">I agree that Vinay may use these details to prepare my reading, and {agreedMessages(site.confirmationBy, site.on('whatsapp'), 'my')}.<span class="bk-req" aria-hidden="true">*</span></label> <a class="link" href="/privacy/" target="_blank" rel="noopener">Privacy policy<span class="visually-hidden"> (opens in a new tab)</span></a></span>
               </div>
             </div>
             <div class="bk-turnstile" data-turnstile="book" hidden></div>

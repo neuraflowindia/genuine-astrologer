@@ -6,9 +6,9 @@
    who runs the website and the Grievance Officer (the legal check, E-Commerce Rules r. 4(2)), in the Privacy draft's
    words, with the phone (only while calls or WhatsApp are on, as on the legal pages) and email from settings. With
    in-person off the visiting block is not drawn (an empty, hidden .ct-visit__in-person stays as the marker
-   css/page-contact.css reads) and "Who runs this website" becomes the section's h2 (js/page-contact.js). Its top seam is section 2's lower deckled edge; with the form switched off, the ornate rule
+   css/page-contact.css reads) and "Business details" becomes the section's h2 (js/page-contact.js). Its top seam is section 2's lower deckled edge; with the form switched off, the ornate rule
    below appears instead. Art (fix round 2, fit review 15): a light, hand-drawn line map of the colony in the open lower left — a ring road, a
-   main road, a few lanes and a park — with one saffron point for the area (never a pin on a building); its ring breathes. Scene "ct-visit" in js/page-contact.js; styles css/page-contact.css §3. */
+   main road, a few lanes and a park (drawn only while people visit) — with one saffron point for the area (never a pin on a building); its ring breathes. Scene "ct-visit" in js/page-contact.js; styles css/page-contact.css §3. */
 import type { SiteState } from '../../lib/site-state.ts';
 
 export interface Props {
@@ -38,13 +38,13 @@ const mapsHref = `https://www.google.com/maps/search/?api=1&query=${encodeURICom
     <div class="ct-visit__side">
       <div class="ct-runs" data-sc-hide>
         <span class="brass-edge" aria-hidden="true"></span>
-        <h3 class="ct-runs__h" id="contact-runs-title">Who runs this website</h3>
+        <h3 class="ct-runs__h" id="contact-runs-title">Business details</h3>
         <p class="ct-runs__p">Genuine Astrologer is run by Vinay, Proprietor, <span data-office="full">{`${o.line1}, ${o.line2}`}</span>.</p>
         <p class="ct-runs__p">Grievance Officer: Vinay, Proprietor{site.legalPhoneShown() && <><span class="ct-runs__sep">&nbsp;· </span><a class="link" data-tel href={d.telHref}><span class="nowrap" data-setting="phoneDisplay">{d.phoneDisplay}</span></a></>}<span class="ct-runs__sep">&nbsp;· </span><a class="link" data-mail href={d.mailHref}><span data-setting="email">{d.email}</span></a></p>
         <p class="ct-runs__more"><a class="link" href="/privacy/">How we handle your details<svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow-right"/></svg></a></p>
       </div>
     </div>
-    <div class="ct-visit__motif" aria-hidden="true">
+    {inPerson && <div class="ct-visit__motif" aria-hidden="true">
       <div class="ct-map" data-loop data-sc-hide>
         <svg class="ct-map__svg" viewBox="0 0 340 190" focusable="false">
           <defs>
@@ -76,6 +76,6 @@ const mapsHref = `https://www.google.com/maps/search/?api=1&query=${encodeURICom
           <g class="ct-map__north" transform="translate(312 156)"><path d="M0-11L2.2-2.2L11 0L2.2 2.2L0 11L-2.2 2.2L-11 0L-2.2-2.2Z"/><circle r="1.4"/></g>
         </svg>
       </div>
-    </div>
+    </div>}
   </div>
 </section>

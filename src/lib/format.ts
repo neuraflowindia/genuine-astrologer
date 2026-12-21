@@ -69,6 +69,12 @@ export function meetingsLine(list: readonly Meeting[]): string {
   return text.charAt(0).toUpperCase() + text.slice(1);
 }
 
+/** The same after a verb: "by phone, video or in person", "by phone", "in person"; "" for none. */
+export function byMeetings(list: readonly Meeting[]): string {
+  const line = meetingsLine(list).toLowerCase();
+  return line && line !== MEETING_WORD['in-person'] ? `by ${line}` : line;
+}
+
 /** "Phone · Video · In person" with no-break spaces before each dot and inside "In person". */
 export function meetingsShort(list: readonly Meeting[]): string {
   return orderMeetings(list)

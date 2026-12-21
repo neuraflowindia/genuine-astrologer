@@ -3,6 +3,7 @@
      legalFormats   data-legal-formats="by phone|by video|in person": the ways to talk, in that order, rewritten when
                     one is switched off ("a, b or c"); with all three on, the drafts' own wording stays
      legalRemote    data-legal-remote: "For phone and video readings, …", rewritten for one way or left out for none
+     messageCarriers  the Privacy page's list of the services that carry messages
      officeLine     data-legal-office: "Lajpat Nagar II, New Delhi 110024" with a no-break space before the PIN */
 
 import { NBSP } from '../../lib/format.ts';
@@ -25,6 +26,16 @@ export function legalRemote(site: SiteState): string | null {
   if (!p && !v) return null;
   if (p && v) return 'For phone and video readings, choose a quiet place with a good network.';
   return `For ${p ? 'phone' : 'video'} readings, choose a quiet place with a good network.`;
+}
+
+/** "WhatsApp, text messages and email": the services that carry messages today, both ways. */
+export function messageCarriers(site: SiteState): string {
+  const list = [
+    (site.on('whatsapp') || site.confirmationBy.includes('whatsapp')) && 'WhatsApp',
+    (site.on('code-step') || site.confirmationBy.includes('sms')) && 'text messages',
+    'email',
+  ].filter((x): x is string => Boolean(x));
+  return list.length > 1 ? `${list.slice(0, -1).join(', ')} and ${list[list.length - 1]}` : list[0];
 }
 
 export function officeLine(d: SiteState['details']): string {

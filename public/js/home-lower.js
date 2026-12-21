@@ -65,7 +65,7 @@
     function place(b, tip) {
       var s = stage.getBoundingClientRect(), r = b.getBoundingClientRect();
       var tw = tip.offsetWidth, th = tip.offsetHeight, vw = document.documentElement.clientWidth;
-      var head = num(getComputedStyle(document.documentElement).getPropertyValue('--header-h'), 84);
+      var head = Scenes.px(getComputedStyle(document.documentElement), '--header-h', 84);
       var ring = num(getComputedStyle(b, '::before').width, 30) / 2 + 6;
       var x = r.left + r.width / 2 - tw / 2;
       x = Math.max(16, Math.min(vw - 16 - tw, x));

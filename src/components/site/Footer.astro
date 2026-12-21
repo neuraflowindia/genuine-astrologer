@@ -10,8 +10,10 @@ export interface Props {
   isHome: boolean;
   nav: string;
   navCurrent: 'page' | 'true';
+  /** the page ends with its own Book button (its closing panel, or the Book page itself): the footer draws none */
+  closing: boolean;
 }
-const { site, isHome } = Astro.props;
+const { site, isHome, closing } = Astro.props;
 const d = site.details;
 const links = FOOTER_LINKS.filter((l) => !l.for || site.on(l.for));
 ---
@@ -21,7 +23,7 @@ const links = FOOTER_LINKS.filter((l) => !l.for || site.on(l.for));
     <div class="site-footer__brand">
       <img class="seal" src="/img/logo-seal.svg" alt="" width="64" height="64" loading="lazy">
       <p class="site-footer__name">Genuine Astrologer</p>
-      <p class="site-footer__by">with Vinay&nbsp;· Readings by phone, video or in person</p>
+      <p class="site-footer__by">with Vinay&nbsp;· Readings {site.ways}</p>
     </div>
     <nav class="site-footer__links" aria-label="Footer">
       <h2 class="site-footer__h">Explore</h2>
@@ -42,12 +44,12 @@ const links = FOOTER_LINKS.filter((l) => !l.for || site.on(l.for));
       </ul>
     </div>
     <div class="site-footer__end">
-      <BookButton site={site} class="btn btn--primary" label="Book a reading" />
+      {!closing && <BookButton site={site} class="btn btn--primary" label="Book a reading" />}
       {site.on('moon') && <p class="moon" data-feature="moon" aria-live="off"><svg class="moon__disc" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="17" class="moon__dark"/><path class="moon__lit" d=""/><circle cx="20" cy="20" r="17" class="moon__rim"/></svg><span class="moon__text">Tonight’s moon: <span class="moon__name">a waxing moon</span></span></p>}
     </div>
   </div>
   <div class="wrap site-footer__base">
-    <p>©&nbsp;2026 Genuine Astrologer · <a href="/privacy/">Privacy</a> · <a href="/terms/">Terms</a> · <a href="/booking-policy/">Booking and cancellations</a></p>
+    <p class="site-footer__legal"><span>©&nbsp;2026 Genuine Astrologer</span> <span><a href="/privacy/">Privacy</a></span> <span><a href="/terms/">Terms</a></span> <span><a href="/booking-policy/">Booking and cancellations</a></span></p>
     <p>Vedic astrology readings in Hindi and English</p>
   </div>
 </footer>

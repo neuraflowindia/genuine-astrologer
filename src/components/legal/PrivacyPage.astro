@@ -6,7 +6,8 @@
    js/page-legal.js. */
 import ArtPrivacy from './ArtPrivacy.astro';
 import RulePetal from './RulePetal.astro';
-import { legalFormats, officeLine } from './legal.ts';
+import { legalFormats, messageCarriers, officeLine } from './legal.ts';
+import { agreedMessages } from '../../lib/booking-messages.ts';
 import type { SiteState } from '../../lib/site-state.ts';
 
 export interface Props {
@@ -21,7 +22,7 @@ const phone = site.legalPhoneShown();
     <div class="lg-intro">
       <h1 class="t-title lg-h1" id="lg-title" data-sc-hide>Privacy</h1>
       <p class="lg-lede" data-sc-hide>How Genuine Astrologer collects, uses, keeps and protects your details, and how to use your rights.</p>
-      <p class="lg-date" data-sc-hide><svg class="icon" aria-hidden="true"><use href="#i-calendar-blank"/></svg><span>Last updated: <time datetime="2026-11-20">20&nbsp;November 2026</time></span></p>
+      <p class="lg-date" data-sc-hide><svg class="icon" aria-hidden="true"><use href="#i-calendar-blank"/></svg><span>Last updated: <time datetime="2026-12-22">22&nbsp;December 2026</time></span></p>
       <div class="lg-scene" aria-hidden="true">
         <div class="lg-art" data-sc-hide>
           <ArtPrivacy />
@@ -79,7 +80,7 @@ const phone = site.legalPhoneShown();
       <section class="lg-sec" id="what-we-collect-and-why" aria-labelledby="what-we-collect-and-why-h" tabindex="-1">
         <h2 id="what-we-collect-and-why-h">What we collect, and why</h2>
         <p>We ask only for what each step needs.</p>
-        <p><strong>To book your reading and keep you informed about it.</strong> Your name, mobile number and email address, the reading you choose, how you want to talk (<span data-legal-formats="phone|video|in person">{legalFormats(site, 'phone|video|in person', 'phone, video or in person')}</span>) and your time. We use these to confirm your booking, send reminders and the video link, and reach you if anything changes.{site.on('code-step') && <span data-feature="verifyCode"> We send a short code to your mobile to check that the number is yours.</span>}</p>
+        <p><strong>To book your reading and keep you informed about it.</strong> Your name, mobile number and email address, the reading you choose, how you want to talk (<span data-legal-formats="phone|video|in person">{legalFormats(site, 'phone|video|in person', 'phone, video or in person')}</span>) and your time. We use these to confirm your booking{site.on('format:video') && ', send you the video link'} and reach you if anything changes.{site.on('code-step') && <span data-feature="verifyCode"> We send a short code to your mobile to check that the number is yours.</span>}</p>
         <p><strong>To prepare your reading.</strong> Your date, time and place of birth, and your question. For marriage matching, the same birth details for the other person. For a Children and family reading, the child’s name and birth details. Vinay uses these only to prepare and give your reading, and to write your summary.</p>
         <p>Please do not send medical reports or other health records. Readings do not cover medical matters.</p>
         <p><strong>To take your payment.</strong> The amount, the reading paid for, and the payment’s reference and status.{site.on('online-payment') && <span data-feature="onlinePayment"> Your card, bank or UPI details go straight to our payment company, Razorpay. We never see or keep them.</span>}</p>
@@ -103,7 +104,7 @@ const phone = site.legalPhoneShown();
 
       <section class="lg-sec" id="your-agreement" aria-labelledby="your-agreement-h" tabindex="-1">
         <h2 id="your-agreement-h">Your agreement, and changing your mind</h2>
-        <p>When you book, we ask you to agree, with a box that is never ticked for you, to Vinay using your details for your reading and sending your booking messages and summary <span data-off-whatsapp="by email">{site.phrase('legal.on-whatsapp')}</span>. If you send your details {site.on('whatsapp') && <span data-feature="whatsapp">on WhatsApp or </span>}by email instead, we use them in the same way, only for your reading.</p>
+        <p>When you book, we ask you to agree, with a box that is never ticked for you, that Vinay may use your details for your reading and {agreedMessages(site.confirmationBy, site.on('whatsapp'), 'your')}. If you send your details {site.on('whatsapp') && <span data-feature="whatsapp">on WhatsApp or </span>}by email instead, we use them in the same way, only for your reading.</p>
         <p>You can withdraw your agreement at any time, just as easily: send a message to {phone && <><a class="link" data-tel href={d.telHref}><span class="nowrap" data-setting="phoneDisplay">{d.phoneDisplay}</span></a> or </>}<a class="link" data-mail href={d.mailHref}><span data-setting="email">{d.email}</span></a>. We then stop using your details and delete them, apart from anything the law requires us to keep. What was done before stays valid. If you withdraw before your reading, Vinay cannot prepare it; please contact him about your booking.</p>
       </section>
 
@@ -125,9 +126,9 @@ const phone = site.legalPhoneShown();
         <ul class="lg-list" role="list">
           {site.on('online-payment') && <li data-feature="onlinePayment">our payment company, Razorpay, to take payments and send refunds;</li>}
           <li>the companies that host this website and our booking records;</li>
-          <li>the services that carry our messages: {site.on('whatsapp') && <span data-feature="whatsapp">WhatsApp, </span>}text messages and email;</li>
+          <li>the services that carry our messages: {messageCarriers(site)};</li>
           <li>Cloudflare, to check that each booking is made by a person, not a program;</li>
-          <li>Google, for video readings on Google Meet, for Vinay’s calendar and to store the encrypted backups;</li>
+          <li>Google, for {site.on('format:video') && 'video readings on Google Meet, for '}Vinay’s calendar and to store the encrypted backups;</li>
           <li>the people who build and look after this website for us, under a written agreement.</li>
         </ul>
         <p>Some of these companies keep data on servers outside India, in Singapore and the United States. Indian law allows this. We choose well-established companies that protect data with strong security.</p>
