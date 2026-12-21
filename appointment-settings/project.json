@@ -76,8 +76,8 @@
   },
   "sender": {
     "name": "Genuine Astrologer",
-    "email": "bookings@genuine-astrologer.vercel.app",
-    "reply_to": "email@email.com"
+    "email": "bookings@notify.neuraflow.co.in",
+    "reply_to": "neuraflowindia@gmail.com"
   },
   "providers": {
     "payment": "razorpay",
