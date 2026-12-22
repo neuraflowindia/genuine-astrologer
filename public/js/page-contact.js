@@ -18,18 +18,20 @@
   /* ---------- scenes ---------- */
   var Sc = window.Scenes;
   if (Sc) {
-    /* 1. First screen (1.4 s): W the words · 1 the letter settles · 2 the light catches its seal (a warm bloom swells once
-       over the photograph's own wax seal, then rests as a faint glow) · 3 WhatsApp, Call and Email arrive in that order ·
-       4 the breeze begins (the finish kit, after scene:done). */
+    /* 1. First screen (1.8 s): W the words · 1 the photograph eases back · 2 the night card rises, WhatsApp, Call and Email
+       arriving in that order · 3 the light catches the seal (a warm bloom swells once over the photograph's own wax seal,
+       then rests as a faint glow). */
     Sc.define('ct-top', function (el, tl, ctx) {
       tl.add(q('.ct-h1', el), { opacity: [0, 1], transform: rise(ctx.px(12)) }, { at: 0, dur: 450 });
       tl.add(q('.ct-top__twin', el), { opacity: [0, 1], transform: rise(ctx.px(12)) }, { at: 100, dur: 400 });
       tl.add(q('.ct-top__lede', el), { opacity: [0, 1], transform: rise(ctx.px(12)) }, { at: 180, dur: 420 });
-      tl.add(q('.ct-letter', el), { opacity: [0, 1], transform: ['translateY(' + ctx.px(16) + 'px) rotate(-1.5deg)', 'none'] }, { at: 0, dur: 700 });
-      tl.add(q('.ct-letter__bloom', el), { opacity: [0, 1, 0.25], transform: ['scale(0.6)', 'none'] }, { at: 550, dur: 700 });
-      tl.add(q('.ct-letter__glint', el), { opacity: [0, 1, 0.32], transform: ['scale(0.5)', 'none'] }, { at: 650, dur: 700 });
-      tl.add(shown(qa('.ct-way', el)), { opacity: [0, 1], transform: rise(ctx.px(12)) }, { at: 300, dur: 450, stagger: 110 });
-      tl.add(q('.ct-timings', el), { opacity: [0, 1] }, { at: 520, dur: 450 });
+      tl.add(q('.ct-letter', el), { opacity: [0, 1] }, { at: 0, dur: 500, ease: 'soft' });
+      tl.add(q('.ct-letter picture', el), { transform: ['scale(1.05)', 'none'] }, { at: 0, dur: 1600, ease: 'soft' });
+      tl.add(q('.ct-card', el), { opacity: [0, 1], transform: rise(ctx.px(24)) }, { at: 160, dur: 600 });
+      tl.add(shown(qa('.ct-way', el)), { opacity: [0, 1], transform: rise(ctx.px(10)) }, { at: 240, dur: 420, stagger: 80 });
+      tl.add(q('.ct-timings', el), { opacity: [0, 1] }, { at: 460, dur: 400 });
+      tl.add(q('.ct-letter__bloom', el), { opacity: [0, 1, 0.4], transform: ['scale(0.6)', 'none'] }, { at: 800, dur: 1000 });
+      tl.add(q('.ct-letter__glint', el), { opacity: [0, 1, 0.45], transform: ['scale(0.5)', 'none'] }, { at: 950, dur: 850 });
     });
 
     /* 2. Send a message (about 0.9 s): the heading and line · the fields arrive in reading order, 70 ms apart. */

@@ -1,6 +1,6 @@
 ---
 /* Book (/book/) — was pages/book/ (page.json + 10-book.html; 05-other-pages.md §4): "completing Vinay's seal". Six
-   steps, one planet of Vinay's logo each (clockwise from the top: ink, charcoal, saffron, charcoal, ink, sand); each
+   steps (five while there is one way to talk), one planet of Vinay's logo each (clockwise from the top: ink, charcoal, saffron, charcoal, ink, sand); each
    finished step sets its planet in its socket, and the confirmation sets the ringed tan planet in the centre, so the
    seal becomes his logo. Wired to the booking system (its format 3 browser module, through src/scripts/book-client.ts):
    the free times, the checkout (paid at the reading: Cloudflare's check guards it, or the mobile code while the booking
@@ -17,12 +17,16 @@ import BookForm from '../../components/book/BookForm.astro';
 import BookDone from '../../components/book/BookDone.astro';
 import BookTemplates from '../../components/book/BookTemplates.astro';
 import { getSiteState } from '../../lib/site-state.ts';
+import { MEETINGS } from '../../data/site-catalogue.ts';
 import { offForward } from '../../lib/nav.ts';
 import { environment, installation_id } from '../../../appointment-settings/project.json';
 
 const site = await getSiteState(Astro);
 const off = offForward(site.on, { page: 'book' });
 if (off) return off;
+
+/* one way to talk on the whole site: nothing to choose, so the language is asked with the day and time, in five steps */
+const oneWay = MEETINGS.filter((m) => site.on(`format:${m}`)).length === 1;
 
 /* today's values were HTML ("45&nbsp;minutes"); the script draws them as HTML, so the no-break spaces go back in as
    entities and the block keeps today's wording byte for byte */
@@ -63,12 +67,12 @@ const bkBooking = JSON.stringify({
 <section class="section bk" id="book" data-scene="book" data-scene-trigger="load" data-ground="paper" aria-labelledby="bk-title">
   <div class="wrap bk__grid">
 
-<BookPanel site={site} />
+<BookPanel />
 
     <div class="bk-main">
-<BookHead />
+<BookHead oneWay={oneWay} />
 
-<BookForm site={site} />
+<BookForm site={site} oneWay={oneWay} />
 
 <BookDone site={site} />
 

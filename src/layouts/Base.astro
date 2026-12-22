@@ -25,7 +25,7 @@ import Footer from '../components/site/Footer.astro';
 import Overlays from '../components/site/Overlays.astro';
 import ActionBar from '../components/site/ActionBar.astro';
 import Tail from '../components/site/Tail.astro';
-import { DEFAULT_OG_IMAGE, DEFAULT_ROBOTS, HOME_CSS, HOME_JS, SHARED_CSS, SHARED_JS, SITE_NAME, THEME_COLOUR } from '../lib/head.ts';
+import { DEFAULT_OG_IMAGE, DEFAULT_ROBOTS, HOME_CSS, HOME_JS, linked, SHARED_CSS, SHARED_JS, SITE_NAME, THEME_COLOUR } from '../lib/head.ts';
 import { pyJson } from '../lib/jsonld.ts';
 import type { SiteState } from '../lib/site-state.ts';
 import type { ReadingSlug } from '../data/site-catalogue.ts';
@@ -77,8 +77,8 @@ const {
 const isHome = id === 'home';
 const CLOSING = new Set(['home', 'readings', 'reading', 'about', 'questions', 'book']);   // pages with their own last Book button
 const canonical = site.origin + path;
-const cssList = isHome ? HOME_CSS : [...SHARED_CSS, ...css];
-const jsList = isHome ? HOME_JS : [...SHARED_JS, ...js];
+const cssList = linked(isHome ? HOME_CSS : SHARED_CSS, isHome ? [] : css, __PACKS__);
+const jsList = linked(isHome ? HOME_JS : SHARED_JS, isHome ? [] : js, __PACKS__);
 const jsonText = jsonld === undefined || jsonld === null || jsonld === '' ? '' : typeof jsonld === 'string' ? jsonld : pyJson(jsonld);
 const homeStart = "document.documentElement.classList.add('sc-js');try{if(sessionStorage.getItem('sc:'+location.pathname+':hero'))document.documentElement.classList.add('hero-settled')}catch(e){}";
 const pageStart = "document.documentElement.classList.add('sc-js');";
@@ -106,9 +106,8 @@ const showActionBar = actionBar !== 'off' && site.on('action-bar');
 <link rel="apple-touch-icon" href="/img/favicon-192.png">
 <script is:inline set:html={isHome ? homeStart : pageStart}></script>
 <Fragment set:html={preloads} />
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Latin:wght@400;500;600&amp;family=Vesper+Libre:wght@500;700&amp;display=swap">
+<link rel="preload" as="font" type="font/woff2" href="/fonts/anek-latin.woff2" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="/fonts/vesper-libre-500.woff2" crossorigin>
 {cssList.map((href, i) => <>{i > 0 && '\n'}<link rel="stylesheet" href={href}></>)}
 {jsonText && <script is:inline type="application/ld+json" set:html={`\n${jsonText}\n`}></script>}
 {jsList.map((src, i) => <>{i > 0 && '\n'}<script is:inline defer src={src}></script></>)}

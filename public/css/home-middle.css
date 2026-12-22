@@ -92,8 +92,6 @@
 .about__fi--star { width: 0.8125rem; height: 0.8125rem; color: var(--secondary); }
 .about__actions { margin-top: 2.375rem; align-items: center; column-gap: 1.75rem; row-gap: 1rem; }
 .about__actions:not(:has(> :not([hidden]))) { display: none; }
-.about__wa { display: inline-flex; align-items: center; gap: 0.5rem; font-size: 1.0625rem; }
-.about__wa .icon { width: 1.25rem; height: 1.25rem; color: var(--primary); }
 
 @media (max-width: 1199.98px) {
   .about__portrait { grid-column: 1 / span 5; }
@@ -117,8 +115,7 @@
   .about__facts li + li::before { display: none; }
   .about__actions { flex-direction: column; align-items: stretch; width: 100%; }
   .about__actions .btn { width: 100%; --btn-h: 3.375rem; }
-  .about__wa { align-self: center; min-height: 2.75rem; }
-  .about__more { align-self: center; min-height: 2.75rem; display: inline-flex; align-items: center; }
+  .about__more { align-self: flex-start; min-height: 2.75rem; display: inline-flex; align-items: center; }
 }
 
 /* 2. Kind words ----------------------------------------------------------------------------------------------- */
@@ -191,7 +188,7 @@
 .letter:not([data-pos="0"]) > :is(.letter__quote, .letter__by) { opacity: 0; transition-duration: 200ms; }
 .letter__quote { margin: 0; }
 .letter__quote p {
-  font-family: var(--font-display); font-weight: 500; font-size: 1.75rem; line-height: 1.42; color: var(--ink);
+  font-family: 'Vesper Libre Hindi', var(--font-display); font-weight: 500; font-size: 1.75rem; line-height: 1.42; color: var(--ink);
   text-indent: -0.42em; max-width: 19em; text-wrap: pretty;
 }
 .letter__by { display: flex; align-items: center; gap: 0.875rem; margin-top: 2rem; font-size: 1rem; line-height: 1.45; }
@@ -250,8 +247,6 @@
   .kind.section--mist { padding-bottom: 3.75rem; }
   .kind__grid { grid-template-columns: minmax(0, 1fr); }
   .kind__head { grid-column: 1; }
-  .kind__titles { padding-right: 7.75rem; }
-  .kind__mark { display: block; width: 6.5rem; right: 0; top: -0.25rem; }
   .kind__photo { margin-top: 3.5rem; margin-inline: 0.5rem; }
   .kind__frame { aspect-ratio: 3 / 2; max-height: 44svh; }
   .kind__body { grid-column: 1; margin-top: 3.5rem; padding-inline: 0.75rem; }
@@ -264,8 +259,8 @@
   .kind__tabs { gap: 0.875rem; }
 }
 @media (max-width: 599.98px) {
-  .kind__titles { padding-right: 6.5rem; }
-  .kind__mark { width: 5.75rem; top: 0; }
+  .kind__photo { display: none; }      /* phones: the words come at once (fit review 23) */
+  .kind__body { margin-top: 2.5rem; }
   .kind__wisp { display: none; }
   .letter__quote p { text-indent: 0; }
   .letter__name, .letter__reading { display: block; }
@@ -279,14 +274,13 @@
 
 /* 3. How a reading works: the page's one deep indigo band (session 3: the Sky-and-How helper) ------------------- */
 /* The planet's journey through the night: a night ground with a very soft smoke and a few still pearl stars; the steps
-   are pearl fine-line drawings in the closing diya's manner, each with one pale-brass accent, standing on one baseline
+   are pearl fine-line drawings drawn like the site's other line art, each with one pale-brass accent, standing on one baseline
    in four even columns under a pale-brass thread hung between four pearl pins. Text in --on-night and --on-night-2 (at least
    7:1 on this ground). Brass only as fine lines (≤ 1.5 px), pins and the band's star-thread edges; saffron only as the
    seal's one small glow. Type: h2 32–46 px (base) · line 20 / 19 / 17.5 px · step titles 21 / 20 / 19 px · step lines
    16.5 / 16 / 15.5 px. */
 .how {
-  --art: 9.75rem; --thread-h: 2.75rem; --pin-y: 0.625rem; --hang: 1.875rem;
-  --seal-dx: calc(var(--art) * -0.0052); --seal-dy: calc(var(--art) * 0.1665); --seal-scale: 0.72;
+  --art: 17rem; --thread-h: 2.75rem; --pin-y: 0.625rem; --hang: 1.75rem;
 }
 .how.section {
   position: relative; isolation: isolate; overflow: clip; padding-block: clamp(6rem, 12.5vh, 7.5rem) clamp(6.25rem, 13vh, 8rem); color: var(--on-night);
@@ -319,7 +313,7 @@
 
 /* The journey: four even columns; a pale-brass thread hangs between a pin above each step; the drawings stand on one
    baseline under their pins, the words beneath */
-.how__journey { position: relative; margin-top: clamp(3rem, 8vh, 5.25rem); }
+.how__journey { position: relative; margin-top: clamp(2.25rem, 5.5vh, 3.75rem); }
 .how__thread { position: absolute; left: 0; top: 0; z-index: 0; width: 100%; height: var(--thread-h); overflow: visible; pointer-events: none; }
 .how__steps { position: relative; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin: 0; padding: 0; list-style: none; }
 .step { position: relative; display: flex; flex-direction: column; align-items: center; padding-inline: 0.75rem; }
@@ -328,30 +322,27 @@
   background: radial-gradient(circle at 35% 30%, #FFFFFF, #F1EDE6 45%, #C9C2B6 100%);
   box-shadow: 0 0 0 1px rgba(230, 210, 164, 0.5), 0 0 0 0.1875rem rgba(27, 39, 84, 0.9), 0 1px 0.1875rem 0.1875rem rgba(8, 12, 36, 0.4);
 }
-.step__mark { position: relative; z-index: 2; width: var(--art); height: var(--art); margin-top: calc(var(--thread-h) - var(--pin-y) - 0.28125rem + var(--hang)); }
-.step__art { position: absolute; inset: 0; display: block; }
-.step__art::before {            /* a breath of moonlight behind each drawing */
-  content: ""; position: absolute; inset: -22%; border-radius: 50%; z-index: -1;
-  background: radial-gradient(closest-side, rgba(201, 206, 220, 0.1), rgba(201, 206, 220, 0));
+.step__mark { position: relative; z-index: 2; display: block; width: var(--art); aspect-ratio: 4 / 5; margin-top: calc(var(--thread-h) - var(--pin-y) - 0.28125rem + var(--hang)); }
+.step__mark::before {           /* the light of the photograph on the night around it */
+  content: ""; position: absolute; inset: -9% -14%; border-radius: 50%; z-index: -1;
+  background: radial-gradient(closest-side, rgba(246, 226, 190, 0.2), rgba(246, 226, 190, 0));
 }
-.step__art svg { width: 100%; height: 100%; overflow: visible; }
-.step__art .ln { fill: none; stroke: var(--on-night); stroke-width: 1.25; vector-effect: non-scaling-stroke; stroke-linecap: round; stroke-linejoin: round; }
-.step__art .br { fill: none; stroke: url(#hw-brass); stroke-width: 1; vector-effect: non-scaling-stroke; stroke-linecap: round; stroke-linejoin: round; }
-.step__text { position: relative; z-index: 3; width: 100%; max-width: 16rem; margin-top: 1.125rem; text-align: center; }
+.step__pic { position: absolute; inset: 0; display: block; clip-path: url(#hw-arch); }
+.step__pic::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(27, 39, 84, 0.2), rgba(27, 39, 84, 0) 34%, rgba(27, 39, 84, 0) 74%, rgba(27, 39, 84, 0.16)); }
+.step__pic img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.step__arch { position: absolute; inset: -0.5rem; width: calc(100% + 1rem); height: calc(100% + 1rem); max-width: none; overflow: visible; }
+.step__arch path { fill: none; stroke: url(#hw-brass); stroke-width: 1.25; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
+.step__arch-line { stroke-opacity: 0.8; }
+.step__arch .step__arch-lit { stroke-width: 2.5; opacity: 0; }
+.step__text { position: relative; z-index: 3; width: 100%; max-width: 17rem; margin-top: 1.625rem; text-align: center; }
 .step__title { font-family: var(--font-display); font-weight: 700; font-size: 1.3125rem; line-height: 1.25; color: var(--on-night); letter-spacing: 0.003em; text-wrap: balance; }
-.step__line { margin-top: 0.5rem; font-size: 1.03125rem; line-height: 1.5; color: color-mix(in srgb, var(--on-night-2) 45%, var(--on-night)); text-wrap: pretty; }   /* ≥ 7:1 even over the lightest smoke */
+.step__line { margin-top: 0.5rem; font-size: 1.03125rem; line-height: 1.5; color: color-mix(in srgb, var(--on-night-2) 45%, var(--on-night)); text-wrap: pretty; }   /* at least 7:1 even over the lightest smoke */
 
-/* The travelling planet: it rests, settled, as the seal on the letter (the scene starts it at the thread's foot) */
+/* The travelling planet: it rests on the fourth pin (the scene starts it at the thread's foot) */
 .how__planet {
-  position: absolute; z-index: 3; left: 50%; top: 50%; width: 4.5rem; height: 3rem; margin: -1.5rem 0 0 -2.25rem;
-  translate: var(--seal-dx) var(--seal-dy); scale: var(--seal-scale); pointer-events: none;
+  position: absolute; z-index: 3; left: 87.5%; top: var(--pin-y); width: 4.5rem; height: 3rem; margin: -1.5rem 0 0 -2.25rem; pointer-events: none;
 }
 .how__planet svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
-.how__ringed { opacity: 0; }
-.how__glow {
-  position: absolute; left: 50%; top: 50%; width: 8.25rem; height: 8.25rem; margin: -4.125rem 0 0 -4.125rem; border-radius: 50%; opacity: 0;
-  background: radial-gradient(closest-side, rgba(227, 145, 58, 0.55), rgba(227, 145, 58, 0.2) 50%, rgba(227, 145, 58, 0));
-}
 
 /* The band's own edges: a fine pale-brass star thread at its top and bottom, the content's width, drawing in once
    from the centre as each comes into view (js/home-middle.js adds .how--edges, then .is-drawn) */
@@ -378,37 +369,31 @@
 .how--edges .how__edge.is-drawn :is(.how__edge-star, .how__edge-dot) { scale: 1; }
 
 @media (max-width: 1199.98px) {
-  .how { --art: 8.25rem; --hang: 1.625rem; --seal-scale: 0.62; }
+  .how { --art: 13rem; --hang: 1.5rem; }
   .how__line { font-size: 1.1875rem; }
   .step { padding-inline: 0.5rem; }
   .step__title { font-size: 1.25rem; }
   .step__line { font-size: 1rem; }
 }
 @media (max-width: 899.98px) {
-  .how { --art: 6rem; --seal-scale: 0.5; --gap: 3rem; }
+  .how { --art: 8.5rem; --gap: 2.25rem; }
   .how.section { padding-block: 4rem; }
   .how__head { grid-template-columns: minmax(0, 1fr); }
   .how__head h2, .how__line { grid-column: 1; }
   .how__line { justify-self: start; margin-top: 1rem; max-width: 30em; padding-bottom: 0; }
   .how__journey { margin-top: 3.5rem; }
-  .how__thread, .step__pin { display: none; }
-  .how .how__steps { grid-template-columns: minmax(0, 1fr); gap: var(--gap); padding-left: 0.25rem; }
-  .step { display: grid; grid-template-columns: var(--art) minmax(0, 1fr); column-gap: 1.25rem; align-items: start; padding-inline: 0; }
-  /* the thread, straightened: dotted pale-brass segments from one drawing down to the next */
-  .step:not(:last-child)::after {
-    content: ""; position: absolute; left: calc(var(--art) / 2 - 1px); top: calc(var(--art) + 0.625rem); bottom: calc(-1 * var(--gap) + 0.625rem); width: 2px;
-    background: radial-gradient(circle, rgba(230, 210, 164, 0.55) 0 0.8px, transparent 1.2px) center top / 2px 0.4375rem repeat-y;
-  }
+  .how__thread, .step__pin, .how__planet { display: none; }
+  .how .how__steps { grid-template-columns: minmax(0, 1fr); gap: var(--gap); padding-left: 0.5rem; }
+  .step { display: grid; grid-template-columns: var(--art) minmax(0, 1fr); column-gap: 1.375rem; align-items: center; padding-inline: 0; }
   .step__mark { grid-column: 1; grid-row: 1; margin-top: 0; }
-  .step__text { grid-column: 2; grid-row: 1; width: auto; max-width: none; margin-top: 0; padding-top: 0.625rem; text-align: left; }
+  .step__text { grid-column: 2; grid-row: 1; width: auto; max-width: none; margin-top: 0; padding-top: 0.75rem; text-align: left; }
   .step__title { font-size: 1.1875rem; }
   .step__line { margin-top: 0.375rem; font-size: 0.96875rem; }
   .how__edge-star--s { --sz: 0.375rem; }
   .how__edge-star--m { --sz: 0.5rem; }
   .how__edge-star--l { --sz: 0.5625rem; }
   /* phones: each step comes forward as it scrolls into view (js adds .how--stepwise and .is-in) */
-  .how--stepwise .step:not(.is-in) :is(.step__art, .step__text) { opacity: 0; }
-  .how--stepwise .how__planet:not(.is-shown) { opacity: 0; }
+  .how--stepwise .step:not(.is-in) :is(.step__mark, .step__text) { opacity: 0; }
 }
 @media (max-width: 599.98px) {
   .how__line { font-size: 1.09375rem; }

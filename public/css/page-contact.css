@@ -7,69 +7,54 @@
    16 / 15.5 · note 15.5 / 15. Colours: tokens only (sand scopes --ink-2 to #4A433E, 7.7:1). Brass only as hairlines and
    rings. Breakpoints: 899.98 (one column, the ways become full-width links), 599.98 (phone type). */
 
-/* 1. First screen ------------------------------------------------------------------------------------------------------- */
-.ct-top { padding-block: clamp(2.5rem, 6vh, 4.5rem) clamp(4.5rem, 9vh, 7rem); }
-@media (min-width: 900px) { .ct-top { min-height: calc(100svh - var(--header-h)); display: grid; align-items: center; } }
-.ct-top__grid {
-  display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); grid-template-rows: auto 1fr;
-  column-gap: var(--s-5); align-items: start; align-content: center;
-}
-.ct-top__head { grid-column: 1 / span 6; grid-row: 1; padding-top: 0.25rem; }
-.ct-top__body { grid-column: 1 / span 6; grid-row: 2; }
-.ct-letter { grid-column: 8 / span 5; grid-row: 1 / span 2; align-self: center; justify-self: end; }
-.ct-top__twin { margin-top: 0.875rem; }
+/* 1. First screen: a wide photograph (css/base.css §21a), the words on its open wall, the night card of ways -------------- */
+.ct-top { position: relative; isolation: isolate; display: grid; align-items: center; min-height: calc(100svh - var(--header-h)); padding-block: clamp(2rem, 5vh, 3.5rem) calc(var(--inset) + clamp(2rem, 5vh, 3.5rem)); }
+.ct-top__head, .ct-top__body { position: relative; z-index: 1; max-width: 33rem; }
+.ct-top__twin { margin-top: 0.75rem; }
 .ct-top__twin .star4 { width: 0.9375rem; height: 0.9375rem; fill: var(--secondary); }
-.ct-top__lede { margin-top: 1.375rem; max-width: 32rem; font-size: 1.25rem; line-height: 1.5; color: var(--ink-2); }
+.ct-top__lede { margin-top: 1.125rem; max-width: 27rem; font-size: 1.25rem; line-height: 1.5; color: #463F3A; }
+.ct-letter { --stage-zoom: 1.12; --stage-x: 0.86; --stage-y: 0.62; z-index: -1; margin: 0; }
+.ct-letter::after {             /* the wall a touch lighter behind the words */
+  content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(90deg, rgba(250, 246, 239, 0.5), rgba(250, 246, 239, 0.32) 34%, rgba(250, 246, 239, 0) 58%);
+}
+.ct-letter > .brass-edge { z-index: 1; opacity: 0.8; }
+.ct-letter__bloom {             /* a warm pool of morning light over the seal */
+  position: absolute; left: 70.3%; top: 60.5%; width: 15%; aspect-ratio: 1; translate: -50% -50%; border-radius: 50%;
+  pointer-events: none; opacity: 0.4;
+  background: radial-gradient(circle, rgba(255, 232, 192, 0.42) 0%, rgba(255, 236, 204, 0.2) 34%, rgba(255, 240, 214, 0.06) 58%, rgba(255, 240, 214, 0) 72%);
+}
+.ct-letter__glint {             /* the light catching the wax: a crisp highlight on the seal's sunlit upper right */
+  position: absolute; left: 71.05%; top: 59.4%; width: 0.85%; aspect-ratio: 1.9; translate: -50% -50%; rotate: -38deg;
+  border-radius: 50%; pointer-events: none; opacity: 0.45;
+  background: radial-gradient(closest-side, rgba(255, 252, 244, 0.95), rgba(255, 240, 214, 0.5) 55%, rgba(255, 236, 205, 0) 100%);
+}
 
-/* The three ways: a ring with its mark, the label above the value, the action on the right */
-.ct-ways { margin: 1.625rem 0 0; padding: 0; list-style: none; border-top: 1px solid var(--hairline); max-width: 34rem; }
+/* The night card: the ways to reach him, a ring with its mark, the label above the value, the action on the right */
+.ct-card {
+  --frame-r: var(--r-lg); position: relative; isolation: isolate; margin-top: 1.75rem; padding: 0.75rem 1.75rem 1.375rem; border-radius: var(--r-lg); color: var(--on-night);
+  background: radial-gradient(90% 120% at 100% 0%, rgba(127, 142, 198, 0.24), rgba(127, 142, 198, 0) 60%), linear-gradient(180deg, #1E2A5C, #18224B);
+  box-shadow: 0 2px 0.25rem rgba(24, 34, 75, 0.2), 0 2.25rem 3.5rem -1.5rem rgba(24, 34, 75, 0.62);
+}
+.ct-card > .brass-edge { --brass-edge-inset: 0.4375rem; z-index: -1; opacity: 0.55; }
+.ct-ways { margin: 0; padding: 0; list-style: none; }
 .ct-way {
   position: relative; display: grid; grid-template-columns: 2.5rem minmax(0, 1fr) auto; align-items: center; column-gap: 1rem;
-  min-height: 5rem; padding: 0.625rem 0; border-bottom: 1px solid var(--hairline);
+  min-height: 5rem; padding: 0.625rem 0; border-bottom: 1px solid rgba(244, 243, 241, 0.16);
 }
 .ct-ring {
-  display: grid; place-items: center; width: 2.5rem; height: 2.5rem; border-radius: 50%; color: var(--primary);
-  background: var(--paper-white);
-  box-shadow: inset 0 0 0 1px rgba(168, 135, 78, 0.85), 0 0 0 2px var(--paper-white), 0 0 0 0.1875rem rgba(168, 135, 78, 0.5), var(--shadow-rest);
+  display: grid; place-items: center; width: 2.5rem; height: 2.5rem; border-radius: 50%; color: var(--on-night);
+  background: rgba(244, 243, 241, 0.07); box-shadow: inset 0 0 0 1px rgba(230, 210, 164, 0.6);
 }
 .ct-ring .icon { width: 1.25rem; height: 1.25rem; }
 .ct-ring__mobile { fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 .ct-way__text { display: grid; gap: 1px; min-width: 0; }
-.ct-way__label { font-size: 0.96875rem; font-weight: 500; line-height: 1.35; color: var(--ink-2); }
-.ct-way__value { font-family: var(--font-display); font-weight: 500; font-size: 1.25rem; line-height: 1.3; color: var(--ink); overflow-wrap: anywhere; }
+.ct-way__label { font-size: 0.96875rem; font-weight: 500; line-height: 1.35; color: var(--on-night-2); }
+.ct-way__value { font-family: var(--font-display); font-weight: 500; font-size: 1.25rem; line-height: 1.3; color: var(--on-night); overflow-wrap: anywhere; }
 .ct-way__act { --btn-h: 2.75rem; padding: 0 1.125rem; font-size: 1rem; }
-.ct-way__act.btn--ghost { background: rgba(252, 250, 247, 0.75); }
 .ct-act__short, .ct-act__go { display: none; }
-.ct-timings { display: flex; align-items: flex-start; gap: 0.625rem; margin-top: 1.5rem; font-size: 1rem; line-height: 1.55; color: var(--ink-2); }
-.ct-timings .icon { width: 1.125rem; height: 1.125rem; margin-top: 0.1875rem; color: var(--primary); }
-
-/* The envelope: a sharp 4:5 frame, the letter filling about 47 % of its width; its own seal at the named point (50 %, 56.4 %) */
-.ct-letter { position: relative; isolation: isolate; margin: 0; width: min(100%, calc(min(60svh, 33.75rem) * 0.8)); }
-.ct-letter::after {             /* the brass hairline 8 px outside the frame */
-  content: ""; position: absolute; inset: -0.5rem; z-index: 1; border-radius: 2rem; padding: 1px; pointer-events: none;
-  background: var(--brass-line); opacity: 0.72;
-  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
-  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
-}
-.ct-letter__frame {
-  position: relative; overflow: hidden; aspect-ratio: 4 / 5; border-radius: 1.5rem; background: #E9E3DA;
-  box-shadow: 0 2px 0.25rem rgba(30, 26, 23, 0.06), 0 1.875rem 3.75rem -1.875rem rgba(var(--tint-shadow), 0.42), inset 0 0 0 1px rgba(30, 26, 23, 0.05);
-}
-.ct-letter__frame picture, .ct-letter__img { display: block; width: 100%; height: 100%; }
-.ct-letter__img { object-fit: cover; object-position: 50% 98%; transform: scale(1.127); transform-origin: 50% 56%; }
-.ct-letter__bloom {             /* a warm pool of morning light over the seal (up to 24 %) */
-  position: absolute; left: 50%; top: 56.4%; width: 34%; aspect-ratio: 1; translate: -50% -50%; border-radius: 50%;
-  pointer-events: none; opacity: 0.25;
-  background: radial-gradient(circle, rgba(255, 232, 192, 0.24) 0%, rgba(255, 236, 204, 0.14) 34%, rgba(255, 240, 214, 0.05) 58%, rgba(255, 240, 214, 0) 72%);
-}
-.ct-letter__glint {             /* the light catching the wax: a crisp highlight on the seal's sunlit upper right */
-  position: absolute; left: 52.3%; top: 54.5%; width: 3.4%; aspect-ratio: 1.9; translate: -50% -50%; rotate: -38deg;
-  border-radius: 50%; pointer-events: none; opacity: 0.32;
-  background: radial-gradient(closest-side, rgba(255, 252, 244, 0.95), rgba(255, 240, 214, 0.5) 55%, rgba(255, 236, 205, 0) 100%);
-}
-/* The moons motif in the open space under the timings line (≥ 48 px from the words, far from the frame) */
-.ct-top__body { position: relative; isolation: isolate; }
-.ct-top__body > .ct-top__moons { position: relative; z-index: -1; width: clamp(15rem, 20vw, 18.125rem); margin: 4.25rem 0 0 0.25rem; }
+.ct-timings { display: flex; align-items: flex-start; gap: 0.625rem; margin-top: 1.125rem; font-size: 1rem; line-height: 1.55; color: var(--on-night-2); }
+.ct-timings .icon { flex: none; width: 1.125rem; height: 1.125rem; margin-top: 0.1875rem; color: var(--on-night-2); }
+.ct-timings__sep { display: block; height: 0; overflow: hidden; }      /* the place on its own line, no dot at a line's end */
 
 /* 2. "Send a message": textured sand; the form straight on the sand -------------------------------------------------- */
 .ct-msg {
@@ -199,22 +184,30 @@ h2.ct-runs__h { font-weight: 500; }   /* with in-person off it becomes the secti
   .ct-way__act { padding: 0 0.875rem; }
 }
 @media (max-width: 899.98px) {
-  .ct-top { padding-block: 2rem 5rem; }
-  .ct-top__grid, .ct-msg__grid, .ct-visit__grid { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; }
-  .ct-top__head, .ct-top__body, .ct-letter, .ct-msg__head, .ct-form, .ct-visit__in-person, .ct-visit__side, .ct-visit__motif { grid-column: 1 / -1; grid-row: auto; }
-  .ct-letter { justify-self: center; width: min(64%, 22.5rem); margin-top: 2.25rem; }
-  .ct-top__body > .ct-top__moons { display: none; }
-  .ct-top__body { margin-top: 2.75rem; }
-  .ct-top__lede { margin-top: 0; }
+  .ct-top { display: block; min-height: 0; padding-block: 2rem 0; }
+  .ct-msg__grid, .ct-visit__grid { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; }
+  .ct-msg__head, .ct-form, .ct-visit__in-person, .ct-visit__side, .ct-visit__motif { grid-column: 1 / -1; grid-row: auto; }
+  .ct-top__head, .ct-top__body { max-width: none; }
+  /* the photograph close on the envelope, the words above it on paper, the card laid over its foot */
+  .ct-letter { position: relative; inset: auto; z-index: 0; width: 100%; aspect-ratio: 1 / 0.86; margin-top: 1.625rem; border-radius: 1.5rem; }
+  .ct-letter::after { display: none; }
+  .ct-letter > .brass-edge { --frame-r: 1.5rem; --brass-edge-inset: 0.5rem; }
+  .ct-letter .scenery__stage { width: 128cqw; height: 192cqw; left: -14cqw; top: -80cqw; }
+  .ct-letter__bloom { left: 50%; top: 63.2%; width: 44%; }
+  .ct-letter__glint { left: 52.4%; top: 61.9%; width: 3%; }
+  .ct-top__body { margin-top: -3.25rem; }
+  .ct-card { margin-top: 0; padding: 0.5rem 1.25rem 1.125rem; }
+  .ct-top__lede { max-width: none; margin-top: 0.875rem; }
   /* Each way is one full-width link: ring, label and value, then "Chat ›", "Call ›" or "Email ›" */
   .ct-ways { max-width: none; }
   .ct-way { min-height: 4.75rem; grid-template-columns: 2.5rem minmax(0, 1fr) auto; }
-  .ct-way:has(.ct-way__act:focus-visible) { outline: 2px solid var(--primary); outline-offset: 2px; border-radius: var(--r-xs); }
-  .ct-way__act, .ct-way__act.btn--ghost, .ct-way__act.btn--primary {
-    position: static; --btn-h: 2.75rem; padding: 0 2px 0 0.5rem; gap: 2px; background: none; box-shadow: none; color: var(--primary); font-size: 1rem;
+  .ct-way:has(.ct-way__act:focus-visible) { outline: 2px solid var(--on-night); outline-offset: 2px; border-radius: var(--r-xs); }
+  .ct-way__act, .ct-way__act.btn--ghost-pearl, .ct-way__act.btn--shine-pearl {
+    position: static; --btn-h: 2.75rem; padding: 0 2px 0 0.5rem; gap: 2px; background: none; box-shadow: none; color: var(--on-night); font-size: 1rem;
   }
   .ct-way__act:hover, .ct-way__act:active { background: none; transform: none; }
-  .ct-way__act::after { content: ""; position: absolute; inset: 0; }
+  .ct-way__act::before { display: none; }
+  .ct-way__act::after, .ct-way__act.btn--shine::after { content: ""; position: absolute; inset: 0; background: none; animation: none; }
   .ct-way__act:focus-visible { outline: none; }
   .ct-act__long { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .ct-act__short { display: inline; }
@@ -225,7 +218,7 @@ h2.ct-runs__h { font-weight: 500; }   /* with in-person off it becomes the secti
   .ct-send__btn { width: 100%; --btn-h: 3.5rem; }
   .ct-visit__side { margin-top: 3.5rem; }
   .ct-map { width: min(88%, 20rem); margin: 2.5rem auto 0; }
-  .ct-top { padding-bottom: 3.75rem; }
+  .ct-top { padding-bottom: 3.5rem; }
   .ct-msg { padding-block: 4.75rem 5rem; }
   .ct-visit { padding-top: 4.5rem; }
   .ct-runs { padding: 1.5rem 1.375rem; }
@@ -233,11 +226,11 @@ h2.ct-runs__h { font-weight: 500; }   /* with in-person off it becomes the secti
 }
 @media (max-width: 599.98px) {
   .ct-top__lede { font-size: 1.09375rem; }
-  .ct-way__value { font-size: 1.1875rem; }
+  .ct-way__value:not(.ct-way__value--mail) { font-size: min(1.1875rem, 4.7vw); white-space: nowrap; }
   .ct-way__value--mail { font-size: clamp(0.9375rem, 4.1vw, 1.1875rem); }      /* an address of about 24 letters keeps to one line */
   .ct-way__label { font-size: 0.9375rem; }
   .ct-timings { font-size: 0.96875rem; }
-  .ct-timings__sep { display: block; height: 0; overflow: hidden; }
+
   .ct-msg__line { font-size: 1.03125rem; }
   .ct-label { font-size: 1rem; }
   .ct-input { font-size: 1.0625rem; }

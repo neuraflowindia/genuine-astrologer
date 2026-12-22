@@ -41,8 +41,9 @@ import {
   rupees,
   timingsLine,
 } from './format.ts';
+import { fillFacts } from './facts.ts';
 import type { MessageChannel } from './booking-messages.ts';
-import type { Review, SiteSettings } from './settings-source.ts';
+import { phoneDisplay as plainNumber, type Review, type SiteSettings } from './settings-source.ts';
 import {
   answerFor,
   bookAction,
@@ -50,8 +51,10 @@ import {
   contactLede,
   deriveBoard,
   fallbackAction,
+  inPersonPhrase,
   legalPhoneLabel,
   legalPhoneShown,
+  lengthsPhrase,
   mailHref,
   makeOn,
   phrase,
@@ -101,7 +104,6 @@ export interface QuestionView {
   question: string;
   /** the answer to draw (HTML), variant applied */
   answer: string;
-  invented: boolean;
 }
 
 export interface ReadingView extends Omit<ReadingProse, 'id' | 'send'> {
@@ -157,8 +159,9 @@ export interface SiteState {
   details: {
     whatsapp: string;
     phone: string;
-    /** with no-break spaces */
+    /** the number for calls, with no-break spaces (the WhatsApp number while calls are off) */
     phoneDisplay: string;
+    whatsappDisplay: string;
     email: string;
     city: string;
     office: { line1: string; line2: string; mapsQuery: string };
@@ -239,7 +242,11 @@ export function joinSite(input: JoinInput): SiteState {
   const { settings, origin } = input;
   const board = deriveBoard(settings);
   const on = makeOn(board);
-  const d = settings.details;
+  /* The number for calls and the number for WhatsApp can differ. "The number" (d.phone) is the one for calls; while
+     calls are off it is the WhatsApp number. A line that offers both ways on one number names calls only when they differ. */
+  const given = settings.details;
+  const d = board.whatsapp && !board.call ? { ...given, phone: `+${given.whatsapp}`, phone_display: plainNumber(`+${given.whatsapp}`) } : given;
+  const oneNumber: Board = d.phone === `+${d.whatsapp}` ? board : { ...board, whatsapp: false };
   const timings = timingsLine(settings.booking.rules);
 
   const prose = new Map(input.readings.map((p) => [p.id as string, p]));
@@ -264,13 +271,18 @@ export function joinSite(input: JoinInput): SiteState {
   const questionRank = new Map(questionFile.map((q, i) => [q.id, i]));
   const inFileOrder = [...input.questions].sort((x, y) => (questionRank.get(x.id) ?? 0) - (questionRank.get(y.id) ?? 0));
   for (const q of inFileOrder) {
-    /* `{reach}`: how to reach Vinay; `{remote}`: how to talk without a visit. Both name only what is on (switches.ts) */
-    const answer = answerFor(q, board)?.replaceAll('{reach}', reachPhrase(board, d)).replaceAll('{remote}', remotePhrase(board)) ?? null;
+    /* `{reach}`: how to reach Vinay; `{remote}`: how to talk without a visit. Both name only what is on (switches.ts).
+       `{in_person_readings}`, `{lengths}`: which readings can be in person, and how long the readings are.
+       `{city}`, `{languages_or}`, `{languages_and}`: his facts (facts.ts) */
+    const lengths = lengthsPhrase(settings.readings);
+    const written = q.answer.includes('{lengths}') && lengths === null ? null : answerFor(q, board);
+    const answer = fillFacts(written)?.replaceAll('{reach}', reachPhrase(board, d)).replaceAll('{remote}', remotePhrase(board))
+      .replaceAll('{in_person_readings}', inPersonPhrase(settings.readings)).replaceAll('{lengths}', lengths ?? '') ?? null;
     const name = groupName.get(q.group);
     if (!name) throw new Error(`Unknown question group "${q.group}"`);
     allQuestions.set(q.id, {
       data: q,
-      view: answer === null ? null : { id: q.id, anchor: q.id, group: q.group, groupName: name, question: q.question, answer, invented: q.invented },
+      view: answer === null ? null : { id: q.id, anchor: q.id, group: q.group, groupName: name, question: q.question, answer },
     });
   }
   const questions = (place: string): QuestionView[] =>
@@ -294,6 +306,8 @@ export function joinSite(input: JoinInput): SiteState {
     const named = shownById.get(p.review_id);
     return {
       ...rest,
+      description: fillFacts(p.description),
+      languages: fillFacts(p.languages),
       send,
       slug,
       path: `/readings/${slug}/`,
@@ -313,7 +327,7 @@ export function joinSite(input: JoinInput): SiteState {
       meetingsLine: meetingsLine(s.meetings),
       meetingsShort: meetingsShort(s.meetings),
       inPerson: s.meetings.includes('in-person'),
-      preloads: `<link rel="preload" as="image" type="image/avif" imagesrcset="/img/readings/${p.picture.base}-480w.avif 480w, /img/readings/${p.picture.base}-960w.avif 960w" imagesizes="(min-width: 1680px) and (min-height: 860px) 552px, (min-width: 1024px) 460px, 64vw" fetchpriority="high">`,
+      preloads: `<link rel="preload" as="image" type="image/avif" imagesrcset="/img/readings/${p.picture.base}-480w.avif 480w, /img/readings/${p.picture.base}-720w.avif 720w, /img/readings/${p.picture.base}-960w.avif 960w" imagesizes="(min-width: 1680px) and (min-height: 860px) 552px, (min-width: 1024px) 460px, 64vw" fetchpriority="high">`,
       review: on('reviews') && named ? reviewView(named, p) : null,
       questions: on('questions') ? qs.filter((q): q is QuestionView => q !== null) : [],
     };
@@ -326,6 +340,7 @@ export function joinSite(input: JoinInput): SiteState {
   });
 
   const phoneDisplay = keepTogether(d.phone_display);
+  const whatsappDisplay = keepTogether(plainNumber(`+${d.whatsapp}`));
   const office = { line1: d.office.line1, line2: d.office.line2, mapsQuery: d.office.maps_query };
   const r = settings.booking.rules;
 
@@ -353,8 +368,7 @@ export function joinSite(input: JoinInput): SiteState {
     email: board.email,
   };
   /* A way to reach Vinay that is switched off is not public, so it is left out of the block: the WhatsApp number
-     while WhatsApp is off, the phone number while calls are off, the number as written while both are off (it is the
-     WhatsApp number too), the email address while email is off. The page scripts treat a missing value as empty. */
+     while WhatsApp is off, the phone number while calls are off, the number as written while both are off, the email address while email is off. The page scripts treat a missing value as empty. */
   const publicSite = {
     ...(board.whatsapp ? { whatsapp: d.whatsapp } : {}),
     ...(board.call ? { phone: d.phone } : {}),
@@ -388,6 +402,7 @@ export function joinSite(input: JoinInput): SiteState {
       whatsapp: d.whatsapp,
       phone: d.phone,
       phoneDisplay,
+      whatsappDisplay,
       email: d.email,
       city: d.city,
       office,
@@ -416,8 +431,8 @@ export function joinSite(input: JoinInput): SiteState {
     contactLede: () => contactLede(board),
     contactFormLine: () => contactFormLine(board),
     questionsCloseLine: () => questionsCloseLine(board),
-    legalPhoneLabel: (kind) => legalPhoneLabel(board, kind),
-    policyReach: (kind) => policyReach(board, kind),
+    legalPhoneLabel: (kind) => legalPhoneLabel(oneNumber, kind),
+    policyReach: (kind) => policyReach(kind === 'verb' ? oneNumber : board, kind),
     legalPhoneShown: () => legalPhoneShown(board),
     timingsMeta: () => timingsMeta(board, timings, d.email),
     publicJson: JSON.stringify(publicSite).replace(/</g, '\\u003c'),

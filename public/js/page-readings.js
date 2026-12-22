@@ -152,7 +152,7 @@
     tl.add(paths, { strokeDashoffset: [1, 0] }, { at: o.line, dur: Math.round(800 * k), ease: 'inout' });
     tl.add(pic, { opacity: [1, 1], clipPath: ['inset(100% 0 0 0 round ' + fr + 'px)', 'inset(0 0 0 0 round ' + fr + 'px)'] }, { at: o.fill, dur: Math.round(700 * k), ease: 'out' });
     if (img) tl.add(img, { transform: ['scale(1.03)', 'none'] }, { at: o.fill, dur: Math.round(700 * k), ease: 'out' });
-    tl.add(t.querySelector('.rg-planet .orb'), { opacity: [0, 1], transform: ['translateY(' + ctx.px(-28) + 'px) scale(0.8)', 'none'] }, { at: o.planet, dur: Math.round(600 * k), ease: 'out' });
+    tl.add(t.querySelector('.rg-planet .world'), { opacity: [0, 1], transform: ['translateY(' + ctx.px(-28) + 'px) scale(0.8)', 'none'] }, { at: o.planet, dur: Math.round(600 * k), ease: 'out' });
   }
   // the hairline svg is hidden until its scene plays (no flash of a drawn line before it draws itself)
   tiles.forEach(function (t) { t.querySelector('.rg-line').setAttribute('data-sc-hide', ''); });
@@ -163,12 +163,12 @@
     tl.add(el.querySelectorAll('.rg-note, .rg-actions'), { opacity: [0, 1] }, { at: 300, dur: 400, ease: 'out' });
     tl.add(el.querySelector('.rg-window'), { opacity: [0, 1] }, { at: 0, dur: 1600, ease: 'out' });
     firstTiles.forEach(function (t, j) {
-      tileStory(tl, t, ctx, { words: 150 + 110 * j, line: 150 + 180 * j, fill: 700 + 180 * j, planet: 1450 + 150 * j });
+      tileStory(tl, t, ctx, { words: 150 + 110 * j, line: 100 + 120 * j, fill: 260 + 120 * j, planet: 1000 + 130 * j });
     });
   });
   Scenes.define('rg-tile', function (el, tl, ctx) {
-    var d = colOf(el) * 180;
-    tileStory(tl, el, ctx, { words: 60 + d, line: d, fill: 420 + d, planet: 950 + d, k: 0.85 });
+    var d = colOf(el) * 110;
+    tileStory(tl, el, ctx, { words: 60 + d, line: d, fill: 130 + d, planet: 700 + d, k: 0.85 });
   });
 
   Scenes.define('rg-answers', function (el, tl, ctx) {

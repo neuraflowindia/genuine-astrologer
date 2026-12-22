@@ -14,8 +14,7 @@
       "birth-chart",
       "one-question",
       "questions"
-    ],
-    "invented": true
+    ]
   },
   {
     "id": "q-birth-time",
@@ -32,8 +31,7 @@
       "marriage-matching",
       "children-and-family",
       "questions"
-    ],
-    "invented": false
+    ]
   },
   {
     "id": "q-match-online",
@@ -41,26 +39,25 @@
     "question": "Can Vinay match charts for marriage online?",
     "answer": "Yes. Send both people’s birth details and talk to Vinay&nbsp;{remote}.",
     "variants": {
-      "remote_off": null
+      "remote_off": null,
+      "marriage_matching_off": null
     },
     "shown_on": [
       "home",
       "marriage-matching",
       "questions"
-    ],
-    "invented": false
+    ]
   },
   {
     "id": "q-languages",
     "group": "before",
     "question": "Which languages does Vinay speak?",
-    "answer": "Hindi and English.",
+    "answer": "{languages_and}.",
     "variants": {},
     "shown_on": [
       "home",
       "questions"
-    ],
-    "invented": false
+    ]
   },
   {
     "id": "q-someone-else",
@@ -74,22 +71,20 @@
       "readings",
       "children-and-family",
       "questions"
-    ],
-    "invented": true
+    ]
   },
   {
     "id": "q-in-person",
     "group": "before",
     "question": "Do I need to come in person?",
-    "answer": "No. Most readings are {remote}. The birth chart, marriage matching, career and family readings can also be in person, at Vinay’s office in&nbsp;Delhi.",
+    "answer": "No. Most readings are {remote}. {in_person_readings} can also be in person, at Vinay’s office in&nbsp;{city}.",
     "variants": {
       "remote_off": null,
       "in_person_off": "No. Every reading is&nbsp;{remote}."
     },
     "shown_on": [
       "questions"
-    ],
-    "invented": true
+    ]
   },
   {
     "id": "q-during",
@@ -99,20 +94,18 @@
     "variants": {},
     "shown_on": [
       "questions"
-    ],
-    "invented": true
+    ]
   },
   {
     "id": "q-length",
     "group": "reading",
     "question": "How long does a reading take?",
-    "answer": "Between 30 and 60 minutes, depending on the reading. Each reading shows its length before you&nbsp;book.",
+    "answer": "{lengths}. Each reading shows its length before you&nbsp;book.",
     "variants": {},
     "shown_on": [
       "readings",
       "questions"
-    ],
-    "invented": false
+    ]
   },
   {
     "id": "q-remedies",
@@ -123,8 +116,7 @@
     "shown_on": [
       "career-and-money",
       "questions"
-    ],
-    "invented": true
+    ]
   },
   {
     "id": "q-health",
@@ -135,8 +127,7 @@
     "shown_on": [
       "children-and-family",
       "questions"
-    ],
-    "invented": true
+    ]
   },
   {
     "id": "q-decide",
@@ -147,68 +138,72 @@
     "shown_on": [
       "career-and-money",
       "questions"
-    ],
-    "invented": true
+    ]
   },
   {
     "id": "q-muhurat",
     "group": "reading",
     "question": "What does a muhurat reading give me?",
     "answer": "One or two good dates and times for your occasion, such as a wedding, moving into a new home or opening a business, with a short note on why each one suits&nbsp;you.",
-    "variants": {},
+    "variants": {
+      "muhurat_off": null
+    },
     "shown_on": [
       "muhurat",
       "questions"
-    ],
-    "invented": true
+    ]
   },
   {
     "id": "q-muhurat-ahead",
     "group": "reading",
     "question": "How far ahead should I ask for a muhurat?",
     "answer": "As early as you can. A few weeks’ notice gives the most good dates to choose&nbsp;from.",
-    "variants": {},
+    "variants": {
+      "muhurat_off": null
+    },
     "shown_on": [
       "muhurat",
       "questions"
-    ],
-    "invented": true
+    ]
   },
   {
     "id": "q-prashna",
     "group": "reading",
     "question": "How does One question work without my birth time?",
     "answer": "Vinay draws a chart for the moment you ask (this is called Prashna) and reads your answer from it. Keep it to one clear&nbsp;question.",
-    "variants": {},
+    "variants": {
+      "one_question_off": null
+    },
     "shown_on": [
       "one-question",
       "questions"
-    ],
-    "invented": false
+    ]
   },
   {
     "id": "q-what-to-ask",
     "group": "reading",
     "question": "What kind of question can I ask?",
     "answer": "Any clear question about your own life: a job offer, a move, a decision you’re weighing. Questions about health or about someone else’s private life are better left&nbsp;out.",
-    "variants": {},
+    "variants": {
+      "one_question_off": null
+    },
     "shown_on": [
       "one-question",
       "questions"
-    ],
-    "invented": true
+    ]
   },
   {
     "id": "q-both-join",
     "group": "reading",
     "question": "Do both people need to join a marriage matching reading?",
     "answer": "No. Often a parent books it. Anyone can talk to Vinay, as long as they have both people’s birth details and permission to share&nbsp;them.",
-    "variants": {},
+    "variants": {
+      "marriage_matching_off": null
+    },
     "shown_on": [
       "marriage-matching",
       "questions"
-    ],
-    "invented": true
+    ]
   },
   {
     "id": "q-summary",
@@ -222,8 +217,7 @@
       "birth-chart",
       "career-and-money",
       "questions"
-    ],
-    "invented": true
+    ]
   },
   {
     "id": "q-follow-up",
@@ -231,12 +225,11 @@
     "question": "Can I ask a follow-up question later?",
     "answer": "Yes. A short follow-up on WhatsApp within a week is welcome. A new question needs a new&nbsp;reading.",
     "variants": {
-      "whatsapp_off": "Yes. A short follow-up by email within a week is welcome. A new question needs a new&nbsp;reading."
+      "whatsapp_off": "Yes. A short follow-up within a week is welcome. A new question needs a new&nbsp;reading."
     },
     "shown_on": [
       "questions"
-    ],
-    "invented": true
+    ]
   },
   {
     "id": "q-change",
@@ -246,8 +239,7 @@
     "variants": {},
     "shown_on": [
       "questions"
-    ],
-    "invented": true
+    ]
   },
   {
     "id": "q-pay",
@@ -260,8 +252,7 @@
     "shown_on": [
       "home",
       "questions"
-    ],
-    "invented": false
+    ]
   },
   {
     "id": "q-full-price",
@@ -274,8 +265,7 @@
     "shown_on": [
       "muhurat",
       "questions"
-    ],
-    "invented": false
+    ]
   },
   {
     "id": "q-private",
@@ -286,8 +276,7 @@
     "shown_on": [
       "home",
       "questions"
-    ],
-    "invented": false
+    ]
   },
   {
     "id": "q-who-sees",
@@ -297,7 +286,6 @@
     "variants": {},
     "shown_on": [
       "questions"
-    ],
-    "invented": false
+    ]
   }
 ]

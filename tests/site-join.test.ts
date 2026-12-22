@@ -8,6 +8,7 @@ import { collections } from '../src/content.config.ts';
 import { DEFAULT_ORIGIN, joinSite, originOf, type QuestionData, type ReadingProse, type SiteState } from '../src/lib/site-join.ts';
 import { NBSP } from '../src/lib/format.ts';
 import type { SiteSettings } from '../src/lib/settings-source.ts';
+import { writtenWays } from '../src/lib/switches.ts';
 import { changed, today } from './helpers.ts';
 
 const content = (name: string) => JSON.parse(readFileSync(new URL(`../src/content/${name}.json`, import.meta.url), 'utf8')) as unknown[];
@@ -182,4 +183,64 @@ test('details, links and wording helpers', () => {
 test('the site’s address', () => {
   assert.equal(originOf(undefined), DEFAULT_ORIGIN);
   assert.equal(originOf(new URL('https://example.in/')), 'https://example.in');
+});
+
+test('a WhatsApp number of its own: each line shows the number it opens', () => {
+  const two = (off: 'call' | 'whatsapp' | null = null) => join(changed((d) => {
+    d.details.whatsapp = '919446012345';
+    if (off) d.switches[off] = false;
+  }));
+  const both = two();
+  assert.equal(both.details.phoneDisplay, `+91${NBSP}99999${NBSP}99999`);
+  assert.equal(both.details.whatsappDisplay, `+91${NBSP}94460${NBSP}12345`);
+  assert.equal(both.legalPhoneLabel('contact'), 'Call', 'the number for calls is not offered for WhatsApp');
+  assert.equal(both.policyReach('verb'), 'call');
+  assert.equal(both.policyReach('by'), 'by phone and WhatsApp');
+  const noCalls = two('call');
+  assert.equal(noCalls.details.phoneDisplay, noCalls.details.whatsappDisplay, 'with calls off the number is the WhatsApp one');
+  assert.equal(noCalls.details.telHref, 'tel:+919446012345');
+  assert.equal(noCalls.legalPhoneLabel('contact'), 'WhatsApp');
+  assert.equal(two('whatsapp').details.phoneDisplay, both.details.phoneDisplay);
+  const one = join(today());
+  assert.equal(one.legalPhoneLabel('contact'), 'Call or WhatsApp');
+});
+
+test('answers follow the readings that are on: whose questions stay, their lengths, which can be in person', () => {
+  const at = (site: SiteState, id: string) => site.questions('questions').find((x) => x.id === id)?.answer;
+  const all = join(today());
+  assert.match(at(all, 'q-length') ?? '', /^Between 30 and 60 minutes, depending on the reading\. /);
+  assert.ok(at(all, 'q-match-online') && at(all, 'q-muhurat') && at(all, 'q-prashna'));
+
+  const few = join(changed((d) => {
+    for (const slug of ['marriage-matching', 'muhurat', 'one-question']) d.readings[slug].on = false;
+    for (const slug of ['birth-chart', 'career-and-money', 'children-and-family']) d.readings[slug].minutes = 45;
+    d.readings['birth-chart'].meetings = ['phone', 'in-person'];
+  }));
+  for (const id of ['q-match-online', 'q-both-join', 'q-muhurat', 'q-muhurat-ahead', 'q-prashna', 'q-what-to-ask']) assert.equal(at(few, id), undefined, id);
+  assert.match(at(few, 'q-length') ?? '', /^45 minutes\. /);
+  assert.match(at(few, 'q-in-person') ?? '', /The birth chart reading can also be in person/);
+
+  const everywhere = join(changed((d) => { for (const slug of Object.keys(d.readings)) d.readings[slug].meetings = ['phone', 'in-person']; }));
+  assert.match(at(everywhere, 'q-in-person') ?? '', /Every reading can also be in person/);
+  const two = join(changed((d) => { for (const slug of ['birth-chart', 'marriage-matching']) d.readings[slug].meetings = ['phone', 'in-person']; }));
+  assert.match(at(two, 'q-in-person') ?? '', /The birth chart and marriage matching readings can also be in person/);
+});
+
+test('no reading on: the question about their length goes', () => {
+  const none = join(changed((d) => { for (const slug of Object.keys(d.readings)) d.readings[slug].on = false; }));
+  assert.equal(none.questions('questions').find((x) => x.id === 'q-length'), undefined);
+  for (const x of none.questions('questions')) assert.doesNotMatch(x.answer, /Infinity|\{/, x.id);
+});
+
+test('email off: no line offers it as a way to write to him', () => {
+  const at = (off: string[]) => join(changed((d) => { for (const k of off) if (k === 'booking') d.booking.on = false; else d.switches[k] = false; }));
+  const send = (site: SiteState) => site.phrase('how.send').replaceAll(NBSP, ' ');
+  assert.equal(send(at([])), 'Date, time and place, by WhatsApp or the booking form.');
+  assert.equal(send(at(['whatsapp', 'booking'])), 'Date, time and place, by email.');
+  assert.equal(send(at(['whatsapp', 'booking', 'email'])), 'Date, time and place, by phone.');
+  assert.deepEqual(writtenWays(at([]).board), ['on WhatsApp', 'by email']);
+  assert.deepEqual(writtenWays(at(['email']).board), ['on WhatsApp']);
+  assert.deepEqual(writtenWays(at(['whatsapp', 'email']).board), []);
+  const followUp = at(['whatsapp', 'email']).questions('questions').find((x) => x.id === 'q-follow-up')?.answer;
+  assert.match(followUp ?? '', /^Yes\. A short follow-up within a week is welcome\./);
 });

@@ -21,7 +21,7 @@ const answers = [...site.questions('readings')].sort((a, b) => rank(a.id) - rank
   <div class="wrap rg-answers__grid">
     <div class="rg-answers__head">
       <h2 class="t-h2" id="rg-answers-title" data-sc-hide>A few quick answers</h2>
-      <p class="rg-answers__line" data-sc-hide>The rest are on the Questions page. <a class="link" href="/questions/">All questions</a></p>
+      <p class="rg-answers__line" data-sc-hide><a class="link" href="/questions/">All questions</a></p>
     </div>
     <div class="qa-list rg-answers__list">
       {answers.map((q) => (<><QuestionItem q={q} cls="rg-qa" name="readings-q" />{'\n      '}</>))}

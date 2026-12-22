@@ -25,7 +25,7 @@
 
 .mb-items { list-style: none; margin: 1.125rem 0 0; padding: 0; border-top: 1px solid var(--hairline); }
 .mb-item {
-  display: grid; grid-template-columns: minmax(0, 1fr) auto 1.25rem; align-items: center; gap: 0.875rem; width: 100%;
+  display: grid; grid-template-columns: minmax(0, 1fr) auto 1.25rem; grid-template-areas: "text chip go"; align-items: center; gap: 0.875rem; width: 100%;
   padding: 1.125rem 0.625rem 1.125rem 0.25rem; border: 0; border-bottom: 1px solid var(--hairline); background: transparent; text-align: left;
   font: inherit; color: var(--ink); cursor: pointer; border-radius: 0;
   transition: background-color 200ms var(--ease-out);
@@ -34,12 +34,13 @@
 @media (hover: hover) and (pointer: fine) { .mb-item:hover { background: var(--primary-tint); } .mb-item:hover .mb-item__go { translate: 0.1875rem 0; } }
 .mb-item:active { background: var(--primary-tint); }
 .mb-item:focus-visible { outline: 2px solid var(--primary); outline-offset: -2px; border-radius: var(--r-sm); }
-.mb-item__text { display: grid; gap: 0.1875rem; min-width: 0; }
+.mb-item__text { grid-area: text; display: grid; gap: 0.1875rem; min-width: 0; }
 .mb-item__name { font-size: 1.1875rem; font-weight: 600; line-height: 1.35; overflow-wrap: anywhere; }
 .mb-item__when { font-size: 1.0625rem; line-height: 1.45; color: var(--ink-2); }
 .mb-item__num { font-size: 0.96875rem; line-height: 1.4; color: var(--ink-2); }
 .mb-item__num .tnum { letter-spacing: 0.02em; font-variant-numeric: tabular-nums; }
-.mb-item__go { width: 1.25rem; height: 1.25rem; color: var(--primary); transition: translate 200ms var(--ease-out); }
+.mb-item > .mb-chip { grid-area: chip; }
+.mb-item__go { grid-area: go; width: 1.25rem; height: 1.25rem; color: var(--primary); transition: translate 200ms var(--ease-out); }
 .mb-item.is-past { color: var(--ink-2); }
 .mb-item.is-past .mb-item__name { font-weight: 500; }
 .mb-chip { display: inline-flex; align-items: center; min-height: 1.75rem; padding: 0 0.75rem; border-radius: var(--r-pill); background: var(--secondary-tint); color: var(--warning-ink); font-size: 0.875rem; font-weight: 600; white-space: nowrap; }
@@ -54,6 +55,9 @@
 .mb-rows .bk-review__row dd { display: block; }
 
 .mb-last { margin-top: 1.75rem; }
+/* the lines outside the card belong to one view each: how to look up (form and none found), whom to ask (a booking) */
+.mb:is([data-showing="list"], [data-showing="detail"]) .bk-lede,
+.mb[data-showing="none"] .mb-last { display: none; }
 
 /* A view arrives with a short rise (content is readable at once; nothing waits for it). */
 @media (prefers-reduced-motion: no-preference) {

@@ -1,14 +1,14 @@
 ---
-/* 06 How a reading works (owner: the Sky-and-How helper, session 3; first built by builder 2). The page's one
-   full-width deep indigo band: the planet's journey through the night. The four steps are hand-made pearl fine-line
-   drawings in the closing diya's manner, each with a touch of pale brass (the slip's paper clip, the pen's nib over
-   an open notebook, the tray under two glasses of tea, the letter's inner border); no chart grid anywhere, standing on one baseline in four even columns. Above them
-   a pale-brass thread hangs between four small pins. Lead move: the travelling planet (the logo's tan ceramic
-   sphere, its ring and level line in pearl) glides along the thread, rests on each pin as its step comes forward,
-   and at the fourth drops into the letter as its seal (the one small saffron glow). Phones: each step comes forward
-   as it scrolls into view; the planet makes only the last leg. The band's own edges: a fine pale-brass star thread
-   at its top and bottom that draws in once from the centre as each comes into view. Living layer: the smoke drifts
-   with the scroll only. Scene: js/home-middle.js; styles: css/home-middle.css §3.
+/* 06 How a reading works. The page's one full-width deep indigo band: the planet's journey through the night, over four
+   photographs of the four steps (the birth details written down, the chart, the desk where they talk, the sealed
+   summary), each in a cusped arch like the niches of an old haveli, edged with a pale-brass line. Above them a
+   pale-brass thread hangs between four small pins. Lead move: the travelling planet (the logo's tan ceramic sphere, its
+   ring and level line in pearl) glides along the thread, and as it rests on each pin that step's arch is drawn in light;
+   it stays on the fourth. The words and photographs never wait for it. Phones: one step under the other, each coming
+   forward as it scrolls into view; no thread, no planet. The band's own edges: a fine pale-brass star thread at its top
+   and bottom that draws in once from the centre as each comes into view. Living layer: the smoke drifts with the
+   scroll only. Scene: js/home-middle.js; styles: css/home-middle.css §3; the photographs:
+   0003-generated-assets/00010-step-pictures/ and, for the painted walls, 00013-painted-walls/.
 
    Drawn only while the `how-it-works` switch is on (index.astro). The first and last steps' lines follow the
    switches (switches.ts PHRASES 'how.send' and 'how.summary'); the third is made from the readings that are on:
@@ -28,6 +28,16 @@ const hi = Math.max(...mins);
 const span = lo === hi ? `${lo}${NBSP}minutes` : `${lo}${NBSP}to${NBSP}${hi}${NBSP}minutes`;
 /* null (the line goes) only when no reading is on at all */
 const talkLine = !mins.length ? null : ways ? `By ${ways}, for ${span}.` : `For ${span}.`;
+const steps = [
+  { pic: 'details-v2', title: 'Send your birth details', line: site.phrase('how.send') },
+  { pic: 'chart', title: 'Vinay draws your chart', line: `Your kundli is ready before you${NBSP}talk.` },
+  { pic: 'talk-v2', title: 'Talk it through', line: talkLine },
+  { pic: 'summary-v2', title: 'A written summary', line: site.phrase('how.summary') },
+];
+const set = (pic: string, ext: string) => [272, 408, 544].map((w) => `/img/steps/step-${pic}-${w}w.${ext} ${w}w`).join(', ');
+const SIZES = '(max-width: 899px) 8.5rem, (min-width: 1680px) 21rem, 17rem';
+/* the cusped arch (240 × 300): two lobes and a shoulder on each side, meeting in a soft point */
+const ARCH = 'M10 299V124A37 37 0 0 1 25 79A35 35 0 0 1 56 43A36 36 0 0 1 96 24Q113 20 120 5Q127 20 144 24A36 36 0 0 1 184 43A35 35 0 0 1 215 79A37 37 0 0 1 230 124V299Z';
 ---
 <section class="section how" id="how" data-scene="how" data-ground="night" data-feature="howItWorks" aria-labelledby="how-title">
   <svg class="how__defs" width="0" height="0" aria-hidden="true" focusable="false">
@@ -36,14 +46,6 @@ const talkLine = !mins.length ? null : ways ? `By ${ways}, for ${span}.` : `For 
         <stop offset="0" stop-color="#DDC4A1"/><stop offset="0.14" stop-color="#CDB28E"/><stop offset="0.34" stop-color="#BFA27C"/>
         <stop offset="0.52" stop-color="#BA9C76"/><stop offset="0.7" stop-color="#967958"/><stop offset="0.84" stop-color="#785D40"/>
         <stop offset="0.93" stop-color="#977B59"/><stop offset="1" stop-color="#B0936E"/>
-      </radialGradient>
-      <radialGradient id="hw-sand" cx="0.42" cy="0.39" r="0.68" fx="0.31" fy="0.28">
-        <stop offset="0" stop-color="#F8EDDC"/><stop offset="0.34" stop-color="#ECD6B8"/><stop offset="0.52" stop-color="#EAD2B2"/>
-        <stop offset="0.7" stop-color="#D0B38F"/><stop offset="0.84" stop-color="#BA9A73"/><stop offset="1" stop-color="#DCC4A2"/>
-      </radialGradient>
-      <radialGradient id="hw-saff" cx="0.42" cy="0.39" r="0.68" fx="0.31" fy="0.28">
-        <stop offset="0" stop-color="#F7BE88"/><stop offset="0.34" stop-color="#E59C61"/><stop offset="0.52" stop-color="#E2965B"/>
-        <stop offset="0.7" stop-color="#C07340"/><stop offset="0.84" stop-color="#A4572A"/><stop offset="1" stop-color="#D98B53"/>
       </radialGradient>
       <radialGradient id="hw-cast">
         <stop offset="0" stop-color="#0B1230" stop-opacity="0.5"/><stop offset="0.7" stop-color="#0B1230" stop-opacity="0.4"/>
@@ -59,11 +61,7 @@ const talkLine = !mins.length ? null : ways ? `By ${ways}, for ${span}.` : `For 
       <radialGradient id="hw-pearl" cx="0.45" cy="0.42" r="0.62" fx="0.34" fy="0.3">
         <stop offset="0" stop-color="#FFFFFF"/><stop offset="0.55" stop-color="#F4EFE7"/><stop offset="0.9" stop-color="#CFC5B6"/><stop offset="1" stop-color="#E2DACE"/>
       </radialGradient>
-      {/* the drawings' faint warm wash, as in the diya's bowl */}
-      <linearGradient id="hw-wash" x1="0" y1="0" x2="1" y2="1">
-        <stop offset="0" stop-color="#F4F3F1" stop-opacity="0.07"/><stop offset="1" stop-color="#FFD9A0" stop-opacity="0.2"/>
-      </linearGradient>
-      {/* pale brass with a little shine along the line (the drawings' accents) */}
+      {/* pale brass with a little shine along the line (the arches) */}
       <linearGradient id="hw-brass" x1="0" y1="0" x2="1" y2="1">
         <stop offset="0" stop-color="#C9AE78"/><stop offset="0.35" stop-color="#F4E6C2"/><stop offset="0.5" stop-color="#FFF6DE"/>
         <stop offset="0.68" stop-color="#E6D2A4"/><stop offset="1" stop-color="#B8995F"/>
@@ -78,6 +76,7 @@ const talkLine = !mins.length ? null : ways ? `By ${ways}, for ${span}.` : `For 
         <stop offset="0" stop-color="#E6D2A4" stop-opacity="0"/><stop offset="0.2" stop-color="#E6D2A4" stop-opacity="0.32"/>
         <stop offset="0.5" stop-color="#F1E2BC" stop-opacity="0.5"/><stop offset="0.8" stop-color="#E6D2A4" stop-opacity="0.32"/><stop offset="1" stop-color="#E6D2A4" stop-opacity="0"/>
       </linearGradient>
+      <clipPath id="hw-arch" clipPathUnits="objectBoundingBox"><path transform="scale(0.0041667 0.0033333)" d={ARCH}/></clipPath>
       {/* gaps in the edge line around its stars */}
       <mask id="hw-edge-gaps" maskUnits="userSpaceOnUse" x="0" y="0" width="1000" height="16">
         <rect width="1000" height="16" fill="#fff"/>
@@ -123,162 +122,45 @@ const talkLine = !mins.length ? null : ways ? `By ${ways}, for ${span}.` : `For 
         <path d="M8 34Q78 12 125 10Q250 33 375 10Q500 33 625 10Q750 33 875 10Q922 12 992 34" fill="none" stroke="url(#hw-thread)" stroke-width="1.7" stroke-linecap="round" stroke-dasharray="0.1 6.5" vector-effect="non-scaling-stroke"/>
       </svg>
       <ol class="how__steps" role="list">
-        <li class="step">
-          <span class="step__pin" aria-hidden="true" data-sc-hide></span>
-          <span class="step__mark" aria-hidden="true">
-            <span class="step__art" data-sc-hide><svg viewBox="6 6 108 108" focusable="false">
-              <g transform="translate(0 -3) rotate(-6 60 60)">
-                <path d="M30 16H77L91 30V104H30Z" fill="var(--night, #1B2754)" fill-opacity="0.55"/>
-                <path d="M30 16H77L91 30V104H30Z" fill="url(#hw-wash)"/>
-                <path class="ln" d="M30 16H77L91 30V104H30Z"/>
-                <path class="ln" d="M77 16V30H91" stroke-opacity="0.7"/>
-                <path class="ln" d="M35 21H75L86 32V99H35Z" stroke-opacity="0.26"/>
-                <rect class="ln" x="40" y="37" width="12.5" height="11" rx="1.6"/>
-                <path class="ln" d="M40 41.4H52.5M43.6 34.8V38.6M48.9 34.8V38.6"/>
-                <path class="ln" d="M58 41C61 39 63 43 66 41S71 39 76 41.6M58 46.4H68" stroke-opacity="0.72"/>
-                <circle class="ln" cx="46.2" cy="61.5" r="6.2"/>
-                <path class="ln" d="M46.2 57.6V61.5L48.9 63.2"/>
-                <path class="ln" d="M58 59.5C61 57.5 63 61.5 66 59.5S71 57.5 77 60.1M58 65H65" stroke-opacity="0.72"/>
-                <path class="ln" d="M46.2 89C42 84.2 40 81 40 78A6.2 6.2 0 0 1 52.4 78C52.4 81 50.4 84.2 46.2 89Z"/>
-                <circle cx="46.2" cy="78" r="1.8" fill="var(--on-night, #F4F3F1)"/>
-                <path class="ln" d="M58 77.5C61 75.5 63 79.5 66 77.5S71 75.5 77.5 78.1M58 83H69" stroke-opacity="0.72"/>
-                {/* a brass paper clip on the slip's top edge */}
-                <path class="br" d="M45.4 13.8V30.4A2.6 2.6 0 0 0 50.6 30.4V9.6A3.9 3.9 0 0 0 42.8 9.6V26.6"/>
-              </g>
-            </svg></span>
-          </span>
-          <div class="step__text" data-sc-hide>
-            <h3 class="step__title">Send your birth details</h3>
-            <p class="step__line">{site.phrase('how.send')}</p>
-          </div>
-        </li>
-        <li class="step">
-          <span class="step__pin" aria-hidden="true" data-sc-hide></span>
-          <span class="step__mark" aria-hidden="true">
-            <span class="step__art" data-sc-hide><svg viewBox="6 6 108 108" focusable="false">
-              {/* an open notebook: Vinay's notes being written (the pen's brass nib at the end of the line), two small
-                   planets beside it */}
-              <g transform="translate(0 9) rotate(-4 58 66)">
-                <path d="M15 44.4V91.8C31 87.6 47 87.8 58 93C69 87.8 85 87.6 101 91.8V44.4" fill="var(--night, #1B2754)" fill-opacity="0.5"/>
-                <path class="ln" d="M15 44.4V91.8C31 87.6 47 87.8 58 93C69 87.8 85 87.6 101 91.8V44.4" stroke-opacity="0.5"/>
-                <path d="M58 42.6C48 37.6 32 37.4 18 41.4V88.6C32 84.6 48 84.8 58 89.8Z" fill="var(--night, #1B2754)" fill-opacity="0.6"/>
-                <path d="M58 42.6C48 37.6 32 37.4 18 41.4V88.6C32 84.6 48 84.8 58 89.8Z" fill="url(#hw-wash)"/>
-                <path d="M58 42.6C68 37.6 84 37.4 98 41.4V88.6C84 84.6 68 84.8 58 89.8Z" fill="var(--night, #1B2754)" fill-opacity="0.6"/>
-                <path d="M58 42.6C68 37.6 84 37.4 98 41.4V88.6C84 84.6 68 84.8 58 89.8Z" fill="url(#hw-wash)"/>
-                <path class="ln" d="M58 42.6C48 37.6 32 37.4 18 41.4V88.6C32 84.6 48 84.8 58 89.8M58 42.6C68 37.6 84 37.4 98 41.4V88.6C84 84.6 68 84.8 58 89.8V42.6"/>
-                <path class="ln" d="M23.6 50.2C26.6 48.4 28.6 52 31.6 50.2S36.6 48.4 40.6 50.4S46.6 48.6 52.4 50.6M23.6 57.4C26.6 55.6 28.6 59.2 31.6 57.4S37.6 55.6 42.6 57.6M23.6 64.6C26.6 62.8 28.6 66.4 31.6 64.6S36.6 62.8 40.6 64.8S46.6 63 52.4 65M23.6 71.8C26.6 70 28.6 73.6 31.6 71.8S35.6 70 38.6 72" stroke-opacity="0.66"/>
-                <path class="ln" d="M63.6 50.6C66.6 48.8 68.6 52.4 71.6 50.6S76.6 48.8 80.6 50.8S86.6 49 92.4 51M63.6 57.8C66.6 56 68.6 59.6 71.6 57.8S76.6 56 80.6 58S85.6 56.4 89.4 58.2M63.6 65C66.6 63.2 68.6 66.8 71.6 65S75.6 63.4 78.4 65.2" stroke-opacity="0.66"/>
-                <path class="ln" d="M58 89.8V93" stroke-opacity="0.5"/>
-              </g>
-              {/* the dip pen, held from the upper right, its brass nib at the end of the line being written */}
-              <g transform="translate(79 72.9) rotate(36)">
-                <path d="M-2.8 -17L-2.4 -44Q0 -46 2.4 -44L2.8 -17Z" fill="var(--night, #1B2754)" fill-opacity="0.7"/>
-                <path d="M-2.8 -17L-2.4 -44Q0 -46 2.4 -44L2.8 -17Z" fill="url(#hw-wash)"/>
-                <path class="ln" d="M-2.8 -17L-2.4 -44Q0 -46 2.4 -44L2.8 -17Z"/>
-                <path d="M0 0L-3.8 -9.5V-13H3.8V-9.5Z" fill="var(--night, #1B2754)" fill-opacity="0.6"/>
-                <path class="br" d="M0 0L-3.8 -9.5V-13H3.8V-9.5Z"/>
-                <path class="br" d="M-3.8 -13H3.8L3.1 -17H-3.1Z"/>
-                <path class="br" d="M0 -1.2V-7"/>
-              </g>
-              {/* two small planets beside the notebook, on a fine dotted arc */}
-              <path class="ln" d="M14 34C20 22 33 15.6 46 16.4" stroke-opacity="0.38" stroke-dasharray="0.1 3.6"/>
-              <g transform="translate(22 25.6)">
-                <circle cx="0.9" cy="1.2" r="6.2" fill="#0B1230" fill-opacity="0.35"/>
-                <circle r="5.4" fill="url(#hw-sand)"/>
-                <ellipse cx="-1.9" cy="-2.1" rx="1.6" ry="1" transform="rotate(-42 -1.9 -2.1)" fill="url(#hw-spec-core)"/>
-              </g>
-              <g transform="translate(40.4 16.8)">
-                <circle cx="0.6" cy="0.8" r="4.1" fill="#0B1230" fill-opacity="0.35"/>
-                <circle r="3.6" fill="url(#hw-saff)"/>
-                <ellipse cx="-1.3" cy="-1.4" rx="1.1" ry="0.7" transform="rotate(-42 -1.3 -1.4)" fill="url(#hw-spec-core)"/>
-              </g>
-            </svg></span>
-          </span>
-          <div class="step__text" data-sc-hide>
-            <h3 class="step__title">Vinay draws your chart</h3>
-            <p class="step__line">Your kundli is ready before you&nbsp;talk.</p>
-          </div>
-        </li>
-        <li class="step">
-          <span class="step__pin" aria-hidden="true" data-sc-hide></span>
-          <span class="step__mark" aria-hidden="true">
-            <span class="step__art" data-sc-hide><svg viewBox="6 6 108 108" focusable="false">
-              {/* two cups of tea on a brass tray, their steam rising and turning into each other */}
-              <g transform="translate(0 4)">
-                <ellipse cx="60" cy="90" rx="41" ry="8.6" fill="var(--night, #1B2754)" fill-opacity="0.5"/>
-                <ellipse class="br" cx="60" cy="90" rx="41" ry="8.6"/>
-                <ellipse class="br" cx="60" cy="89.2" rx="36.4" ry="6.4" stroke-opacity="0.55"/>
-                {/* the left cup (a kulhad, a little nearer) */}
-                <path d="M28.2 58.4C29 69 31 79.6 33.4 86.4A8.4 2.4 0 0 0 50.2 86.4C52.6 79.6 54.6 69 55.4 58.4Z" fill="var(--night, #1B2754)" fill-opacity="0.6"/>
-                <path d="M28.2 58.4C29 69 31 79.6 33.4 86.4A8.4 2.4 0 0 0 50.2 86.4C52.6 79.6 54.6 69 55.4 58.4Z" fill="url(#hw-wash)"/>
-                <path class="ln" d="M28.2 58.4C29 69 31 79.6 33.4 86.4A8.4 2.4 0 0 0 50.2 86.4C52.6 79.6 54.6 69 55.4 58.4"/>
-                <ellipse class="ln" cx="41.8" cy="58.4" rx="13.6" ry="3.4"/>
-                <ellipse cx="41.8" cy="59.2" rx="11" ry="2.1" fill="#FFD9A0" fill-opacity="0.22"/>
-                <path class="ln" d="M30.2 65.6C37.2 67.6 46.4 67.6 53.4 65.6" stroke-opacity="0.32"/>
-                {/* the right cup */}
-                <path d="M66 57.2C66.7 66.8 68.5 76.6 70.7 83.2A7.6 2.2 0 0 0 85.9 83.2C88.1 76.6 89.9 66.8 90.6 57.2Z" fill="var(--night, #1B2754)" fill-opacity="0.6"/>
-                <path d="M66 57.2C66.7 66.8 68.5 76.6 70.7 83.2A7.6 2.2 0 0 0 85.9 83.2C88.1 76.6 89.9 66.8 90.6 57.2Z" fill="url(#hw-wash)"/>
-                <path class="ln" d="M66 57.2C66.7 66.8 68.5 76.6 70.7 83.2A7.6 2.2 0 0 0 85.9 83.2C88.1 76.6 89.9 66.8 90.6 57.2"/>
-                <ellipse class="ln" cx="78.3" cy="57.2" rx="12.3" ry="3.1"/>
-                <ellipse cx="78.3" cy="57.9" rx="9.9" ry="1.9" fill="#FFD9A0" fill-opacity="0.22"/>
-                <path class="ln" d="M67.8 63.8C74.2 65.6 82.4 65.6 88.8 63.8" stroke-opacity="0.32"/>
-                {/* the steam: a wisp from each cup, leaning towards the other, as in a conversation */}
-                <path class="ln" d="M40.4 52.6C36.4 47.6 43.8 44 41.2 38.4C39 33.6 43.4 28 49.4 26.4" stroke-opacity="0.72"/>
-                <path class="ln" d="M46.2 51.4C44.4 48.4 48 46.4 46.6 43.2" stroke-opacity="0.42"/>
-                <path class="ln" d="M79.6 51.4C83.6 46.4 76.2 42.8 78.8 37.2C81 32.4 76.6 26.8 70.6 25.2" stroke-opacity="0.72"/>
-                <path class="ln" d="M73.8 50.4C75.6 47.4 72 45.4 73.4 42.2" stroke-opacity="0.42"/>
-              </g>
-            </svg></span>
-          </span>
-          <div class="step__text" data-sc-hide>
-            <h3 class="step__title">Talk it through</h3>
-            {talkLine && <p class="step__line">{talkLine}</p>}
-          </div>
-        </li>
-        <li class="step step--seal">
-          <span class="step__pin" aria-hidden="true" data-sc-hide></span>
-          <span class="step__mark" aria-hidden="true">
-            <span class="step__art" data-sc-hide><svg viewBox="6 6 108 108" focusable="false">
-              <g transform="translate(0 8) rotate(4 60 62)">
-                <rect x="17" y="33" width="86" height="59" rx="2.5" fill="var(--night, #1B2754)" fill-opacity="0.55"/>
-                <rect x="17" y="33" width="86" height="59" rx="2.5" fill="url(#hw-wash)"/>
-                <rect class="ln" x="17" y="33" width="86" height="59" rx="2.5"/>
-                <rect class="br" x="21.5" y="37.5" width="77" height="50" rx="1.2" stroke-opacity="0.6"/>
-                <path class="ln" d="M17.6 91.4L47.6 67M102.4 91.4L72.4 67" stroke-opacity="0.55"/>
-                <path d="M17.6 33.6L60 70L102.4 33.6" fill="var(--night, #1B2754)" fill-opacity="0.35"/>
-                <path class="ln" d="M17.6 33.6L60 70L102.4 33.6"/>
-                <path class="ln" d="M25 38.2L60 67.6L95 38.2" stroke-opacity="0.24"/>
-              </g>
-            </svg></span>
-            <span class="how__planet" data-sc-hide>
-              <span class="how__glow"></span>
-              <svg viewBox="0 0 72 48" focusable="false">
-                <g class="how__ringed">
-                  <circle cx="36" cy="24" r="22.3" fill="none" stroke="#F4F3F1" stroke-opacity="0.85" stroke-width="1"/>
-                </g>
-                <circle cx="37.6" cy="26.2" r="16.6" fill="url(#hw-cast)"/>
-                <circle cx="36" cy="24" r="14" fill="url(#hw-tan)"/>
-                <ellipse cx="27.6" cy="17.4" rx="0.55" ry="0.8" transform="rotate(-141 27.6 17.4)" fill="#FBF7EF"/>
-                <ellipse cx="36.1" cy="18" rx="0.55" ry="0.6" fill="#FBF7EF"/>
-                <ellipse cx="36.5" cy="32.8" rx="0.35" ry="0.45" fill="#E2D9CD"/>
-                <ellipse cx="31.4" cy="18.8" rx="5.6" ry="3.6" transform="rotate(-42 31.4 18.8)" fill="url(#hw-spec-soft)"/>
-                <ellipse cx="30.8" cy="18.1" rx="2.4" ry="1.4" transform="rotate(-42 30.8 18.1)" fill="url(#hw-spec-core)"/>
-                <circle cx="36" cy="24" r="13.9" fill="none" stroke="#785D40" stroke-opacity="0.35" stroke-width="0.4"/>
-                <g class="how__ringed">
-                  <rect x="0.5" y="23.45" width="25.9" height="1.1" rx="0.55" fill="#F4F3F1" fill-opacity="0.85"/>
-                  <rect x="45.6" y="23.45" width="25.9" height="1.1" rx="0.55" fill="#F4F3F1" fill-opacity="0.85"/>
-                  <circle cx="26.4" cy="24" r="0.95" fill="url(#hw-pearl)"/>
-                  <circle cx="45.6" cy="24" r="0.95" fill="url(#hw-pearl)"/>
-                </g>
-              </svg>
+        {steps.map((s) => (
+          <li class="step">
+            <span class="step__pin" aria-hidden="true" data-sc-hide></span>
+            <span class="step__mark" aria-hidden="true" data-sc-hide>
+              <picture class="step__pic">
+                <source type="image/avif" srcset={set(s.pic, 'avif')} sizes={SIZES} />
+                <img src={`/img/steps/step-${s.pic}-408w.webp`} srcset={set(s.pic, 'webp')} sizes={SIZES} width="272" height="340" alt="" loading="lazy" decoding="async" />
+              </picture>
+              <svg class="step__arch" viewBox="0 0 240 300" preserveAspectRatio="none" focusable="false"><path class="step__arch-line" d={ARCH}/><path class="step__arch-lit" d={ARCH} pathLength="1"/></svg>
             </span>
-          </span>
-          <div class="step__text" data-sc-hide>
-            <h3 class="step__title">A written summary</h3>
-            <p class="step__line">{site.phrase('how.summary')}</p>
-          </div>
-        </li>
+            <div class="step__text" data-sc-hide>
+              <h3 class="step__title">{s.title}</h3>
+              {s.line && <p class="step__line">{s.line}</p>}
+            </div>
+          </li>
+        ))}
       </ol>
+      {/* the travelling planet, at rest on the fourth pin */}
+      <span class="how__planet" aria-hidden="true" data-sc-hide>
+        <svg viewBox="0 0 72 48" focusable="false">
+          <g class="how__ringed">
+            <circle cx="36" cy="24" r="22.3" fill="none" stroke="#F4F3F1" stroke-opacity="0.85" stroke-width="1"/>
+          </g>
+          <circle cx="37.6" cy="26.2" r="16.6" fill="url(#hw-cast)"/>
+          <circle cx="36" cy="24" r="14" fill="url(#hw-tan)"/>
+          <ellipse cx="27.6" cy="17.4" rx="0.55" ry="0.8" transform="rotate(-141 27.6 17.4)" fill="#FBF7EF"/>
+          <ellipse cx="36.1" cy="18" rx="0.55" ry="0.6" fill="#FBF7EF"/>
+          <ellipse cx="36.5" cy="32.8" rx="0.35" ry="0.45" fill="#E2D9CD"/>
+          <ellipse cx="31.4" cy="18.8" rx="5.6" ry="3.6" transform="rotate(-42 31.4 18.8)" fill="url(#hw-spec-soft)"/>
+          <ellipse cx="30.8" cy="18.1" rx="2.4" ry="1.4" transform="rotate(-42 30.8 18.1)" fill="url(#hw-spec-core)"/>
+          <circle cx="36" cy="24" r="13.9" fill="none" stroke="#785D40" stroke-opacity="0.35" stroke-width="0.4"/>
+          <g class="how__ringed">
+            <rect x="0.5" y="23.45" width="25.9" height="1.1" rx="0.55" fill="#F4F3F1" fill-opacity="0.85"/>
+            <rect x="45.6" y="23.45" width="25.9" height="1.1" rx="0.55" fill="#F4F3F1" fill-opacity="0.85"/>
+            <circle cx="26.4" cy="24" r="0.95" fill="url(#hw-pearl)"/>
+            <circle cx="45.6" cy="24" r="0.95" fill="url(#hw-pearl)"/>
+          </g>
+        </svg>
+      </span>
     </div>
   </div>
 

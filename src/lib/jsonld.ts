@@ -4,6 +4,8 @@
    draws a string as it is (Home's hand-written block) and anything else through pyJson. "</" is escaped so no text
    can close the script element early. */
 
+import { facts } from './facts.ts';
+
 export function pyJson(value: unknown): string {
   return write(value).replace(/<\//g, '<\\/');
 }
@@ -33,9 +35,9 @@ export function readingJsonLd(
     serviceType: 'Vedic astrology reading',
     description: r.description,
     url,
-    provider: { '@type': 'Person', name: 'Vinay', jobTitle: 'Vedic astrologer' },
+    provider: { '@type': 'Person', name: facts.fullName, jobTitle: 'Vedic astrologer' },
     areaServed: { '@type': 'Country', name: 'India' },
-    availableLanguage: ['hi', 'en'],
+    availableLanguage: facts.languageCodes,
   };
   if (feesShown) service.offers = { '@type': 'Offer', price: String(r.feeRupees), priceCurrency: 'INR', url };
   return {

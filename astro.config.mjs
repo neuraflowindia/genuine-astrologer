@@ -7,11 +7,13 @@
    - No secrets exist in this website. */
 import { defineConfig } from 'astro/config';
 import vercel from '@astrojs/vercel';
+import packFiles from './scripts/pack-files.mjs';
 
 export default defineConfig({
   site: process.env.SITE_URL || 'https://genuine-astrologer.vercel.app',
   output: 'server',
   adapter: vercel(),
+  integrations: [packFiles()],   // a build links the styles and scripts joined and shrunk (public/pack/)
   trailingSlash: 'ignore',   // the closing slash is added by src/lib/request.ts for pages only: Vercel's own slash redirect would also catch /api/* and /admin
   build: { format: 'directory' },
   compressHTML: false,

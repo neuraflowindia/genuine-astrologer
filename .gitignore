@@ -5,6 +5,8 @@ dist/
 node_modules/
 # The direction board, copied in before every build and dev run by scripts/copy-board.mjs (never kept in Git)
 public/board/
+# The styles and scripts joined and shrunk by every build (scripts/pack-files.mjs)
+public/pack/
 # Local settings files (this website has no secrets; never commit one)
 .env*
 # Left by the booking package's installer while it works (never kept in Git)

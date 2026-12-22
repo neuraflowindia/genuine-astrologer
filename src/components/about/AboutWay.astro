@@ -7,6 +7,7 @@
    the pale indigo wash at the bottom. A light orbit motif (finish kit, variant "three") rests on the plain sand above
    the heading, so the wall is not bare (fit review 17). Scene "ab-way" in js/page-about.js; styles css/page-about.css §2. */
 import type { SiteState } from '../../lib/site-state.ts';
+import { facts } from '../../lib/facts.ts';
 
 export interface Props {
   site: SiteState;
@@ -31,7 +32,7 @@ export interface Props {
       <div class="fk-motif fk-place--orbits" data-fk-motif="orbits" aria-hidden="true"></div>
       <h2 class="t-h2" id="about-way-title" data-sc-hide>The way I read</h2>
       <div class="ab-way__body" data-sc-hide>
-        <p>I have studied and practised Vedic astrology for more than twelve years. I follow the Parashari tradition, the way it has been taught for centuries.</p>
+        {facts.practice && <p>{facts.practice}</p>}
         <p>Before we talk, I draw your kundli by hand and study it, so that our time together goes to your questions.</p>
         <p>I tell you what I see. If something in a chart needs care, I say so, with what you can do about it. Nothing is said to frighten you.</p>
       </div>

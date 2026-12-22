@@ -18,9 +18,9 @@ const wa = site.details.waHref();
 ---
 <header class={isHome ? 'site-header' : 'site-header site-header--solid'}>
   <div class="wrap site-header__bar">
-    <a class="brand" href={navHref('#top', isHome)} aria-label="Genuine Astrologer, with Vinay: back to the top">
+    <a class="brand" href={navHref('#top', isHome)} aria-label={`Genuine Astrologer with Vinay${isHome ? "" : ", home page"}`}>
       <img class="seal" src="/img/logo-seal-small.svg" alt="" width="52" height="52">
-      <span><span class="brand__name">Genuine Astrologer</span><span class="brand__by">with Vinay</span></span>
+      <span><span class="brand__name">Genuine Astrologer</span> <span class="brand__by">with Vinay</span></span>
     </a>
     <nav class="site-nav" aria-label="Main">
       {links.map((l, i) => (

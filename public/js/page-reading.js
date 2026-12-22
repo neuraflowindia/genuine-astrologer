@@ -9,8 +9,8 @@
              passes through the photograph's own half moon) (scene "rp-top-band");
      half  — the picture on the left; a half-ring under it, from tip to tip; the planet rides it from the left tip,
              under the picture, and rises at the right tip, beside the words (scene "rp-top-half").
-   Each reading has its own touch, on the first screen and again in the closing (keyed on <body data-page-reading>):
-     birth chart — the Sun's soft rays · marriage matching — a second ring and a second planet that comes to meet it ·
+   Each reading has its own touch on the first screen (keyed on <body data-page-reading>):
+     birth chart — the Sun's own glow · marriage matching — a second ring and a second planet that comes to meet it ·
      career and money — Saturn's own steady ring · children and family — a small moon circling Jupiter ·
      muhurat — a faint row of moon phases on the ring · one question — a single bright star on the ring.
    - Geometry from the frame's real size (orbit: rx = w/2 + 96 on laptops, + 72 on small laptops, + 40 on phones (CSS
@@ -20,8 +20,8 @@
    - Scenes (js/scene.js): "rp-top", "rp-top-band" or "rp-top-half" (first view of the address in a visit),
      "rp-covers", "rp-review", "rp-questions", "rp-closing".
    - Living layers (first screen): the window light drifts, the planet sways ±6° along its ring, and one small event at a
-     time every 6–12 s (a glint on the ring, a sparkle by the planet, or the reading's own touch). Closing: the halo
-     breathes, the touch lives. All stop off-screen and on a hidden tab; none under reduced motion.
+     time every 6–12 s (a glint on the ring, a sparkle by the planet, or the reading's own touch). Closing: the
+     planet's light breathes and it drifts a little. All stop off-screen and on a hidden tab; none under reduced motion.
    - Switch wording the shared switches cannot do alone: answers' variants, ways to talk in the closing line, the child
      list item, "Ask on WhatsApp" for "Book this reading".
    Classic script, no globals; loads after js/scene.js and js/switches.js (defer). */
@@ -104,26 +104,16 @@
     return 'M0 ' + -r + 'A' + r + ' ' + r + ' 0 0 ' + (waxing ? 1 : 0) + ' 0 ' + r + 'A' + rx + ' ' + r + ' 0 0 ' + ((k > 0) === waxing ? 0 : 1) + ' 0 ' + -r + 'Z';
   }
 
-  /* ---------- 3. Each reading's touch: on a planet (rays, Saturn's ring, a small moon) and on a ring (second ring,
+  /* ---------- 3. Each reading's touch: on a planet (a small moon) and on a ring (second ring,
      moon phases, a bright star) ---------- */
+  function world(host, name) {       // a small real planet, as components/site/World.astro draws it
+    var i = document.createElement('img'); i.src = '/img/planets/' + name + '-small.webp'; i.alt = ''; i.width = 144; i.height = 144;
+    return html('span', 'world world--' + name, host).appendChild(i);
+  }
   function planetTouch(host) {
     if (!host) return null;
-    if (SLUG === 'birth-chart') {
-      var s = sv('svg', { class: 'rp-rays', viewBox: '-50 -50 100 100', 'aria-hidden': 'true', focusable: 'false' });
-      for (var i = 0; i < 16; i++) {
-        var a = i * 22.5 * RAD, r0 = 22, r1 = i % 2 ? 28.5 : 32;
-        sv('line', { x1: f1(r0 * Math.cos(a)), y1: f1(r0 * Math.sin(a)), x2: f1(r1 * Math.cos(a)), y2: f1(r1 * Math.sin(a)) }, s);
-      }
-      host.insertBefore(s, host.firstChild);
-      return s;
-    }
-    if (SLUG === 'career-and-money') {
-      var back = html('span', 'rp-sat rp-sat--back'), front = html('span', 'rp-sat rp-sat--front');
-      host.insertBefore(back, host.firstChild); host.appendChild(front);
-      return [back, front];
-    }
     if (SLUG === 'children-and-family') {
-      var m = html('span', 'rp-moon', host); html('span', 'orb orb--sand', m);
+      var m = html('span', 'rp-moon', host); world(m, 'moon');
       return m;
     }
     return null;
@@ -183,7 +173,7 @@
   var planetB = null, PB = null, G = null, GB = null, REST = 25;
   if (SLUG === 'marriage-matching') {
     planetB = html('span', 'rp-planet rp-planet--b', stage); planetB.setAttribute('aria-hidden', 'true');
-    var inB = html('span', 'rp-planet__in', planetB); html('span', 'orb orb--sand', inB); inB.setAttribute('data-sc-hide', '');
+    var inB = html('span', 'rp-planet__in', planetB); world(inB, 'moon'); inB.setAttribute('data-sc-hide', '');
     PB = { f: sv('path', { class: 'rp-ring__g2' }, svgFront), b: sv('path', { class: 'rp-ring__g2' }, svgBack) };
   }
   // The band's arc: an ellipse wider than the band, its centre below it (fractions of the band's width and height). The
@@ -321,7 +311,7 @@
     if (extra) {
       var list = extra.length ? extra : [extra];
       tl.add(list.filter(function (e) { return !e.classList || !e.classList.contains('rp-moon'); }), { opacity: [0, 1], transform: ['scale(0.7)', 'none'] }, { at: at, dur: 700, ease: 'out' });
-      list.forEach(function (e) { if (e.classList && e.classList.contains('rp-moon')) tl.add(e.querySelector('.orb'), { opacity: [0, 1], transform: ['scale(0.4)', 'none'] }, { at: at, dur: 600, ease: 'out' }); });
+      list.forEach(function (e) { if (e.classList && e.classList.contains('rp-moon')) tl.add(e.querySelector('.world'), { opacity: [0, 1], transform: ['scale(0.4)', 'none'] }, { at: at, dur: 600, ease: 'out' }); });
     }
     if (made.phases) tl.add(made.phases, { opacity: [0, 1] }, { at: at - 300, dur: 420, ease: 'out', stagger: 90 });
     if (made.star) tl.add(made.star, { opacity: [0, 1], transform: ['scale(0.3) rotate(-45deg)', 'none'] }, { at: at - 200, dur: 800, ease: 'out' });
@@ -399,9 +389,7 @@
     tl.add(el.querySelector('.rp-covers__main .t-h2'), { opacity: [0, 1], transform: ['translateY(' + ctx.px(12) + 'px)', 'none'] }, { at: 0, dur: 550, ease: 'out' });
     tl.add(el.querySelector('.rp-sheet'), { opacity: [0, 1] }, { at: 0, dur: 550, ease: 'out' });
     var points = all('.rp-point', el);
-    // the light crosses the sheet once; each point warms as it passes (words 88 % → 100 %, the star ink → saffron)
-    var light = el.querySelector('.rp-sheet__light');
-    if (light) tl.add(light, { transform: ['translateX(-100%)', 'translateX(300%)'] }, { at: 200, dur: 1600, ease: 'inout' });
+    // the points warm one after the other (words 88 % → 100 %, the star ink → saffron)
     var cols = window.innerWidth >= 600 ? 2 : 1;
     var order = points.map(function (p, i) { return { p: p, i: i, key: cols === 2 ? (i % 2) * 10 + Math.floor(i / 2) : i }; }).sort(function (x, y) { return x.key - y.key; });
     order.forEach(function (o, j) {
@@ -418,7 +406,7 @@
     });
     tl.add(el.querySelector('.rp-send__note'), { opacity: [0, 1] }, { at: 1650, dur: 400, ease: 'out' });
   });
-  // the points start readable (88 %), never hidden; only their stars wait for the light
+  // the points start readable (88 %), never hidden; only their stars wait their turn
   all('.rp-point, .rp-looks').forEach(function (p) { p.removeAttribute('data-sc-hide'); });
 
   Scenes.define('rp-review', function (el, tl, ctx) {
@@ -433,214 +421,12 @@
     tl.add(all('.rp-qa', el).filter(function (d) { return !d.hidden; }), { opacity: [0, 1], transform: ['translateX(' + ctx.px(-32) + 'px)', 'none'] }, { at: 200, dur: 560, ease: 'out', stagger: 80 });
   });
 
-  /* ---------- 6. Each reading's own drawing (fine line art in the site's drawing style; never a kundli, no devotional
-     object, no people): in "What people say" in brass and indigo, and in the closing's night in pearl. 320 × 240.
-       birth chart — the Sun rising over a horizon, with the hour marks of a day
-       marriage matching — two orbits linked like two rings, their planets meeting
-       career and money — steps rising, with Saturn and its ring above
-       children and family — a young tree, with a small moon circling Jupiter
-       muhurat — a calendar leaf with one day marked, the moon's phases above it
-       one question — a folded slip of paper, a single bright star above it
-     Strokes marked .ill-d draw themselves in once (stroke-dashoffset); .ill-f parts fade in after. ---------- */
-  var PSTOPS = { ink: ['#463E39', '#1E1A17', '#0A0807', '#3C3430'], charcoal: ['#8F817A', '#594E49', '#2C2522', '#6C5F58'],
-    sand: ['#F8EDDC', '#EAD2B2', '#BA9A73', '#DCC4A2'], saffron: ['#F7BE88', '#E2965B', '#A4572A', '#D98B53'], tan: ['#DDC4A1', '#BA9C76', '#785D40', '#B0936E'] };
-  var illN = 0;
-  function illustrate(svg) {
-    if (!svg) return null;
-    var night = svg.classList.contains('ill--night'), id = 'ill' + (illN++), defs = sv('defs', {}, svg), live = {};
-    function gpl(colour) {
-      var gid = id + '-' + colour;
-      if (!svg.querySelector('#' + gid)) {
-        var g = sv('radialGradient', { id: gid, cx: '0.42', cy: '0.39', r: '0.68', fx: '0.31', fy: '0.28' }, defs), s = PSTOPS[colour];
-        [[0, s[0]], [0.52, s[1]], [0.84, s[2]], [1, s[3]]].forEach(function (o) { sv('stop', { offset: o[0], 'stop-color': o[1] }, g); });
-      }
-      return 'url(#' + gid + ')';
-    }
-    function D(d, cls, parent) { var p = sv('path', { d: d, class: cls }, parent || svg); if (/ill-d/.test(cls)) { p.setAttribute('pathLength', '1'); p.setAttribute('stroke-dasharray', '1 1'); } return p; }
-    function C(cx, cy, r, cls, parent) { return sv('circle', { cx: f1(cx), cy: f1(cy), r: r, class: cls }, parent || svg); }
-    function planetAt(cx, cy, r, colour, parent) {
-      var g = sv('g', { class: 'ill-f ill-planet', transform: 'translate(' + f1(cx) + ' ' + f1(cy) + ')' }, parent || svg);
-      sv('ellipse', { cx: f1(r * 0.25), cy: f1(r * 0.35), rx: f1(r * 1.05), ry: f1(r * 0.9), class: 'ill-shadow' }, g);
-      sv('circle', { r: r, fill: gpl(colour), class: 'ill-sphere' }, g);
-      sv('ellipse', { cx: f1(-r * 0.36), cy: f1(-r * 0.42), rx: f1(r * 0.32), ry: f1(r * 0.2), transform: 'rotate(-32 ' + f1(-r * 0.36) + ' ' + f1(-r * 0.42) + ')', class: 'ill-hi' }, g);
-      return g;
-    }
-    function star(cx, cy, r, parent) {
-      var g = sv('g', { class: 'ill-f ill-star', transform: 'translate(' + f1(cx) + ' ' + f1(cy) + ')' }, parent || svg);
-      var inner = sv('g', { class: 'ill-star__in' }, g);
-      sv('circle', { r: f1(r * 1.8), class: 'ill-star__glow' }, inner);
-      sv('path', { d: starD(r), class: 'ill-star__ray' }, inner);
-      sv('path', { d: starD(r * 0.5), transform: 'rotate(45)', class: 'ill-star__x' }, inner);
-      return inner;
-    }
-    function moonAt(cx, cy, r, f, parent) {
-      var g = sv('g', { class: 'ill-f ill-moon', transform: 'translate(' + f1(cx) + ' ' + f1(cy) + ')' }, parent || svg);
-      sv('circle', { r: f1(r * 2), class: 'ill-moon__glow' }, g);
-      sv('circle', { r: r, class: 'ill-moon__dark' }, g);
-      sv('path', { d: moonD(f, r), class: 'ill-moon__lit' }, g);
-      sv('circle', { r: r, class: 'ill-moon__rim' }, g);
-      return g;
-    }
-    function ellPt(cx, cy, rx, ry, tilt, a) {
-      var t = tilt * RAD, x = rx * Math.cos(a * RAD), y = ry * Math.sin(a * RAD);
-      return [cx + x * Math.cos(t) - y * Math.sin(t), cy + x * Math.sin(t) + y * Math.cos(t)];
-    }
-    var slug = svg.getAttribute('data-ill');
-    if (slug === 'birth-chart') {
-      D('M40 170A120 120 0 0 1 280 170', 'ill-dot');
-      var ticks = sv('g', { class: 'ill-ticks' }, svg);
-      for (var h = 0; h <= 12; h++) {
-        var a = (180 + h * 15) * RAD, r0 = 124, r1 = h === 6 ? 140 : (h % 3 ? 130 : 134);
-        var tk = D('M' + f1(160 + r0 * Math.cos(a)) + ' ' + f1(170 + r0 * Math.sin(a)) + 'L' + f1(160 + r1 * Math.cos(a)) + ' ' + f1(170 + r1 * Math.sin(a)), 'ill-d ln ill-tick', ticks);
-        tk.style.setProperty('--i', h);
-      }
-      var clip = sv('clipPath', { id: id + '-sky' }, defs); sv('rect', { x: 0, y: 0, width: 320, height: 169.4 }, clip);
-      var sun = sv('g', { 'clip-path': 'url(#' + id + '-sky)' }, svg);
-      C(160, 170, 33, 'ill-f ill-sun', sun);
-      D('M127 170A33 33 0 0 1 193 170', 'ill-d ac', sun);
-      var rays = sv('g', { class: 'ill-rays' }, svg);
-      for (var k = 0; k < 11; k++) {
-        var b = (192 + k * 15.6) * RAD, q0 = 43, q1 = k % 2 ? 53 : 59;
-        D('M' + f1(160 + q0 * Math.cos(b)) + ' ' + f1(170 + q0 * Math.sin(b)) + 'L' + f1(160 + q1 * Math.cos(b)) + ' ' + f1(170 + q1 * Math.sin(b)), 'ill-d ac', rays);
-      }
-      live.rays = rays;
-      D('M22 170H298', 'ill-d br');
-      D('M70 184H250', 'ill-d ln ln--faint'); D('M118 197H202', 'ill-d ln ln--faint');
-    } else if (slug === 'marriage-matching') {
-      var A = [124, 126, 92, 50, -12], B = [196, 126, 92, 50, 12];
-      function ellD(e) { var s = '', i; for (i = 0; i <= 72; i++) { var p = ellPt(e[0], e[1], e[2], e[3], e[4], i * 5); s += (i ? 'L' : 'M') + f1(p[0]) + ' ' + f1(p[1]); } return s + 'Z'; }
-      // where the two rings cross (upper and lower), found along ring A
-      var cross = [], prev = null;
-      for (var j = 0; j <= 720; j++) {
-        var pa = ellPt(A[0], A[1], A[2], A[3], A[4], j / 2), t = B[4] * RAD, dx = pa[0] - B[0], dy = pa[1] - B[1];
-        var u = dx * Math.cos(t) + dy * Math.sin(t), v = -dx * Math.sin(t) + dy * Math.cos(t), val = (u / B[2]) * (u / B[2]) + (v / B[3]) * (v / B[3]) - 1;
-        if (prev !== null && (prev < 0) !== (val < 0)) cross.push(pa);
-        prev = val;
-      }
-      cross.sort(function (p, q) { return p[1] - q[1]; });
-      D(ellD(A), 'ill-d br');
-      if (!night && cross[0]) C(cross[0][0], cross[0][1], 3.4, 'ill-gap');        // ring B passes over ring A here …
-      D(ellD(B), 'ill-d br');
-      if (!night && cross[1]) {                                                      // … and under it here
-        C(cross[1][0], cross[1][1], 3.4, 'ill-gap');
-        var a0 = ellPt(A[0], A[1], A[2], A[3], A[4], 0), segS = '', best = 0, bd = 1e9;
-        for (var m = 0; m < 360; m += 1) { var pm = ellPt(A[0], A[1], A[2], A[3], A[4], m), dd = Math.hypot(pm[0] - cross[1][0], pm[1] - cross[1][1]); if (dd < bd) { bd = dd; best = m; } }
-        for (var n = best - 8; n <= best + 8; n += 2) { var pn = ellPt(A[0], A[1], A[2], A[3], A[4], n); segS += (n === best - 8 ? 'M' : 'L') + f1(pn[0]) + ' ' + f1(pn[1]); }
-        D(segS, 'br ill-f');
-      }
-      var top = cross[0] || [160, 80];
-      live.a = planetAt(top[0] - 17, top[1] - 6, 11, 'tan');
-      live.b = planetAt(top[0] + 16, top[1] - 4, 9, 'sand');
-      live.star = star(top[0], top[1] - 34, 5.5);
-    } else if (slug === 'career-and-money') {
-      D('M20 206H262', 'ill-d ln ln--faint');
-      D('M34 206V184H78V160H122V136H166V112H210V88H244', 'ill-d ln');
-      D('M78 184l-6 22M122 160l-6 22M166 136l-6 22M210 112l-6 22', 'ill-d ln ln--faint');
-      var stepPts = [[56, 178], [100, 154], [144, 130], [188, 106], [228, 82]];
-      stepPts.forEach(function (p) { C(p[0], p[1], 1.7, 'ill-f fill-br'); });
-      live.steps = stepPts;
-      live.climber = C(stepPts[0][0], stepPts[0][1], 3.2, 'ill-f ill-climber');
-      // Saturn and its ring, above the top step
-      var sx = 262, sy = 52;
-      D('M' + (sx - 30) + ' ' + (sy + 2) + 'A30 9 -16 0 1 ' + (sx + 30) + ' ' + (sy - 2), 'ill-d br');
-      planetAt(sx, sy, 13, 'ink');
-      live.ring = D('M' + (sx - 30) + ' ' + (sy + 2) + 'A30 9 -16 0 0 ' + (sx + 30) + ' ' + (sy - 2), 'ill-d br ill-front');
-      C(214, 40, 1.4, 'ill-f fill-br'); C(296, 92, 1.2, 'ill-f fill-br'); C(236, 18, 1, 'ill-f fill-br');
-    } else if (slug === 'children-and-family') {
-      D('M104 214H200', 'ill-d ln ln--faint');
-      var tree = sv('g', { class: 'ill-tree' }, svg);
-      D('M152 214C150 190 153 162 150 128', 'ill-d ln', tree);
-      D('M152 214C146 220 138 222 128 223M152 214C158 220 166 222 176 223', 'ill-d ln ln--faint', tree);
-      D('M151 176C140 166 126 160 112 158M150 156C162 144 176 138 192 136M150 140C142 128 136 116 134 104', 'ill-d ln', tree);
-      var leaf = 'M0 0C4-6 12-6 16 0C12 6 4 6 0 0Z';
-      [[112, 158, 196, 0], [120, 162, 150, 0], [192, 136, -14, 0], [180, 140, 32, 1], [134, 104, 248, 0], [138, 118, 200, 1], [150, 128, 268, 0], [128, 166, 170, 0], [170, 146, -40, 0]]
-        .forEach(function (l) { D(leaf, 'ill-d ' + (l[3] ? 'ac' : 'ln') + ' ill-leaf', tree).setAttribute('transform', 'translate(' + l[0] + ' ' + l[1] + ') rotate(' + l[2] + ') scale(0.95)'); });
-      live.tree = tree;
-      var jx = 236, jy = 70;
-      D('M' + (jx - 32) + ' ' + jy + 'A32 11 -14 1 1 ' + (jx + 32) + ' ' + (jy - 0.1) + 'A32 11 -14 1 1 ' + (jx - 32) + ' ' + jy, 'ill-dot');
-      planetAt(jx, jy, 13, 'tan');
-      live.moon = sv('g', { class: 'ill-f ill-moonling' }, svg);
-      sv('circle', { r: 4, fill: gpl('sand'), class: 'ill-sphere' }, live.moon);
-      live.moonC = [jx, jy];
-      live.moon.setAttribute('transform', 'translate(' + (jx - 26) + ' ' + (jy + 8) + ')');
-    } else if (slug === 'muhurat') {
-      D('M100 96H220A8 8 0 0 1 228 104V206A8 8 0 0 1 220 214H100A8 8 0 0 1 92 206V104A8 8 0 0 1 100 96Z', 'ill-d ln');
-      D('M92 120H228', 'ill-d ln ln--faint');
-      D('M122 86V104M198 86V104', 'ill-d ln');
-      var marked = null;
-      for (var row = 0; row < 5; row++) for (var col = 0; col < 7; col++) {
-        if (row === 4 && col > 2) continue;
-        var x = 108 + col * 17.3, y = 136 + row * 16;
-        if (row === 2 && col === 4) marked = [x, y];
-        C(x, y, 1.5, 'ill-f ' + (row === 2 && col === 4 ? 'fill-ac' : 'fill-ln'));
-      }
-      live.mark = D('M' + (marked[0] - 8) + ' ' + marked[1] + 'A8 8 0 1 1 ' + (marked[0] + 8) + ' ' + marked[1] + 'A8 8 0 1 1 ' + (marked[0] - 8) + ' ' + marked[1], 'ill-d ac ill-mark');
-      D('M58 66Q160 22 262 66', 'ill-dot');
-      var phases = [];
-      for (var i = 0; i < 7; i++) {
-        var tx = 58 + i * 34, ty = 66 - 44 * (1 - Math.pow((i - 3) / 3, 2)) * 0.5 - (i === 3 ? 0 : 0);
-        var f = [0.1, 0.2, 0.33, 0.5, 0.67, 0.8, 0.9][i];
-        var mg = moonAt(tx, ty, i === 3 ? 8.5 : 6.5, f);
-        mg.style.setProperty('--i', i);
-        phases.push(mg);
-      }
-      live.phases = phases;
-      D('M' + marked[0] + ' ' + (marked[1] - 10) + 'Q' + (marked[0] - 6) + ' 86 160 54', 'ill-dot ill-thread');
-    } else if (slug === 'one-question') {
-      D('M84 194L204 164L248 200L128 230Z', 'ill-d ln ill-paper');
-      D('M144 179L188 215', 'ill-d ln ln--faint');
-      D('M106 196L132 190M112 204L140 197M118 212L134 208', 'ill-d ln ln--faint');
-      D('M166 196C164 160 170 120 176 84', 'ill-dot ill-thread');
-      live.star = star(176, 60, 15);
-      C(122, 70, 1.4, 'ill-f fill-br'); C(232, 92, 1.2, 'ill-f fill-br'); C(210, 36, 1, 'ill-f fill-br'); C(140, 40, 1, 'ill-f fill-br');
-    }
-    return { svg: svg, live: live };
-  }
-  // draw it in once: the lines first (one after another, from first to last), then the planets, stars and dots
-  function illDraw(tl, ill, at, dur) {
-    if (!ill) return;
-    var lines = all('.ill-d', ill.svg), parts = all('.ill-f, .ill-dot', ill.svg), step = Math.min(90, 900 / Math.max(1, lines.length));
-    tl.add(ill.svg, { opacity: [1, 1] }, { at: at, dur: dur, ease: 'linear' });
-    lines.forEach(function (p, i) { tl.add(p, { strokeDashoffset: [1, 0] }, { at: at + i * step, dur: 700, ease: 'inout' }); });
-    tl.add(parts, { opacity: [0, 1] }, { at: at + Math.min(900, lines.length * step) * 0.6, dur: 500, ease: 'out', stagger: 40 });
-  }
-  var ills = all('svg.ill').map(illustrate);
-  var illNight = ills[0];
-  // living: each drawing has one gentle loop of its own (Web Animations, paused off-screen and on a hidden tab)
-  var illLoops = [];
-  function illLoop(ill) {
-    if (!ill) return;
-    var L = ill.live, list = [];
-    if (L.moon) {          // the little moon circles Jupiter
-      var fr = [];
-      for (var i = 0; i <= 36; i++) { var a = i / 36 * 2 * Math.PI, x = 32 * Math.cos(a), y = 11 * Math.sin(a), t = -14 * RAD;
-        fr.push({ transform: 'translate(' + f1(L.moonC[0] + x * Math.cos(t) - y * Math.sin(t)) + 'px, ' + f1(L.moonC[1] + x * Math.sin(t) + y * Math.cos(t)) + 'px)', opacity: Math.sin(a) < -0.35 ? 0.35 : 1 }); }
-      L.moon.removeAttribute('transform');
-      list.push(L.moon.animate(fr, { duration: 16000, iterations: Infinity }));
-    }
-    if (L.tree) list.push(L.tree.animate([{ transform: 'rotate(-1.2deg)' }, { transform: 'rotate(1.2deg)' }], { duration: 7000, iterations: Infinity, direction: 'alternate', easing: Scenes.ease.inout }));
-    if (L.climber) {       // a small light climbs the steps, rests at the top, and begins again
-      var s = L.steps, kf = [];
-      s.forEach(function (p, k) { kf.push({ transform: 'translate(' + (p[0] - s[0][0]) + 'px, ' + (p[1] - s[0][1]) + 'px)', opacity: k ? 1 : 0, offset: k / (s.length + 1) }); });
-      kf.push({ transform: 'translate(' + (s[s.length - 1][0] - s[0][0]) + 'px, ' + (s[s.length - 1][1] - s[0][1]) + 'px)', opacity: 0, offset: 1 });
-      list.push(L.climber.animate(kf, { duration: 9000, iterations: Infinity, easing: 'linear' }));
-    }
-    if (L.a && L.b) {      // the two planets lean towards each other and back
-      list.push(L.a.animate([{ transform: 'translate(0, 0)' }, { transform: 'translate(3px, 1px)' }], { duration: 5000, iterations: Infinity, direction: 'alternate', easing: Scenes.ease.inout, composite: 'add' }));
-      list.push(L.b.animate([{ transform: 'translate(0, 0)' }, { transform: 'translate(-3px, 1px)' }], { duration: 5000, iterations: Infinity, direction: 'alternate', easing: Scenes.ease.inout, composite: 'add' }));
-    }
-    list.forEach(function (a) { a.pause(); });
-    illLoops.push({ ill: ill, list: list });
-  }
-  illLoop(illNight);
-  function illLive(ill, on) {
-    illLoops.forEach(function (l) { if (l.ill === ill) l.list.forEach(function (a) { if (on) a.play(); else a.pause(); }); });
-    if (ill) ill.svg.classList.toggle('is-live', !!on);
-  }
-
+  /* ---------- 6. The closing: the reading's own planet, a real photograph (NASA), rises out of the night behind the words. ---------- */
   Scenes.define('rp-closing', function (el, tl, ctx) {
     W(tl, el, ctx, [['.close-panel__title', 0, 450, 12], ['.close-panel__line', 100, 400, 10], ['.close-panel__actions', 250, 450, 0], ['.close-panel__meta', 350, 400, 0]]);
-    illDraw(tl, illNight, 300, 1700);
+    var globe = el.querySelector('.globe');
+    tl.add(globe, { opacity: [0, 1], transform: ['translateY(' + ctx.px(56) + 'px) scale(0.94)', 'none'] }, { at: 0, dur: 1500, ease: 'soft' });
+    tl.add(el.querySelector('.globe__light'), { opacity: [0, 1] }, { at: 500, dur: 1300, ease: 'soft' });
     var stars = el.querySelector('.close-panel > .nw-stars');
     if (stars) tl.add(stars, { opacity: [0, 1] }, { at: 1000, dur: 1000, ease: 'out' });
   });
@@ -697,11 +483,6 @@
       ringMade.star.animate([{ transform: 'none' }, { transform: 'scale(1.45) rotate(45deg)', offset: 0.45 }, { transform: 'none' }], { duration: 1600, easing: Scenes.ease.inout });
       return true;
     }
-    if (SLUG === 'birth-chart' && touch) { touch.animate([{ opacity: 1 }, { opacity: 0.45, offset: 0.5 }, { opacity: 1 }], { duration: 2600, easing: Scenes.ease.inout }); return true; }
-    if (SLUG === 'career-and-money' && touch) {   // a light runs once round Saturn's ring
-      touch.forEach(function (t) { t.animate([{ opacity: 1 }, { opacity: 0.35, offset: 0.5 }, { opacity: 1 }], { duration: 2200, easing: Scenes.ease.inout }); });
-      return true;
-    }
     if (planetB) { var c = pt(G, G.rest), q = pt(GB, GB.rest); sparkleAt((c[0] + q[0]) / 2 + 14, (c[1] + q[1]) / 2, 3.6, 'rp-glint rp-glint--pearl'); return true; }
     return false;
   }
@@ -734,12 +515,11 @@
     var started = close && (close.classList.contains('sc-playing') || close.classList.contains('sc-done'));
     var live = !!started && closeSeen && liveOK();
     if (closePanel) closePanel.classList.toggle('is-live', live);
-    illLive(illNight, live && close.classList.contains('sc-done'));
   }
   if ('IntersectionObserver' in window) {
     new IntersectionObserver(function (es) { topSeen = es[0].isIntersecting; refreshTop(); }, { threshold: 0.2 }).observe(stage);
     // the panel lives while its art is on screen (on phones the stars and the art share the panel's lower part)
-    if (closePanel) new IntersectionObserver(function (es) { closeSeen = es[0].isIntersecting; refreshClose(); }, { threshold: 0 }).observe(closePanel.querySelector('.rp-night-art') || closePanel);
+    if (closePanel) new IntersectionObserver(function (es) { closeSeen = es[0].isIntersecting; refreshClose(); }, { threshold: 0 }).observe(closePanel.querySelector('.globe') || closePanel);
   }
   top.addEventListener('scene:done', function (e) { if (e.target === top) refreshTop(); });
   if (close) { close.addEventListener('scene:done', refreshClose); close.addEventListener('scene:start', refreshClose); }

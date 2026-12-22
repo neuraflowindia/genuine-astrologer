@@ -82,13 +82,9 @@ export function clock(iso: string, timeZone: string): string {
   return `${p('hour')}:${p('minute')}${NB}${p('dayPeriod').toLowerCase()}`;
 }
 
-/** "1 hour", "45 minutes", "1 hour 30 minutes". */
+/** "45 minutes", "60 minutes": as the pages say a reading's length. */
 export function lengthText(startIso: string, endIso: string): string {
-  const m = Math.round((Date.parse(endIso) - Date.parse(startIso)) / 60000);
-  const h = Math.floor(m / 60), r = m % 60;
-  const hours = h ? `${h}${NB}hour${h > 1 ? 's' : ''}` : '';
-  const mins = r ? `${r}${NB}minute${r > 1 ? 's' : ''}` : '';
-  return [hours, mins].filter(Boolean).join(' ');
+  return `${Math.round((Date.parse(endIso) - Date.parse(startIso)) / 60000)}${NB}minutes`;
 }
 
 /** ₹2,100 (Indian grouping). */
@@ -151,7 +147,7 @@ export function detailRows(b: Receipt): DetailRow[] {
     rows.push({ label: 'Way to talk', value: 'In person', sub: `${b.location.name}, ${b.location.address}`, link: { href: b.location.maps_url, text: 'Open in Google Maps' } });
   }
   if (b.appointment_state === 'cancelled') rows.push({ label: 'Payment', value: b.refunded_paise ? `Refunded ${rupees(b.refunded_paise)}` : 'Nothing to pay' });
-  else if (b.payment_method === 'direct') rows.push({ label: 'Payment', value: `To pay at the reading: ${rupees(b.amount_due_paise)}`, sub: b.direct_note?.en });
+  else if (b.payment_method === 'direct') rows.push({ label: 'Payment', value: rupees(b.amount_due_paise), sub: 'You pay Vinay at the start of your reading.' });
   else rows.push({ label: 'Payment', value: b.captured_paise ? `Paid ${rupees(b.captured_paise)}` : `${rupees(b.amount_paise)}, payment being checked`, sub: b.receipt_number ? `Receipt ${b.receipt_number}` : undefined });
   return rows;
 }

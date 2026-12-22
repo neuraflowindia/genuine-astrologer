@@ -106,7 +106,7 @@
 
 .rp-top__grid {
   /* the picture's frame: 4:5, at most 64 % of the view's height, never so wide that its ring reaches the words */
-  --ring-x: 6rem; --fig-mr: 7rem; --orb: 2.25rem; --clear: 1.875rem;
+  --ring-x: 6rem; --fig-mr: 7rem; --orb: 3rem; --clear: 2rem;
   --fig-w: min(min(64vh, 36rem) * 0.8, (100cqw - 16.5rem) * 7 / 12 + 9rem - var(--fig-mr) - var(--ring-x) - 2rem);
   display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); grid-template-rows: 1fr auto auto 1fr; column-gap: var(--s-5);
   margin-top: 1.5rem;
@@ -153,10 +153,10 @@
 .rp-ring--front path { filter: drop-shadow(0 0.6px 0 rgba(255, 253, 246, 0.55)); }   /* a lit edge under the line, as the kit's brass */
 .rp-glint { fill: var(--brass-4); stroke: var(--brass-2); stroke-width: 0.4; transform-box: fill-box; transform-origin: center; }
 .rp-planet { position: absolute; left: var(--px, 115.48%); top: var(--py, 59.73%); z-index: 4; translate: -50% -50%; pointer-events: none; }
-.rp-planet .orb { --size: var(--orb); }
+.rp-planet .world { --size: var(--orb); }
 .rp-caption { display: flex; align-items: center; gap: 0.625rem; margin-top: 1.5rem; font-size: 1rem; line-height: 1.45; color: var(--ink-2-on-grey); }   /* ≥ 7:1 inside the window light */
-.rp-caption .orb { --size: 0.625rem; box-shadow: 0 1px 2px rgba(42, 30, 18, 0.35); }
-.rp-caption .orb::after { display: none; }
+.rp-caption .world { --size: 1.125rem; }
+.rp-caption .world--saturn { margin: 0 0.8125rem; }     /* its rings reach past the ball */
 
 /* 4b. The other arrangements (ReadingTop.astro, `first_screen`): the band (career and money; muhurat as band-open) and
    the half-ring (birth chart; children and family as half-right), and the orbit mirrored (one question). Same type
@@ -177,12 +177,13 @@ body[data-page-reading="career-and-money"] .rp-top--band { --band-y: 55%; }
 body[data-page-reading="muhurat"] .rp-top--band { --band-y: 58%; }
 .rp-top--band .rp-phase__dark { fill: color-mix(in srgb, var(--primary) 20%, var(--paper-white)); }   /* pale moons on the pale sky */
 .rp-top--band .rp-phase__rim { stroke-opacity: 0.8; }
+.rp-top--open .rp-caption { margin-bottom: 0.5rem; }
 .rp-top--open .rp-planet { display: none; }      /* muhurat: the photograph's own half moon ends the arc, so there is one moon */
 
 @media (min-width: 1024px) {
   /* the band: the picture spans the column, at most 1 : 3.6 and about 40 % of the view's height; the title sits on its
      open sky or wall, top left; below it the lede on the left, the facts and the buttons on the right */
-  .rp-top--band .rp-top__grid { --orb: 2.125rem; --band-in: clamp(2rem, 3.4vw, 3.25rem); grid-template-rows: auto auto; }
+  .rp-top--band .rp-top__grid { --orb: 3.25rem; --band-in: clamp(2rem, 3.4vw, 3.25rem); grid-template-rows: auto auto; }
   .rp-top--band .rp-figure { grid-column: 1 / -1; grid-row: 1; margin: 0; }
   .rp-top--band .rp-stage { aspect-ratio: auto; height: clamp(16.25rem, max(40vh, 100cqw / 3.6), 29.375rem); }
   .rp-top--band .rp-top__title { grid-column: 1 / span 6; grid-row: 1; align-self: start; position: relative; z-index: 5; padding: clamp(1.75rem, 4.4vh, 2.875rem) 0 0 var(--band-in); }
@@ -244,15 +245,12 @@ body[data-page-reading="muhurat"] .rp-top--band { --band-y: 58%; }
   .rp-top--band .rp-stage { aspect-ratio: 3 / 2; }
   /* muhurat's group fills the band's right two thirds: on the 3:2 crop the view moves right so the bowl stays in */
   body[data-page-reading="muhurat"] .rp-top--band .rp-frame img { object-position: 85% var(--band-y); }
-  .rp-top--band .rp-figure { margin-top: 1.5rem; }
   .rp-top--band .rp-caption { justify-content: center; margin-top: 1rem; }
-  .rp-top--band .rp-top__rest { margin-top: 1.5rem; }
-  .rp-top--half .rp-figure { margin-top: 1.75rem; }
   .rp-top--half .rp-caption { margin-top: calc(var(--fig-w) * 0.125 + 1.375rem); }
 }
 
 /* 5. What this reading covers · What to send (textured sand) ---------------------------------------------------- */
-.rp-covers { --fk-prev: var(--paper); --fk-next: var(--primary-tint); --ink-2: #4A433E; isolation: isolate; background-color: var(--fk-sand); background-image: var(--grain); }
+.rp-covers { --fk-prev: var(--paper); --fk-next: #DFE2EA; --ink-2: #4A433E; isolation: isolate; background-color: var(--fk-sand); background-image: var(--grain); }
 .rp-covers__grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--s-5); align-items: start; }
 .rp-covers__main { grid-column: 1 / span 7; }
 .rp-send { grid-column: 9 / span 4; padding-top: 0.625rem; }
@@ -270,13 +268,6 @@ body[data-page-reading="muhurat"] .rp-top--band { --band-y: 58%; }
   content: ""; position: absolute; inset: 0; z-index: -3; border-radius: 1.25rem 1.25rem 0.375rem 0.375rem; pointer-events: none;
   box-shadow: 0 1px 2px rgba(30, 26, 23, 0.07), 0 0.625rem 1.625rem -0.75rem rgba(30, 26, 23, 0.2);
   -webkit-mask: linear-gradient(#000 0 0) top / 100% calc(100% - 0.8125rem) no-repeat; mask: linear-gradient(#000 0 0) top / 100% calc(100% - 0.8125rem) no-repeat;
-}
-.rp-sheet__glow { position: absolute; inset: 0 0 0.8125rem; z-index: -1; overflow: hidden; border-radius: 1.25rem 1.25rem 0 0; pointer-events: none; }
-.rp-sheet__light {                 /* morning light through a window: three soft warm bars that cross the sheet once */
-  position: absolute; inset: 0 auto 0 0; width: 40%; pointer-events: none; transform: translateX(300%);
-  background: linear-gradient(100deg, rgba(255, 221, 166, 0) 4%, rgba(255, 221, 166, 0.55) 13%, rgba(255, 221, 166, 0.55) 24%, rgba(255, 221, 166, 0) 33%,
-    rgba(255, 221, 166, 0.55) 41%, rgba(255, 221, 166, 0.55) 52%, rgba(255, 221, 166, 0) 61%, rgba(255, 221, 166, 0.55) 69%, rgba(255, 221, 166, 0.55) 80%, rgba(255, 221, 166, 0) 89%);
-  opacity: 0.42;
 }
 .rp-points { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.875rem 2.5rem; margin: 0; padding: 0; list-style: none; }
 .rp-point { display: grid; grid-template-columns: 0.75rem minmax(0, 1fr); column-gap: 0.875rem; align-items: start; }
@@ -322,7 +313,7 @@ body[data-page-reading="muhurat"] .rp-top--band { --band-y: 58%; }
 .rp-letter::before { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; background-image: var(--grain); opacity: 0.9; }
 .rp-letter__edge { position: absolute; inset: 0.75rem; border-radius: 0.75rem; border: 1px solid rgba(168, 135, 78, 0.34); pointer-events: none; }
 .rp-letter__quote { position: relative; margin: 0; }
-.rp-letter__quote p { font-family: var(--font-display); font-weight: 500; font-size: clamp(1.375rem, 1vw + 0.9375rem, 1.75rem); line-height: 1.42; color: var(--ink); text-indent: -0.42em; text-wrap: pretty; }
+.rp-letter__quote p { font-family: 'Vesper Libre Hindi', var(--font-display); font-weight: 500; font-size: clamp(1.375rem, 1vw + 0.9375rem, 1.75rem); line-height: 1.42; color: var(--ink); text-indent: -0.42em; text-wrap: pretty; }
 .q-open { color: var(--secondary-pressed); }
 .rp-letter__by { position: relative; display: flex; align-items: center; gap: 0.875rem; margin-top: 1.5rem; font-size: 1rem; line-height: 1.45; color: var(--ink); }
 .rp-disc { --size: 3rem; display: grid; place-items: center; }
@@ -340,32 +331,21 @@ body[data-page-reading="muhurat"] .rp-top--band { --band-y: 58%; }
 .rp-qs__all { font-size: 1.0625rem; }
 .rp-qs__all .link { font-weight: 600; }
 .rp-qs__list { grid-column: 6 / span 7; }
-.rp-qs .qa summary:hover { color: var(--primary); }
 .rp-qs .qa__body { font-size: 1.09375rem; line-height: 1.6; max-width: 62ch; }
 .rp-qs > .fk-motif {
   left: max(var(--gutter), (100% - var(--container)) / 2); bottom: calc(var(--section-pad) - 0.375rem); width: clamp(14.375rem, 21vw, 18.75rem);
 }
 .rp-close { background-color: var(--mist); background-image: var(--grain); }
 
-/* 8. The closing's night art: the reading's drawing again, in pearl on the night ------------------------------------- */
-.rp-night-art { justify-self: end; width: 18.75rem; margin-right: 1%; }
-/* 8b. Each reading's own touch (fix round 1; js/page-reading.js draws them, keyed on <body data-page-reading>) ------------ */
+/* 8. The closing's planet: css/base.css §18c (components/site/NightGlobe.astro) ------------------------------------- */
+/* 8b. Each reading's own touch (js/page-reading.js draws them, keyed on <body data-page-reading>) ------------ */
 .rp-planet__in { position: relative; display: block; isolation: isolate; }
-.rp-planet--b .orb { --size: calc(var(--orb) * 0.72); }
+.rp-planet--b .world { --size: calc(var(--orb) * 0.72); }
 .rp-ring path.rp-ring__g2 { stroke-opacity: 0.5; }
 .rp-ring--front path.rp-ring__g2 { stroke-opacity: 0.7; }
-/* birth chart: the Sun's soft rays, turning very slowly */
-.rp-rays { position: absolute; left: 50%; top: 50%; z-index: -1; width: 300%; height: 300%; max-width: none; translate: -50% -50%; overflow: visible; pointer-events: none;
-  background: radial-gradient(closest-side, rgba(255, 206, 150, 0.32), rgba(255, 206, 150, 0.1) 46%, rgba(255, 206, 150, 0) 72%); border-radius: 50%; }
-.rp-rays line { stroke: var(--secondary); stroke-opacity: 0.7; stroke-width: 1.15; stroke-linecap: round; vector-effect: non-scaling-stroke; }
-/* career and money: Saturn's own steady ring (behind the planet on the far side, in front on the near side) */
-.rp-sat { position: absolute; left: 50%; top: 50%; width: 236%; height: 62%; translate: -50% -50%; rotate: -16deg; border-radius: 50%; pointer-events: none;
-  border: 1.3px solid var(--brass-2); }
-.rp-sat--back { z-index: -1; clip-path: inset(0 0 50% 0); opacity: 0.6; }
-.rp-sat--front { z-index: 1; clip-path: inset(50% 0 0 0); box-shadow: 0 1px 0 rgba(255, 253, 246, 0.6); }
 /* children and family: a small moon circling Jupiter */
 .rp-moon { position: absolute; left: 50%; top: 50%; translate: -50% -50%; z-index: 2; pointer-events: none; }
-.rp-planet .rp-moon .orb { --size: max(0.5625rem, calc(var(--orb) * 0.33)); }
+.rp-planet .rp-moon .world { --size: max(0.5625rem, calc(var(--orb) * 0.33)); }
 /* muhurat: a faint row of moon phases on the ring (one glows now and then); one question: a single bright star */
 .rp-phase__dark { fill: color-mix(in srgb, var(--primary) 48%, var(--paper-white)); }
 .rp-phase__lit { fill: var(--paper-white); }
@@ -377,66 +357,9 @@ body[data-page-reading="muhurat"] .rp-top--band { --band-y: 58%; }
 .rp-qstar__in { transform-box: fill-box; transform-origin: center; }
 .rp-glint--pearl { fill: #FFFDF8; stroke: var(--brass-3); }
 @media (prefers-reduced-motion: no-preference) {
-  .rp-top.is-live .rp-rays { animation: rp-spin 120s linear infinite; }
   .rp-top.is-live .rp-qstar__glow { animation: rp-twinkle 5.5s var(--ease-in-out) infinite alternate; }
 }
-@keyframes rp-spin { to { rotate: 360deg; } }
 @keyframes rp-twinkle { from { opacity: 0.55; } to { opacity: 1; } }
-
-/* 8c. The readings' drawings (.ill): fine line art in indigo and pale brass with saffron sparks; in pearl on the night */
-.ill { display: block; width: 100%; height: auto; overflow: visible; --ill-ground: var(--primary-tint); }
-.ill .ln { fill: none; stroke: var(--primary); stroke-opacity: 0.8; stroke-width: 1.35; stroke-linecap: round; stroke-linejoin: round; }
-.ill .ln--faint { stroke-opacity: 0.38; }
-.ill .br { fill: none; stroke: var(--brass-2); stroke-opacity: 0.95; stroke-width: 1.3; stroke-linecap: round; }
-.ill .ac { fill: none; stroke: var(--secondary); stroke-width: 1.35; stroke-linecap: round; stroke-linejoin: round; }
-.ill .ill-dot { fill: none; stroke: var(--brass-2); stroke-width: 1.4; stroke-linecap: round; stroke-dasharray: 0.1 5.5; }
-.ill .ill-gap { fill: var(--ill-ground); }
-.ill .fill-br { fill: var(--brass-2); } .ill .fill-ac { fill: var(--secondary); } .ill .fill-ln { fill: var(--primary); fill-opacity: 0.55; }
-.ill .ill-paper { fill: rgba(252, 250, 247, 0.85); }
-.ill .ill-sun { fill: rgba(242, 170, 104, 0.28); }
-.ill .ill-shadow { fill: rgba(42, 30, 18, 0.16); }
-.ill .ill-hi { fill: rgba(255, 255, 255, 0.7); }
-.ill .ill-climber { fill: var(--secondary); }
-.ill .ill-star__glow { fill: rgba(255, 228, 180, 0.3); }
-.ill .ill-star__ray { fill: var(--brass-4); stroke: var(--brass-2); stroke-width: 0.9; }
-.ill .ill-star__x { fill: var(--brass-3); }
-.ill .ill-star__in, .ill .ill-moon, .ill .ill-planet { transform-box: fill-box; transform-origin: center; }
-.ill .ill-moon__dark { fill: color-mix(in srgb, var(--primary) 46%, var(--paper-white)); }
-.ill .ill-moon__lit { fill: var(--paper-white); }
-.ill .ill-moon__rim { fill: none; stroke: var(--brass-2); stroke-width: 1; }
-.ill .ill-moon__glow { fill: rgba(255, 228, 180, 0.6); opacity: 0; }
-.ill .ill-tree { transform-box: view-box; transform-origin: 152px 214px; }
-.ill .ill-rays { transform-box: view-box; transform-origin: 160px 170px; }
-.ill--night { --ill-ground: var(--night); }
-.ill--night .ln { stroke: var(--on-night); stroke-opacity: 0.86; stroke-width: 1.5; }
-.ill--night .ln--faint { stroke-opacity: 0.34; }
-.ill--night .br, .ill--night .ill-dot { stroke: var(--on-night); stroke-opacity: 0.62; }
-.ill--night .ac { stroke: #F3CFA8; stroke-opacity: 0.85; }
-.ill--night .fill-br, .ill--night .fill-ln { fill: var(--on-night); fill-opacity: 0.6; }
-.ill--night .ill-paper { fill: rgba(244, 243, 241, 0.1); }
-.ill--night .ill-sun { fill: rgba(255, 214, 170, 0.2); }
-.ill--night .ill-shadow { fill: rgba(0, 0, 0, 0.22); }
-.ill--night .ill-sphere { stroke: rgba(244, 243, 241, 0.55); stroke-width: 1; }
-.ill--night .ill-star__glow { fill: rgba(244, 243, 241, 0.2); }
-.ill--night .ill-star__ray { fill: var(--star); stroke: rgba(244, 243, 241, 0.7); }
-.ill--night .ill-star__x { fill: var(--on-night-2); }
-.ill--night .ill-moon__dark { fill: color-mix(in srgb, var(--night) 72%, var(--sky-mid)); }
-.ill--night .ill-moon__lit { fill: var(--on-night); }
-.ill--night .ill-moon__rim { stroke: rgba(244, 243, 241, 0.55); }
-.ill--night .ill-moon__glow { fill: rgba(244, 243, 241, 0.3); }
-.ill--night .ill-climber { fill: #F3CFA8; }
-@media (prefers-reduced-motion: no-preference) {
-  .ill.is-live .ill-rays { animation: ill-rays 9s var(--ease-in-out) infinite alternate; }
-  .ill.is-live .ill-tick { animation: ill-tick 13s ease-in-out infinite; animation-delay: calc(var(--i) * 1s); }
-  .ill.is-live .ill-star__in { animation: ill-twinkle 6s var(--ease-in-out) infinite; }
-  .ill.is-live .ill-moon__glow { animation: ill-glow 14s ease-in-out infinite; animation-delay: calc(var(--i) * 2s); }
-  .ill.is-live .ill-mark { animation: ill-mark 5s var(--ease-in-out) infinite alternate; }
-}
-@keyframes ill-rays { from { transform: rotate(-5deg); } to { transform: rotate(5deg); } }
-@keyframes ill-tick { 0%, 12%, 100% { stroke-opacity: 0.8; } 5% { stroke-opacity: 1; stroke: var(--secondary); } }
-@keyframes ill-twinkle { 0%, 100% { transform: none; } 40% { transform: scale(1.18) rotate(20deg); } 60% { transform: scale(0.94); } }
-@keyframes ill-glow { 0%, 14%, 100% { opacity: 0; } 6% { opacity: 1; } }
-@keyframes ill-mark { from { stroke-opacity: 0.6; } to { stroke-opacity: 1; } }
 
 /* 9. Switch-off seams (05-other-pages.md §3.1) -------------------------------------------------------------------- */
 #covers:has(+ #review[hidden]) { --fk-next: var(--paper); }
@@ -481,7 +404,6 @@ body[data-page-reading="muhurat"] .rp-top--band { --band-y: 58%; }
   .rp-qs__head { grid-column: 1 / span 5; }
   .rp-qs__list { grid-column: 6 / span 7; }
   .close-panel__in { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); }
-  .rp-night-art { width: 15rem; }
 }
 @media (max-width: 899.98px) {
   .rp-qs__grid { grid-template-columns: minmax(0, 1fr); }
@@ -500,29 +422,36 @@ body[data-page-reading="muhurat"] .rp-top--band { --band-y: 58%; }
   }
   .close-panel__line { font-size: 1.09375rem; }
   .close-panel__meta { font-size: 0.96875rem; color: var(--on-night); }
-  .rp-night-art { justify-self: center; width: min(15.625rem, 80%); margin: 1.75rem 0 0; }
 }
 
 /* 11. Phones (under 600 px) ---------------------------------------------------------------------------------------------- */
 @media (max-width: 599.98px) {
   .rp-top { padding-top: 1rem; }
   .rp-crumbs ol { font-size: 0.875rem; }
-  .rp-top__grid { --ring-x: 2.5rem; --orb: 1.625rem; --clear: 1.25rem; --fig-w: 64cqw; margin-top: 1.75rem; }
+  .rp-top__grid { --ring-x: 2.75rem; --orb: 2.25rem; --clear: 1.375rem; --fig-w: 57cqw; margin-top: 1.375rem; }
   .rp-twin { margin-top: 0.625rem; font-size: 1.3125rem; }
-  .rp-figure { order: 2; margin: 2.25rem 0 0; }
-  .rp-top__rest { order: 3; margin-top: 1.75rem; }
+  /* the fee, the length and the ways to talk stand right under the title, before the picture (fit review 23) */
+  .rp-top__rest, .rp-top__do, .rp-top--band .rp-top__rest, .rp-top--half .rp-top__rest { display: contents; }
+  .rp-facts { order: 1; }
+  .rp-figure { order: 2; margin: 1.75rem 0 0; }
+  .rp-lede { order: 3; }
+  .rp-actions { order: 4; }
   .rp-stage::before { inset: -0.375rem; border-radius: 1.625rem; }
   .rp-frame { border-radius: 1.25rem; }
   .rp-caption { margin-top: 1.25rem; font-size: 0.875rem; justify-content: center; }
   /* a long caption may run wider than the picture (centred under it) rather than wrap */
   .rp-figure .rp-caption { position: relative; left: 50%; translate: -50% 0; width: max-content; max-width: calc(100vw - 2 * var(--gutter)); }
-  .rp-lede { margin-top: 0; font-size: 1.09375rem; }
-  .rp-facts { display: grid; grid-template-columns: auto 1fr; gap: 1.125rem 0; margin-top: 1.5rem; }
-  .rp-fact:not([hidden]) ~ .rp-fact { margin-left: 0; }
-  .rp-fact--len:not(:first-child) { margin-left: 1.375rem !important; }
-  .rp-fact--ways { grid-column: 1 / -1; margin-left: 0 !important; padding-left: 0 !important; padding-top: 1rem; border-left: 0 !important; border-top: 1px solid var(--brass-hairline); }
-  .rp-fee { font-size: 1.5rem; }
-  .rp-len { font-size: 1.125rem; }
+  .rp-lede { margin-top: 1.5rem; font-size: 1.09375rem; }
+  .rp-facts { display: grid; grid-template-columns: auto 1fr; align-items: baseline; gap: 0.25rem 0; margin-top: 0.875rem; }
+  .rp-fact dt { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .rp-fact dd { margin: 0; }
+  .rp-fact:not([hidden]) ~ .rp-fact { margin-left: 0; padding-left: 0; border-left: 0; }
+  .rp-fact--len:not(:first-child) .rp-len::before { content: "·"; margin: 0 0.5rem; color: var(--ink-3); }
+  .rp-fact--ways { grid-column: 1 / -1; }
+  .rp-fee { font-size: 1.375rem; }
+  .rp-len { padding: 0; font-size: 1.1875rem; }
+  .rp-ways, .rp-lang { display: inline; margin: 0; padding: 0; font-size: 1rem; line-height: 1.5; color: var(--ink-2); }
+  .rp-lang::before { content: "\00a0· "; }
   .rp-actions { flex-wrap: nowrap; gap: 0.625rem; margin-top: 1.75rem; }
   .rp-actions .btn { --btn-h: 3rem; flex: 1 1 auto; padding: 0 1rem; font-size: 1rem; }
   .rp-actions .btn--shine { flex: 1.4 1 auto; }
@@ -537,7 +466,6 @@ body[data-page-reading="muhurat"] .rp-top--band { --band-y: 58%; }
   .rp-still { width: calc(100% - 1rem); max-width: 25rem; }
   .rp-review__stage, .rp-review--mirror .rp-review__stage { width: 100%; margin-top: 2.5rem; }
   .rp-covers > .fk-motif { display: none; }     /* no 180 px of air beside the headings on phones */
-  .rp-planet .rp-rays { width: 240%; height: 240%; }
   .rp-letter__edge { inset: 0.5625rem; border-radius: 0.625rem; }
   .rp-letter__quote p { font-size: 1.3125rem; }
   .rp-letter__by { align-items: flex-start; }
@@ -564,7 +492,7 @@ body[data-page-reading="muhurat"] .rp-top--band { --band-y: 58%; }
 }
 @keyframes rp-words-in { from { opacity: 0; } }
 @media (forced-colors: active) {
-  .rp-ring, .rp-planet, .rp-sheet__glow, .rp-window, .rp-still, .rp-night-art { display: none; }
+  .rp-ring, .rp-planet, .rp-window, .rp-still, .globe { display: none; }
   .rp-sheet::before { border: 1px solid CanvasText; }
 }
 /* end of page-reading.css */

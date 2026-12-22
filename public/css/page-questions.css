@@ -88,8 +88,7 @@
 .qg:last-child .qg__rail { background: linear-gradient(180deg, var(--brass-hairline) calc(100% - 1.5rem), rgba(168, 135, 78, 0)); }
 
 /* The rows: Home's question row (base.css §12) with a point on the margin */
-.qq summary { position: relative; min-height: 4.5rem; font-family: var(--font-display); font-weight: 500; font-size: 1.25rem; line-height: 1.35; transition: color var(--dur-hover) var(--ease-out); }
-.qq summary:hover { color: var(--primary); }
+.qq summary { position: relative; }
 .qq summary > .qq-pt { position: absolute; left: -1.1875rem; top: 50%; margin-top: -0.21875rem; }
 .qq__q { flex: 1 1 auto; min-width: 0; }
 .qq .qa__body { max-width: 31em; padding-right: 0; font-size: 1.125rem; line-height: 1.6; }
@@ -167,7 +166,6 @@
   .qg__line { font-size: 1.03125rem; }
   .qg__rail { left: 0.1875rem; }
   .qq summary > .qq-pt { left: -1rem; }
-  .qq summary { font-size: 1.1875rem; min-height: 4rem; }
   .qq .qa__body { font-size: 1.0625rem; padding-bottom: 1.25rem; }
   .qp-close__panel { --frame-r: 1.375rem; border-radius: 1.375rem; }
   .qp-close__panel .brass-edge { --brass-edge-inset: 0.5rem; }

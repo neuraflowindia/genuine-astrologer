@@ -9,6 +9,7 @@ import ReadingsAnswers from '../../components/readings/ReadingsAnswers.astro';
 import ReadingsClose from '../../components/readings/ReadingsClose.astro';
 import { getSiteState } from '../../lib/site-state.ts';
 import { numberWord } from '../../lib/format.ts';
+import { facts } from '../../lib/facts.ts';
 
 const site = await getSiteState(Astro);
 const o = site.origin;
@@ -18,7 +19,7 @@ const named = ['birth-chart', 'marriage-matching', 'muhurat'].every((s) => site.
 const description = `${numberWord(count, true)} ${count === 1 ? 'reading' : 'readings'} with Vinay${named ? ', from your birth chart to marriage matching and muhurat' : ''}. Lengths and ways to talk, in plain words.`;
 const first = site.readingsOn[0];
 const preloads = first
-  ? `<link rel="preload" as="image" type="image/avif" imagesrcset="/img/readings/${first.picture.base}-480w.avif 480w, /img/readings/${first.picture.base}-960w.avif 960w" imagesizes="(min-width: 1024px) 315px, (min-width: 600px) 45vw, 90vw" fetchpriority="high">`
+  ? `<link rel="preload" as="image" type="image/avif" imagesrcset="/img/readings/${first.picture.base}-480w.avif 480w, /img/readings/${first.picture.base}-720w.avif 720w, /img/readings/${first.picture.base}-960w.avif 960w" imagesizes="(min-width: 1024px) 315px, (min-width: 600px) 45vw, 90vw" fetchpriority="high">`
   : '';
 const jsonld = {
   '@context': 'https://schema.org',
@@ -42,7 +43,7 @@ const jsonld = {
             name: r.name_plain,
             url: o + r.path,
             serviceType: 'Vedic astrology reading',
-            provider: { '@type': 'Person', name: 'Vinay', jobTitle: 'Vedic astrologer' },
+            provider: { '@type': 'Person', name: facts.fullName, jobTitle: 'Vedic astrologer' },
           },
         })),
       },

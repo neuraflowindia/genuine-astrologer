@@ -1,6 +1,6 @@
-/* Genuine Astrologer — About Vinay (/about/), "the shutters part" (05-other-pages.md §5; Impeccable's Persuade and Read
+/* Genuine Astrologer — About Vinay (/about/), 05-other-pages.md §5 ( Impeccable's Persuade and Read
    modes). Owner: page builder D. Markup pages/about/ (10-top … 50-close); script js/page-about.js. Loaded after the shared
-   styles (tokens, base, home-frame, finish). The page runs from morning (the shutters open onto his desk) to night (a moon
+   styles (tokens, base, home-frame, finish). The page runs from morning (his reading room) to night (a moon
    rises in the same window at the close). Grounds: paper → textured sand → pale indigo wash → mist → night panel on paper.
    Type scale in px (rule 10.6; laptop / phone): h1 .t-title (base.css: 54 at 1440 / 32–38) · h2 .t-h2 (capped on inner pages: 40 / 28) · Hindi line 24 / 21 ·
    lede 20 / 17.5 · body 18 / 17 · list h3 24 / 22 · list titles 19 / 18.5 · list lines and the readings line 17 / 16.5 ·
@@ -8,7 +8,7 @@
    Colours: tokens only (sand scopes --ink-2 to #4A433E, 7.7:1; the wash uses --ink-2-on-grey). Brass only as lines ≤ 1.5 px;
    on the night panel pearl only. Breakpoints: 899.98 (one column, phone travel), 599.98 (phone type). */
 
-/* 1. First screen: words, and the jharokha whose shutters part onto the desk ------------------------------------------ */
+/* 1. First screen: words, and his reading room in a tall arch ------------------------------------------ */
 .ab-top { padding-block: clamp(2.5rem, 6vh, 4.5rem) clamp(4.5rem, 9vh, 7rem); }
 @media (min-width: 900px) { .ab-top { min-height: calc(100svh - var(--header-h)); display: grid; align-items: center; } }
 .ab-top__grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--s-5); align-items: center; }
@@ -27,96 +27,57 @@
 /* one quiet motif on the plain ground under the words (laptops; phones stack the words and the window, so no empty
    corner there): the moons' row, at the words' left edge, as far above the section's foot as the cornice is below its top */
 .ab-top > .fk-place--moons { top: auto; right: auto; bottom: clamp(2.25rem, 7vh, 4.75rem); left: max(var(--gutter), (100% - var(--container)) / 2); width: clamp(12.5rem, 16vw, 16.875rem); }
-/* The jharokha: a 460 × 604 drawing (cornice, carved frame, sill, brackets); the opening is the photograph's window.
-   Its size follows the screen height so it always fits the first screen (at most 72 % of the view's height). */
-.ab-jk {
-  position: relative; isolation: isolate; aspect-ratio: 460 / 604;
-  width: min(100%, 28.75rem, calc(72svh * 460 / 604));
+/* The arch: a pale plaster rim with a soft shadow, the opening cut to the cusped arch, a brass line just outside it.
+   Its size follows the screen height so it always fits the first screen. */
+.ab-arch { position: relative; isolation: isolate; aspect-ratio: 240 / 330; width: min(100%, 30rem, calc(74svh * 240 / 330)); }
+.ab-arch__rim, .ab-arch__lines { position: absolute; max-width: none; overflow: visible; }
+.ab-arch__rim {
+  z-index: 0; inset: -1.125rem -1.0625rem 0; width: calc(100% + 2.125rem); height: calc(100% + 1.125rem);
+  filter: drop-shadow(-0.75rem 1.25rem 1.25rem rgba(74, 54, 32, 0.2)) drop-shadow(-1px 2px 1.5px rgba(74, 54, 32, 0.16));
 }
-.ab-jk__opening {
-  position: absolute; z-index: 0; left: 15.652%; top: 14.238%; width: 68.696%; height: 65.397%;
-  border-radius: 6.33% / 5.063%; overflow: hidden; background: #ECE4D8;
-}
-.ab-jk__opening::after {        /* the frame's soffit and right jamb shade the recessed opening (light from the upper right) */
-  content: ""; position: absolute; inset: 0; z-index: 4; pointer-events: none; border-radius: inherit;
-  box-shadow: inset -0.75rem 0.875rem 1.125rem -0.75rem rgba(52, 38, 22, 0.34), inset 0 0 0 1px rgba(52, 38, 22, 0.12);
-}
-.ab-jk__photo, .ab-jk__photo img { position: absolute; inset: 0; width: 100%; height: 100%; }
-.ab-jk__photo img { object-fit: cover; object-position: 50% 28%; }   /* the portrait file: the wheel whole (the phone file is 4:5 and fits exactly) */
-.ab-jk__veil { position: absolute; inset: 0; z-index: 1; background: #FFF8EC; opacity: 0; pointer-events: none; }
+.ab-arch__rim path { fill: url(#ab-arch-rim); stroke: rgba(140, 111, 66, 0.4); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.ab-arch__opening { position: absolute; z-index: 1; inset: 0; overflow: hidden; background: #A9BBA2; clip-path: url(#ab-arch-clip); }
+.ab-arch__photo, .ab-arch__photo img { position: absolute; inset: 0; width: 100%; height: 100%; }
+.ab-arch__photo img { object-fit: cover; object-position: 50% 40%; }
+.ab-arch__veil { position: absolute; inset: 0; z-index: 1; background: #FFF8EC; opacity: 0; pointer-events: none; }
+.ab-arch__depth { position: absolute; inset: 0; z-index: 2; width: 100%; height: 100%; pointer-events: none; }   /* the rim's shade on the recessed opening */
+.ab-arch__depth path { fill: none; stroke: rgba(52, 38, 22, 0.3); stroke-width: 14; filter: blur(5px); translate: -3px 4px; }
+.ab-arch__lines { z-index: 3; inset: -0.375rem -0.3125rem 0; width: calc(100% + 0.625rem); height: calc(100% + 0.375rem); pointer-events: none; }
+.ab-arch__lines path { fill: none; stroke: url(#ab-arch-brass); stroke-width: 1.25; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
+.ab-arch__lines .ab-arch__lit { stroke-width: 2.5; opacity: 0; }
 /* Light on the wall, laid along the photograph's own streaks (they fall from the upper right, down to the left) */
-.ab-jk__band {
+.ab-arch__band {
   position: absolute; inset: -30%; z-index: 1; pointer-events: none;
   background: linear-gradient(131deg, rgba(255, 249, 238, 0) 50%, rgba(255, 249, 238, 0.07) 53.5%, rgba(255, 249, 238, 0.12) 56.5%, rgba(255, 249, 238, 0.05) 60%, rgba(255, 249, 238, 0) 63%);
 }
-.ab-jk__motes { position: absolute; inset: 0; z-index: 1; pointer-events: none; opacity: 0; }
-.ab-jk__motes i {
+.ab-arch__motes { position: absolute; inset: 0; z-index: 1; pointer-events: none; opacity: 0; }
+.ab-arch__motes i {
   position: absolute; width: 0.1875rem; height: 0.1875rem; border-radius: 50%;
   background: radial-gradient(circle, rgba(255, 253, 246, 0.95), rgba(255, 245, 225, 0) 70%);
 }
-.ab-jk__motes i:nth-child(1) { left: 62%; top: 30%; }
-.ab-jk__motes i:nth-child(2) { left: 74%; top: 22%; width: 2px; height: 2px; }
-.ab-jk__motes i:nth-child(3) { left: 56%; top: 44%; }
-.ab-jk__motes i:nth-child(4) { left: 82%; top: 36%; width: 2px; height: 2px; }
-.ab-jk__motes i:nth-child(5) { left: 68%; top: 52%; }
-
-/* The shutters: indigo panels with pearl hairlines (never brass on indigo). They rest open, folded flat against the
-   window's sides, so the photograph fills it; the scene opens them from closed (each turns about its outer hinge). */
-.ab-jk__shutter {
-  position: absolute; top: 0; bottom: 0; z-index: 3; width: 50%; overflow: hidden;
-  background: linear-gradient(90deg, #2D4176, #26386B 48%, #22325F);
-  transform: scaleX(0);
-}
-.ab-jk__shutter--l { left: 0; transform-origin: 0 50%; box-shadow: inset -1px 0 0 rgba(244, 243, 241, 0.42); }
-.ab-jk__shutter--r { right: 0; transform-origin: 100% 50%; background: linear-gradient(270deg, #2D4176, #26386B 48%, #22325F); box-shadow: inset 1px 0 0 rgba(244, 243, 241, 0.42); }
-.ab-jk__shutter svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
-.ab-jk__shutter :is(.sh-l, .sh-p, .sh-q, .sh-r) { fill: none; stroke: rgba(244, 243, 241, 0.35); stroke-width: 1; vector-effect: non-scaling-stroke; }
-.ab-jk__shutter .sh-p { fill: rgba(255, 255, 255, 0.035); }
-.ab-jk__shutter .sh-q { stroke: rgba(244, 243, 241, 0.2); }
-.ab-jk__shutter .sh-d { fill: rgba(244, 243, 241, 0.42); }
-.ab-jk__shutter .sh-r { stroke: rgba(244, 243, 241, 0.55); stroke-width: 1.25; }
-.ab-jk__shade { position: absolute; inset: 0; pointer-events: none; opacity: 0.35; background: linear-gradient(90deg, rgba(8, 12, 28, 0.9), rgba(8, 12, 28, 0.4)); }
-.ab-jk__shutter--r .ab-jk__shade { background: linear-gradient(270deg, rgba(8, 12, 28, 0.9), rgba(8, 12, 28, 0.4)); }
-
-/* The carved frame (pearl, brass hairlines, a bead moulding) with a soft shadow cast down and to the left */
-.ab-jk__frame {
-  position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; overflow: visible;
-  filter: drop-shadow(-0.75rem 1.25rem 1.125rem rgba(74, 54, 32, 0.2)) drop-shadow(-1px 2px 1.5px rgba(74, 54, 32, 0.16));
-}
-.ab-jk__frame .jk-face { fill: url(#abjk-face); }
-.ab-jk__frame .jk-slab { fill: url(#abjk-slab); stroke: rgba(140, 111, 66, 0.5); stroke-width: 0.8; }
-.ab-jk__frame .jk-face2 { fill: #EEE6D9; }
-.ab-jk__frame .jk-lit { fill: none; stroke: rgba(255, 255, 255, 0.95); stroke-width: 1; }
-.ab-jk__frame .jk-brass { fill: none; stroke: url(#abjk-brass); stroke-width: 1; }
-.ab-jk__frame .jk-brass--edge { opacity: 0.85; }
-.ab-jk__frame .jk-brass--soft { opacity: 0.5; }
-.ab-jk__frame .jk-corbels path, .ab-jk__frame .jk-brackets path:not(.jk-brass) { fill: url(#abjk-slab); stroke: rgba(140, 111, 66, 0.5); stroke-width: 0.8; }
-.ab-jk__frame .jk-beads, .ab-jk__frame .jk-beads-lo { fill: none; stroke-width: 2.4; stroke-linecap: round; stroke-dasharray: 0 9; }
-.ab-jk__frame .jk-beads { stroke: #C8B597; }
-.ab-jk__frame .jk-beads-lo { stroke: #FFFFFF; }
-.ab-jk__frame .jk-reveal { fill: none; stroke: rgba(84, 62, 36, 0.28); stroke-width: 1.6; }
-.ab-jk__frame .jk-rose circle { fill: #FBF8F2; stroke: url(#abjk-brass); stroke-width: 0.9; }
-.ab-jk__frame .jk-rose path { fill: var(--brass-2); }
-.ab-jk__frame .jk-rose .jk-sun { fill: var(--secondary); stroke: none; }
-.ab-jk__frame .jk-drop { fill: #EEE6D9; stroke: rgba(140, 111, 66, 0.5); stroke-width: 0.8; }
+.ab-arch__motes i:nth-child(1) { left: 72%; top: 34%; }
+.ab-arch__motes i:nth-child(2) { left: 80%; top: 26%; width: 2px; height: 2px; }
+.ab-arch__motes i:nth-child(3) { left: 76%; top: 48%; }
+.ab-arch__motes i:nth-child(4) { left: 86%; top: 40%; width: 2px; height: 2px; }
+.ab-arch__motes i:nth-child(5) { left: 70%; top: 58%; }
 
 /* Living layer: the light band drifts along its own angle (36 s, back and forth); a few motes turn in the sun.
    Only while on screen on a visible tab (.is-live, js/page-about.js); a still frame under reduced motion. */
 @media (prefers-reduced-motion: no-preference) {
-  .ab-jk.is-live .ab-jk__band { animation: ab-band 36s var(--ease-in-out) infinite alternate; }
-  .ab-jk.is-live .ab-jk__motes { opacity: 1; transition: opacity 1600ms var(--ease-out); }
-  .ab-jk.is-live .ab-jk__motes i { animation: ab-mote 15s ease-in-out infinite; }
-  .ab-jk.is-live .ab-jk__motes i:nth-child(2) { animation-duration: 19s; animation-delay: -6s; }
-  .ab-jk.is-live .ab-jk__motes i:nth-child(3) { animation-duration: 17s; animation-delay: -11s; }
-  .ab-jk.is-live .ab-jk__motes i:nth-child(4) { animation-duration: 21s; animation-delay: -3s; }
-  .ab-jk.is-live .ab-jk__motes i:nth-child(5) { animation-duration: 18s; animation-delay: -14s; }
+  .ab-arch.is-live .ab-arch__band { animation: ab-band 36s var(--ease-in-out) infinite alternate; }
+  .ab-arch.is-live .ab-arch__motes { opacity: 1; transition: opacity 1600ms var(--ease-out); }
+  .ab-arch.is-live .ab-arch__motes i { animation: ab-mote 15s ease-in-out infinite; }
+  .ab-arch.is-live .ab-arch__motes i:nth-child(2) { animation-duration: 19s; animation-delay: -6s; }
+  .ab-arch.is-live .ab-arch__motes i:nth-child(3) { animation-duration: 17s; animation-delay: -11s; }
+  .ab-arch.is-live .ab-arch__motes i:nth-child(4) { animation-duration: 21s; animation-delay: -3s; }
+  .ab-arch.is-live .ab-arch__motes i:nth-child(5) { animation-duration: 18s; animation-delay: -14s; }
 }
 @keyframes ab-band { from { translate: -1.1% -0.95%; } to { translate: 1.1% 0.95%; } }
 @keyframes ab-mote { 0%, 100% { opacity: 0; translate: 0 0; } 30% { opacity: 0.85; } 60% { opacity: 0.5; translate: -10px 14px; } 85% { opacity: 0; translate: -16px 22px; } }
 
 /* 2. "The way I read": textured sand; the portrait panel in a deckled handmade-paper mat ------------------------------ */
 .ab-way {
-  --ink-2: #4A433E; --fk-prev: var(--paper); --fk-next: var(--primary-tint);
+  --ink-2: #4A433E; --fk-prev: var(--paper); --fk-next: #DFE2EA;
   background-color: var(--fk-sand); background-image: var(--grain);
 }
 .ab-way__grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--s-5); align-items: center; }
@@ -205,9 +166,8 @@
 .ab-sky__ring { fill: none; stroke: url(#ab-sky-brass); stroke-width: 1.2; }
 .ab-sky__inner { fill: none; stroke: var(--brass-2); stroke-width: 1; stroke-dasharray: 0.5 5; stroke-linecap: round; opacity: 0.55; }
 .ab-sky__glint { fill: none; stroke: var(--brass-4); stroke-width: 1.6; stroke-linecap: round; stroke-dasharray: 0 1; opacity: 0; }
-.ab-sky__band { fill: none; stroke: var(--ring-ink); stroke-width: 1.2; }
+.ab-sky__centre { fill: var(--secondary); }
 .ab-sky__orb { filter: drop-shadow(0 3px 3px rgba(30, 26, 23, 0.28)); }
-.ab-sky__shine { fill: #FFFFFF; opacity: 0.5; pointer-events: none; }
 .ab-sky__halo { fill: rgba(255, 246, 222, 0.85); stroke: rgba(168, 135, 78, 0.55); stroke-width: 0.8; opacity: 0; transition: opacity 420ms var(--ease-out); }
 .ab-sky__p { transform-box: fill-box; transform-origin: center; }
 .ab-sky__star { fill: var(--primary); opacity: 0.5; }
@@ -239,37 +199,29 @@
 }
 .ab-row:hover .ab-row__name { color: var(--primary); }
 .ab-row:hover .ab-row__go { translate: 0.1875rem 0; }
-.ab-row:hover .ab-row__pic img { transform: translateY(-2px); box-shadow: var(--shadow-raised); }
+.ab-row:hover .ab-row__pic picture img { transform: translateY(-2px); box-shadow: var(--shadow-raised); }
 .ab-row:focus-visible { outline-offset: 2px; border-radius: var(--r-xs); }
 .ab-row__pic { position: relative; flex: none; width: 4rem; height: 4rem; }
-.ab-row__pic picture, .ab-row__pic img { display: block; width: 4rem; height: 4rem; }
-.ab-row__pic img {
+.ab-row__pic picture, .ab-row__pic picture img { display: block; width: 4rem; height: 4rem; }
+.ab-row__pic picture img {
   border-radius: 0.875rem; object-fit: cover; background: var(--paper-white);
   box-shadow: 0 0 0 1px rgba(168, 135, 78, 0.45), var(--shadow-rest);
   transition: transform var(--dur-hover) var(--ease-out), box-shadow var(--dur-hover) var(--ease-out);
 }
-.ab-row__pic .ab-orb { position: absolute; right: -0.4375rem; bottom: -0.375rem; box-shadow: 0 0 0 2px var(--mist), var(--shadow-planet); }
+.ab-world { --size: 1.625rem; }
+.ab-row__pic .ab-world { position: absolute; right: -0.5625rem; bottom: -0.5rem; }
+.ab-row__pic .ab-world.world--saturn { --size: 1.25rem; right: 0.25rem; bottom: -0.3125rem; }      /* its rings stay clear of the words */
 .ab-row__text { display: grid; gap: 0.1875rem; flex: 1; min-width: 0; }
 .ab-row__name { font-family: var(--font-display); font-weight: 700; font-size: 1.1875rem; line-height: 1.25; transition: color var(--dur-hover) var(--ease-out); }
 .ab-row__meta { font-size: 0.96875rem; line-height: 1.4; color: var(--ink-2); }
 .ab-row__go { width: 1.125rem; height: 1.125rem; flex: none; color: var(--primary); transition: translate var(--dur-hover) var(--ease-out); }
-/* The logo's ceramic planets (the Premium seal's body gradients, base.css's shared sphere to come) */
-.ab-orb {
-  --s: 1.25rem; flex: none; width: var(--s); height: var(--s); border-radius: 50%; box-shadow: var(--shadow-planet);
-  background: radial-gradient(circle farthest-corner at 34% 30%, var(--o0) 0%, var(--o1) 14%, var(--o2) 30%, var(--o3) 48%, var(--o4) 66%, var(--o5) 82%, var(--o6) 92%, var(--o7) 100%);
-}
-.ab-orb--ink { --o0: #463E39; --o1: #342E2A; --o2: #241F1C; --o3: #1E1A17; --o4: #13100E; --o5: #0A0807; --o6: #26201E; --o7: #3C3430; }
-.ab-orb--charcoal { --o0: #8F817A; --o1: #776A64; --o2: #615550; --o3: #594E49; --o4: #403734; --o5: #2C2522; --o6: #4F4540; --o7: #6C5F58; }
-.ab-orb--saffron { --o0: #F7BE88; --o1: #EEAC74; --o2: #E59C61; --o3: #E2965B; --o4: #C07340; --o5: #A4572A; --o6: #C17441; --o7: #D98B53; }
-.ab-orb--tan { --o0: #DDC4A1; --o1: #CDB28E; --o2: #BFA27C; --o3: #BA9C76; --o4: #967958; --o5: #785D40; --o6: #977B59; --o7: #B0936E; }
-.ab-orb--sand { --o0: #F8EDDC; --o1: #F2E1C9; --o2: #ECD6B8; --o3: #EAD2B2; --o4: #D0B38F; --o5: #BA9A73; --o6: #CDB18D; --o7: #DCC4A2; }
 /* Before the scene: rows readable at 88 %, planets waiting at 35 % (the scene lights them in turn) */
 @media (prefers-reduced-motion: no-preference) {
   html.sc-ready .ab-readings:not(.sc-done):not(.sc-playing) .ab-row { opacity: 0.88; }
-  html.sc-ready .ab-readings:not(.sc-done):not(.sc-playing) :is(.ab-orb, .ab-sky__p) { opacity: 0.35; }
+  html.sc-ready .ab-readings:not(.sc-done):not(.sc-playing) :is(.ab-world, .ab-sky__p) { opacity: 0.35; }
 }
 
-/* 5. Closing: the night panel; the moon rises in the same window ------------------------------------------------------ */
+/* 5. Closing: the night panel; the crescent moon rises (css/base.css §13b) ------------------------------------------------------ */
 .ab-close__panel {
   --frame-r: var(--r-xl); border-radius: var(--r-xl);
   box-shadow: 0 2px 0.25rem rgba(30, 26, 23, 0.06), 0 2.5rem 5rem -3rem rgba(var(--tint-shadow), 0.6);
@@ -290,22 +242,10 @@
 .ab-close__actions { margin-top: var(--s-4); }
 .ab-close__timings { display: flex; align-items: flex-start; gap: 0.625rem; margin-top: var(--s-2); font-size: 1rem; line-height: 1.55; color: var(--on-night-2); }
 .ab-close__timings .icon { width: 1.125rem; height: 1.125rem; margin-top: 0.1875rem; color: var(--on-night-2); }
-.ab-close__art { justify-self: center; width: 17.5rem; }
-.ab-moonwin { display: block; width: 100%; height: auto; overflow: visible; }
-.ab-mw__outline :is(path, rect, circle) { fill: none; stroke: rgba(244, 243, 241, 0.45); stroke-width: 1; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
-.ab-mw__stars :is(path, circle) { fill: #FBF7EF; transform-box: fill-box; transform-origin: center; }
-.ab-mw__halo { transform-box: fill-box; transform-origin: center; }
-@media (prefers-reduced-motion: no-preference) {
-  .ab-close__art.is-live .ab-mw__halo { animation: ab-halo 7.5s ease-in-out infinite alternate; }
-  .ab-close__art.is-live .ab-mw__stars > * { animation: ab-twinkle 6.4s ease-in-out infinite; animation-delay: calc(var(--i) * -0.95s); }
-}
-@keyframes ab-halo { from { opacity: 0.78; scale: 0.96; } to { opacity: 1; scale: 1.04; } }
-@keyframes ab-twinkle { 0%, 100% { opacity: 1; } 45% { opacity: 0.35; } 60% { opacity: 0.85; } }
 
 /* 6. Laptops of middle width -------------------------------------------------------------------------------------------- */
 @media (max-width: 1099.98px) {
   .ab-close__in { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); }
-  .ab-close__art { width: 15rem; }
   .ab-rows { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 2rem; }
 }
 
@@ -315,7 +255,7 @@
   .ab-top__grid, .ab-way__grid, .ab-readings__top { grid-template-columns: minmax(0, 1fr); }
   .ab-top__words, .ab-top__art, .ab-way__art, .ab-way__text, .ab-readings__head, .ab-sky { grid-column: 1 / -1; }
   .ab-top__art { margin-top: 3.5rem; }
-  .ab-jk { width: min(80%, 25rem); }
+  .ab-arch { width: min(78%, 25rem); }
   .ab-way__text { margin-top: 3.5rem; }
   .ab-mat { width: min(80%, 25rem); }
   .ab-promise > .fk-place--saptarishi { display: none; }
@@ -327,11 +267,10 @@
   .ab-readings__more--end { display: block; margin-top: 1.75rem; }
   .ab-rows { grid-template-columns: minmax(0, 1fr); margin-top: 2.25rem; }
   .ab-row { min-height: 5.5rem; gap: 1rem; }
-  .ab-row__pic, .ab-row__pic picture, .ab-row__pic img { width: 3.5rem; height: 3.5rem; }
+  .ab-row__pic, .ab-row__pic picture, .ab-row__pic picture img { width: 3.5rem; height: 3.5rem; }
   .ab-close__panel { --frame-r: 1.375rem; border-radius: 1.375rem; }
   .ab-close__panel .brass-edge { --brass-edge-inset: 0.5rem; }
   .ab-close__in { grid-template-columns: minmax(0, 1fr); min-height: 0; row-gap: var(--s-6); padding: 3rem clamp(1.375rem, 6vw, 2.5rem) 2.25rem; }
-  .ab-close__art { width: 11.875rem; }
   .ab-close__copy { position: relative; }
   .ab-close__copy::before {   /* a soft indigo scrim under the words, so the timings stay clear of the lighter sky */
     content: ""; position: absolute; inset: -3rem -2.5rem -2.25rem; z-index: -1; pointer-events: none;
@@ -357,7 +296,7 @@
   .ab-close__actions .btn { width: 100%; --btn-h: 3.5rem; }
   .ab-close__timings { font-size: 0.96875rem; color: var(--on-night); }
 }
-@media (forced-colors: active) { .ab-jk__band, .ab-jk__motes, .ab-jk__veil, .ab-jk__shade { display: none; } }
+@media (forced-colors: active) { .ab-arch__band, .ab-arch__motes, .ab-arch__veil, .ab-arch__depth { display: none; } }
 /* end of page-about.css */
 
 /* 320–359 px: the timings may wrap, so the line keeps to the panel's width (fit review 19) */

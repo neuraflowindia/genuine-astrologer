@@ -3,7 +3,7 @@
    Sections 1–17 come from the direction board's base.css (frozen board), minus its board-only heroes and
    entrances; sections 18–24 are new for the real website. Order: 1 reset · 2 type · 3 layout · 4 textures ·
    5 icons · 6 buttons · 7 links · 8 header and menu sheet · 9 chips, meta · 10 cards · 11 planets · 12 accordion ·
-   13 night window · 14 kundli · 15 diya · 15b hand-drawn art · 17 utilities · 18 rhythm · 19 brass · 20 shining
+   13 night window · 14 kundli · 15b hand-drawn art · 17 utilities · 18 rhythm · 19 brass · 20 shining
    button · 21 inset frames · 22 header (fixed) · 23 phone action bar · 24 scenes. */
 /* 1. Reset and page --------------------------------------------------------------------- */
 *, *::before, *::after { box-sizing: border-box; }
@@ -331,15 +331,18 @@ input:focus-visible + .chip { outline: 2px solid var(--primary); outline-offset:
 .qa { border-bottom: 1px solid var(--hairline); }
 .qa summary {
   display: flex; align-items: center; justify-content: space-between; gap: var(--s-5);
-  min-height: 4rem; padding: 1rem 0; cursor: pointer; list-style: none;
-  font-family: var(--font-text); font-size: 1.125rem; font-weight: 600; line-height: 1.4; color: var(--ink);
+  min-height: 4.5rem; padding: 1rem 0; cursor: pointer; list-style: none;
+  font-family: var(--font-display); font-size: 1.25rem; font-weight: 500; line-height: 1.35; color: var(--ink);
+  transition: color var(--dur-hover) var(--ease-out);
 }
+.qa summary:hover { color: var(--primary); }
 .qa summary::-webkit-details-marker { display: none; }
 .qa summary:focus-visible { outline-offset: 0.25rem; border-radius: var(--r-xs); }
 .qa__icon { position: relative; width: 1.25rem; height: 1.25rem; flex: none; }
 .qa__icon::before, .qa__icon::after { content: ""; position: absolute; left: 50%; top: 50%; width: 1rem; height: 1.6px; margin: -0.8px 0 0 -0.5rem; background: var(--primary); border-radius: 2px; transition: transform var(--dur-ui) var(--ease-out); }
 .qa__icon::after { transform: rotate(90deg); }
 .qa[open] .qa__icon::after { transform: rotate(0deg) scaleX(0); }
+@media (max-width: 599.98px) { .qa summary { min-height: 4.25rem; font-size: 1.1875rem; } }
 .qa__body { padding: 0 3rem 1.5rem 0; color: var(--ink-2); max-width: 42rem; }
 .qa::details-content { block-size: 0; overflow: clip; transition: block-size var(--dur-ui) var(--ease-out), content-visibility var(--dur-ui) allow-discrete; }
 .qa[open]::details-content { block-size: auto; }
@@ -409,6 +412,44 @@ html.nw-js .nw--panel[data-nw-gather]:not(.is-gathered) .nw-content { opacity: 0
 html.nw-js .nw--panel[data-nw-gather]:not(.is-gathered) { background: transparent; }
 .nw--panel { transition: background-color 1200ms var(--ease-out); }
 
+/* 13b. A real planet in a closing panel (components/site/NightGlobe.astro): NASA's photograph, large at the lower right,
+   the panel's edge cutting into it; a soft light of the planet's own colour behind it. Saturn stands whole. */
+.globe { --globe-w: 33rem; --globe-ar: 1; position: absolute; z-index: 1; right: -4.5rem; bottom: -8.5rem; width: var(--globe-w); aspect-ratio: var(--globe-ar); pointer-events: none; }
+.globe img { position: relative; display: block; width: 100%; height: 100%; }
+.globe__light { position: absolute; inset: -34%; border-radius: 50%; background: radial-gradient(closest-side, rgb(var(--globe-light, 201 206 220) / 0.34), rgb(var(--globe-light, 201 206 220) / 0.13) 58%, rgb(var(--globe-light, 201 206 220) / 0)); }
+.globe--sun { --globe-light: 242 168 92; }
+.globe--venus { --globe-light: 238 212 170; }
+.globe--jupiter { --globe-light: 226 190 150; }
+.globe--mercury { --globe-light: 206 196 190; }
+.globe--moon { --globe-light: 226 222 210; }
+.globe--saturn { --globe-light: 232 206 156; --globe-w: 36rem; --globe-ar: 960 / 420; right: 1.5rem; bottom: 5.75rem; }
+.globe--moon-crescent { --globe-w: 21rem; right: 6.5rem; bottom: 4.5rem; }
+.globe--saturn .globe__light { inset: -40% -6%; }
+@media (prefers-reduced-motion: no-preference) {
+  .nw--panel.is-live .globe__light { animation: globe-light 9s var(--ease-in-out) infinite alternate; }
+  .nw--panel.is-live .globe img { animation: globe-drift 22s var(--ease-in-out) infinite alternate; }
+}
+@keyframes globe-light { from { opacity: 1; } to { opacity: 0.68; } }
+@keyframes globe-drift { from { translate: 0 0; } to { translate: -0.75rem -0.625rem; } }
+@media (max-width: 1199.98px) {
+  .globe { --globe-w: 27rem; right: -6rem; bottom: -7rem; }
+  .globe--saturn { --globe-w: 29rem; right: -1.5rem; bottom: 6rem; }
+  .globe--moon-crescent { --globe-w: 17rem; right: 3rem; bottom: 5.5rem; }
+}
+@media (max-width: 899.98px) {   /* phones: it rises over the panel's foot, under the words */
+  .nw--panel:has(> .globe) .nw-content { padding-bottom: 14rem; }
+  .globe { --globe-w: 23rem; right: 50%; bottom: -11.5rem; translate: 50% 0; }
+  .globe--saturn { --globe-w: 22rem; right: 50%; bottom: 2.5rem; }
+  .globe--jupiter { right: 42%; }
+  .globe--moon-crescent { --globe-w: 10.5rem; right: 50%; bottom: 2rem; }
+}
+
+/* 18d. The small real planets on light ground (components/site/World.astro) --------------------------------------- */
+.world { --size: 1.625rem; position: relative; display: block; flex: none; width: var(--size); height: var(--size); }
+.world img { position: absolute; left: 50%; top: 50%; width: 102%; max-width: none; height: auto; translate: -50% -50%; filter: drop-shadow(0 0.09em 0.12em rgba(42, 30, 18, 0.34)); }
+.world--sun img { width: 126%; filter: none; }
+.world--saturn img { width: 256%; rotate: -14deg; }
+
 /* 14. Kundli (js/kundli.js draws the SVG) ---------------------------------------------------------- */
 .kundli { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
 .kundli svg { width: 100%; height: 100%; overflow: visible; }
@@ -422,18 +463,6 @@ html.nw-js .nw--panel[data-nw-gather]:not(.is-gathered) { background: transparen
 .k-rim { fill: none; stroke: rgba(244, 243, 241, 0.6); stroke-width: 1; vector-effect: non-scaling-stroke; }
 .kundli.is-settled .k-drift { animation: k-drift var(--kd, 12s) var(--ease-in-out) infinite alternate; animation-delay: var(--kd-d, 0s); }
 @keyframes k-drift { from { transform: translate(0, 0); } to { transform: translate(var(--kx, 3px), var(--ky, -4px)); } }
-
-/* 15. Diya (js/diya.js draws it) -------------------------------------------------------------------- */
-.diya { position: relative; width: 13.75rem; aspect-ratio: 240 / 300; pointer-events: none; }
-.diya svg { width: 100%; height: 100%; overflow: visible; }
-.diya .d-line { fill: none; stroke: var(--on-night); stroke-width: 1.25; vector-effect: non-scaling-stroke; stroke-linecap: round; stroke-linejoin: round; }
-.diya .d-flame { transform-box: fill-box; transform-origin: 50% 100%; animation: d-flicker 2.3s var(--ease-in-out) infinite alternate, d-sway 3.7s var(--ease-in-out) infinite alternate; }
-.diya .d-glow { animation: d-glow 2.9s var(--ease-in-out) infinite alternate; }
-.diya .d-smoke-sway { transform-box: fill-box; transform-origin: 50% 100%; animation: d-smoke-sway 7s var(--ease-in-out) infinite alternate; }
-@keyframes d-flicker { 0% { transform: scale(1, 1); } 40% { transform: scale(0.97, 1.05); } 70% { transform: scale(1.02, 0.97); } 100% { transform: scale(0.99, 1.03); } }
-@keyframes d-sway { from { rotate: -2deg; } to { rotate: 2.4deg; } }
-@keyframes d-glow { from { opacity: 0.78; } to { opacity: 1; } }
-@keyframes d-smoke-sway { from { transform: skewX(-4deg); } to { transform: skewX(5deg); } }
 
 /* 15b. Hand-drawn art (js/art.js draws it; static copies in img/art/) ---------------------------------------
    Fine lines in the board's weights, each piece with its own entrance when 35 % in view. Content-free decoration:
@@ -585,6 +614,18 @@ html.nw-js .nw--panel[data-nw-gather]:not(.is-gathered) { background: transparen
   position: relative; isolation: isolate; border-radius: var(--frame-r);
   width: min(100% - 2 * var(--inset), var(--container) + 6rem); margin-inline: auto;
 }
+
+/* 21a. A wide photograph that fills a page's first screen on laptops (Contact, page not found): .scenery is the frame,
+   .scenery__stage the photograph's own box, always covering the frame, so anything placed on it by percentage stays on
+   the same spot of the photograph. The page sets --stage-x / --stage-y: which point of the photograph sits at which
+   share of the frame's spare room (as object-position does). */
+.scenery { position: absolute; inset: 0 var(--inset) var(--inset); container-type: size; overflow: hidden; border-radius: var(--r-xl); background: var(--scenery-ground, #E9E3DA); box-shadow: 0 2px 0.25rem rgba(30, 26, 23, 0.06), 0 1.875rem 3.75rem -1.875rem rgba(var(--tint-shadow), 0.42); }
+.scenery__stage {
+  --w: max(100cqw * var(--stage-zoom, 1), 150cqh * var(--stage-zoom, 1)); position: absolute; width: var(--w); height: calc(var(--w) / 1.5); max-width: none;
+  left: calc((100cqw - var(--w)) * var(--stage-x, 0.5)); top: calc((100cqh - var(--w) / 1.5) * var(--stage-y, 0.5));
+}
+.scenery__stage > picture, .scenery__stage > picture > img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.scenery > .brass-edge { --frame-r: var(--r-xl); --brass-edge-inset: 0.625rem; }
 
 /* 21b. A framed still life (components/site/StillPhoto.astro): photographs from the reading room, one showing at a time */
 .still { position: relative; border-radius: 1.25rem; }

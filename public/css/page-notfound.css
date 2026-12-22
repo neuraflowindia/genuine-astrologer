@@ -1,88 +1,68 @@
-/* Genuine Astrologer — the "page not found" page (05-other-pages.md §9 with critique 10, must-fix 7: the live sky of
-   js/night-window.js in a rounded frame on paper; no photograph). Owner: page builder A. Markup pages/notfound/; script
-   js/page-notfound.js. Read mode: a calm way home.
-   Laptop: the words (columns 1–5) beside the night frame (columns 7–12, 3:2, up to 560 px, 24 px corners, a brass hairline
-   8 px outside and kept inside the content width, a resting shadow). Phones: the words, the button and links, then the frame at full content width.
-   Type in px (laptop / phone): h1 .t-title (css/base.css: 52 at 1440 / 32–38) · Hindi line 19 / 18 · line 18 / 17 · links 16 / 16. --ink 15.6:1 and
-   --ink-2 7.9:1 on paper. */
+/* Genuine Astrologer — the "page not found" page: a plaster wall at dusk with a cusped arch open to the night, and the real
+   Moon crossing the opening. Markup src/pages/404.astro; script js/page-notfound.js. Read mode: a calm way home.
+   Laptop: the photograph fills the first screen inside its frame (css/base.css §21a), the words in pearl on the open wall.
+   Phones: one tall frame, the words on the night wall and the arch below them.
+   Type in px (laptop / phone): h1 .t-title (css/base.css) · Hindi line 21 / 18 · line 19 / 17 · links 16.5 / 16. Pearl on the
+   darkened wall is at least 7:1. */
 
 /* 1. Layout -------------------------------------------------------------------------------------------------- */
-.nf { display: flex; align-items: center; min-height: calc(100svh - var(--header-h)); padding-block: clamp(3rem, 8vh, 6rem); }
-.nf__grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--s-5); align-items: center; }
-.nf__copy { grid-column: 1 / span 5; }
-.nf__art { grid-column: 7 / span 6; }
+.nf { position: relative; isolation: isolate; display: flex; align-items: center; min-height: calc(100svh - var(--header-h)); padding-block: clamp(3rem, 8vh, 6rem); }
+.nf__copy { position: relative; z-index: 1; max-width: 30rem; }
 
 /* 2. Words ---------------------------------------------------------------------------------------------------- */
-.nf__hindi { display: flex; align-items: center; gap: 0.75rem; margin-top: 0.875rem; font-family: var(--font-display); font-size: 1.1875rem; font-weight: 500; line-height: 1.5; color: var(--primary); }
+.nf__hindi { display: flex; align-items: center; gap: 0.75rem; margin-top: 0.875rem; font-family: var(--font-display); font-size: 1.3125rem; font-weight: 500; line-height: 1.5; color: var(--on-night); }
 .nf__hindi .star4 { width: 0.875rem; height: 0.875rem; fill: var(--secondary); }
-.nf__line { margin-top: 1.375rem; max-width: 26rem; font-size: 1.125rem; line-height: 1.6; color: var(--ink-2); }
+.nf__line { margin-top: 1.375rem; max-width: 26rem; font-size: 1.1875rem; line-height: 1.6; color: #DCE1EE; }
 .nf__actions { margin-top: 2.125rem; }
-.nf__links { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.625rem 0.4em; margin-top: 1.5rem; font-size: 1rem; line-height: 1.5; color: var(--ink-2); }
-.nf__links .link { position: relative; }
+.nf__links { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.625rem 0.4em; margin-top: 1.625rem; font-size: 1.03125rem; line-height: 1.5; color: #DCE1EE; }
+.nf__links .link { position: relative; color: var(--on-night); background-image: linear-gradient(var(--on-night), var(--on-night)), linear-gradient(rgba(244, 243, 241, 0.5), rgba(244, 243, 241, 0.5)); }
 .nf__links .link::before { content: ""; position: absolute; inset: -0.6875rem -0.375rem; }      /* 44 px hit areas */
-.nf__sep { color: var(--ink-2); }
+.nf__h1 { color: var(--on-night); }
+.nf__copy :focus-visible { outline-color: var(--on-night); }
 
-/* 3. The night frame ---------------------------------------------------------------------------------------------- */
-.nf-frame { position: relative; isolation: isolate; width: min(100% - 1rem, 35rem); aspect-ratio: 3 / 2; margin: 0.5rem 0.5rem 0.5rem auto; }
-.nf-frame::before {      /* the brass hairline outside the frame */
-  content: ""; position: absolute; inset: -0.5rem; border-radius: 2rem; pointer-events: none;
-  border: 1px solid var(--brass-hairline);
+/* 3. The wall and its arch ----------------------------------------------------------------------------------------- */
+.nf-frame { --scenery-ground: #2B3C66; --stage-x: 0.7; --stage-y: 0.42; z-index: -1; }
+.nf-frame::after {       /* dusk settles from the left, so the words are clear on the wall */
+  content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none;
+  background: linear-gradient(90deg, rgba(20, 29, 66, 0.86), rgba(20, 29, 66, 0.74) 34%, rgba(20, 29, 66, 0.3) 62%, rgba(20, 29, 66, 0.34)), linear-gradient(180deg, rgba(20, 29, 66, 0.2), rgba(20, 29, 66, 0) 30%, rgba(20, 29, 66, 0.32));
 }
-.nf-frame::after {       /* the resting shadow */
-  content: ""; position: absolute; inset: 0; z-index: -1; border-radius: 1.5rem; pointer-events: none;
-  box-shadow: 0 1px 2px rgba(30, 26, 23, 0.08), 0 1.375rem 2.75rem -1.5rem rgba(var(--tint-shadow), 0.55);
-}
-.nf-sky { position: absolute; inset: 0; border-radius: 1.5rem; }
-.nf-sky > .nw-stars circle, .nf-sky > .nw-stars .sparkle { fill: #FFFDF9; }
-
-/* The Moon's path: three full-frame layers (fade, across, up and down), so each moves in fractions of the frame. */
-.nf-path, .nf-path__x, .nf-path__y { position: absolute; inset: 0; pointer-events: none; }
-.nf-path { z-index: 2; }
-.nf-path__x { transform: translateX(26.67%); }      /* at rest (reduced motion): a third of the way across */
-.nf-path__y { transform: translateY(-22.5%); }
-.nf-moon {
-  --size: 1.125rem;
-  position: absolute; left: 10%; top: 42%; margin: -0.5625rem 0 0 -0.5625rem;
-  box-shadow: inset calc(var(--size) * -0.07) calc(var(--size) * -0.07) 0 0 var(--shade), 0 0 0 0.3125rem rgba(234, 210, 178, 0.08), 0 0 1rem 0.25rem rgba(255, 238, 210, 0.2);
-}
+.nf-frame > .brass-edge { z-index: 1; opacity: 0.55; }
+/* The opening of the arch, as shares of the photograph: the Moon is only ever seen inside it */
+.nf-sky { position: absolute; z-index: 2; left: 52.7%; top: 22%; width: 26.5%; height: 55.6%; overflow: hidden; clip-path: polygon(0 40%, 13% 24%, 26% 8%, 50% 0, 76% 8%, 88% 24%, 100% 40%, 100% 100%, 0 100%); }
+.nf-path, .nf-path__x, .nf-path__y { position: absolute; inset: 0; }
+.nf-path__x { transform: translateX(4%); }          /* at rest (reduced motion): high in the opening */
+.nf-path__y { transform: translateY(-30%); }
+.nf-moon { position: absolute; left: 50%; top: 68%; width: 42%; height: auto; translate: -50% -50%; filter: drop-shadow(0 0 1.5rem rgba(255, 240, 214, 0.35)); }
 @media (prefers-reduced-motion: no-preference) {
-  .nf-path { animation: nf-fade 54s linear infinite; }
   .nf-path__x { animation: nf-across 54s linear infinite; }
   .nf-path__y { animation: nf-arc 54s linear infinite; }
 }
-/* 0–48 s the crossing (88.89 %); 46–48 s it fades; 53–54 s it fades in again at the left. */
-@keyframes nf-across {
-  0% { transform: translateX(0); animation-timing-function: cubic-bezier(0.3, 0.06, 0.7, 0.94); }
-  88.89% { transform: translateX(80%); }
-  98% { transform: translateX(80%); }
-  98.1%, 100% { transform: translateX(0); }
-}
+/* it is up at once when the page opens (the first few seconds of the crossing are the entrance's), sets at 48 s, rises again */
+@keyframes nf-across { 0% { transform: translateX(-24%); } 88.89% { transform: translateX(34%); } 90%, 100% { transform: translateX(-40%); } }
 @keyframes nf-arc {
-  0% { transform: translateY(0); animation-timing-function: cubic-bezier(0.33, 0.6, 0.62, 1); }
-  44.44% { transform: translateY(-26%); animation-timing-function: cubic-bezier(0.38, 0, 0.67, 0.4); }
-  88.89%, 100% { transform: translateY(0); }
-}
-@keyframes nf-fade {
-  0%, 85.19% { opacity: 1; }
-  88.89%, 98.15% { opacity: 0; }
-  100% { opacity: 1; }
+  0% { transform: translateY(-12%); animation-timing-function: cubic-bezier(0.33, 0.6, 0.62, 1); }
+  42% { transform: translateY(-33%); animation-timing-function: cubic-bezier(0.38, 0, 0.67, 0.4); }
+  88.89% { transform: translateY(66%); }
+  90% { transform: translateY(66%); animation-timing-function: cubic-bezier(0.2, 0.6, 0.6, 1); }
+  100% { transform: translateY(-12%); }
 }
 
 /* 4. Tablets and phones ------------------------------------------------------------------------------------------- */
 @media (max-width: 899.98px) {
-  .nf { min-height: 0; padding-block: 2.75rem 6rem; }
-  .nf__grid { grid-template-columns: minmax(0, 1fr); row-gap: 3.5rem; }
-  .nf__copy, .nf__art { grid-column: 1 / -1; }
-  .nf-frame { width: min(100% - 1rem, 35rem); margin-left: 0.5rem; }
+  .nf { display: block; min-height: 0; padding-block: 0 var(--inset); }
+  .nf__copy { max-width: none; padding: 2.5rem 0.75rem 118vw; }
+  .nf-frame { --scenery-ground: linear-gradient(180deg, #18224C, #22305F 52%, #33477A); }
+  .nf-frame .scenery__stage { width: 190cqw; height: 126.7cqw; left: -76cqw; top: auto; bottom: -10cqw; }
+  .nf-frame .scenery__stage > picture { -webkit-mask-image: linear-gradient(180deg, transparent, #000 26%); mask-image: linear-gradient(180deg, transparent, #000 26%); }
+  .nf-frame::after { background: linear-gradient(180deg, rgba(20, 29, 66, 0.6) 40%, rgba(20, 29, 66, 0.34) 70%, rgba(20, 29, 66, 0.5)); }
 }
 @media (max-width: 599.98px) {
   .nf__hindi { font-size: 1.125rem; margin-top: 0.75rem; }
   .nf__line { margin-top: 1.125rem; font-size: 1.0625rem; }
   .nf__actions { margin-top: 1.75rem; }
   .nf__actions .btn { width: 100%; --btn-h: 3.5rem; }
-  .nf-frame { width: calc(100% - 1rem); margin-inline: 0.5rem; }
-  .nf-frame::before { inset: -0.5rem; border-radius: 1.75rem; }
-  .nf-sky, .nf-frame::after { border-radius: 1.25rem; }
+  .nf__links { font-size: 1rem; gap: 0.625rem 0.9375rem; }
+  .nf__sep { display: none; }
 }
-@media (forced-colors: active) { .nf-frame::before { border-color: CanvasText; } }
+@media (forced-colors: active) { .nf__h1, .nf__hindi, .nf__line { background: Canvas; } }
 /* end of page-notfound.css */

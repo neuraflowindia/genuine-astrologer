@@ -1,90 +1,63 @@
 ---
-/* AboutTop — was pages/about/10-top.html.
-   About 1 · First screen (owner: page builder D). 05-other-pages.md §5.2, "the shutters part": the words on the left; on the
-   right a drawn jharokha (flat cornice with small brackets, a carved pearl frame with brass hairlines, a rounded opening,
-   a sill on two carved brackets) whose two indigo shutters part onto Vinay's desk photograph, then morning light arrives
-   on it. Living layer: a soft band of warm light drifts along the photograph's own light. Scene "ab-top" in
-   js/page-about.js; styles css/page-about.css §1. Without scripts and under reduced motion the shutters rest open. */
+/* AboutTop — About 1 · First screen. The words on the left; on the right his reading room, seen through a tall cusped
+   arch (the arches of Home's "How a reading works") set in a pale plaster rim with a brass line. Once src/data/
+   site-content.json names his photograph, that stands in the arch instead. As the page opens the room brightens and
+   the arch is drawn in light; at rest a soft band of warm light drifts along the photograph's own light.
+   Scene "ab-top" in js/page-about.js; styles css/page-about.css §1; the picture 0003-generated-assets/00013-painted-walls. */
 import BookButton from '../site/BookButton.astro';
+import Portrait from '../site/Portrait.astro';
 import FallbackButton from './FallbackButton.astro';
 import type { SiteState } from '../../lib/site-state.ts';
+import { ABOUT_SIZES, facts, roomSet } from '../../lib/facts.ts';
 
 export interface Props {
   site: SiteState;
 }
 const { site } = Astro.props;
 const d = site.details;
+/* How.astro's arch (240 wide) with longer sides: 240 × 330 */
+const ARCH = 'M10 329V124A37 37 0 0 1 25 79A35 35 0 0 1 56 43A36 36 0 0 1 96 24Q113 20 120 5Q127 20 144 24A36 36 0 0 1 184 43A35 35 0 0 1 215 79A37 37 0 0 1 230 124V329Z';
 ---
 <section class="section ab-top" id="about-top" data-scene="ab-top" data-scene-trigger="load" data-scene-once="visit" data-ground="paper" aria-labelledby="about-title">
   <div class="wrap ab-top__grid">
     <div class="ab-top__words">
       <h1 class="t-title ab-h1" id="about-title" data-sc-hide>About Vinay</h1>
       <p class="twin ab-top__twin" data-sc-hide><svg class="star4" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 0c.6 3.7 1.6 5.6 3 6.4C12.2 7.1 14 7.6 16 8c-2 .4-3.8.9-5 1.6-1.4.8-2.4 2.7-3 6.4-.6-3.7-1.6-5.6-3-6.4C3.8 8.9 2 8.4 0 8c2-.4 3.8-.9 5-1.6C6.4 5.6 7.4 3.7 8 0z"/></svg><span class="t-twin" lang="hi">सरल बात, सच्ची सलाह</span></p>
-      <p class="ab-top__lede" data-sc-hide>Vinay is a Vedic astrologer in Delhi. He reads your chart himself and explains it to you, in Hindi or English.</p>
+      <p class="ab-top__lede" data-sc-hide>{facts.fullName} is a Vedic astrologer in {facts.city}. He reads your chart himself and explains it to you, in {facts.languagesOr}.</p>
       <div class="actions ab-top__actions" data-hide-action-bar data-sc-hide>
         <BookButton site={site} class="btn btn--shine" label="Book a reading" />
         {site.on('wa-twin') && <a class="btn btn--ghost ab-top__wa" href={d.waHref()} data-wa data-wa-twin data-feature="whatsapp" rel="noopener" target="_blank"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-whatsapp-logo"/></svg><span><span class="ab-top__wa-pre">Chat on </span>WhatsApp</span></a>}
         <FallbackButton site={site} class="btn btn--ghost" />
       </div>
       <ul class="ab-facts" role="list" data-sc-hide>
-        <li><svg class="ab-facts__i ab-facts__i--star" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 0c.6 3.7 1.6 5.6 3 6.4C12.2 7.1 14 7.6 16 8c-2 .4-3.8.9-5 1.6-1.4.8-2.4 2.7-3 6.4-.6-3.7-1.6-5.6-3-6.4C3.8 8.9 2 8.4 0 8c2-.4 3.8-.9 5-1.6C6.4 5.6 7.4 3.7 8 0z" fill="currentColor"/></svg>Vedic (Parashari)</li>
-        <li><svg class="ab-facts__i icon" aria-hidden="true" focusable="false"><use href="#i-map-pin"/></svg>Delhi</li>
-        <li><svg class="ab-facts__i icon" aria-hidden="true" focusable="false"><use href="#i-translate"/></svg>Hindi and English</li>
+        <li><svg class="ab-facts__i ab-facts__i--star" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 0c.6 3.7 1.6 5.6 3 6.4C12.2 7.1 14 7.6 16 8c-2 .4-3.8.9-5 1.6-1.4.8-2.4 2.7-3 6.4-.6-3.7-1.6-5.6-3-6.4C3.8 8.9 2 8.4 0 8c2-.4 3.8-.9 5-1.6C6.4 5.6 7.4 3.7 8 0z" fill="currentColor"/></svg>{facts.traditionShort}</li>
+        <li><svg class="ab-facts__i icon" aria-hidden="true" focusable="false"><use href="#i-map-pin"/></svg>{facts.city}</li>
+        <li><svg class="ab-facts__i icon" aria-hidden="true" focusable="false"><use href="#i-translate"/></svg>{facts.languagesAnd}</li>
       </ul>
     </div>
 
     <div class="ab-top__art">
-      <div class="ab-jk" data-loop data-sc-hide>
-        {/* the opening: the desk photograph, the morning light on it, the two shutters */}
-        <div class="ab-jk__opening">
-          <picture class="ab-jk__photo">
-            <source type="image/avif" media="(max-width: 899.98px)" srcset="/img/about/about-desk-phone-v5-480w.avif 480w, /img/about/about-desk-phone-v5-760w.avif 760w" sizes="64vw">
-            <source type="image/webp" media="(max-width: 899.98px)" srcset="/img/about/about-desk-phone-v5-480w.webp 480w, /img/about/about-desk-phone-v5-760w.webp 760w" sizes="64vw">
-            <source type="image/avif" srcset="/img/about/about-desk-portrait-v5-640w.avif 640w, /img/about/about-desk-portrait-v5-1024w.avif 1024w" sizes="(max-width: 899.98px) 64vw, 320px">
-            <img src="/img/about/about-desk-portrait-v5-640w.webp" srcset="/img/about/about-desk-portrait-v5-640w.webp 640w, /img/about/about-desk-portrait-v5-1024w.webp 1024w" sizes="(max-width: 899.98px) 64vw, 320px" width="640" height="960" alt="Vinay’s desk in morning light: a painted zodiac wheel with the twelve rashis on the wall, an open Jyotish book with handwritten tables of the planets, and a brass armillary sphere" fetchpriority="high" decoding="async">
+      <div class="ab-arch" data-loop data-sc-hide>
+        <svg class="ab-arch__defs" width="0" height="0" aria-hidden="true" focusable="false"><defs>
+          <clipPath id="ab-arch-clip" clipPathUnits="objectBoundingBox"><path transform="scale(0.0041667 0.0030303)" d={ARCH}/></clipPath>
+          <linearGradient id="ab-arch-rim" x1="1" y1="0" x2="0.15" y2="1"><stop offset="0" stop-color="#FFFEFB"/><stop offset="0.6" stop-color="#F8F2E8"/><stop offset="1" stop-color="#EBE1D2"/></linearGradient>
+          <linearGradient id="ab-arch-brass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8C6F42"/><stop offset="0.3" stop-color="#A8874E"/><stop offset="0.5" stop-color="#D9C291"/><stop offset="0.7" stop-color="#A8874E"/><stop offset="1" stop-color="#8C6F42"/></linearGradient>
+        </defs></svg>
+        {/* the niche's plaster rim, a little larger than the opening */}
+        <svg class="ab-arch__rim" viewBox="0 0 240 330" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path d={ARCH}/></svg>
+        <div class="ab-arch__opening">
+          {facts.portrait ? <Portrait portrait={facts.portrait} class="ab-arch__photo" sizes={ABOUT_SIZES} first /> : (
+          <picture class="ab-arch__photo">
+            <source type="image/avif" srcset={roomSet('avif')} sizes={ABOUT_SIZES}>
+            <img src="/img/about/about-room-v1-760w.webp" srcset={roomSet('webp')} sizes={ABOUT_SIZES} width="760" height="1045" alt="Vinay’s reading room in morning light: a wooden desk by the window with a tied scroll, a brass star dial and a small plant, and a map of the sky on the green wall" fetchpriority="high" decoding="async">
           </picture>
-          <span class="ab-jk__veil" aria-hidden="true"></span>
-          <span class="ab-jk__band" aria-hidden="true"></span>
-          <span class="ab-jk__motes" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
-          <span class="ab-jk__shutter ab-jk__shutter--l" aria-hidden="true">
-            <svg viewBox="0 0 158 395" preserveAspectRatio="none" focusable="false"><rect class="sh-l" x="7" y="7" width="144" height="381" rx="3"/><rect class="sh-p" x="17" y="18" width="124" height="212" rx="5"/><rect class="sh-q" x="23" y="24" width="112" height="200" rx="3"/><path class="sh-l" d="M79 84L101 124L79 164L57 124Z"/><path class="sh-q" d="M79 98L93 124L79 150L65 124Z"/><circle class="sh-d" cx="79" cy="124" r="2.6"/><rect class="sh-p" x="17" y="246" width="124" height="132" rx="5"/><rect class="sh-q" x="23" y="252" width="112" height="120" rx="3"/><path class="sh-l" d="M79 287L94 312L79 337L64 312Z"/><circle class="sh-d" cx="79" cy="312" r="2"/><circle class="sh-r" cx="145" cy="238" r="4.2"/></svg>
-            <span class="ab-jk__shade"></span>
-          </span>
-          <span class="ab-jk__shutter ab-jk__shutter--r" aria-hidden="true">
-            <svg viewBox="0 0 158 395" preserveAspectRatio="none" focusable="false"><rect class="sh-l" x="7" y="7" width="144" height="381" rx="3"/><rect class="sh-p" x="17" y="18" width="124" height="212" rx="5"/><rect class="sh-q" x="23" y="24" width="112" height="200" rx="3"/><path class="sh-l" d="M79 84L101 124L79 164L57 124Z"/><path class="sh-q" d="M79 98L93 124L79 150L65 124Z"/><circle class="sh-d" cx="79" cy="124" r="2.6"/><rect class="sh-p" x="17" y="246" width="124" height="132" rx="5"/><rect class="sh-q" x="23" y="252" width="112" height="120" rx="3"/><path class="sh-l" d="M79 287L94 312L79 337L64 312Z"/><circle class="sh-d" cx="79" cy="312" r="2"/><circle class="sh-r" cx="13" cy="238" r="4.2"/></svg>
-            <span class="ab-jk__shade"></span>
-          </span>
+          )}
+          <span class="ab-arch__veil" aria-hidden="true"></span>
+          <span class="ab-arch__band" aria-hidden="true"></span>
+          <span class="ab-arch__motes" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+          <svg class="ab-arch__depth" viewBox="0 0 240 330" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path d={ARCH}/></svg>
         </div>
-        {/* the carved frame, drawn over the opening (its own opening is cut out) */}
-        <svg class="ab-jk__frame" viewBox="0 0 460 604" aria-hidden="true" focusable="false">
-          <defs>
-            <linearGradient id="abjk-face" x1="1" y1="0" x2="0.2" y2="1"><stop offset="0" stop-color="#FFFDF9"/><stop offset="0.55" stop-color="#F7F1E8"/><stop offset="1" stop-color="#EDE4D7"/></linearGradient>
-            <linearGradient id="abjk-slab" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFDF9"/><stop offset="1" stop-color="#ECE3D5"/></linearGradient>
-            <linearGradient id="abjk-brass" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="460" y2="604"><stop offset="0" stop-color="#8C6F42"/><stop offset="0.3" stop-color="#A8874E"/><stop offset="0.5" stop-color="#D9C291"/><stop offset="0.7" stop-color="#A8874E"/><stop offset="1" stop-color="#8C6F42"/></linearGradient>
-            <mask id="abjk-hole" maskUnits="userSpaceOnUse" x="0" y="0" width="460" height="604"><rect width="460" height="604" fill="#fff"/><rect x="72" y="86" width="316" height="395" rx="20" fill="#000"/></mask>
-          </defs>
-          {/* cornice: a slim flat slab, a fillet, a row of small brackets */}
-          <rect class="jk-slab" x="8" y="14" width="444" height="18" rx="2.5"/>
-          <path class="jk-lit" d="M11 14.6H449"/>
-          <path class="jk-brass" d="M10 31.5H450"/>
-          <rect class="jk-face2" x="22" y="32" width="416" height="6"/>
-          <g class="jk-corbels"><path d="M38 38h12v3.6c0 4.6-2.7 8.4-6 8.4s-6-3.8-6-8.4z"/><path d="M75.2 38h12v3.6c0 4.6-2.7 8.4-6 8.4s-6-3.8-6-8.4z"/><path d="M112.4 38h12v3.6c0 4.6-2.7 8.4-6 8.4s-6-3.8-6-8.4z"/><path d="M149.6 38h12v3.6c0 4.6-2.7 8.4-6 8.4s-6-3.8-6-8.4z"/><path d="M186.8 38h12v3.6c0 4.6-2.7 8.4-6 8.4s-6-3.8-6-8.4z"/><path d="M224 38h12v3.6c0 4.6-2.7 8.4-6 8.4s-6-3.8-6-8.4z"/><path d="M261.2 38h12v3.6c0 4.6-2.7 8.4-6 8.4s-6-3.8-6-8.4z"/><path d="M298.4 38h12v3.6c0 4.6-2.7 8.4-6 8.4s-6-3.8-6-8.4z"/><path d="M335.6 38h12v3.6c0 4.6-2.7 8.4-6 8.4s-6-3.8-6-8.4z"/><path d="M372.8 38h12v3.6c0 4.6-2.7 8.4-6 8.4s-6-3.8-6-8.4z"/><path d="M410 38h12v3.6c0 4.6-2.7 8.4-6 8.4s-6-3.8-6-8.4z"/></g>
-          {/* the frame: pearl face, brass hairlines, a carved row of beads, rosettes at the corners */}
-          <rect class="jk-face" x="36" y="50" width="388" height="470" rx="5" mask="url(#abjk-hole)"/>
-          <rect class="jk-brass jk-brass--edge" x="36.5" y="50.5" width="387" height="469" rx="5"/>
-          <rect class="jk-brass jk-brass--soft" x="44" y="58" width="372" height="454" rx="3"/>
-          <rect class="jk-beads-lo" x="54.6" y="67.4" width="351" height="431" rx="9"/>
-          <rect class="jk-beads" x="54" y="68" width="352" height="432" rx="9"/>
-          <rect class="jk-brass" x="64" y="78" width="332" height="411" rx="26"/>
-          <rect class="jk-reveal" x="72" y="86" width="316" height="395" rx="20"/>
-          <g class="jk-rose"><g transform="translate(54 68)"><circle r="7.6"/><path d="M0-5.6L1.2-1.2L5.6 0L1.2 1.2L0 5.6L-1.2 1.2L-5.6 0L-1.2-1.2Z"/><circle class="jk-sun" r="1.3"/></g><g transform="translate(406 68)"><circle r="7.6"/><path d="M0-5.6L1.2-1.2L5.6 0L1.2 1.2L0 5.6L-1.2 1.2L-5.6 0L-1.2-1.2Z"/><circle class="jk-sun" r="1.3"/></g><g transform="translate(54 500)"><circle r="7.6"/><path d="M0-5.6L1.2-1.2L5.6 0L1.2 1.2L0 5.6L-1.2 1.2L-5.6 0L-1.2-1.2Z"/><circle class="jk-sun" r="1.3"/></g><g transform="translate(406 500)"><circle r="7.6"/><path d="M0-5.6L1.2-1.2L5.6 0L1.2 1.2L0 5.6L-1.2 1.2L-5.6 0L-1.2-1.2Z"/><circle class="jk-sun" r="1.3"/></g><g transform="translate(230 68)"><circle r="9"/><circle r="6.6"/><path d="M0-5L1-1L5 0L1 1L0 5L-1 1L-5 0L-1-1Z"/><circle class="jk-sun" r="1.4"/></g></g>
-          {/* the sill and its two carved brackets */}
-          <rect class="jk-slab" x="18" y="518" width="424" height="18" rx="2.5"/>
-          <path class="jk-lit" d="M21 518.6H439"/>
-          <path class="jk-brass" d="M20 535.5H440"/>
-          <rect class="jk-face2" x="30" y="536" width="400" height="6"/>
-          <g class="jk-brackets"><path d="M72 542H100V549C100 558 93 562 91 571C89 580 93 587 86 597C79 587 83 580 81 571C79 562 72 558 72 549Z"/><path d="M360 542H388V549C388 558 381 562 379 571C377 580 381 587 374 597C367 587 371 580 369 571C367 562 360 558 360 549Z"/><path class="jk-brass jk-brass--soft" d="M75 549H97M363 549H385"/><circle class="jk-drop" cx="86" cy="600" r="2.6"/><circle class="jk-drop" cx="374" cy="600" r="2.6"/></g>
-        </svg>
+        <svg class="ab-arch__lines" viewBox="0 0 240 330" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path class="ab-arch__line" d={ARCH}/><path class="ab-arch__lit" d={ARCH} pathLength="1"/></svg>
       </div>
     </div>
   </div>

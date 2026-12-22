@@ -1,6 +1,6 @@
 /* Genuine Astrologer — scenes: the multi-stage choreography engine.
    One small timeline per section, written by that section's builder, played once per page view when the section
-   is well in view (about a third of it, or half the screen for tall sections), with one easing family for the
+   is well in view (about a third of it, or a fifth of the screen for tall sections), with one easing family for the
    whole site. Content is visible without scripts; css/base.css §24 hides only [data-sc-hide] parts until their
    scene plays, with a 7 s CSS failsafe. Under the device's reduced-motion setting nothing moves: scenes are marked
    done at once and the settled page shows.
@@ -52,13 +52,22 @@
   function storageGet(k) { try { return window.sessionStorage.getItem(k); } catch (e) { return null; } }
   function storageSet(k, v) { try { window.sessionStorage.setItem(k, v); } catch (e) { /* private mode: plays again */ } }
 
+  /* Words never wait (the owner's rule: readable within about a second). Anything holding words or controls keeps its place in
+     the order, but its start is drawn in towards 0.45 s and its fade is at most 0.55 s, whatever a scene asks for; pictures
+     and decoration keep the scene's own timing. */
+  function holdsWords(el) {
+    if (el.__words === undefined) el.__words = !el.closest('[aria-hidden="true"]') && (/\S/.test(el.textContent) || el.matches('a, button, input, select, textarea') || !!el.querySelector('input, select, textarea'));
+    return el.__words;
+  }
+
   function Timeline() { this.items = []; this.calls = []; this.anims = []; this.end = 0; }
   Timeline.prototype.add = function (targets, keyframes, o) {
     o = o || {};
-    var els = list(targets), at = o.at || 0, dur = o.dur || 800, stagger = o.stagger || 0;
+    var els = list(targets), at = o.at || 0, stagger = o.stagger || 0;
     var self = this;
     els.forEach(function (el, i) {
-      var start = at + i * stagger;
+      var start = at + i * stagger, dur = o.dur || 800;
+      if ((keyframes.opacity || keyframes.clipPath) && holdsWords(el)) { start = Math.round(450 * (1 - Math.exp(-start / 450))); dur = Math.min(dur, 550); }
       self.items.push({ el: el, kf: keyframes, opts: {
         delay: start, duration: dur, easing: EASE[o.ease] || o.ease || EASE.out, fill: 'both',
         composite: o.composite || 'replace'
@@ -127,10 +136,10 @@
     var r = subj.getBoundingClientRect(), vh = window.innerHeight || 800;
     var visible = Math.max(0, Math.min(r.bottom, vh) - Math.max(r.top, 0));
     // On phones a section fills the screen: it starts as soon as its first lines come up over the button bar, so nobody
-    // scrolls through blank paper. On laptops it waits until a third of it, or half a screen, is in view.
+    // scrolls through blank paper. On laptops it waits until a third of it, or about a fifth of a screen, is in view.
     var phone = window.innerWidth < 900;
     if (subj !== el) return r.height > 0 && visible / r.height >= (phone ? 0.2 : 0.5);
-    return r.height > 0 && (visible / r.height >= (phone ? 0.16 : 0.33) || visible >= vh * (phone ? 0.16 : 0.5));
+    return r.height > 0 && (visible / r.height >= (phone ? 0.16 : 0.33) || visible >= vh * (phone ? 0.16 : 0.18));
   }
 
   var io = null;

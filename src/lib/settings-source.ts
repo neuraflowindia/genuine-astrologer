@@ -11,6 +11,8 @@
    answers 503 only when this instance has never had a good copy. The page-clearing link (src/pages/site/clear-pages.ts)
    forgets the copy, so the next page reads the changed settings.
 
+   The contact email is left off the pages while it is the address that takes the booking notices (hideTeamAddress).
+
    Every value is checked (zod). Anything unexpected — a missing or unknown member, a missing switch, a malformed
    review — throws `SettingsError`. Two kinds of extra are ignored instead, because the booking system can add them
    before the website knows them: a switch key the catalogue does not have, and a service that is not one of the six
@@ -146,7 +148,6 @@ const settingsSchema = z
   });
 
 type Parsed = z.infer<typeof settingsSchema>;
-export type BookingRules = Parsed['booking']['rules'];
 export type ReadingSettings = { on: boolean; fee_rupees: number; minutes: number; meetings: Meeting[]; kinds: number };
 export type Review = Parsed['reviews'][number];
 export type Details = Parsed['details'];
@@ -201,7 +202,7 @@ export interface SiteContent {
   office: { line1: string; line2: string; maps_query: string };
   wa_text: { book: string; book_reading: string; contact: string };
 }
-export const SITE_CONTENT: SiteContent = { city: content.city, office: content.office, wa_text: content.wa_text };
+export const SITE_CONTENT: SiteContent = { city: content.city, office: { line1: content.office.line1, line2: content.office.line2, maps_query: content.office.maps_query }, wa_text: content.wa_text };
 
 /** The booking system's names for the ways to talk, and the website's. */
 const KIND_TO_MEETING: Record<string, Meeting> = { phone: 'phone', google_meet: 'video', in_person: 'in-person' };
@@ -311,6 +312,16 @@ export function fromPublicRead(read: unknown, own: SiteContent = SITE_CONTENT): 
   };
 }
 
+/** The address that takes the booking notices is not a contact address: while the two are the same, the pages are drawn
+    with Email off, and WhatsApp and the phone number carry every contact line. With WhatsApp and calls both off the
+    address stays, because visitors need one way to reach him. */
+export function hideTeamAddress(settings: SiteSettings, teamEmail: string | undefined): SiteSettings {
+  const team = teamEmail?.trim().toLowerCase();
+  if (!team || settings.details.email.toLowerCase() !== team) return settings;
+  if (!settings.switches.whatsapp && !settings.switches.call) return settings;
+  return { ...settings, switches: { ...settings.switches, email: false } };
+}
+
 /** The same settings with booking closed: what the pages draw from the last good copy while a read fails. */
 export function bookingClosed(settings: SiteSettings): SiteSettings {
   return { ...settings, booking: { ...settings.booking, on: false } };
@@ -354,7 +365,7 @@ export async function fetchSettings(deps: ReadDeps): Promise<SiteSettings> {
     signal: AbortSignal.timeout(TIMEOUT_MS),
   });
   if (res.status !== 200) throw new SettingsError(`The public read answered ${res.status}`);
-  return parseSettings(fromPublicRead(await res.json()));
+  return hideTeamAddress(parseSettings(fromPublicRead(await res.json())), deps.env.BOOKING_TEAM_EMAIL);
 }
 
 const DEFAULT_DEPS: ReadDeps = { fetch: (...a) => fetch(...a), env: process.env, now: Date.now, log: console.error };

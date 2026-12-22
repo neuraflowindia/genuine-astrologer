@@ -2,8 +2,9 @@
 /* StillPhoto — one framed still life (css/base.css §21b): a photograph from the reading room in the site's rounded frame,
    with a brass hairline outside it. Decoration only (its page says the same in words), so it carries no text.
    Used beside the questions (several, one per group; the page's script shows the group's own) and in the first screens of
-   the three legal pages. The pictures are 3:2 crops of the site's own photographs, img/art-photo/still-<name>-<640|1024>w. */
-export type StillName = 'hourglass' | 'scroll' | 'letters' | 'shelf' | 'sealed' | 'dusk';
+   the three legal pages. The pictures are 3:2 crops of the site's own photographs, img/art-photo/still-<file>-<640|1024>w; the four with -v2 have
+   their wall painted (0003-generated-assets/00013-painted-walls). */
+export type StillName = 'hourglass' | 'scroll' | 'notebook' | 'shelf' | 'sealed' | 'dusk';
 export interface Props {
   /** the photographs in the frame, the first one showing */
   names: StillName[];
@@ -11,14 +12,15 @@ export interface Props {
   class?: string;
 }
 const { names, sizes, class: extra, ...rest } = Astro.props;
-const src = (n: StillName, ext: string) => `/img/art-photo/still-${n}-640w.${ext} 640w, /img/art-photo/still-${n}-1024w.${ext} 1024w`;
+const file = (n: StillName) => `/img/art-photo/still-${n}${n === 'scroll' || n === 'dusk' ? '' : '-v2'}`;
+const src = (n: StillName, ext: string) => `${file(n)}-640w.${ext} 640w, ${file(n)}-1024w.${ext} 1024w`;
 ---
 <div class:list={['still', extra]} aria-hidden="true" {...rest}>
   <div class="still__pics">
     {names.map((n, i) => (
       <picture class:list={['still__pic', i === 0 && 'is-on']}>
         <source type="image/avif" srcset={src(n, 'avif')} sizes={sizes}>
-        <img src={`/img/art-photo/still-${n}-1024w.webp`} srcset={src(n, 'webp')} sizes={sizes} width="1024" height="683" alt="" loading="lazy" decoding="async">
+        <img src={`${file(n)}-1024w.webp`} srcset={src(n, 'webp')} sizes={sizes} width="1024" height="683" alt="" loading="lazy" decoding="async">
       </picture>
     ))}
   </div>

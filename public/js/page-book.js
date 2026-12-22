@@ -1,4 +1,6 @@
-/* Genuine Astrologer — Book (/book/): six steps, one planet of Vinay's logo each (05-other-pages.md §4).
+/* Genuine Astrologer — Book (/book/): six steps, one planet of Vinay's logo each (05-other-pages.md §4); five while
+   there is only one way to talk (the language is then asked with the day and time: ORDER), the sixth planet then sets with
+   the confirmation.
    Owner: page builder C. Classic script, loaded after the shared scripts (settings → switches → … → finish); an IIFE.
    It exposes window.GABook.request(), the checkout form as it would be sent now (for checks).
 
@@ -23,7 +25,7 @@
    After the confirmation, Back leaves Book.
 
    Opening, scene "book" (1.2 s, every view; js/scene.js):
-     W  0 → 400 ms   h1, Hindi line, lede, strip, the steps, the list and the summary: opacity 0 → 1, y 8 → 0 (fields usable by 400 ms)
+     W  0 → 400 ms   h1, Hindi line, lede, strip, the steps and the summary: opacity 0 → 1, y 8 → 0 (fields usable by 400 ms)
      1  0 → 500 ms   the seal's rings and sockets: opacity 0 → 1, scale 0.97 → 1
      2  250 → 850    the six planets come out from the centre to wait 14 px outside their sockets (scale 0.6 → 1), 40 ms apart
      3  850 → 1,200  with ?reading=<slug>: the first planet sets in its socket, and its socket glows once
@@ -100,7 +102,6 @@
   var MON = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
   var MONS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
   function ist(ms) { var d = new Date(ms + OFF); return { y: d.getUTCFullYear(), mo: d.getUTCMonth(), d: d.getUTCDate(), wd: d.getUTCDay(), h: d.getUTCHours(), mi: d.getUTCMinutes() }; }
-  function istMs(y, mo, d, h, mi) { return Date.UTC(y, mo, d, h, mi) - OFF; }
   function minutes(s) { var p = String(s || '').split(':'); return (+p[0] || 0) * 60 + (+p[1] || 0); }
   function clock(h, mi) { return (h % 12 || 12) + ':' + pad(mi) + NB + (h < 12 ? 'am' : 'pm'); }
   function clock24(v) { var p = String(v || '').split(':'); return p.length > 1 ? clock(+p[0], +p[1]) : ''; }
@@ -122,13 +123,13 @@
   function isoDateText(v) { var p = String(v || '').split('-'); return p.length === 3 ? dateText(+p[0], +p[1], +p[2]) : ''; }
 
   /* ---------- 4. State ------------------------------------------------------------------------------------------------- */
-  var steps = [1, 2, 3, 4, 5, 6].map(function (n) { return byId('bk-step-' + n); });
+  var steps = [1, 2, 3, 4, 5, 6].map(function (n) { return byId('bk-step-' + n); });     // step 2 is missing while it is joined to 3
+  var JOINED = !steps[1], ORDER = [1, 2, 3, 4, 5, 6].filter(function (n) { return steps[n - 1]; });
+  function place(n) { return ORDER.indexOf(n) + 1; }      // where a step stands for the visitor, and its planet on the seal
   var seal = $('.bk-seal'), strip = $('.bk-strip'), done = byId('bk-done');
-  var st = { open: 1, done: {}, r: null, day: '', slot: 0, verified: '', members: 0, mseq: 0, confirmed: false, paying: false, retried: false, ref: '', checkedTaken: false };
-  var DAYS = [];
+  var st = { open: 1, done: JOINED ? { 2: true } : {}, r: null, day: '', slot: 0, verified: '', members: 0, mseq: 0, confirmed: false, paying: false, retried: false, ref: '', checkedTaken: false };
   var FORMAT_NAME = { phone: 'Phone call', video: 'Video call', 'in-person': 'In person' };
-  var ONE_WAY = Object.keys(FORMAT_NAME).filter(formatOn).length === 1;     // nothing to choose: step 2 is the language
-  var LANG_TEXT = { Hindi: 'Hindi', English: 'English', Either: 'Hindi or English' };
+  function langText() { var i = document.querySelector('[name="language"]:checked'); return i ? i.getAttribute('data-say') : ''; }
   var WHOSE = {     // the readings that ask "Whose chart should Vinay read?": [label, what 2.0 receives]
     'birth-chart': { a: ['Mine', 'self'], b: ['Someone else’s (a parent, a child or another family member)', 'other'] },
     'career-and-money': { a: ['Mine', 'self'], b: ['Someone else’s (a parent, a child or another family member)', 'other'] },
@@ -144,7 +145,6 @@
   function reachText() {               // "+91 98765 43210 or vinay@…", or one of them, or '' when neither is on
     return [(on('call') || WA) ? phoneText() : '', on('email') ? (S.email || '') : ''].filter(Boolean).join(' or ');
   }
-  function feeText() { return st.r ? st.r.fee : ''; }
 
   /* ---------- 5. Step 1: the readings ----------------------------------------------------------------------------------- */
   function src(base, kind) { return '/img/readings/' + base + kind; }
@@ -199,7 +199,7 @@
       st.slot = 0; st.day = ''; st.done[3] = false;      // each reading has its own free times
     }
     $('[data-note="reading-off"]').hidden = true;
-    renderFormats(); renderWhose(); renderStep5(); updateSummary(); updateList();
+    renderFormats(); renderWhose(); renderStep5(); updateSummary();
   }
 
   /* ---------- 6. Step 2: ways to talk -------------------------------------------------------------------------------------- */
@@ -212,7 +212,7 @@
     });
     if (avail.length === 1) avail[0].checked = true;
   }
-  function talkText() { var f = checked('format'), l = checked('language'); return [FORMAT_NAME[f], LANG_TEXT[l]].filter(Boolean).join(NB + '· '); }
+  function talkText() { return [FORMAT_NAME[checked('format')], langText()].filter(Boolean).join(NB + '· '); }
 
   /* ---------- 7. Step 3: days and times ----------------------------------------------------------------------------------
      The free times are the booking system's (its whole window for the chosen reading in one answer, kept for a minute):
@@ -524,7 +524,6 @@
     var h = head5();
     $('[data-head="5"]').textContent = h;
     $('[data-head-copy="5"]').textContent = h.charAt(0).toLowerCase() + h.slice(1);
-    $('[data-name="5"]').textContent = h;
     updateFamilyBoxes();
   }
   function toggleRough(cb) {
@@ -591,6 +590,18 @@
   function errOf(el) { var box = el.closest('.bk-field, .bk-group'); return box ? box.querySelector(':scope > .bk-err') : null; }
   function result(box, ok, msg, inputs) { return { box: box, ok: ok, msg: msg, inputs: inputs, errEl: errOf(inputs[0]), focus: inputs.filter(liveField)[0] || inputs[0] }; }
   function todayIST() { var t = ist(Date.now()); return Date.UTC(t.y, t.mo, t.d); }
+  // A birth date agrees with what was said about age: nobody under 18 books for themselves or is matched for marriage, and
+  // the "under 18" answer decides which agreement is asked for. A few words when the two differ, else ''.
+  function ageMsg(fs, y, m, d) {
+    var t = ist(Date.now()), under = Date.UTC(y + 18, m - 1, d) > Date.UTC(t.y, t.mo, t.d);
+    var member = fs.closest('.bk-member'), other = !member && whose() === 'other';
+    if (fs.closest('[data-optional]')) return '';
+    if (variantOf(st.r) === 'match') return under ? 'Marriage matching is for people aged 18 or over. Please check the date.' : '';
+    if (!member && !other) return under ? 'You need to be 18 or older to book.' + (OTHERS ? ' A parent or guardian can book for you.' : '') : '';
+    var said = member ? (member.querySelector('[data-member-minor]:checked') || {}).value : checked('minor');
+    if (!said || (said === 'yes') === under) return '';
+    return 'This date makes them ' + (under ? 'under 18' : '18 or over') + '. Please check it, or change your “under 18” answer' + (member ? '.' : ' in “Your details”.');
+  }
   function checkDob(fs) {
     var ins = $$('input', fs), p = {};
     ins.forEach(function (i) { p[i.getAttribute('data-dob')] = i.value.trim(); });
@@ -602,7 +613,8 @@
     var msg = fs.getAttribute('data-err');
     if (shape && !real && m >= 1 && m <= 12 && d >= 1) msg = 'That date doesn’t exist. Please check the day and the month.';
     else if (real && dt.getTime() > todayIST()) msg = 'The date of birth can’t be later than today.';
-    return result(fs, real && dt.getTime() <= todayIST(), msg, ins);
+    var past = real && dt.getTime() <= todayIST(), age = past ? ageMsg(fs, y, m, d) : '';
+    return result(fs, past && !age, age || msg, ins);
   }
   function checkTob(box) {
     var parts = $$('[data-tob]', box), unknown = box.querySelector('[data-tob-unknown]').checked;
@@ -690,8 +702,8 @@
   function answer(n) {
     var r = st.r;
     if (n === 1) return r ? r.name + NB + '· ' + plain(FEES ? r.fee_length_short : r.length_short) : '';
-    if (n === 2) return ONE_WAY ? LANG_TEXT[checked('language')] || '' : talkText();
-    if (n === 3) return st.slot ? whenShort(st.slot) + (AWAY ? ' (' + yourTime(st.slot) + ' your time)' : '') : '';
+    if (n === 2) return talkText();
+    if (n === 3) return [st.slot ? whenShort(st.slot) + (AWAY ? ' (' + yourTime(st.slot) + ' your time)' : '') : '', JOINED ? langText() : ''].filter(Boolean).join(NB + '· ');
     if (n === 4) {
       var who = whose() === 'other' ? ' · for ' + val('bk-their-name') : '';
       return [val('bk-name'), phoneShow(val('bk-phone'))].filter(Boolean).join(NB + '· ') + who;
@@ -706,9 +718,9 @@
     }
     return '';
   }
-  function setAnswers() { for (var n = 1; n <= 5; n++) $('[data-ans="' + n + '"]').textContent = st.done[n] ? answer(n) : ''; }
+  function setAnswers() { ORDER.forEach(function (n) { if (n < 6) $('[data-ans="' + n + '"]').textContent = st.done[n] ? answer(n) : ''; }); }
   function prepare(n) {
-    if (n === 2) renderFormats();
+    if (n === 2 || (n === 3 && JOINED)) renderFormats();
     if (n === 3) renderDays();
     if (n === 4) renderWhose();
     if (n === 5) renderStep5();
@@ -720,13 +732,14 @@
     st.open = n;
     prepare(n);
     steps.forEach(function (sec, i) {
+      if (!sec) return;
       var k = i + 1, state = k === n ? 'open' : (st.done[k] ? 'done' : 'todo');
       sec.setAttribute('data-state', state);
       sec.classList.toggle('is-done', !!st.done[k]);
       sec.querySelector('.bk-step__body').inert = state !== 'open';
       if (state !== 'open') { var a = sec.querySelector('.bk-alert'); if (a && !opts.keepAlert) a.hidden = true; }
     });
-    setAnswers(); updateSeal(); updateList(); updateStrip(); updateSummary();
+    setAnswers(); updateSeal(); updateStrip(); updateSummary();
     if (opts.focus) focusStep(n);
     if (opts.remember) remember({});
   }
@@ -777,13 +790,13 @@
     return 6;
   }
   function glow(n) {
-    $$('.bk-glow[data-n="' + n + '"]').forEach(function (g) { g.classList.remove('is-on'); void g.getBoundingClientRect(); g.classList.add('is-on'); });
+    $$('.bk-glow[data-n="' + place(n) + '"]').forEach(function (g) { g.classList.remove('is-on'); void g.getBoundingClientRect(); g.classList.add('is-on'); });
   }
   function complete(n) {
     st.done[n] = true;
     glow(n);
     var k = nextOpen(n);
-    say('Step ' + n + ' done. Step ' + k + ': ' + headText(k) + '.');
+    say('Step ' + place(n) + ' done. Step ' + place(k) + ': ' + headText(k) + '.');
     openStep(k, { focus: true, remember: true });
   }
   function next(n) {
@@ -809,26 +822,17 @@
     focusStep(3, a);
   }
 
-  /* ---------- 12. The seal, the list, the strip and the summary ------------------------------------------------------------------------ */
+  /* ---------- 12. The seal, the strip and the summary ------------------------------------------------------------------------ */
   function updateSeal() {
     $$('.bk-pl').forEach(function (p) {
-      var n = +p.getAttribute('data-n'), set = !!st.done[n] || st.confirmed;
+      var n = ORDER[+p.getAttribute('data-n') - 1], set = !!st.done[n] || st.confirmed;
       p.classList.toggle('is-set', set);
       p.classList.toggle('is-lifted', set && st.open === n && !st.confirmed);
     });
-    $$('.bk-glow').forEach(function (g) { g.classList.toggle('is-here', +g.getAttribute('data-n') === st.open && !st.done[st.open] && !st.confirmed); });
-  }
-  function updateList() {
-    $$('.bk-list__item').forEach(function (li) {
-      var n = +li.getAttribute('data-n'), b = li.querySelector('button'), cur = n === st.open && !st.confirmed;
-      li.classList.toggle('is-done', !!st.done[n] || st.confirmed);
-      li.classList.toggle('is-current', cur);
-      if (cur) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current');
-      b.disabled = st.confirmed || cur || !st.done[n];
-    });
+    $$('.bk-glow').forEach(function (g) { g.classList.toggle('is-here', +g.getAttribute('data-n') === place(st.open) && !st.done[st.open] && !st.confirmed); });
   }
   function updateStrip() {
-    byId('bk-strip-text').textContent = st.confirmed ? 'Your reading is booked' : 'Step ' + st.open + ' of 6' + NB + '· ' + headText(st.open);
+    byId('bk-strip-text').textContent = st.confirmed ? 'Your reading is booked' : 'Step ' + place(st.open) + ' of ' + ORDER.length + NB + '· ' + headText(st.open);
   }
   function sumRow(key, text) { var row = $('[data-sum="' + key + '"]'); row.hidden = !text; row.querySelector('dd').textContent = text || ''; return !!text; }
   function updateSummary() {
@@ -879,7 +883,7 @@
     var r = st.r; if (!r) return;
     var rows = [];
     rows.push(reviewRow('Reading', r.name, 1));
-    rows.push(reviewRow('Way to talk', esc(talkText()), 2));
+    rows.push(reviewRow('Way to talk', esc(talkText()), JOINED ? 3 : 2));
     rows.push(reviewRow('Day and time', whenLong(st.slot, false) + (AWAY ? '<span class="bk-sub">' + yourTime(st.slot) + ' your time</span>' : ''), 3));
     rows.push(reviewRow('Length', r.length));
     if (whoseConf()) rows.push(reviewRow('Whose chart', whoseText(), 4));
@@ -992,16 +996,9 @@
   }
 
   /* ---------- 14. What the shared booking system 2.0 receives (format 3 checkout; built, never sent) ------------------------------------- */
-  function uuid() {
-    if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
-    var b = new Uint8Array(16); (window.crypto || {}).getRandomValues ? crypto.getRandomValues(b) : b.forEach(function (x, i) { b[i] = Math.random() * 256 | 0; });
-    b[6] = (b[6] & 15) | 64; b[8] = (b[8] & 63) | 128;
-    var h = Array.prototype.map.call(b, function (x) { return (x + 256).toString(16).slice(1); }).join('');
-    return h.slice(0, 8) + '-' + h.slice(8, 12) + '-' + h.slice(12, 16) + '-' + h.slice(16, 20) + '-' + h.slice(20);
-  }
   function notesBlock() {
-    var blocks = [], v = variantOf(st.r), who = whose(), lang = checked('language');
-    blocks.push(['Way to talk: ' + (FORMAT_NAME[checked('format')] || ''), 'Language: ' + (LANG_TEXT[lang] || '')]);
+    var blocks = [], v = variantOf(st.r), who = whose();
+    blocks.push(['Way to talk: ' + (FORMAT_NAME[checked('format')] || ''), 'Language: ' + langText()]);
     var b1 = [], pre = chartPrefix(), chart = pre ? birthOf(pre) : null;
     if (who === 'other') {
       var minor = checked('minor') === 'yes';
@@ -1080,7 +1077,7 @@
   function printFooter(phone, email) {
     var t = ist(Date.now()), lines = [
       'Booked by: ' + val('bk-name') + ' · ' + phone.replace(/\u00a0/g, ' ') + (email ? ' · ' + email : ''),
-      ONLINE ? 'Paid online on ' + t.d + ' ' + MON[t.mo] + ' ' + t.y + ' (UPI or card).' : 'To pay at the reading: ' + plain(st.r.fee) + '.',
+      ONLINE ? 'Paid online on ' + t.d + ' ' + MON[t.mo] + ' ' + t.y + ' (UPI or card).' : 'To pay Vinay at the start of the reading: ' + plain(st.r.fee) + '.',
       ['Genuine Astrologer', 'Vinay', office(), (on('call') || WA) ? phoneText() : '', on('email') ? (S.email || '') : ''].filter(Boolean).join(' · ')
     ];
     $('[data-bk="print"]').textContent = lines.join('\n');
@@ -1097,7 +1094,7 @@
     var rows = [
       reviewRow('Reading', r.name), reviewRow('Day and time', whenLong(st.slot, true) + (AWAY ? '<span class="bk-sub">' + yourTime(st.slot) + ' your time</span>' : '')),
       reviewRow('Length', r.length), reviewRow('Way to talk', talkRow(checked('format'), phone, email)),
-      reviewRow(ONLINE ? 'Paid' : 'Payment', ONLINE ? plain(r.fee) : 'To pay at the reading: ' + plain(r.fee))
+      reviewRow(ONLINE ? 'Paid' : 'Payment', ONLINE ? plain(r.fee) : plain(r.fee) + '<span class="bk-sub">You pay Vinay at the start of your reading.</span>')
     ];
     byId('bk-done-rows').innerHTML = rows.join('');
     $$('#bk-done-rows .bk-review__row').forEach(function (row, i) { row.style.setProperty('--i', i); });
@@ -1112,7 +1109,8 @@
     setTimeout(function () { done.classList.remove('is-arriving'); }, 1700);
     root.classList.add('is-confirmed', 'is-complete');
     glow(6);
-    updateSeal(); updateList(); updateStrip(); updateSummary();
+    if (JOINED) $$('.bk-glow[data-n="6"]').forEach(function (g) { g.classList.add('is-on'); });     // the logo's last planet
+    updateSeal(); updateStrip(); updateSummary();
     var h = byId('bk-done-h');
     h.focus({ preventScroll: true });
     window.scrollTo({ top: Math.max(0, root.getBoundingClientRect().top + window.scrollY - headerH()), behavior: mqReduce.matches ? 'auto' : 'smooth' });
@@ -1154,7 +1152,6 @@
     if (!t || !root.contains(t)) return;
     if (t.hasAttribute('data-continue')) next(+t.getAttribute('data-continue'));
     else if (t.hasAttribute('data-change')) openStep(+t.getAttribute('data-change'), { focus: true, remember: true });
-    else if (t.hasAttribute('data-goto')) openStep(+t.getAttribute('data-goto'), { focus: true, remember: true });
     else if (t.hasAttribute('data-pay') || t.hasAttribute('data-pay-again')) pay();
     else if (t.hasAttribute('data-confirm-code')) confirmCode();
     else if (t.hasAttribute('data-resend')) {
@@ -1181,7 +1178,7 @@
     else if (t.hasAttribute('data-receipt')) window.print();
     else if (t.hasAttribute('data-copy')) copyRef(t);
   });
-  // The panel's step list sits outside the form; the Book buttons elsewhere on the page go to the open step instead of reloading
+  // The Book buttons elsewhere on the page go to the open step instead of reloading
   document.addEventListener('click', function (e) {
     var a = e.target.closest('a[data-book]');
     if (!a || root.contains(a) || a.closest('.action-bar')) return;
@@ -1217,9 +1214,17 @@
     // Every day's free times came with the one read (loadTimes), so the chosen day's times are drawn at once; Continue asks again.
     else if (n === 'day') { st.day = t.value; st.slot = 0; keepInView(t.parentNode, true); renderTimes(false); updateSummary(); }
     else if (n === 'slot') { st.slot = +t.value; $('[data-alert="taken"]').hidden = true; updateSummary(); }
-    else if (n === 'whose' || n === 'minor') { updateOther(); updateFamilyBoxes(); renderStep5(); }
+    else if (n === 'whose' || n === 'minor') {
+      updateOther(); updateFamilyBoxes(); renderStep5();
+      if (st.done[5] && !validateStep(5, false)) { st.done[5] = false; updateSeal(); }      // a birth date that no longer fits the answer is asked about again
+      $$('[data-check="dob"]', form).forEach(function (fs) { if (!fs.closest('[hidden]') && !fs.querySelector('.bk-err').hidden) paint(checkDob(fs), true); });   // and its error goes once it fits
+    }
     else if (t.hasAttribute('data-tob-unknown')) toggleRough(t);
-    else if (t.hasAttribute('data-member-minor') || t.id === 'bk-agree-child') updateFamilyBoxes();
+    else if (t.hasAttribute('data-member-minor') || t.id === 'bk-agree-child') {
+      updateFamilyBoxes();
+      var born = t.closest('.bk-member') && t.closest('.bk-member').querySelector('[data-check="dob"]');
+      if (born && !born.querySelector('.bk-err').hidden) paint(checkDob(born), true);
+    }
     else if (t.id === 'bk-their-name') renderStep5();
   });
   // Leaving a used field shows its error. Not when focus goes to Continue, Pay or Confirm code (they check the whole step),
@@ -1285,7 +1290,7 @@
   if (window.Scenes) {
     window.Scenes.define('book', function (el, tl, ctx) {
       var y = ctx.px(8);
-      var words = [$('.bk-h1'), $('.bk-hindi'), $('.bk-lede'), strip, form, $('.bk-list'), $('.bk-sum')].filter(function (x) { return x && x.getClientRects().length; });
+      var words = [$('.bk-h1'), $('.bk-hindi'), $('.bk-lede'), strip, form, $('.bk-sum')].filter(function (x) { return x && x.getClientRects().length; });
       tl.add(words, { opacity: [0, 1], transform: ['translateY(' + y + 'px)', 'none'] }, { at: 0, dur: 400, ease: 'out', stagger: 25 });
       if ($('.bk-panel').getClientRects().length) {
         tl.add($('.bk-seal__frame'), { opacity: [0, 1], transform: ['scale(0.97)', 'none'] }, { at: 0, dur: 500, ease: 'out' });
@@ -1310,7 +1315,7 @@
   $$('.bk-wa-off').forEach(function (el) { el.hidden = WA; });
   $$('.bk-paid-online').forEach(function (el) { el.hidden = !ONLINE; });
   $$('.bk-paid-later').forEach(function (el) { el.hidden = ONLINE; });
-  if (!ONLINE) { $('[data-head="6"]').textContent = 'Review and confirm'; $('[data-name="6"]').textContent = 'Review and confirm'; }
+  if (!ONLINE) { $('[data-head="6"]').textContent = 'Review and confirm'; }
   if (!WA || CHANNELS.indexOf('email') >= 0) { byId('bk-email').required = true; $('[data-email-req]').hidden = false; }   // the booking messages go by email
   $$('a[data-book]', document).forEach(function (a) { if (!root.contains(a)) a.setAttribute('aria-current', 'page'); });   // this page (the header's loses its shine in css)
   renderReadings();
@@ -1319,7 +1324,7 @@
     byId('bk-r-' + wanted).checked = true;
     setReading(find(wanted));
     st.done[1] = true;
-    st.open = 2;
+    st.open = ORDER[1];
   } else if (wanted && find(wanted, ALL)) {
     $('[data-note="reading-off"]').hidden = false;           // that reading is switched off: choose another
   }

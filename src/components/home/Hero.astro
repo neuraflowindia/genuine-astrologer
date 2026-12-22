@@ -14,6 +14,7 @@ import BookButton from '../site/BookButton.astro';
 import { MEETINGS } from '../../data/site-catalogue.ts';
 import { meetingsLine, NBSP } from '../../lib/format.ts';
 import type { SiteState } from '../../lib/site-state.ts';
+import { facts } from '../../lib/facts.ts';
 
 export interface Props {
   site: SiteState;
@@ -196,8 +197,21 @@ const waysLine = ways.length === 1 && ways[0] !== 'in-person' ? `By ${ways[0]}` 
         <BookButton site={site} class="btn btn--shine" label="Book a reading" />
         {site.on('wa-twin') && <a class="btn btn--ghost hero__wa" href={wa} data-wa data-wa-twin data-feature="whatsapp" rel="noopener" target="_blank"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-whatsapp-logo"/></svg><span><span class="hero__wa-pre">Chat on </span>WhatsApp</span></a>}
       </div>
-      <p class="hero__meta" data-sc-hide>{ways.length === 1 ? <span>{waysLine}, in Hindi or&nbsp;English</span> : <>{waysLine && <><span class="nowrap">{waysLine}</span><span class="hero__sep">&nbsp;· </span></>}<span class="nowrap">Hindi or English</span></>}</p>
+      <p class="hero__meta" data-sc-hide>{ways.length === 1 ? <span>{waysLine}, in {facts.languagesOr.replace(/ (\S+)$/, '\u00a0$1')}</span> : <>{waysLine && <><span class="nowrap">{waysLine}</span><span class="hero__sep">&nbsp;· </span></>}<span class="nowrap">{facts.languagesOr}</span></>}</p>
       {site.on('no-actions') && <p class="hero__meta hero__meta--quiet" data-show-when-no-actions>Consultation timings: <span data-setting="timings">{d.timings}</span>{site.on('email') && <>&nbsp;· <a class="link" data-mail href={d.mailHref}><span data-setting="email">{d.email}</span></a></>}&nbsp;· <span data-setting="city">{d.city}</span></p>}
     </div>
   </div>
+  {/* Phones: the objects start below the words (their measured end + air, never above 55 % of the screen). Measured here,
+      before the first paint, so the picture never moves; js/home-top.js measures again when the screen changes. */}
+  <script is:inline>
+    (function () {
+      var hero = document.querySelector('.hero'), text = hero.querySelector('.hero__text'), tall = window.matchMedia('(max-aspect-ratio: 4/5)');
+      window.heroWords = function () {
+        if (!tall.matches) { hero.style.removeProperty('--words-end'); return; }
+        var hr = hero.getBoundingClientRect(), tr = text.getBoundingClientRect();
+        hero.style.setProperty('--words-end', 'max(55cqh, ' + Math.round(tr.bottom - hr.top + Math.max(28, hr.height * 0.045)) + 'px)');
+      };
+      window.heroWords();
+    })();
+  </script>
 </section>

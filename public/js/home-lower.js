@@ -6,11 +6,11 @@
       (focus, hover or tap; arrow keys move between planets; Escape closes).
    2. Before you book (#questions): the kolam photograph appears from its centre (a soft round mask opening outward);
       the drawn kolam on stone stands in until the photograph has loaded.
-   3. The closing invitation (#closing): the lamp is lit (spark, flame, pool of light), the stars appear one by one.
+   3. The closing invitation (#closing): the lamp is lit (spark, flame, its light over the arch).
    4. Loop guard for these sections' living layers (the sky's turning starfield and rare glints, the closing's
       twinkling stars, flame and smoke): they run only while their host is on screen, the tab is visible, the scene has
       started and the device does not ask for reduced motion (css/base.css pauses every [data-loop] without .is-live).
-   Uses: js/scene.js (Scenes.define), js/night-window.js (the closing panel's sky), js/diya.js (the lamp's parts).
+   Uses: js/scene.js (Scenes.define), js/night-window.js (the turning sky).
    Classic script, no globals. */
 (function () {
   'use strict';
@@ -223,19 +223,6 @@
   /* ---------------------------------------------------------------------------------------------------------
      3. The closing invitation
      --------------------------------------------------------------------------------------------------------- */
-  function initClosing(sec) {
-    var diya = $('.closing__diya', sec), panel = $('.closing__panel', sec);
-    if (notPlayed(sec) && !mqReduce.matches) {
-      hide([$('.nw-stars', panel)]);
-      if (diya) hide($$('.d-flame, .d-glow, .d-smoke-sway', diya));
-    }
-  }
-  function shuffle(a, seed) {
-    var s = seed || 7;
-    function r() { s = (s * 16807) % 2147483647; return (s - 1) / 2147483646; }
-    for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(r() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; }
-    return a;
-  }
   function defineClosing() {
     window.Scenes.define('closing', function (el, tl, ctx) {
       var up = function (n) { return 'translateY(' + ctx.px(n) + 'px)'; };
@@ -245,28 +232,15 @@
       tl.add($('.closing__actions', el), { opacity: [0, 1], transform: [up(8), 'none'] }, { at: 220, dur: 540 });
       tl.add($('.closing__timings', el), { opacity: [0, 1] }, { at: 320, dur: 540 });
 
-      // The lamp is lit: a spark at the wick, the flame grows from it, the light spreads on the sky beneath
-      var diya = $('.closing__diya', el);
+      // The lamp is lit: a spark at the wick, the flame rises from it, its light spreads over the arch
       tl.add($('.closing__spark', el), [
         { opacity: 0, transform: 'scale(0.2)' },
         { opacity: 1, transform: 'scale(1.25)', offset: 0.32 },
         { opacity: 0.95, transform: 'scale(1)', offset: 0.55 },
         { opacity: 0, transform: 'none' }
-      ], { at: 400, dur: 760, ease: 'inout' });
-      if (diya) {
-        tl.add($('.d-flame', diya), [{ opacity: 0, scale: '0.06', offset: 0 }, { opacity: 1, scale: '0.45', offset: 0.3 }], { at: 700, dur: 620, ease: 'soft' });
-        tl.add($$('.d-glow', diya), [{ opacity: 0, offset: 0 }], { at: 760, dur: 900 });
-        tl.add($('.d-smoke-sway', diya), [{ opacity: 0, offset: 0 }], { at: 1300, dur: 1000 });
-      }
-      tl.add($('.closing__pool', el), [{ opacity: 0, transform: 'scale(0.5)', offset: 0 }], { at: 1000, dur: 1000, ease: 'soft' });
-
-      // The stars appear one by one
-      var stars = $('.closing__panel > .nw-stars', el) || $('.nw-stars', el);
-      if (stars) {
-        var kids = shuffle(Array.prototype.slice.call(stars.children), 11), step = kids.length ? Math.min(70, 900 / kids.length) : 0;
-        tl.add(stars, { opacity: [0, 1] }, { at: 0, dur: 10 });
-        kids.forEach(function (s, i) { tl.add(s, [{ opacity: 0, offset: 0 }], { at: Math.round(1200 + i * step), dur: 520 }); });
-      }
+      ], { at: 500, dur: 760, ease: 'inout' });
+      tl.add($('.closing__flame', el), [{ opacity: 0, transform: 'scale(0.3, 0.06)', offset: 0 }, { opacity: 1, transform: 'scale(0.6, 0.45)', offset: 0.3 }, { opacity: 1, transform: 'scale(1.03, 1.12)', offset: 0.72 }, { opacity: 1, transform: 'none' }], { at: 800, dur: 900, ease: 'soft' });
+      tl.add($('.closing__pic--lit', el), { opacity: [0, 1] }, { at: 860, dur: 1300, ease: 'soft' });
     });
   }
 
@@ -282,7 +256,7 @@
       loopGuard(sky);
     }
     if (questions && !questions.hidden) { initQuestions(questions); if (hasScenes) defineQuestions(); }
-    if (closing) { initClosing(closing); if (hasScenes) defineClosing(); loopGuard(closing); }
+    if (closing) { if (hasScenes) defineClosing(); loopGuard(closing); }
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();

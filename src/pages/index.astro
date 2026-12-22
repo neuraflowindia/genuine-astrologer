@@ -22,6 +22,7 @@ import Questions from '../components/home/Questions.astro';
 import Closing from '../components/home/Closing.astro';
 import { getSiteState } from '../lib/site-state.ts';
 import { settleGrounds } from '../lib/switches.ts';
+import { facts } from '../lib/facts.ts';
 
 const site = await getSiteState(Astro);
 
@@ -50,16 +51,16 @@ const preloads = [
   '<link rel="preload" as="image" type="image/avif" media="(min-aspect-ratio: 4.0001/5)" imagesrcset="/img/hero/hero-niche4-landscape-noplant-960w.avif 960w, /img/hero/hero-niche4-landscape-noplant-1536w.avif 1536w, /img/hero/hero-niche4-landscape-noplant-2400w.avif 2400w, /img/hero/hero-niche4-landscape-noplant-2880w.avif 2880w" imagesizes="(max-aspect-ratio: 3/2) 150vh, 100vw" fetchpriority="high">',
 ].join('\n');
 const jsonld = `{"@context":"https://schema.org","@graph":[
- {"@type":"Person","@id":"#vinay","name":"Vinay","jobTitle":"Vedic astrologer","knowsLanguage":["hi","en"]},
- {"@type":"ProfessionalService","name":"Genuine Astrologer","founder":{"@id":"#vinay"},"description":"Birth chart readings explained in plain, calm words, ${site.ways}.","areaServed":"IN","availableLanguage":["Hindi","English"]}
+ {"@type":"Person","@id":"#vinay","name":${JSON.stringify(facts.fullName)},"jobTitle":"Vedic astrologer","knowsLanguage":${JSON.stringify(facts.languageCodes)}},
+ {"@type":"ProfessionalService","name":"Genuine Astrologer","founder":{"@id":"#vinay"},"description":"Birth chart readings explained in plain, calm words, ${site.ways}.","areaServed":"IN","availableLanguage":${JSON.stringify(facts.languages)}}
 ]}`;
 ---
 <Base
   site={site}
   id="home"
   title="Vinay, Vedic astrologer · Genuine Astrologer"
-  description={`Vinay reads your birth chart and explains it in plain, calm words. Readings ${site.ways}, in Hindi or English.`}
-  ogDescription={`Your birth chart, explained in plain, calm words. Readings ${site.ways}, in Hindi or English.`}
+  description={`Vinay reads your birth chart and explains it in plain, calm words. Readings ${site.ways}, in ${facts.languagesOr}.`}
+  ogDescription={`Your birth chart, explained in plain, calm words. Readings ${site.ways}, in ${facts.languagesOr}.`}
   preloads={preloads}
   jsonld={jsonld}
 >

@@ -1,0 +1,10 @@
+{
+  "shared": {
+    "css": ["/css/fonts.css", "/css/tokens.css", "/css/base.css", "/css/home-frame.css", "/css/finish.css"],
+    "js": ["/js/site-public.js", "/js/icons.js", "/js/scene.js", "/js/site.js", "/js/home-frame.js", "/js/finish.js"]
+  },
+  "home": {
+    "css": ["/css/fonts.css", "/css/tokens.css", "/css/base.css", "/css/home-top.css", "/css/home-middle.css", "/css/home-lower.css", "/css/home-frame.css", "/css/finish.css"],
+    "js": ["/js/site-public.js", "/js/icons.js", "/js/scene.js", "/js/site.js", "/js/kundli.js", "/js/night-window.js", "/js/art.js", "/js/home-top.js", "/js/home-middle.js", "/js/home-lower.js", "/js/home-frame.js", "/js/finish.js"]
+  }
+}

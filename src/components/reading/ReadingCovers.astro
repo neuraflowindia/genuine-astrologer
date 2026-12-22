@@ -35,7 +35,6 @@ const send = entry.data.send
     <div class="rp-covers__main">
       <h2 class="t-h2" id="rp-covers-title" data-sc-hide>What this reading covers</h2>
       <div class="rp-sheet" data-sc-hide>
-        <span class="rp-sheet__glow" aria-hidden="true"><span class="rp-sheet__light"></span></span>
         <ul class="rp-points" role="list">
           {r.covers.map((c) => (<><li class="rp-point" data-sc-hide><span class="rp-point__star" aria-hidden="true"><svg class="rp-point__s rp-point__s--ink" viewBox="0 0 16 16" focusable="false"><use href="#rp-i-star"/></svg><svg class="rp-point__s rp-point__s--lit" viewBox="0 0 16 16" focusable="false"><use href="#rp-i-star"/></svg></span><p><strong class="rp-point__t" set:html={c.title}></strong><span class="rp-point__l" set:html={c.line}></span></p></li>{'\n          '}</>))}
         </ul>

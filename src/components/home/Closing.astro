@@ -1,8 +1,8 @@
 ---
-/* 09 Closing invitation (owner: builder 3). A night panel on paper: the sky is there from the start (still frame, then
-   the page's one WebGL canvas, moved here by js/night-window.js); the words arrive, then the lamp is lit: a spark at
-   the wick, the flame grows, its pool of warm light spreads on the sky, and the stars appear one by one. Living: the
-   flame, its thread of smoke, the stars. Not switchable. Scene: js/home-lower.js; styles: css/home-lower.css.
+/* 09 Closing invitation. The first screen's niche comes back at night: the arch in the wall opens onto the stars and the
+   brass lamp stands on its sill. The words arrive, then the lamp is lit: a spark at the wick, the flame rises, and its
+   light spreads over the arch (the lit photograph fades in over the unlit one). Living: the flame and its light. Not
+   switchable. Pictures: 0003-generated-assets/00014-closing-lamp; scene: js/home-lower.js; styles: css/home-lower.css.
 
    Server-drawn parts: the Book button, the WhatsApp twin (booking and WhatsApp both on), the phone number after the
    timings (WhatsApp and calls on, as today's `data-feature="whatsapp"` plus the new `call` switch), and the email and
@@ -19,10 +19,23 @@ const d = site.details;
 ---
 <section class="section closing" id="closing" data-scene="closing" data-ground="paper" aria-labelledby="closing-title">
   <div class="wrap">
-    <div class="nw nw--panel on-night closing__panel" data-nw-glow="0.82 0.74" data-nw-stars="16" data-nw-sparkles="2" data-nw-stars-area="0.5 0.1 0.97 0.5" data-nw-stars-area-phone="0.07 0.66 0.93 0.92" data-nw-seed="11">
-      <div class="nw-ink" aria-hidden="true"></div>
+    <div class="on-night closing__panel">
+      <div class="closing__night" data-loop aria-hidden="true">
+        <div class="closing__stage">
+          {(['night', 'lit'] as const).map((part) => (
+            <picture class={`closing__pic closing__pic--${part}`}>
+              <source media="(max-width: 899.98px)" type="image/avif" srcset={`/img/closing/closing-${part}-tall-760w.avif`} width="760" height="790" />
+              <source media="(max-width: 899.98px)" srcset={`/img/closing/closing-${part}-tall-760w.webp`} width="760" height="790" />
+              <source type="image/avif" srcset={`/img/closing/closing-${part}-wide-1280w.avif 1280w, /img/closing/closing-${part}-wide-2000w.avif 2000w`} sizes="(min-width: 1440px) 1440px, 94vw" />
+              <img src={`/img/closing/closing-${part}-wide-1280w.webp`} srcset={`/img/closing/closing-${part}-wide-1280w.webp 1280w, /img/closing/closing-${part}-wide-2000w.webp 2000w`} sizes="(min-width: 1440px) 1440px, 94vw" width="2000" height="867" alt="" loading="lazy" decoding="async" />
+            </picture>
+          ))}
+          <span class="closing__flame"><img src="/img/closing/closing-flame.webp" width="82" height="166" alt="" loading="lazy" decoding="async" /></span>
+          <span class="closing__spark"></span>
+        </div>
+      </div>
       <span class="brass-edge" aria-hidden="true"></span>
-      <div class="nw-content closing__in">
+      <div class="closing__in">
         <div class="closing__copy">
           <h2 class="t-h2 closing__title" id="closing-title" data-sc-hide>Bring your question to&nbsp;Vinay</h2>
           <p class="closing__hindi" lang="hi" data-sc-hide>आपकी कुंडली, सरल शब्दों में</p>
@@ -31,11 +44,6 @@ const d = site.details;
             {site.on('wa-twin') && <a class="btn btn--ghost-pearl" data-wa data-wa-twin data-feature="whatsapp" href={d.waHref()} rel="noopener" target="_blank"><svg class="icon" aria-hidden="true"><use href="#i-whatsapp-logo"/></svg>Chat on WhatsApp</a>}
           </div>
           {site.on('no-actions') && <p class="closing__timings" data-sc-hide><svg class="icon" aria-hidden="true"><use href="#i-clock"/></svg><span>Consultation timings: <span class="nowrap" data-setting="timings">{d.timings}</span>{site.on('whatsapp') && site.on('call') && <span class="closing__more" data-feature="whatsapp"><span class="closing__sep">&nbsp;· </span><a class="closing__link" data-tel href={d.telHref}><span class="nowrap" data-setting="phoneDisplay">{d.phoneDisplay}</span></a></span>}{site.on('no-actions') && <span class="closing__more" data-show-when-no-actions>{site.on('email') && <><span class="closing__sep">&nbsp;· </span><a class="closing__link" data-mail href={d.mailHref}><span data-setting="email">{d.email}</span></a></>}<span class="closing__sep">&nbsp;· </span><span data-setting="city">{d.city}</span></span>}</span></p>}
-        </div>
-        <div class="closing__lamp" aria-hidden="true">
-          <span class="closing__pool" data-sc-hide></span>
-          <div class="diya closing__diya" data-diya></div>
-          <span class="closing__spark"></span>
         </div>
       </div>
     </div>

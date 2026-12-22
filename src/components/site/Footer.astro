@@ -4,6 +4,7 @@
 import BookButton from './BookButton.astro';
 import { FOOTER_LINKS, navHref } from '../../lib/nav.ts';
 import type { SiteState } from '../../lib/site-state.ts';
+import { facts } from '../../lib/facts.ts';
 
 export interface Props {
   site: SiteState;
@@ -36,7 +37,7 @@ const links = FOOTER_LINKS.filter((l) => !l.for || site.on(l.for));
     <div class="site-footer__contact">
       <h2 class="site-footer__h">Contact</h2>
       <ul role="list">
-        {site.on('whatsapp') && <li data-feature="whatsapp"><a class="link" data-wa href={d.waHref()} rel="noopener" target="_blank">WhatsApp <span class="nowrap" data-setting="phoneDisplay">{d.phoneDisplay}</span></a></li>}
+        {site.on('whatsapp') && <li data-feature="whatsapp"><a class="link" data-wa href={d.waHref()} rel="noopener" target="_blank">WhatsApp <span class="nowrap">{d.whatsappDisplay}</span></a></li>}
         {site.on('call-line') && <li data-show-when-wa-off><a class="link" data-tel href={d.telHref}>Call <span class="nowrap" data-setting="phoneDisplay">{d.phoneDisplay}</span></a></li>}
         {site.on('email') && <li><a class="link" data-mail href={d.mailHref}><span data-setting="email">{d.email}</span></a></li>}
         <li>Consultation timings: <span data-setting="timings">{d.timings}</span></li>
@@ -50,6 +51,6 @@ const links = FOOTER_LINKS.filter((l) => !l.for || site.on(l.for));
   </div>
   <div class="wrap site-footer__base">
     <p class="site-footer__legal"><span>©&nbsp;2026 Genuine Astrologer</span> <span><a href="/privacy/">Privacy</a></span> <span><a href="/terms/">Terms</a></span> <span><a href="/booking-policy/">Booking and cancellations</a></span></p>
-    <p>Vedic astrology readings in Hindi and English</p>
+    <p>Vedic astrology readings in {facts.languagesAnd}</p>
   </div>
 </footer>

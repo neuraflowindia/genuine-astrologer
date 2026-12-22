@@ -2,7 +2,7 @@
 /* ReadingReview.astro — "What people say": one letter on the pale indigo wash (was section 3 of
    pages/reading/reading.html). The review is the settings' review the reading names (`review_id`); the page draws this
    section only while reviews are on and that review is shown. Beside it, the reading's own still life in the site's
-   frame (css/base.css §21b): img/readings/review-<slug>-<640|1024>w, a different picture from the page's first one. Mirrored on three readings. Scene "rp-review". */
+   frame (css/base.css §21b): img/readings/review-<slug>-v2-<640|1024>w, a different picture from the page's first one. Mirrored on three readings. Scene "rp-review". */
 import type { ReadingView, ReviewView } from '../../lib/site-state.ts';
 
 export interface Props {
@@ -19,8 +19,8 @@ const sizes = '(min-width: 1200px) 480px, (min-width: 900px) 40vw, 88vw';
       <div class="still rp-still" aria-hidden="true" data-sc-hide>
         <div class="still__pics">
           <picture class="still__pic is-on">
-            <source type="image/avif" srcset={`/img/readings/review-${r.slug}-640w.avif 640w, /img/readings/review-${r.slug}-1024w.avif 1024w`} sizes={sizes}>
-            <img src={`/img/readings/review-${r.slug}-1024w.webp`} srcset={`/img/readings/review-${r.slug}-640w.webp 640w, /img/readings/review-${r.slug}-1024w.webp 1024w`} sizes={sizes} width="1024" height="683" alt="" loading="lazy" decoding="async">
+            <source type="image/avif" srcset={`/img/readings/review-${r.slug}-v2-640w.avif 640w, /img/readings/review-${r.slug}-v2-1024w.avif 1024w`} sizes={sizes}>
+            <img src={`/img/readings/review-${r.slug}-v2-1024w.webp`} srcset={`/img/readings/review-${r.slug}-v2-640w.webp 640w, /img/readings/review-${r.slug}-v2-1024w.webp 1024w`} sizes={sizes} width="1024" height="683" alt="" loading="lazy" decoding="async">
           </picture>
         </div>
       </div>

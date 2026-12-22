@@ -9,6 +9,7 @@ import StillPhoto from '../site/StillPhoto.astro';
 import { legalFormats, legalRemote, officeLine } from './legal.ts';
 import { MEETINGS } from '../../data/site-catalogue.ts';
 import type { SiteState } from '../../lib/site-state.ts';
+import { facts } from '../../lib/facts.ts';
 
 export interface Props {
   site: SiteState;
@@ -16,6 +17,7 @@ export interface Props {
 const { site } = Astro.props;
 const d = site.details;
 const phone = site.legalPhoneShown();
+const mail = site.on('email');
 const remote = legalRemote(site);
 const oneWay = MEETINGS.filter((m) => site.on(`format:${m}`)).length === 1;   // nothing to choose: the steps name the language
 const reachVerb = site.policyReach('verb');
@@ -34,10 +36,10 @@ const reachBy = site.policyReach('by');
       <h2 class="lg-short__h" id="lg-short-title"><svg class="star4" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 0c.6 3.7 1.6 5.6 3 6.4C12.2 7.1 14 7.6 16 8c-2 .4-3.8.9-5 1.6-1.4.8-2.4 2.7-3 6.4-.6-3.7-1.6-5.6-3-6.4C3.8 8.9 2 8.4 0 8c2-.4 3.8-.9 5-1.6C6.4 5.6 7.4 3.7 8 0z"/></svg>In short</h2>
       <ul class="lg-list lg-short__list" role="list">
         {site.on('booking') && <li data-feature="booking">Book online: choose a reading{oneWay ? ' and' : ', a way to talk and'} a time, share your details, and {site.on('online-payment') && <span data-feature="onlinePayment">pay</span>}{!site.on('online-payment') && <span data-legal-when-off="onlinePayment">confirm</span>}.</li>}
-        <li>Vinay gives readings <span data-legal-formats="by phone|by Google Meet video call|in person in Delhi">{legalFormats(site, 'by phone|by Google Meet video call|in person in Delhi', 'by phone, by Google Meet video call or in person in Delhi')}</span>, <span data-setting="timings">{d.timings}</span>, Indian time.</li>
+        <li>Vinay gives readings <span data-legal-formats={`by phone|by Google Meet video call|in person in ${facts.city}`}>{legalFormats(site, `by phone|by Google Meet video call|in person in ${facts.city}`, `by phone, by Google Meet video call or in person in ${facts.city}`)}</span>, <span data-setting="timings">{d.timings}</span>, Indian time.</li>
         <li>Your written summary comes to you <span data-off-whatsapp="by email">{site.phrase('legal.on-whatsapp')}</span> within 48&nbsp;hours.</li>
         <li>If Vinay has to cancel or move your reading, you choose a new time or the full fee back.</li>
-        <li>If you need to change or cancel, please contact Vinay at {phone && <><a class="link" data-tel href={d.telHref}><span class="nowrap" data-setting="phoneDisplay">{d.phoneDisplay}</span></a> or </>}<a class="link" data-mail href={d.mailHref}><span data-setting="email">{d.email}</span></a>.</li>
+        <li>If you need to change or cancel, please contact Vinay at {phone && <><a class="link" data-tel href={d.telHref}><span class="nowrap" data-setting="phoneDisplay">{d.phoneDisplay}</span></a></>}{phone && mail && ' or '}{mail && <a class="link" data-mail href={d.mailHref}><span data-setting="email">{d.email}</span></a>}.</li>
       </ul>
     </aside>
   </div>
@@ -72,7 +74,7 @@ const reachBy = site.policyReach('by');
         {site.on('booking') && (
 <ol class="lg-steps" role="list" data-feature="booking">
           <li><strong>Choose your reading.</strong> Each reading’s page shows what it covers, how long it lasts and its fee.</li>
-          {oneWay ? <li><strong>Choose your language:</strong> Hindi, English or either.</li>
+          {oneWay ? <li><strong>Choose your language:</strong> {facts.languagesOr}.</li>
           : <li><strong>Choose how to talk:</strong> <span data-legal-formats="phone|video|in person">{legalFormats(site, 'phone|video|in person', 'phone, video or in person')}</span>, where the reading offers it.</li>}
           <li><strong>Choose a day and time.</strong> Times are shown in Indian time, and also in your own time if you are outside India.</li>
           <li><strong>Give your {site.confirmationBy.includes('email') ? 'name, mobile number and email' : 'name and mobile number'}.</strong>{site.on('code-step') && <span data-feature="verifyCode"> We send a short code to your mobile to check the number.</span>}</li>
@@ -81,7 +83,7 @@ const reachBy = site.policyReach('by');
         </ol>
 )}
         {site.on('booking') && <p data-feature="booking">You then see your booking number and your confirmation, {site.on('online-payment') ? 'with a receipt to download' : 'which you can print or save'}. Please keep your booking number in case you need to contact Vinay.</p>}
-        {!site.on('booking') && <p data-legal-when-off="booking">To book a reading, please contact Vinay at {phone && <><a class="link" data-tel href={d.telHref}><span class="nowrap" data-setting="phoneDisplay">{d.phoneDisplay}</span></a> or </>}<a class="link" data-mail href={d.mailHref}><span data-setting="email">{d.email}</span></a>.</p>}
+        {!site.on('booking') && <p data-legal-when-off="booking">To book a reading, please contact Vinay at {phone && <><a class="link" data-tel href={d.telHref}><span class="nowrap" data-setting="phoneDisplay">{d.phoneDisplay}</span></a></>}{phone && mail && ' or '}{mail && <a class="link" data-mail href={d.mailHref}><span data-setting="email">{d.email}</span></a>}.</p>}
       </section>
 
       <section class="lg-sec" id="fees-and-payment" aria-labelledby="fees-and-payment-h" tabindex="-1">
@@ -101,7 +103,7 @@ const reachBy = site.policyReach('by');
         {site.on('format:phone') && <p data-format="phone"><strong>By phone.</strong> Vinay calls your mobile number at the booked time.</p>}
         {site.on('format:video') && <p data-format="video"><strong>By video.</strong> A Google Meet link comes to you <span data-off-whatsapp="by email">{site.phrase('legal.on-whatsapp')}</span> before your reading. Open it at the booked time on your phone or computer.</p>}
         {site.on('format:in-person') && <p data-format="in-person"><strong>In person.</strong> At Vinay’s office, <span data-legal-office>{officeLine(d)}</span>. Please arrive a few minutes early.</p>}
-        <p><strong>Language.</strong> Hindi or English, as you prefer.</p>
+        <p><strong>Language.</strong> {facts.languagesOr}, as you prefer.</p>
         <p><strong>Your written summary.</strong> A short written summary of your reading comes to you <span data-off-whatsapp="by email">{site.phrase('legal.on-whatsapp')}</span> within 48&nbsp;hours of your reading.</p>
       </section>
 
@@ -122,17 +124,17 @@ const reachBy = site.policyReach('by');
           <li>the full fee back.</li>
         </ul>
         <p>The same applies if Vinay cannot start your reading on time, or if a problem on our side stops a reading part-way: you choose to finish it at a new time, or to have the full fee back.</p>
-        <p>Refunds go back to the account, card or UPI you paid with, within 7&nbsp;working days. Your bank may take a little longer to show the money.</p>
+        <p>Refunds go back {site.on('online-payment') ? 'to the account, card or UPI you paid with' : 'to you the way you paid'}, within 7&nbsp;working days. Your bank may take a little longer to show the money.</p>
       </section>
 
       <section class="lg-sec" id="if-you-need-to-change-or-cancel" aria-labelledby="if-you-need-to-change-or-cancel-h" tabindex="-1">
         <h2 id="if-you-need-to-change-or-cancel-h">If you need to change or cancel</h2>
-        <p>Please contact Vinay at {phone && <><a class="link" data-tel href={d.telHref}><span class="nowrap" data-setting="phoneDisplay">{d.phoneDisplay}</span></a> {reachVerb && <>(<span data-off-whatsapp="call">{reachVerb}</span>)</>} or </>}<a class="link" data-mail href={d.mailHref}><span data-setting="email">{d.email}</span></a>.</p>
+        <p>Please contact Vinay at {phone && <><a class="link" data-tel href={d.telHref}><span class="nowrap" data-setting="phoneDisplay">{d.phoneDisplay}</span></a> {reachVerb && <>(<span data-off-whatsapp="call">{reachVerb}</span>)</>}</>}{phone && mail && ' or '}{mail && <a class="link" data-mail href={d.mailHref}><span data-setting="email">{d.email}</span></a>}.</p>
       </section>
 
       <section class="lg-sec" id="if-you-miss-your-reading" aria-labelledby="if-you-miss-your-reading-h" tabindex="-1">
         <h2 id="if-you-miss-your-reading-h">If you miss your reading</h2>
-        <p>If Vinay cannot reach you at the booked time, he keeps trying {reachBy && <><span data-off-whatsapp="by phone">{reachBy}</span> </>}for 15&nbsp;minutes. If you miss your reading, please contact Vinay at {phone && <><a class="link" data-tel href={d.telHref}><span class="nowrap" data-setting="phoneDisplay">{d.phoneDisplay}</span></a> or </>}<a class="link" data-mail href={d.mailHref}><span data-setting="email">{d.email}</span></a>.</p>
+        <p>If Vinay cannot reach you at the booked time, he keeps trying {reachBy && <><span data-off-whatsapp="by phone">{reachBy}</span> </>}for 15&nbsp;minutes. If you miss your reading, please contact Vinay at {phone && <><a class="link" data-tel href={d.telHref}><span class="nowrap" data-setting="phoneDisplay">{d.phoneDisplay}</span></a></>}{phone && mail && ' or '}{mail && <a class="link" data-mail href={d.mailHref}><span data-setting="email">{d.email}</span></a>}.</p>
         <p>If the call drops during your reading, Vinay calls you back straight away.</p>
       </section>
 

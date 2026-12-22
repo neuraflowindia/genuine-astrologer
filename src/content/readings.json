@@ -4,14 +4,14 @@
     "name": "Birth chart reading",
     "name_plain": "Birth chart reading",
     "title": "Birth chart reading (janam kundli) with Vinay · Genuine Astrologer",
-    "description": "Vinay draws your kundli and explains your nature, your strengths and the year ahead, in plain Hindi or English.",
+    "description": "Vinay draws your kundli and explains your nature, your strengths and the year ahead, in plain {languages_or}.",
     "reading_name": "birth chart reading",
     "hindi": "जन्म कुंडली विचार",
     "line": "Your whole chart, explained clearly.",
     "card": "Vinay draws your kundli (birth chart) and talks you through your strengths and the year ahead.",
     "question": "What does my chart say about me, and about the year ahead?",
     "lede": "Vinay draws your kundli (birth chart) and talks you through your nature, your strengths and the year&nbsp;ahead.",
-    "languages": "Hindi or English",
+    "languages": "{languages_or}",
     "planet": {
       "name": "The Sun",
       "hindi": "सूर्य",
@@ -63,8 +63,8 @@
     "send_note": "Not sure of your birth time? Share what you know; Vinay will tell you which parts depend on&nbsp;it.",
     "review_id": "r3",
     "question_ids": [
-      "q-which",
       "q-birth-time",
+      "q-during",
       "q-summary"
     ],
     "picture": {
@@ -101,7 +101,7 @@
     "card": "Both charts, read together: what matches, what needs care, and an honest view of the match.",
     "question": "Are our two charts a good match?",
     "lede": "Both charts, read side by side: what matches, what needs care, and an honest view of the&nbsp;match.",
-    "languages": "Hindi or English",
+    "languages": "{languages_or}",
     "planet": {
       "name": "Venus",
       "hindi": "शुक्र",
@@ -191,7 +191,7 @@
     "card": "Your chart’s view of work and money, and the better times for a change.",
     "question": "Is this a good time for a change at work?",
     "lede": "Your chart’s view of work and money, and the better times for a&nbsp;change.",
-    "languages": "Hindi or English",
+    "languages": "{languages_or}",
     "planet": {
       "name": "Saturn",
       "hindi": "शनि",
@@ -281,7 +281,7 @@
     "card": "A child’s birth chart, or the family’s, explained with care.",
     "question": "What does my child’s chart show?",
     "lede": "A child’s birth chart, or the family’s, read with care: nature, strengths and good times for the&nbsp;family.",
-    "languages": "Hindi or English",
+    "languages": "{languages_or}",
     "planet": {
       "name": "Jupiter",
       "hindi": "गुरु",
@@ -374,7 +374,7 @@
     "card": "A good date and time for a wedding, a new home or a new business.",
     "question": "When is a good day to begin?",
     "lede": "A good date and time for a wedding, a new home, a new business or another new&nbsp;beginning.",
-    "languages": "Hindi or English",
+    "languages": "{languages_or}",
     "planet": {
       "name": "The Moon",
       "hindi": "चंद्र",
@@ -464,7 +464,7 @@
     "card": "Vinay draws a chart for the moment you ask, and reads your answer from it.",
     "question": "Ask one clear question, without your birth time.",
     "lede": "Vinay draws a chart for the moment you ask (Prashna) and reads your answer from it. No birth time&nbsp;needed.",
-    "languages": "Hindi or English",
+    "languages": "{languages_or}",
     "planet": {
       "name": "Mercury",
       "hindi": "बुध",
@@ -514,7 +514,7 @@
     "question_ids": [
       "q-prashna",
       "q-what-to-ask",
-      "q-which"
+      "q-summary"
     ],
     "picture": {
       "base": "reading-one-question-v3b",

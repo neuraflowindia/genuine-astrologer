@@ -190,8 +190,6 @@
 .questions__more .link { color: var(--ink); }
 
 /* Rows: 72 px, the question in Vesper Libre 500 at 20 px (the page's other titles' voice) */
-.questions .qa summary { min-height: 4.5rem; font-family: var(--font-display); font-weight: 500; font-size: 1.25rem; line-height: 1.35; transition: color var(--dur-hover) var(--ease-out); }
-.questions .qa summary:hover { color: var(--primary); }
 .questions .qa__body { font-size: 1.125rem; color: var(--ink-2-on-grey); }
 .questions .qa-list, .questions .qa { border-color: rgba(30, 26, 23, 0.16); }
 
@@ -200,10 +198,7 @@
 .questions__media {
   position: absolute; inset: 0; overflow: hidden; border-radius: inherit; isolation: isolate;
   background:
-    radial-gradient(85% 70% at 82% 12%, rgba(255, 246, 228, 0.42), rgba(255, 246, 228, 0) 62%),
-    radial-gradient(70% 60% at 10% 95%, rgba(60, 52, 44, 0.16), rgba(60, 52, 44, 0) 70%),
-    var(--grain),
-    linear-gradient(160deg, #C9C1B5, #B9B0A3);
+    var(--grain), linear-gradient(180deg, #8CA3C4 34%, #CAC4C0 58%, #CBBBA9);      /* the photograph's own wall and ledge, until it has loaded */
 }
 .questions__shade { position: absolute; inset: 0; border-radius: inherit; box-shadow: var(--shadow-raised); pointer-events: none; }
 .questions__drawn { position: absolute; inset: 0; width: 100%; height: 100%; }
@@ -229,24 +224,45 @@ html.sc-js .questions__frame:not(.has-photo) .questions__photo { visibility: hid
   .questions__text { gap: 3.5rem; }
   .questions__aside { justify-items: center; gap: var(--s-5); }
   .questions__frame { width: min(100% - 1rem, 26.25rem); height: auto; aspect-ratio: 4 / 5; max-height: 62svh; }
-  .questions .qa summary { font-size: 1.1875rem; min-height: 4.25rem; }
   .questions .qa__body { font-size: 1.0625rem; padding-right: 0.5rem; }
   .questions__more { margin-top: -2rem; }
 }
+@media (max-width: 599.98px) { .questions__aside { display: none; } }      /* phones: the answers lead straight to the lamp */
 
 /* ==========================================================================================================
    3. The closing invitation
    ========================================================================================================== */
 .closing__panel {
   --frame-r: var(--r-xl);
-  border-radius: var(--r-xl);
+  position: relative; isolation: isolate; border-radius: var(--r-xl); background: #1C2B52;
   box-shadow: 0 2px 0.25rem rgba(30, 26, 23, 0.06), 0 2.5rem 5rem -3rem rgba(var(--tint-shadow), 0.6);
 }
 .closing__panel .brass-edge {
   --brass-edge-inset: 0.625rem; opacity: 1;
   background: linear-gradient(135deg, rgba(244, 243, 241, 0.16), rgba(244, 243, 241, 0.3) 30%, rgba(230, 210, 164, 0.42) 50%, rgba(244, 243, 241, 0.3) 70%, rgba(244, 243, 241, 0.16));
 }
-.closing__panel > .nw-stars circle, .closing__panel > .nw-stars .sparkle { fill: #FFFDF9; }
+/* the photograph's own box always covers its frame, so the flame stays on the wick */
+.closing__night { position: absolute; inset: 0; z-index: -1; overflow: hidden; border-radius: inherit; container-type: size; }
+.closing__stage { --w: max(100cqw, 230.68cqh); position: absolute; right: 0; bottom: 0; width: var(--w); height: calc(var(--w) * 0.4335); }
+.closing__pic, .closing__pic > img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; }
+.closing__stage::before {   /* the wall's far side sinks into the night, so the words are clear */
+  content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none;
+  background: linear-gradient(90deg, rgba(20, 29, 66, 0.72), rgba(20, 29, 66, 0.5) 30%, rgba(20, 29, 66, 0) 56%);
+}
+.closing__flame { position: absolute; left: 72.6%; top: 60.669%; width: 2.05%; height: 9.573%; transform-origin: 50% 96%; }
+.closing__flame > img { display: block; width: 100%; height: 100%; transform-origin: 50% 96%; filter: drop-shadow(0 0 0.625rem rgba(255, 176, 84, 0.55)); }
+.closing__spark {
+  position: absolute; left: 73.65%; top: 69.4%; width: 2.375rem; height: 2.375rem; translate: -50% -50%; border-radius: 50%; pointer-events: none; opacity: 0;
+  background: radial-gradient(circle, #FFFFFF 0 9%, #FFF4D8 15%, rgba(255, 226, 168, 0.75) 26%, rgba(255, 196, 120, 0.28) 46%, rgba(255, 190, 110, 0) 70%);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .closing__flame > img { animation: d-flicker 2.3s var(--ease-in-out) infinite alternate, d-sway 3.7s var(--ease-in-out) infinite alternate; }
+  .closing__pic--lit > img { animation: closing-light 2.9s var(--ease-in-out) infinite alternate; }
+  .closing__night:not(.is-live) :is(.closing__flame, .closing__pic--lit) > img { animation-play-state: paused; }
+}
+@keyframes closing-light { 0% { opacity: 1; } 35% { opacity: 0.93; } 60% { opacity: 0.99; } 100% { opacity: 0.9; } }
+@keyframes d-flicker { 0% { transform: scale(1, 1); } 40% { transform: scale(0.97, 1.05); } 70% { transform: scale(1.02, 0.97); } 100% { transform: scale(0.99, 1.03); } }
+@keyframes d-sway { from { rotate: -1.6deg; } to { rotate: 2deg; } }
 .closing__in {
   display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); align-items: center; column-gap: var(--s-6);
   min-height: 32.5rem; padding: clamp(4rem, 9vh, 5.5rem) clamp(2.5rem, 6vw, 6rem);
@@ -260,39 +276,22 @@ html.sc-js .questions__frame:not(.has-photo) .questions__photo { visibility: hid
 .closing__link { color: var(--on-night); text-decoration: none; background-image: linear-gradient(rgba(244, 243, 241, 0.45), rgba(244, 243, 241, 0.45)); background-size: 100% 1px; background-position: 0 100%; background-repeat: no-repeat; padding-bottom: 2px; }
 .closing__link:hover { background-image: linear-gradient(var(--on-night), var(--on-night)); }
 
-/* The lamp: drawn and still (pearl lines); the flame, its glow and its smoke are lit by the scene */
-.closing__lamp { position: relative; justify-self: end; align-self: end; width: 16.25rem; margin: 0 2% -1.75rem 0; }
-.closing__diya { width: 100%; }
-.closing__diya .d-glow { transform-box: fill-box; transform-origin: center; }
-.closing__pool {
-  position: absolute; left: 72%; top: 74%; z-index: -1; width: 320%; aspect-ratio: 1.6; translate: -50% -50%;
-  border-radius: 50%; pointer-events: none; mix-blend-mode: screen;
-  background: radial-gradient(closest-side, rgba(255, 214, 160, 0.34), rgba(227, 145, 58, 0.17) 34%, rgba(227, 145, 58, 0.06) 62%, rgba(227, 145, 58, 0) 100%);
-}
-.closing__spark {
-  position: absolute; left: 86.7%; top: 64.3%; width: 2.375rem; height: 2.375rem; translate: -50% -50%;
-  border-radius: 50%; pointer-events: none; opacity: 0;
-  background: radial-gradient(circle, #FFFFFF 0 9%, #FFF4D8 15%, rgba(255, 226, 168, 0.75) 26%, rgba(255, 196, 120, 0.28) 46%, rgba(255, 190, 110, 0) 70%);
-}
-
 @media (max-width: 1099.98px) {
   .closing__in { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); }
-  .closing__lamp { width: 13.75rem; }
 }
 @media (max-width: 899.98px) {
   .closing__panel { --frame-r: 1.375rem; border-radius: 1.375rem; }
   .closing__panel .brass-edge { --brass-edge-inset: 0.5rem; }
-  .closing__in { grid-template-columns: minmax(0, 1fr); min-height: 0; row-gap: var(--s-2); padding: 3rem clamp(1.375rem, 6vw, 2.5rem) 0; }
+  .closing__in { grid-template-columns: minmax(0, 1fr); min-height: 0; row-gap: var(--s-2); padding: 3rem clamp(1.375rem, 6vw, 2.5rem) min(90vw, 27.5rem); }
   .closing__hindi { font-size: 1.25rem; }
+  .closing__stage { --w: min(100cqw, 28rem); right: auto; left: calc((100cqw - var(--w)) / 2); height: calc(var(--w) * 1.0395); }
+  .closing__pic { -webkit-mask-image: linear-gradient(180deg, transparent, #000 14%); mask-image: linear-gradient(180deg, transparent, #000 14%); }
+  .closing__stage::before { content: none; }
+  .closing__flame { left: 48.159%; top: 61.266%; width: 5.807%; height: 10.506%; }
+  .closing__spark { left: 51.1%; top: 70.9%; }
   .closing__actions { flex-direction: column; align-self: stretch; justify-self: stretch; gap: 0.625rem; }
   .closing__actions .btn { width: 100%; --btn-h: 3.5rem; }
-  .closing__copy { position: relative; }
-  .closing__copy::before {   /* a soft indigo scrim under the words, so the timings stay clear of the lighter sky */
-    content: ""; position: absolute; inset: -3rem -2.5rem -2.75rem; z-index: -1; pointer-events: none;
-    background: linear-gradient(180deg, rgba(27, 39, 84, 0) 0%, rgba(27, 39, 84, 0.42) 22%, rgba(27, 39, 84, 0.7) 62%, rgba(27, 39, 84, 0.64) 84%, rgba(27, 39, 84, 0) 100%);
-  }
   .closing__timings { font-size: 0.96875rem; color: var(--on-night); }
-  .closing__lamp { width: 10.5rem; justify-self: center; margin: 0.25rem 0 1.125rem 20%; }
   .closing__more { display: block; }
   .closing__more > .closing__sep:first-child { display: none; }
 }

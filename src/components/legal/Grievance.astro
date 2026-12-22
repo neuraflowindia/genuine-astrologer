@@ -3,6 +3,7 @@
    Quiet pages (owner: page builder A): the Grievance Officer's details, the same on all three pages (words from 00004-legal;
    the number and email come from js/settings.js, the address from SITE.office). */
 import { officeLine } from './legal.ts';
+import { facts } from '../../lib/facts.ts';
 import type { SiteState } from '../../lib/site-state.ts';
 
 export interface Props {
@@ -13,8 +14,8 @@ const d = site.details;
 const phoneLabel = site.legalPhoneLabel('grievance');
 ---
 <dl class="lg-officer">
-  <div class="lg-officer__row"><dt>Grievance Officer</dt><dd>Vinay, Proprietor, Genuine Astrologer</dd></div>
+  <div class="lg-officer__row"><dt>Grievance Officer</dt><dd>{facts.fullName}, Proprietor, Genuine Astrologer</dd></div>
   {phoneLabel && <div class="lg-officer__row"><dt><span data-off-whatsapp="Phone">{phoneLabel}</span></dt><dd><a class="link" data-tel href={d.telHref}><span class="nowrap" data-setting="phoneDisplay">{d.phoneDisplay}</span></a></dd></div>}
-  <div class="lg-officer__row"><dt>Email</dt><dd><a class="link" data-mail href={d.mailHref}><span data-setting="email">{d.email}</span></a></dd></div>
+  {site.on('email') && <div class="lg-officer__row"><dt>Email</dt><dd><a class="link" data-mail href={d.mailHref}><span data-setting="email">{d.email}</span></a></dd></div>}
   <div class="lg-officer__row"><dt>Address</dt><dd><span data-legal-office>{officeLine(d)}</span></dd></div>
 </dl>

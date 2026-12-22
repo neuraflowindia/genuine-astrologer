@@ -19,18 +19,9 @@
      ------------------------------------------------------------------------------------------------------ */
   var hero = document.querySelector('.hero');
 
-  // Phones: the objects start below the words (the measured end of the words + air, never above 55 % of the screen)
-  function measureWords() {
-    if (!hero) return;
-    if (!mqPortrait.matches) { hero.style.removeProperty('--words-end'); return; }
-    var text = hero.querySelector('.hero__text');
-    if (!text) return;
-    var hr = hero.getBoundingClientRect(), tr = text.getBoundingClientRect();
-    var end = Math.round(tr.bottom - hr.top + Math.max(28, hr.height * 0.045));
-    hero.style.setProperty('--words-end', 'max(55cqh, ' + end + 'px)');
-  }
+  // Phones: the objects start below the words. Home's first screen measures them before the first paint (Hero.astro).
+  function measureWords() { if (window.heroWords) window.heroWords(); }
   if (hero) {
-    measureWords();
     var rq = 0;
     window.addEventListener('resize', function () { if (rq) return; rq = requestAnimationFrame(function () { rq = 0; measureWords(); }); }, { passive: true });
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(measureWords);
@@ -354,12 +345,13 @@
   function visible(i) { var it = rows[i] && rows[i].closest('.rd-item'); return !!it && !it.hidden && !rows[i].hidden; }
   function firstVisible() { for (var i = 0; i < rows.length; i++) if (visible(i)) return i; return -1; }
 
-  // Names that read well: "Birth chart reading, ₹1,500, 45 minutes" (fees off: "Birth chart reading, 45 minutes")
+  // Names that read well: the words as they stand, then "₹1,500, 45 minutes" (fees off: "45 minutes")
   function names() {
     var fees = F().fees !== false;
     rows.forEach(function (r) {
       var n = r.getAttribute('data-name'), fee = r.getAttribute('data-fee'), mins = r.getAttribute('data-mins');
-      r.setAttribute('aria-label', n + (fees && fee ? ', ' + fee : '') + (mins ? ', ' + mins + ' minutes' : ''));
+      var line = r.querySelector('.rd-line'), more = [fees && fee, mins && mins + ' minutes'].filter(Boolean).join(', ');
+      r.setAttribute('aria-label', [n, line && line.textContent, more].filter(Boolean).join(' '));
     });
   }
 
@@ -525,9 +517,9 @@
     tl.add(head, { opacity: [0, 1], transform: rise(ctx.px(14)) }, { at: 0, dur: 550, ease: 'out', stagger: 90 });
     tl.add(shownRows, { opacity: [0, 1] }, { at: 160, dur: 400, ease: 'out', stagger: 60 });
     if (p && !phone) {
-      tl.add(p.querySelector('.rd-frame'), { opacity: [0, 1], transform: ['scale(1.03)', 'none'] }, { at: 300, dur: 950, ease: 'soft' });
+      tl.add(p.querySelector('.rd-frame'), { opacity: [0, 1], transform: ['scale(1.03)', 'none'] }, { at: 60, dur: 720, ease: 'soft' });
       tl.add(p.querySelector('.rd-card__body'), { clipPath: ['inset(0 0 100% 0 round 20px)', 'inset(0 0 0 0 round 20px)'], transform: rise(ctx.px(16)) }, { at: 420, dur: 580, ease: 'out' });
-      tl.add(p.querySelector('.rd-card__shadow'), { opacity: [0, 1] }, { at: 600, dur: 400, ease: 'out' });
+      tl.add(p.querySelector('.rd-card__shadow'), { opacity: [0, 1] }, { at: 460, dur: 380, ease: 'out' });
     } else if (p && phone) {
       tl.add(p.querySelector('.rd-card-in'), { clipPath: ['inset(0 0 100% 0)', 'inset(0 0 0 0)'], transform: rise(ctx.px(16)) }, { at: 420, dur: 580, ease: 'out' });
     }

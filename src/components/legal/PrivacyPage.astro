@@ -8,6 +8,7 @@ import RulePetal from './RulePetal.astro';
 import StillPhoto from '../site/StillPhoto.astro';
 import { legalFormats, messageCarriers, officeLine } from './legal.ts';
 import { agreedMessages } from '../../lib/booking-messages.ts';
+import { orList, writtenWays } from '../../lib/switches.ts';
 import type { SiteState } from '../../lib/site-state.ts';
 
 export interface Props {
@@ -16,6 +17,9 @@ export interface Props {
 const { site } = Astro.props;
 const d = site.details;
 const phone = site.legalPhoneShown();
+const mail = site.on('email');
+const written = writtenWays(site.board);
+const ways = [...written, ...(site.on('call') ? ['by phone'] : [])];
 ---
 <section class="section lg" id="policy" data-scene="legal" data-scene-trigger="load" data-scene-once="visit" data-ground="paper" aria-labelledby="lg-title">
   <div class="wrap lg-first">
@@ -33,7 +37,7 @@ const phone = site.legalPhoneShown();
         <li>We use them only for your reading. We never sell them and never use them for advertising.</li>
         <li>A child’s details come only from a parent or guardian.</li>
         <li>Ask, and we delete your details. We keep only what the law requires, such as payment records.</li>
-        <li>Questions about your details? Vinay answers them himself: {phone && <><a class="link" data-tel href={d.telHref}><span class="nowrap" data-setting="phoneDisplay">{d.phoneDisplay}</span></a> or </>}<a class="link" data-mail href={d.mailHref}><span data-setting="email">{d.email}</span></a>.</li>
+        <li>Questions about your details? Vinay answers them himself: {phone && <><a class="link" data-tel href={d.telHref}><span class="nowrap" data-setting="phoneDisplay">{d.phoneDisplay}</span></a></>}{phone && mail && ' or '}{mail && <a class="link" data-mail href={d.mailHref}><span data-setting="email">{d.email}</span></a>}.</li>
       </ul>
     </aside>
   </div>
@@ -80,14 +84,14 @@ const phone = site.legalPhoneShown();
         <p>Please do not send medical reports or other health records. Readings do not cover medical matters.</p>
         <p><strong>To take your payment.</strong> The amount, the reading paid for, and the payment’s reference and status.{site.on('online-payment') && <span data-feature="onlinePayment"> Your card, bank or UPI details go straight to our payment company, Razorpay. We never see or keep them.</span>}</p>
         <p><strong>To give your reading and send your summary.</strong> Your reading takes place <span data-legal-formats="by phone|by video call on Google Meet|in person">{legalFormats(site, 'by phone|by video call on Google Meet|in person', 'by phone, by video call on Google Meet, or in person')}</span>. Vinay does not record readings. Your written summary comes to you <span data-off-whatsapp="by email">{site.phrase('legal.on-whatsapp')}</span>.</p>
-        <p><strong>To answer your messages and requests.</strong> What you write to us {site.on('whatsapp') && <span data-feature="whatsapp">on WhatsApp, </span>}by email or by phone, and our replies.</p>
+        <p><strong>To answer your messages and requests.</strong> What you send or tell us{ways.length > 0 && ` ${orList(ways)}`}, and our replies.</p>
         <p><strong>To keep the website working and safe.</strong> Our website host automatically records basic technical details of each visit, such as the internet address, the browser and the time. These help us find faults and stop misuse.</p>
         <p>We do not send offers or marketing messages, we do not show advertising, and we do not use cookies that track you.</p>
       </section>
 
       <section class="lg-sec" id="a-childs-details" aria-labelledby="a-childs-details-h" tabindex="-1">
         <h2 id="a-childs-details-h">A child’s details</h2>
-        <p>The Children and family reading uses a child’s birth details. Only a parent or legal guardian aged 18 or over may share them. When you book this reading, we ask you to confirm that you are the child’s parent or legal guardian and that you are 18 or older. Your name and mobile number identify you, and Vinay talks with you, not with the child. If you send a child’s details <span data-off-whatsapp="by email">{site.phrase('legal.on-whatsapp')}</span> instead, Vinay asks you to confirm the same before he uses them.</p>
+        <p>The Children and family reading uses a child’s birth details. Only a parent or legal guardian aged 18 or over may share them. When you book this reading, we ask you to confirm that you are the child’s parent or legal guardian and that you are 18 or older. Your name and mobile number identify you, and Vinay talks with you, not with the child.{written.length > 0 && <> If you send a child’s details {orList(written)} instead, Vinay asks you to confirm the same before he uses them.</>}</p>
         <p>We use a child’s details only for that reading. We never track children, study their behaviour or show them advertising. Anyone under 18 who would like a reading should ask a parent to book it.</p>
         <p>If you are the lawful guardian of an adult in your care, please tell us before booking. We may ask to see the guardianship order.</p>
       </section>
@@ -99,8 +103,8 @@ const phone = site.legalPhoneShown();
 
       <section class="lg-sec" id="your-agreement" aria-labelledby="your-agreement-h" tabindex="-1">
         <h2 id="your-agreement-h">Your agreement, and changing your mind</h2>
-        <p>When you book, we ask you to agree, with a box that is never ticked for you, that Vinay may use your details for your reading and {agreedMessages(site.confirmationBy, site.on('whatsapp'), 'your')}. If you send your details {site.on('whatsapp') && <span data-feature="whatsapp">on WhatsApp or </span>}by email instead, we use them in the same way, only for your reading.</p>
-        <p>You can withdraw your agreement at any time, just as easily: send a message to {phone && <><a class="link" data-tel href={d.telHref}><span class="nowrap" data-setting="phoneDisplay">{d.phoneDisplay}</span></a> or </>}<a class="link" data-mail href={d.mailHref}><span data-setting="email">{d.email}</span></a>. We then stop using your details and delete them, apart from anything the law requires us to keep. What was done before stays valid. If you withdraw before your reading, Vinay cannot prepare it; please contact him about your booking.</p>
+        <p>When you book, we ask you to agree, with a box that is never ticked for you, that Vinay may use your details for your reading and {agreedMessages(site.confirmationBy, site.on('whatsapp'), 'your')}.{written.length > 0 && <> If you send your details {orList(written)} instead, we use them in the same way, only for your reading.</>}</p>
+        <p>You can withdraw your agreement at any time, just as easily: send a message to {phone && <><a class="link" data-tel href={d.telHref}><span class="nowrap" data-setting="phoneDisplay">{d.phoneDisplay}</span></a></>}{phone && mail && ' or '}{mail && <a class="link" data-mail href={d.mailHref}><span data-setting="email">{d.email}</span></a>}. We then stop using your details and delete them, apart from anything the law requires us to keep. What was done before stays valid. If you withdraw before your reading, Vinay cannot prepare it; please contact him about your booking.</p>
       </section>
 
       <section class="lg-sec" id="how-long-we-keep-your-details" aria-labelledby="how-long-we-keep-your-details-h" tabindex="-1">
@@ -147,14 +151,13 @@ const phone = site.legalPhoneShown();
           <li>to stop using your details, by withdrawing your agreement;</li>
           <li>to let a person you name use these rights for you if you die or become unable to act.</li>
         </ul>
-        <p>To ask, contact Vinay at {phone && <><a class="link" data-tel href={d.telHref}><span class="nowrap" data-setting="phoneDisplay">{d.phoneDisplay}</span></a> or </>}<a class="link" data-mail href={d.mailHref}><span data-setting="email">{d.email}</span></a>, and give your name with your mobile number or booking number, so we can find your records. We reply within one month.</p>
+        <p>To ask, contact Vinay at {phone && <><a class="link" data-tel href={d.telHref}><span class="nowrap" data-setting="phoneDisplay">{d.phoneDisplay}</span></a></>}{phone && mail && ' or '}{mail && <a class="link" data-mail href={d.mailHref}><span data-setting="email">{d.email}</span></a>}, and give your name with your mobile number or booking number, so we can find your records. We reply within one month.</p>
         <p>Please give true information when you use these rights, and make requests only for yourself, or for your child as their parent.</p>
       </section>
 
       <section class="lg-sec" id="cookies-and-your-browser" aria-labelledby="cookies-and-your-browser-h" tabindex="-1">
         <h2 id="cookies-and-your-browser-h">Cookies and your browser</h2>
         <p>We do not use cookies for tracking or advertising. While you browse, your browser remembers, for that visit only, that a page’s opening animation has played, so it does not play again.</p>
-        <p>Our pages load their fonts from Google Fonts, so Google receives your internet address when a page opens.</p>
       </section>
 
       <section class="lg-sec" id="changes-to-this-policy" aria-labelledby="changes-to-this-policy-h" tabindex="-1">

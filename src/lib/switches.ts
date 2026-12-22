@@ -180,10 +180,13 @@ export interface Phrase {
   whatsapp?: string;
   booking?: string;
   both?: string;
+  /** both off, and email too */
+  callOnly?: string;
 }
 export function pick(board: Board, p: Phrase): string {
   const wa = board.whatsapp;
   const book = board.booking;
+  if (!wa && !book && !board.email && p.callOnly !== undefined) return p.callOnly;
   if (!wa && !book && p.both !== undefined) return p.both;
   if (!book && p.booking !== undefined) return p.booking;
   if (!wa && p.whatsapp !== undefined) return p.whatsapp;
@@ -198,6 +201,7 @@ export const PHRASES = {
     whatsapp: 'Date, time and place, through the booking form.',
     booking: 'Date, time and place, on WhatsApp.',
     both: 'Date, time and place, by email.',
+    callOnly: 'Date, time and place, by phone.',
   },
   'how.summary': {
     on: 'The main points and what to do next, on WhatsApp.',
@@ -224,7 +228,7 @@ export function phrase(board: Board, key: PhraseKey): string {
 }
 
 /** Joins "a", "a or b", "a, b or c". */
-function orList(words: string[]): string {
+export function orList(words: string[]): string {
   return words.length > 1 ? `${words.slice(0, -1).join(', ')} or ${words[words.length - 1]}` : words[0];
 }
 
@@ -243,6 +247,11 @@ export function contactLede(board: Board): string | null {
 export function contactFormLine(board: Board): string | null {
   const ways = [board.whatsapp ? 'WhatsApp' : '', board.email ? 'email' : ''].filter(Boolean);
   return ways.length ? `Your message opens in ${orList(ways)}, ready to send.` : null;
+}
+
+/** The written ways to reach Vinay that are on: "on WhatsApp", "by email" (the privacy page). */
+export function writtenWays(board: Board): string[] {
+  return [board.whatsapp ? 'on WhatsApp' : '', board.email ? 'by email' : ''].filter(Boolean);
 }
 
 /** Questions' closing line: "Ask Vinay on WhatsApp or by email. He replies himself." */
@@ -275,8 +284,8 @@ export function policyReach(board: Board, kind: 'verb' | 'by'): string | null {
 }
 
 /** The legal pages' "please contact Vinay at <phone> or <email>": the phone number is named only while calls or
-    WhatsApp are on. With both off the sentences give the email only (email is then always on: the settings check
-    refuses WhatsApp, calls and email all off). */
+    WhatsApp are on, the address only while Email is on (the settings check refuses WhatsApp, calls and email all off,
+    so one of the two is always there). */
 export function legalPhoneShown(board: Board): boolean {
   return board.call || board.whatsapp;
 }
@@ -313,12 +322,39 @@ export function remotePhrase(board: Board): string {
   return ways.length ? `by ${ways.join(' or ')}` : '';
 }
 
+/** What an answer calls each reading before the word "reading". */
+const SHORT_READING: Record<ReadingSlug, string> = {
+  'birth-chart': 'birth chart', 'marriage-matching': 'marriage matching', 'career-and-money': 'career',
+  'children-and-family': 'family', muhurat: 'muhurat', 'one-question': 'One question',
+};
+type ReadingsNow = SiteSettings['readings'];
+
+/** `{in_person_readings}`: "The birth chart, marriage matching, career and family readings", "Every reading". */
+export function inPersonPhrase(readings: ReadingsNow): string {
+  const on = READING_SLUGS.filter((slug) => readings[slug].on);
+  const inPerson = on.filter((slug) => readings[slug].meetings.includes('in-person')).map((slug) => SHORT_READING[slug]);
+  if (inPerson.length === on.length) return 'Every reading';
+  const names = inPerson.length > 1 ? `${inPerson.slice(0, -1).join(', ')} and ${inPerson[inPerson.length - 1]}` : inPerson[0];
+  return `The ${names} ${inPerson.length > 1 ? 'readings' : 'reading'}`;
+}
+
+/** `{lengths}`: "Between 30 and 60 minutes, depending on the reading", or "45 minutes" when all are as long; null when
+    no reading is on (the question goes). */
+export function lengthsPhrase(readings: ReadingsNow): string | null {
+  const minutes = READING_SLUGS.filter((slug) => readings[slug].on).map((slug) => readings[slug].minutes);
+  if (!minutes.length) return null;
+  const [least, most] = [Math.min(...minutes), Math.max(...minutes)];
+  return least === most ? `${least} minutes` : `Between ${least} and ${most} minutes, depending on the reading`;
+}
+
 /* ---------- answers ---------- */
 
 export type VariantKey =
   | 'whatsapp_off'
   | 'one_question_off'
   | 'whatsapp_one_question_off'
+  | 'marriage_matching_off'
+  | 'muhurat_off'
   | 'booking_for_someone_else_off'
   | 'in_person_off'
   | 'remote_off'
@@ -332,6 +368,8 @@ export function activeVariants(board: Board): Record<VariantKey, boolean> {
     whatsapp_off: wa,
     one_question_off: oq,
     whatsapp_one_question_off: wa && oq,
+    marriage_matching_off: !board['reading:marriage-matching'],
+    muhurat_off: !board['reading:muhurat'],
     booking_for_someone_else_off: !board['for-someone-else'],
     in_person_off: !board['format:in-person'],
     remote_off: !board['format:phone'] && !board['format:video'],

@@ -79,9 +79,8 @@ test('days, times, lengths and amounts read as the rest of the website writes th
   assert.equal(dayLong(ROW.starts_at, 'Asia/Kolkata'), `Saturday 19${NB}December 2026`);
   assert.equal(clock(ROW.starts_at, 'Asia/Kolkata'), `11:00${NB}am`);
   assert.equal(clock('2026-12-19T12:15:00Z', 'Asia/Kolkata'), `5:45${NB}pm`);
-  assert.equal(lengthText(ROW.starts_at, ROW.ends_at), `1${NB}hour`);
+  assert.equal(lengthText(ROW.starts_at, ROW.ends_at), `60${NB}minutes`);
   assert.equal(lengthText('2026-12-19T05:30:00Z', '2026-12-19T06:15:00Z'), `45${NB}minutes`);
-  assert.equal(lengthText('2026-12-19T05:30:00Z', '2026-12-19T07:31:00Z'), `2${NB}hours 1${NB}minute`);
   assert.equal(rupees(210000), '₹2,100');
   assert.equal(rupees(11000050), '₹1,10,000.5');
 });
@@ -104,9 +103,9 @@ test('a list line names the reading, its day and time and number; the state show
 test('one booking’s rows: day and time, length, way to talk, payment (the reading is the heading)', () => {
   assert.deepEqual(detailRows(RECEIPT), [
     { label: 'Day and time', value: `Saturday 19${NB}December 2026, 11:00${NB}am`, sub: 'Indian time' },
-    { label: 'Length', value: `1${NB}hour` },
+    { label: 'Length', value: `60${NB}minutes` },
     { label: 'Way to talk', value: 'Phone call', sub: 'Vinay will call you on the number you booked with.' },
-    { label: 'Payment', value: 'To pay at the reading: ₹2,100', sub: 'At the reading, by UPI or cash' },
+    { label: 'Payment', value: '₹2,100', sub: 'You pay Vinay at the start of your reading.' },
   ]);
   const away = detailRows({ ...RECEIPT, timezone: 'Europe/London', display_duration: false });
   assert.equal(away[0].sub, undefined, 'another time zone is not called Indian time');
@@ -128,7 +127,7 @@ test('every way to talk and every payment reads as it should', () => {
   assert.equal(pay({ appointment_state: 'cancelled', payment_method: 'online', captured_paise: 210000, refunded_paise: 210000 })?.value, 'Refunded ₹2,100');
   assert.deepEqual(pay({ payment_method: 'online', captured_paise: 210000, receipt_number: 'GA/2026-27/0042' }), { label: 'Payment', value: 'Paid ₹2,100', sub: 'Receipt GA/2026-27/0042' });
   assert.deepEqual(pay({ payment_method: 'online', captured_paise: 0 }), { label: 'Payment', value: '₹2,100, payment being checked', sub: undefined });
-  assert.equal(pay({ direct_note: undefined })?.sub, undefined);
+  assert.equal(pay({ direct_note: undefined })?.sub, 'You pay Vinay at the start of your reading.', 'the line is the website’s own, whatever note the booking system keeps');
 });
 
 test('a refusal is one line that says what to do', () => {

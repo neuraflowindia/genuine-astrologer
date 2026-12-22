@@ -1,0 +1,19 @@
+---
+/* Portrait — the photograph of Vinay, 4:5, in the frame that asks for it (Home's "Meet Vinay" and About's first screen).
+   Drawn only while src/data/site-content.json names one (facts.portrait); until then those frames show his desk. */
+import { portraitSet } from '../../lib/facts.ts';
+import type { Portrait } from '../../lib/facts.ts';
+
+export interface Props {
+  portrait: Portrait;
+  sizes: string;
+  class: string;
+  /** the first screen's picture: fetched first instead of when it comes near */
+  first?: boolean;
+}
+const { portrait, sizes, class: cls, first = false } = Astro.props;
+---
+<picture class={cls}>
+  <source type="image/avif" srcset={portraitSet(portrait, 'avif')} sizes={sizes}>
+  <img src={`/img/about/${portrait.base}-800w.webp`} srcset={portraitSet(portrait, 'webp')} sizes={sizes} width="800" height="1000" alt={portrait.alt} fetchpriority={first ? 'high' : undefined} loading={first ? undefined : 'lazy'} decoding="async">
+</picture>

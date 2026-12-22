@@ -10,6 +10,7 @@ import { cleanName, detailRows, fieldError, listLine, phoneE164, refusalText, ty
 const card = document.getElementById('mb-card');
 if (card) {
   const lookup = createLookup({});
+  const section = card.closest<HTMLElement>('.mb');   // which view shows, for the lines outside the card
   const $ = <T extends Element = HTMLElement>(sel: string, root: ParentNode = card) => root.querySelector(sel) as T;
   const form = $<HTMLFormElement>('#mb-form');
   const name = $<HTMLInputElement>('#mb-name');
@@ -33,6 +34,7 @@ if (card) {
   function show(view: 'form' | 'list' | 'none' | 'detail', focus?: string) {
     card!.querySelectorAll<HTMLElement>('.mb-view').forEach((v) => { v.hidden = v.getAttribute('data-view') !== view; });
     card!.setAttribute('data-showing', view);
+    section?.setAttribute('data-showing', view);
     if (focus) $(focus).focus({ preventScroll: true });
     const top = card!.getBoundingClientRect().top;
     if (top < 0 || top > window.innerHeight * 0.6) card!.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });

@@ -78,7 +78,6 @@ const questions = defineCollection({
       answer: z.string().min(1),
       variants: z.record(z.string(), z.string().nullable()),
       shown_on: z.array(z.string().min(1)).min(1),
-      invented: z.boolean(),
     })
     .strict(),
 });

@@ -1,0 +1,16 @@
+---
+/* World — a small real planet on the light pages (a reading's ring, its card, a list): NASA's photograph, lit from the
+   upper left (public/img/planets/*-small.webp, made by 0003-generated-assets/00009-planets/make-small-planets.py).
+   Saturn comes with its rings, wider than the ball; the Sun with its glow. Decoration only: the planet is always named
+   in words beside it. Size: --size, the ball's own width. Styles: css/base.css §18d. */
+import type { Globe } from '../../lib/planets.ts';
+
+export interface Props {
+  planet: Exclude<Globe, 'moon-crescent'>;
+  class?: string;
+  /** held back for a page's own entrance (js/scenes.js) */
+  hide?: boolean;
+}
+const { planet, class: cls, hide = false } = Astro.props;
+---
+<span class:list={['world', `world--${planet}`, cls]} aria-hidden="true" data-sc-hide={hide ? '' : undefined}><img src={`/img/planets/${planet}-small.webp`} width={planet === 'saturn' ? 329 : 144} height="144" alt="" decoding="async" /></span>

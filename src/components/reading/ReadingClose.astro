@@ -1,6 +1,6 @@
 ---
 /* ReadingClose.astro — "the round completes" (was section 5 of pages/reading/reading.html): an inset night panel on
-   mist; the ring returns in pearl and the planet ends its round. Each reading has its own sky (`night`: where the glow
+   mist, with the reading's own planet, as NASA photographed it, large in its lower right (site/NightGlobe.astro). Each reading has its own sky (`night`: where the glow
    sits, how warm the dawn is, how many stars; js/night-window.js). Scene "rp-closing".
    Drawn by the server: the fee leaves with the fees switch; the length and ways to talk are the reading's own; Book
    turns into "Ask on WhatsApp" with booking off; the WhatsApp button stands beside it only while both are on; "Email
@@ -8,6 +8,8 @@
 import BookButton from '../site/BookButton.astro';
 import Fallback from './Fallback.astro';
 import CloseMeta from './CloseMeta.astro';
+import NightGlobe from '../site/NightGlobe.astro';
+import { PLANET_OF } from '../../lib/planets.ts';
 import type { ReadingView, SiteState } from '../../lib/site-state.ts';
 
 export interface Props {
@@ -23,6 +25,7 @@ const { site, r } = Astro.props;
       <div class="nw-ink" aria-hidden="true"></div>
       <span class="brass-edge" aria-hidden="true"></span>
       <div class="fk-seam fk-seam--thread fk-seam--inset fk-seam--night" data-fk-draw aria-hidden="true"><span class="fk-line"></span><svg class="fk-orn" viewBox="-15 -11 30 22" width="30" height="22" focusable="false"><path class="fk-o-curl" d="M15 0H9.8M-15 0H-9.8"/><g class="fk-o-core"><circle class="fk-o-ring fk-o-medal" r="7.2"/><path class="fk-o-sun" transform="translate(-5.2 -5.2) scale(.65)" d="M8 0c.6 3.7 1.6 5.6 3 6.4C12.2 7.1 14 7.6 16 8c-2 .4-3.8.9-5 1.6-1.4.8-2.4 2.7-3 6.4-.6-3.7-1.6-5.6-3-6.4C3.8 8.9 2 8.4 0 8c2-.4 3.8-.9 5-1.6C6.4 5.6 7.4 3.7 8 0z"/></g></svg><span class="fk-line fk-line--r"></span></div>
+      <NightGlobe planet={PLANET_OF[r.slug]} />
       <div class="nw-content close-panel__in">
         <div class="close-panel__copy">
           <h2 class="t-h2 close-panel__title" id="rp-close-title" data-sc-hide>Ready to book this&nbsp;reading?</h2>
@@ -34,7 +37,6 @@ const { site, r } = Astro.props;
           </div>
           <CloseMeta site={site} />
         </div>
-        <div class="rp-night-art" aria-hidden="true"><svg class="ill ill--night" viewBox="0 0 320 240" focusable="false" data-ill={r.slug} data-sc-hide></svg></div>
       </div>
     </div>
   </div>

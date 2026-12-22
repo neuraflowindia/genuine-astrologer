@@ -79,8 +79,8 @@
   --backdrop: rgba(23, 34, 69, 0.35);
 
   /* Type */
-  --font-display: 'Vesper Libre', Georgia, 'Noto Serif', serif;
-  --font-text: 'Anek Latin', system-ui, 'Segoe UI', Roboto, sans-serif;
+  --font-display: 'Vesper Libre', 'Vesper Stand-in', Georgia, 'Noto Serif', serif;
+  --font-text: 'Anek Latin', 'Anek Stand-in', system-ui, 'Segoe UI', Roboto, sans-serif;
 
   /* Shape */
   --r-xs: 0.25rem; --r-sm: 0.5rem; --r-btn: 0.625rem; --r-md: 0.875rem; --r-lg: 1.25rem; --r-xl: 1.75rem; --r-pill: 62.4375rem;

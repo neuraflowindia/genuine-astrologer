@@ -1,6 +1,6 @@
 ---
 /* 08 Before you book (owner: builder 3; session 3: the main agent). Limestone ground (img/textures/texture-limestone-*).
-   Left: a photograph of an open notebook with a pencil on the ledge (img/art-photo/art-notebook-*) in a rounded frame,
+   Left: a photograph of an open notebook with a pencil on the ledge (img/art-photo/art-notebook-v2-*) in a rounded frame,
    with the WhatsApp line beside the foot of the list; until it has loaded the frame shows plain stone. Right: the
    heading and five plain answers (native exclusive accordion, base.css §12). Lead move: the photograph appears from its
    centre (a radial mask opening outward). Scene: js/home-lower.js; styles: css/home-lower.css.
@@ -44,8 +44,8 @@ const qs = [...site.questions('home')].sort((a, b) => (order.get(a.id) ?? 0) - (
         <span class="questions__shade" aria-hidden="true"></span>
         <div class="questions__media">
           <picture class="questions__photo">
-            <source type="image/avif" srcset="/img/art-photo/art-notebook-480w.avif 480w, /img/art-photo/art-notebook-960w.avif 960w" sizes="(min-width: 900px) 40vw, 90vw">
-            <img src="/img/art-photo/art-notebook-960w.webp" srcset="/img/art-photo/art-notebook-480w.webp 480w, /img/art-photo/art-notebook-960w.webp 960w" sizes="(min-width: 900px) 40vw, 90vw" width="960" height="1200" alt="" loading="lazy" decoding="async">
+            <source type="image/avif" srcset="/img/art-photo/art-notebook-v2-480w.avif 480w, /img/art-photo/art-notebook-v2-960w.avif 960w" sizes="(min-width: 900px) 40vw, 90vw">
+            <img src="/img/art-photo/art-notebook-v2-960w.webp" srcset="/img/art-photo/art-notebook-v2-480w.webp 480w, /img/art-photo/art-notebook-v2-960w.webp 960w" sizes="(min-width: 900px) 40vw, 90vw" width="960" height="1200" alt="" loading="lazy" decoding="async">
           </picture>
         </div>
         <span class="questions__edge" aria-hidden="true"></span>

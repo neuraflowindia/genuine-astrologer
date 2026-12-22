@@ -191,3 +191,22 @@ test('the confirmation channels come from the read; none listed means the confir
   delete bare.site.message_channels;
   assert.deepEqual(parseSettings(fromPublicRead(bare)).booking.confirmation_channels, []);
 });
+
+test('the booking team’s own address is never shown: Email is off while it is the contact email, back with his own', async () => {
+  forgetCopy();
+  const team = 'Email@Email.com';
+  const withTeam = (body: unknown, env = {}) => deps([ok(body)], { env: { PUBLIC_READ_ORIGIN: ORIGIN, BOOKING_PUBLIC_READ_KEY: KEY, BOOKING_TEAM_EMAIL: team, ...env } });
+  const hidden = await fetchSettings(withTeam(publicRead()));
+  assert.equal(hidden.switches.email, false, 'the contact email is the team’s own address');
+  assert.equal(hidden.switches.whatsapp, true);
+
+  const own = publicRead();
+  own.providers[0].contact.email = 'vinay@example.com';
+  assert.equal((await fetchSettings(withTeam(own))).switches.email, true, 'his own address shows by itself');
+  assert.equal((await fetchSettings(withTeam(publicRead(), { BOOKING_TEAM_EMAIL: undefined }))).switches.email, true, 'no team address to compare with');
+
+  const only = publicRead();
+  only.site_catalogue.whatsapp.on = false;
+  only.site_catalogue.call.on = false;
+  assert.equal((await fetchSettings(withTeam(only))).switches.email, true, 'the one way left to reach him stays');
+});

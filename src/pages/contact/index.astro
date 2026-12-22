@@ -6,13 +6,14 @@ import ContactTop from '../../components/contact/ContactTop.astro';
 import ContactMessage from '../../components/contact/ContactMessage.astro';
 import ContactVisit from '../../components/contact/ContactVisit.astro';
 import { getSiteState } from '../../lib/site-state.ts';
+import { facts } from '../../lib/facts.ts';
 
 const site = await getSiteState(Astro);
 /* the description, og:description and JSON-LD name only the ways that are on (and the visit only while in-person is on) */
 const ways = [site.on('whatsapp') ? 'WhatsApp' : '', site.on('call') ? 'call' : '', site.on('email') ? 'email' : ''].filter(Boolean);
 const waysLine = ways.length ? `${ways.length > 1 ? `${ways.slice(0, -1).join(', ')} or ${ways[ways.length - 1]}` : ways[0]} Vinay. ` : '';
 const reach = waysLine.charAt(0).toUpperCase() + waysLine.slice(1);
-const description = `${reach}Consultation timings${site.on('format:in-person') ? ' and how to visit in Delhi' : ''}.`;
+const description = `${reach}Consultation timings${site.on('format:in-person') ? ` and how to visit in ${facts.city}` : ''}.`;
 const jsonld = {
   '@context': 'https://schema.org',
   '@type': 'ContactPage',
@@ -23,12 +24,12 @@ const jsonld = {
   isPartOf: { '@type': 'WebSite', name: 'Genuine Astrologer', url: `${site.origin}/` },
   about: {
     '@type': 'Person',
-    name: 'Vinay',
+    name: facts.fullName,
     jobTitle: 'Vedic astrologer',
-    address: { '@type': 'PostalAddress', addressLocality: 'New Delhi', addressRegion: 'Delhi', postalCode: '110024', addressCountry: 'IN' },
+    address: facts.postalAddress(true),
   },
 };
-const preloads = '<link rel="preload" as="image" type="image/avif" imagesrcset="/img/contact/contact-envelope-portrait-640w.avif 640w, /img/contact/contact-envelope-portrait-1024w.avif 1024w" imagesizes="(max-width: 899.98px) 64vw, 490px">';
+const preloads = '<link rel="preload" as="image" type="image/avif" media="(max-width: 899.98px)" imagesrcset="/img/contact/contact-envelope-portrait-640w.avif 640w, /img/contact/contact-envelope-portrait-1024w.avif 1024w" imagesizes="125vw"><link rel="preload" as="image" type="image/avif" media="(min-width: 900px)" imagesrcset="/img/contact/contact-envelope-landscape-960w.avif 960w, /img/contact/contact-envelope-landscape-1600w.avif 1600w" imagesizes="max(100vw, 150vh)">';
 ---
 <Base site={site} id="contact" title="Contact Vinay · Genuine Astrologer" description={description} path="/contact/"
   nav="contact" navCurrent="page" actionBar="off" preloads={preloads}

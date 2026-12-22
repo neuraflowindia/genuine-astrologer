@@ -72,12 +72,12 @@ const frameSizes = '(max-width: 899.98px) calc(100vw - 40px), min(45vh, 460px)';
       <div class="rd-list">
         {items.map(({ r, h, base }, i) => (
           <>{i > 0 && '\n        '}<div class="rd-item" data-reading={r.slug}>
-          <button class="rd-row" type="button" id={`rt-${r.slug}`} aria-controls={`rp-${r.slug}`} aria-describedby={`rl-${r.slug}`} data-name={r.name} data-fee={fees ? r.fee : undefined} data-mins={String(r.minutes)} data-sc-hide>
+          <button class="rd-row" type="button" id={`rt-${r.slug}`} aria-controls={`rp-${r.slug}`} data-name={r.name} data-fee={fees ? r.fee : undefined} data-mins={String(r.minutes)} data-sc-hide>
             <svg class="star4 rd-star" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 0c.6 3.7 1.6 5.6 3 6.4C12.2 7.1 14 7.6 16 8c-2 .4-3.8.9-5 1.6-1.4.8-2.4 2.7-3 6.4-.6-3.7-1.6-5.6-3-6.4C3.8 8.9 2 8.4 0 8c2-.4 3.8-.9 5-1.6C6.4 5.6 7.4 3.7 8 0z"/></svg>
             <span class="rd-thumb" aria-hidden="true"><span class="rd-ground">{h.symbol
               ? <span class="rd-ground__em" aria-hidden="true"><svg viewBox="0 0 48 48" focusable="false"><use href={`#${h.symbol}`}/></svg></span>
               : <span class="rd-ground__em art" data-art={h.art} data-art-play="none" aria-hidden="true"></span>}</span><picture><source type="image/avif" srcset={`${base}-thumb-160w.avif 160w`} sizes="72px"><img src={`${base}-thumb-160w.webp`} width="160" height="160" alt="" loading="lazy" decoding="async"></picture></span>
-            <span class="rd-text"><span class="rd-title" set:html={r.name}></span><span class="rd-line" id={`rl-${r.slug}`} set:html={r.line}></span></span>
+            <span class="rd-text"><span class="rd-title" set:html={r.name}></span> <span class="rd-line" set:html={r.line}></span></span>
             <span class="rd-fee tnum" aria-hidden="true">{fees && <span data-feature="fees">{`${r.fee}${NBSP}· `}</span>}{r.lengthShort}</span>
             <svg class="icon rd-caret" aria-hidden="true" focusable="false"><use href="#i-caret-down"/></svg>
           </button>
@@ -93,7 +93,7 @@ const frameSizes = '(max-width: 899.98px) calc(100vw - 40px), min(45vh, 460px)';
           <figure class="rd-frame" data-sc-hide>
             <span class="rd-frame__pic"><span class="rd-ground">{h.symbol
               ? <span class="rd-ground__em" aria-hidden="true"><svg viewBox="0 0 48 48" focusable="false"><use href={`#${h.symbol}`}/></svg></span>
-              : <span class="rd-ground__em art" data-art={h.art} data-art-play="none" aria-hidden="true"></span>}</span><picture><source type="image/avif" srcset={`${base}-480w.avif 480w, ${base}-960w.avif 960w`} sizes={frameSizes}><img src={`${base}-960w.webp`} srcset={`${base}-480w.webp 480w, ${base}-960w.webp 960w`} sizes={frameSizes} width={r.picture.width} height={r.picture.height} alt={r.picture.alt} loading="lazy" decoding="async"></picture></span>
+              : <span class="rd-ground__em art" data-art={h.art} data-art-play="none" aria-hidden="true"></span>}</span><picture><source type="image/avif" srcset={`${base}-480w.avif 480w, ${base}-720w.avif 720w, ${base}-960w.avif 960w`} sizes={frameSizes}><img src={`${base}-960w.webp`} srcset={`${base}-480w.webp 480w, ${base}-720w.webp 720w, ${base}-960w.webp 960w`} sizes={frameSizes} width={r.picture.width} height={r.picture.height} alt={r.picture.alt} loading="lazy" decoding="async"></picture></span>
           </figure>
           <div class="rd-card" data-sc-hide>
             <span class="rd-card__shadow" aria-hidden="true"></span>

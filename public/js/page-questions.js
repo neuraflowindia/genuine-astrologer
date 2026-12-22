@@ -1,11 +1,6 @@
-/* Genuine Astrologer — Questions (05-other-pages.md §6; photograph and night panel: chunk 06). Owner: page builder A. Classic script, loaded last (defer), after
-   js/switches.js has applied the switches; no globals.
-   1. Switches (the bank's own rules, written into the rows by notes/questions-list-gen.py):
-        <template data-q-variant="whatsapp_off|one_question_off|in_person_off|online_payment_off|fees_off|…">  the full
-        answer to show when that switch is off ("whatsapp_one_question_off": both off, which wins over the single
-        ones); data-q-hide="KEY" on a row: the row goes when that switch is off.
-        The index counts follow; data-q-when-off="whatsapp": shown only when WhatsApp is off ("Email Vinay").
-   2. Scenes (js/scene.js; one easing family; words readable by 600 ms, links usable by 1 s):
+/* Genuine Astrologer — Questions (05-other-pages.md §6; photograph and night panel: chunk 06). Owner: page builder A. Classic script, loaded last (defer);
+   no globals. The questions, their answers and the counts are drawn by the server.
+   1. Scenes (js/scene.js; one easing family; words readable by 600 ms, links usable by 1 s):
         "questions" (first screen, about 1.4 s, the first view in a visit):
           words   h1 0 → 450 ms, Hindi 100 → 500, lede 180 → 600 (rise 12 px); the ask link fades 300 → 700
           1       the photograph fades in (0 → 450 ms) and settles in its frame (scale 1.05 → 1, 0 → 1,400 ms)
@@ -15,53 +10,18 @@
           margin line draws down 0 → 700 ms (ease-in-out); the rows arrive 150 ms on, 60 ms apart, each point lighting
           as its row lands
         "qclose": heading and line rise; the middle way (Book) first 0 → 400 ms, the two beside it 200 → 700 ms
-   3. Living layer: soft light drifts over the photograph, only on screen, on a visible tab, never under reduced motion;
+   2. Living layer: soft light drifts over the photograph, only on screen, on a visible tab, never under reduced motion;
       the closing panel's sky and moon ring (js/night-window.js, js/finish.js).
-   4. Deep links: #q-… opens that answer on load and when the address changes.
-   5. The companion (laptops, fix round 1): .qp-side (the group index and the invitation to ask) is sticky beside the
+   3. Deep links: #q-… opens that answer on load and when the address changes.
+   4. The companion (laptops, fix round 1): .qp-side (the group index and the invitation to ask) is sticky beside the
       questions; .is-stuck once it is pinned (a framed still life joins it, the one for that group), and the group being read is marked
       (aria-current="true", its point's ring, --primary). */
 (function () {
   'use strict';
-  var F = window.SITE_FEATURES || (window.SITE && window.SITE.features) || {};
-  var SITE = window.SITE || {};
   var mq = window.matchMedia('(prefers-reduced-motion: reduce)');
-  function on(k) { return F[k] !== false; }
   function all(sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); }
 
-  /* 1. Switches ------------------------------------------------------------------------------------------------ */
-  var off = {
-    whatsapp_off: !on('whatsapp'),
-    one_question_off: !!(F.readings && F.readings['one-question'] === false),
-    in_person_off: !!(F.formats && F.formats['in-person'] === false),
-    online_payment_off: !on('onlinePayment'),
-    fees_off: !on('fees'),
-    booking_for_someone_else_off: !on('bookingForSomeoneElse')
-  };
-  off.whatsapp_one_question_off = off.whatsapp_off && off.one_question_off;
-  var ORDER = ['whatsapp_one_question_off'];          // combined variants first, then each row's own order
-  function fill(root) {      // contact links inside a swapped answer (js/switches.js has already run)
-    all('[data-tel]', root).forEach(function (a) { a.href = 'tel:' + SITE.phone; });
-    all('[data-mail]', root).forEach(function (a) { a.href = 'mailto:' + SITE.email; });
-    all('[data-setting]', root).forEach(function (el) { var v = SITE[el.getAttribute('data-setting')]; if (typeof v === 'string') el.textContent = v; });
-  }
-  all('.qq').forEach(function (row) {
-    var hide = (row.getAttribute('data-q-hide') || '').split(/\s+/).some(function (k) { return k && off[k]; });
-    if (hide) { row.hidden = true; return; }
-    var tpls = all('template[data-q-variant]', row).filter(function (t) { return off[t.getAttribute('data-q-variant')]; });
-    tpls.sort(function (a, b) { return (ORDER.indexOf(b.getAttribute('data-q-variant')) > -1) - (ORDER.indexOf(a.getAttribute('data-q-variant')) > -1); });
-    var tpl = tpls[0];
-    if (tpl) { var a = row.querySelector('.qq__a'); a.innerHTML = tpl.innerHTML; fill(a); }
-  });
-  all('[data-q-count]').forEach(function (c) {
-    var g = document.querySelector('.qg[data-q-group="' + c.getAttribute('data-q-count') + '"]');
-    var n = g ? all('.qq', g).filter(function (r) { return !r.hidden; }).length : 0;
-    c.textContent = n + (n === 1 ? ' question' : ' questions');
-    if (!n) { c.closest('li').hidden = true; if (g) g.hidden = true; }
-  });
-  all('[data-q-when-off]').forEach(function (el) { el.hidden = on(el.getAttribute('data-q-when-off')); });
-
-  /* 2. Scenes ---------------------------------------------------------------------------------------------------- */
+  /* 1. Scenes ---------------------------------------------------------------------------------------------------- */
   if (window.Scenes) {
     var S = window.Scenes;
     var rise = function (tl, t, at, dur, y) { if (t) tl.add(t, { opacity: [0, 1], transform: ['translateY(' + y + 'px)', 'none'] }, { at: at, dur: dur, ease: 'out' }); };
@@ -95,7 +55,7 @@
     });
   }
 
-  /* 3. The light over the photograph: runs only on screen, on a visible tab ------------------------------------------- */
+  /* 2. The light over the photograph: runs only on screen, on a visible tab ------------------------------------------- */
   var photo = document.querySelector('.qp-photo');
   if (photo && 'IntersectionObserver' in window) {
     var seen = false;
@@ -105,7 +65,7 @@
     if (mq.addEventListener) mq.addEventListener('change', lit);
   }
 
-  /* 4. Deep links ------------------------------------------------------------------------------------------------------ */
+  /* 3. Deep links ------------------------------------------------------------------------------------------------------ */
   function openFromHash() {
     var id = '';
     try { id = decodeURIComponent(location.hash.slice(1)); } catch (e) { return; }
@@ -118,7 +78,7 @@
   openFromHash();
   window.addEventListener('hashchange', openFromHash);
 
-  /* 5. The companion ------------------------------------------------------------------------------------------------- */
+  /* 4. The companion ------------------------------------------------------------------------------------------------- */
   var side = document.querySelector('.qp-side');
   var index = document.querySelector('.qp-index');
   var groups = all('.qg').filter(function (g) { return !g.hidden; });

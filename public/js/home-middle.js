@@ -204,19 +204,13 @@
   if (how) {
     var steps = $$('.step', how);
     var planet = $('.how__planet', how);
-    var ringed = $$('.how__ringed', how);
-    var glow = $('.how__glow', how);
 
     function centre(el) { var r = el.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; }
-    function sealOffset() {
-      var cs = getComputedStyle(planet), t = (cs.translate || '0 0').split(' ');
-      return { x: parseFloat(t[0]) || 0, y: parseFloat(t[1]) || 0 };
-    }
     function tr(p) { return p.x.toFixed(2) + 'px ' + p.y.toFixed(2) + 'px'; }
 
-    /* Laptop: the planet's way along the thread, as translate keyframes relative to the fourth drawing's centre (where
-       it rests, settled, as the seal). Each leg glides with a soft in-out and ends on the thread at the next pin. */
-    function threadKeyframes(t0, legs, sealAt, sealEnd) {
+    /* Laptop: the planet's way along the thread, as translate keyframes relative to the fourth pin (where it
+       comes to rest). Each leg glides with a soft in-out and ends on the thread at the next pin. */
+    function threadKeyframes(t0, legs) {
       var svg = $('.how__thread', how), path = $('path', svg), vb = svg.viewBox.baseVal;
       var sr = svg.getBoundingClientRect(), L = path.getTotalLength(), N = 480, pts = [], acc = [0];
       for (var i = 0; i <= N; i++) {
@@ -225,7 +219,7 @@
         if (i) acc.push(acc[i - 1] + Math.hypot(pts[i].x - pts[i - 1].x, pts[i].y - pts[i - 1].y));
       }
       var pins = steps.map(function (s) { return centre($('.step__pin', s)); });
-      var origin = centre($('.step__mark', steps[steps.length - 1]));
+      var origin = pins[pins.length - 1];
       function rel(p) { return { x: p.x - origin.x, y: p.y - origin.y }; }
       // the point on the thread nearest to each pin
       var rest = pins.map(function (m) {
@@ -235,7 +229,7 @@
       });
       var start = 0; while (start < N && acc[start] < 18) start++;
       var idx = [start].concat(rest);
-      var total = sealEnd - t0, kf = [];
+      var total = legs[legs.length - 1][1] - t0, kf = [];
       function push(p, t) { kf.push({ translate: tr(rel(p)), offset: Math.min(1, Math.max(0, (t - t0) / total)) }); }
       push(pts[start], t0);
       legs.forEach(function (leg, li) {
@@ -247,14 +241,7 @@
           push(pts[j], leg[0] + (leg[1] - leg[0]) * s / STEPS);
         }
       });
-      // the last leg: a gentle curve down from the fourth pin into the envelope's seal
-      var P = rel(pts[idx[idx.length - 1]]), Sx = sealOffset(), C = { x: (P.x + Sx.x) / 2 + 26, y: (P.y + Sx.y) / 2 - 4 };
-      push(pts[idx[idx.length - 1]], sealAt);
-      for (var s2 = 1; s2 <= 20; s2++) {
-        var u = smooth(s2 / 20), v = 1 - u;
-        kf.push({ translate: tr({ x: v * v * P.x + 2 * v * u * C.x + u * u * Sx.x, y: v * v * P.y + 2 * v * u * C.y + u * u * Sx.y }), offset: (sealAt - t0 + (sealEnd - sealAt) * s2 / 20) / total });
-      }
-      kf[kf.length - 1].offset = 1;
+      kf.push({ translate: 'none', offset: 1 });
       // keep offsets strictly increasing for every browser
       for (var k = 1; k < kf.length; k++) if (kf[k].offset < kf[k - 1].offset) kf[k].offset = kf[k - 1].offset;
       return kf;
@@ -269,43 +256,25 @@
       steps.forEach(function (s, i) {
         tl.add($('.step__pin', s), { opacity: [0, 1], transform: ['scale(0.4)', 'none'] }, { at: 300 + i * 230, dur: 380, ease: 'out' });
       });
-      // 2. the four drawings wait, quiet, until the planet reaches their pin; the words are readable early (55 % by
-      //    600 ms) and come to full with their drawing
-      var ARRIVE = [1000, 1450, 1900, 2350];
+      // 2. the words are there within half a second; the four photographs rise, one just after the other
       steps.forEach(function (s, i) {
-        var a = ARRIVE[i], end = a + 450, dur = end - 250;
-        tl.add($('.step__art', s), [
-          { opacity: 0, transform: 'translateY(' + ctx.px(6) + 'px) scale(0.94)', easing: 'cubic-bezier(0.22, 1, 0.36, 1)' },
-          { opacity: 0.42, transform: 'translateY(' + ctx.px(6) + 'px) scale(0.94)', offset: 400 / dur },
-          { opacity: 0.42, transform: 'translateY(' + ctx.px(6) + 'px) scale(0.94)', offset: (a - 250) / dur, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' },
-          { opacity: 1, transform: 'none' }
-        ], { at: 250, dur: dur, ease: 'linear' });
-        var tdur = a + 400 - 250;
-        tl.add($('.step__text', s), [
-          { opacity: 0, transform: 'translateY(' + ctx.px(6) + 'px)', easing: 'cubic-bezier(0.22, 1, 0.36, 1)' },
-          { opacity: 0.55, transform: 'none', offset: 350 / tdur },
-          { opacity: 0.55, transform: 'none', offset: (a - 250) / tdur, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' },
-          { opacity: 1, transform: 'none' }
-        ], { at: 250, dur: tdur, ease: 'linear' });
+        tl.add($('.step__text', s), { opacity: [0, 1], transform: ['translateY(' + ctx.px(6) + 'px)', 'none'] }, { at: 60 * i, dur: 420, ease: 'out' });
+        tl.add($('.step__mark', s), { opacity: [0, 1], transform: ['translateY(' + ctx.px(26) + 'px)', 'none'] }, { at: 100 * i, dur: 900, ease: 'soft' });
       });
-      // 3. the travelling planet: it appears at the thread's foot and glides along it, resting on each pin
-      var kf;
-      try { kf = threadKeyframes(520, [[620, 1000], [1030, 1450], [1480, 1900], [1930, 2350]], 2470, 2850); } catch (e) { kf = null; }
+      // 3. the travelling planet glides along the thread; as it rests on each pin, that step's arch is drawn in light
+      var kf, legs = [[620, 1000], [1060, 1500], [1560, 2000], [2060, 2500]];
+      try { kf = threadKeyframes(520, legs); } catch (e) { kf = null; }
       if (!kf) return;
       tl.add(planet, { opacity: [0, 1] }, { at: 480, dur: 380, ease: 'soft' });
-      tl.add(planet, kf, { at: 520, dur: 2850 - 520, ease: 'linear' });
-      var seal = parseFloat(getComputedStyle(how).getPropertyValue('--seal-scale')) || 0.6;
-      tl.add(planet, [
-        { scale: 0.7, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' }, { scale: 1, offset: 380 / 2370 },
-        { scale: 1, offset: 1990 / 2370, easing: 'cubic-bezier(0.45, 0, 0.55, 1)' }, { scale: seal }
-      ], { at: 480, dur: 2370, ease: 'linear' });
-      // 4. at the fourth it becomes the seal: its ring and level line fade, it comes down onto the letter …
-      tl.add(ringed, { opacity: [1, 0] }, { at: 2380, dur: 220, ease: 'soft' });
-      // … and a soft saffron glow breathes once
-      tl.add(glow, [{ opacity: 0 }, { opacity: 0.95, offset: 0.4 }, { opacity: 0 }], { at: 2800, dur: 550, ease: 'inout' });
+      tl.add(planet, kf, { at: 520, dur: legs[3][1] - 520, ease: 'linear' });
+      steps.forEach(function (s, i) {
+        tl.add($('.step__arch-lit', s), [
+          { opacity: 1, strokeDasharray: '0 1' }, { opacity: 1, strokeDasharray: '1 1', offset: 0.62 }, { opacity: 0, strokeDasharray: '1 1' }
+        ], { at: legs[i][1] - 120, dur: 1300, ease: 'inout' });
+      });
     });
 
-    /* Phones: each step comes forward as it scrolls into view; the planet makes only the last leg. */
+    /* Phones: each step comes forward as it scrolls into view. */
     var phoneMode = window.innerWidth < 900 && !reduced() && 'IntersectionObserver' in window && typeof how.animate === 'function';
     if (phoneMode) {
       how.classList.add('how--stepwise');
@@ -321,7 +290,7 @@
       }, { threshold: 0.6, rootMargin: '0px 0px -8% 0px' });
       steps.forEach(function (s) { sio.observe(s); });
       // never leave a step hidden if the page is printed or something goes wrong
-      window.addEventListener('beforeprint', function () { steps.forEach(function (s) { s.classList.add('is-in'); }); planet.classList.add('is-shown'); });
+      window.addEventListener('beforeprint', function () { steps.forEach(function (s) { s.classList.add('is-in'); }); });
     }
     // steps seen together come forward one after another, about a quarter of a second apart
     var nextFree = 0;
@@ -335,23 +304,8 @@
     function show(s) {
       s.classList.add('is-in');
       var e = 'cubic-bezier(0.22, 1, 0.36, 1)';
-      $('.step__art', s).animate([{ opacity: 0, scale: 0.92 }, { opacity: 1, scale: 1 }], { duration: 600, easing: e, fill: 'backwards' });
-      $('.step__text', s).animate([{ opacity: 0, transform: 'translateX(-6px)' }, { opacity: 1, transform: 'none' }], { duration: 520, delay: 90, easing: e, fill: 'backwards' });
-      if (s.classList.contains('step--seal')) lastLeg(s);
-    }
-    function lastLeg(s) {
-      var R = $('.step__art', s).getBoundingClientRect().height / 2 + 26;     // on the dotted thread above the letter
-      var Sx = sealOffset(), seal = parseFloat(getComputedStyle(how).getPropertyValue('--seal-scale')) || 0.42;
-      var D = 1500, from = { x: 0, y: -R };
-      planet.classList.add('is-shown');
-      var kf = [{ translate: tr(from), scale: 0.7, opacity: 0, offset: 0 }, { translate: tr(from), scale: 1, opacity: 1, offset: 0.3 }, { translate: tr(from), scale: 1, opacity: 1, offset: 0.6 }];
-      for (var i = 1; i <= 12; i++) {
-        var u = smooth(i / 12);
-        kf.push({ translate: tr({ x: from.x + (Sx.x - from.x) * u, y: from.y + (Sx.y - from.y) * u }), scale: 1 + (seal - 1) * u, opacity: 1, offset: 0.6 + 0.4 * i / 12 });
-      }
-      planet.animate(kf, { duration: D, delay: 250, easing: 'linear', fill: 'backwards' });
-      ringed.forEach(function (g) { g.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 220, delay: 250 + D * 0.56, easing: 'ease-out', fill: 'backwards' }); });
-      glow.animate([{ opacity: 0 }, { opacity: 0.95, offset: 0.4 }, { opacity: 0 }], { duration: 550, delay: 250 + D - 60, easing: 'cubic-bezier(0.65, 0, 0.35, 1)' });
+      $('.step__mark', s).animate([{ opacity: 0, transform: 'translateY(14px)' }, { opacity: 1, transform: 'none' }], { duration: 600, easing: e, fill: 'backwards' });
+      $('.step__text', s).animate([{ opacity: 0, transform: 'translateX(-6px)' }, { opacity: 1, transform: 'none' }], { duration: 420, easing: e, fill: 'backwards' });
     }
 
     /* The band's own edges: a pale-brass star thread at its top and bottom draws in once from the centre (about 1 s)

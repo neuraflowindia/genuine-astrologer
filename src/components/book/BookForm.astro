@@ -1,6 +1,7 @@
 ---
-/* BookForm.astro — the six steps (was pages/book/10-book.html; 05-other-pages.md §4), one planet of Vinay's logo each,
-   clockwise from the top: 1 your reading (ink) · 2 how you'd like to talk (charcoal) · 3 day and time (saffron) ·
+/* BookForm.astro — the steps (was pages/book/10-book.html; 05-other-pages.md §4), one planet of Vinay's logo each, clockwise
+   from the top (five while there is only one way to talk: step 2 joins step 3, BookTalk.astro; the sixth planet sets when
+   the reading is booked): 1 your reading (ink) · 2 how you'd like to talk (charcoal) · 3 day and time (saffron) ·
    4 your details (charcoal; with the mobile code, switch verify-code, always shown when online payment is off) ·
    5 birth details (ink; its heading and fields follow the reading: one person for the birth chart, career and children
    readings, up to three more family members for Children and family, both people for Marriage matching, the occasion
@@ -14,26 +15,29 @@
    in its own small box (+91 filled in; the "+" is drawn, so it cannot be lost). A way to talk that no reading offers is drawn hidden (as switches.js left it), not left out: the
    script reads the in-person card's office line and shows or hides each card itself once a reading is chosen. */
 import { agreedMessages } from '../../lib/booking-messages.ts';
-import { MEETINGS } from '../../data/site-catalogue.ts';
+import BookTalk from './BookTalk.astro';
 import type { SiteState } from '../../lib/site-state.ts';
 
 export interface Props {
   site: SiteState;
+  /** one way to talk on the whole site: nothing to choose, so the language joins the day and time */
+  oneWay: boolean;
 }
-const { site } = Astro.props;
+const { site, oneWay } = Astro.props;
 const d = site.details;
-/* one way to talk on the whole site: nothing to choose, so step 2 asks for the language and says how Vinay talks */
-const oneWay = MEETINGS.filter((m) => site.on(`format:${m}`)).length === 1;
-const step2 = oneWay ? 'Language' : 'How you’d like to talk';
+/* each step has a planet of Vinay's logo, in the order the visitor meets them (page-book.js lights the seal the same way) */
+const ORDER = oneWay ? [1, 3, 4, 5, 6] : [1, 2, 3, 4, 5, 6];
+const place = (n: number) => ORDER.indexOf(n) + 1;
+const dot = (n: number) => `bk-ldot bk-ldot--${['ink', 'char', 'saff', 'char', 'ink', 'sand'][place(n) - 1]}`;
+const count = (n: number) => `, step ${place(n)} of ${ORDER.length}`;
 const waHref = d.waHref();
-const office = [d.office.line1, d.office.line2].filter(Boolean).join(', ');
 ---
       <form class="bk-form" id="bk-form" method="post" action="/book/" novalidate data-sc-hide>
 
         <section class="bk-step" id="bk-step-1" data-step="1" data-state="open" aria-labelledby="bk-h-1">
           <div class="bk-step__top">
-            <span class="bk-ldot bk-ldot--ink" aria-hidden="true"></span>
-            <h2 class="bk-step__h" id="bk-h-1" tabindex="-1"><span data-head="1">Your reading</span><span class="visually-hidden">, step 1 of 6</span></h2>
+            <span class={dot(1)} aria-hidden="true"></span>
+            <h2 class="bk-step__h" id="bk-h-1" tabindex="-1"><span data-head="1">Your reading</span><span class="visually-hidden">{count(1)}</span></h2>
             <p class="bk-step__ans" data-ans="1"></p>
             <button type="button" class="bk-change" data-change="1">Change<span class="visually-hidden"> your reading</span></button>
           </div>
@@ -60,42 +64,24 @@ const office = [d.office.line1, d.office.line2].filter(Boolean).join(', ');
           </div></div>
         </section>
 
-        <section class="bk-step" id="bk-step-2" data-step="2" data-state="todo" aria-labelledby="bk-h-2">
+        {!oneWay && <section class="bk-step" id="bk-step-2" data-step="2" data-state="todo" aria-labelledby="bk-h-2">
           <div class="bk-step__top">
-            <span class="bk-ldot bk-ldot--char" aria-hidden="true"></span>
-            <h2 class="bk-step__h" id="bk-h-2" tabindex="-1"><span data-head="2">{step2}</span><span class="visually-hidden">, step 2 of 6</span></h2>
+            <span class={dot(2)} aria-hidden="true"></span>
+            <h2 class="bk-step__h" id="bk-h-2" tabindex="-1"><span data-head="2">How you’d like to talk</span><span class="visually-hidden">{count(2)}</span></h2>
             <p class="bk-step__ans" data-ans="2"></p>
-            <button type="button" class="bk-change" data-change="2">Change<span class="visually-hidden"> {step2.charAt(0).toLowerCase() + step2.slice(1)}</span></button>
+            <button type="button" class="bk-change" data-change="2">Change<span class="visually-hidden"> how you’d like to talk</span></button>
           </div>
           <div class="bk-step__body"><div class="bk-step__in">
             <div class="bk-errors" role="alert" tabindex="-1" hidden></div>
-            <fieldset class="bk-group" id="bk-format" hidden={oneWay} data-err="Please choose how you’d like to talk.">
-              <legend class="bk-label">Way to talk<span class="bk-req" aria-hidden="true">*</span></legend>
-              <p class="bk-err" id="bk-format-err" hidden></p>
-              <div class="bk-cards">
-                <label class="bk-card" data-format="phone" hidden={!site.on('format:phone')} data-switched-off={site.on('format:phone') ? undefined : ''}><input type="radio" name="format" value="phone" required><svg class="icon" aria-hidden="true"><use href="#i-phone"/></svg><span class="bk-card__text"><span class="bk-card__name">Phone call</span><span class="bk-card__line">Vinay calls you on your mobile at your booked time.</span></span><span class="bk-tick" aria-hidden="true"></span></label>
-                <label class="bk-card" data-format="video" hidden={!site.on('format:video')} data-switched-off={site.on('format:video') ? undefined : ''}><input type="radio" name="format" value="video" required><svg class="icon" aria-hidden="true"><use href="#i-video-camera"/></svg><span class="bk-card__text"><span class="bk-card__name">Video call</span><span class="bk-card__line">On Google Meet. Vinay sends you the link before the reading.</span></span><span class="bk-tick" aria-hidden="true"></span></label>
-                <label class="bk-card" data-format="in-person" hidden={!site.on('format:in-person')} data-switched-off={site.on('format:in-person') ? undefined : ''}><input type="radio" name="format" value="in-person" required><svg class="icon" aria-hidden="true"><use href="#i-map-pin"/></svg><span class="bk-card__text"><span class="bk-card__name">In person</span><span class="bk-card__line">At Vinay’s office in <span data-bk="office">{office}</span>.</span></span><span class="bk-tick" aria-hidden="true"></span></label>
-              </div>
-            </fieldset>
-            {oneWay && <p class="bk-oneway">{site.on('format:phone') ? 'Vinay calls you on your mobile at your booked time.' : site.on('format:video') ? 'You talk on Google Meet. Vinay sends you the link before the reading.' : `You meet at Vinay’s office in ${office}.`}</p>}
-            <fieldset class="bk-group" id="bk-lang" data-err="Please choose a language.">
-              <legend class="bk-label">{oneWay ? 'Which language would you like to talk in?' : 'Language'}<span class="bk-req" aria-hidden="true">*</span></legend>
-              <p class="bk-err" id="bk-lang-err" hidden></p>
-              <div class="bk-chips">
-                <label class="bk-chip"><input type="radio" name="language" value="Hindi" required><span class="chip">Hindi</span></label>
-                <label class="bk-chip"><input type="radio" name="language" value="English" required><span class="chip">English</span></label>
-                <label class="bk-chip"><input type="radio" name="language" value="Either" required><span class="chip">Either is fine</span></label>
-              </div>
-            </fieldset>
+            <BookTalk site={site} oneWay={oneWay} />
             <div class="bk-step__foot"><button type="button" class="btn btn--primary bk-continue" data-continue="2">Continue</button></div>
           </div></div>
-        </section>
+        </section>}
 
         <section class="bk-step" id="bk-step-3" data-step="3" data-state="todo" aria-labelledby="bk-h-3">
           <div class="bk-step__top">
-            <span class="bk-ldot bk-ldot--saff" aria-hidden="true"></span>
-            <h2 class="bk-step__h" id="bk-h-3" tabindex="-1"><span data-head="3">Day and time</span><span class="visually-hidden">, step 3 of 6</span></h2>
+            <span class={dot(3)} aria-hidden="true"></span>
+            <h2 class="bk-step__h" id="bk-h-3" tabindex="-1"><span data-head="3">Day and time</span><span class="visually-hidden">{count(3)}</span></h2>
             <p class="bk-step__ans" data-ans="3"></p>
             <button type="button" class="bk-change" data-change="3">Change<span class="visually-hidden"> day and time</span></button>
           </div>
@@ -125,14 +111,15 @@ const office = [d.office.line1, d.office.line2].filter(Boolean).join(', ');
               <p class="bk-wa-off" hidden>Vinay has no free times in the next three weeks. Please {site.on('email') ? <>contact him at <a class="link" data-mail href={d.mailHref}><span data-setting="email">{d.email}</span></a></> : site.on('call') ? <>call him on <a class="link" data-tel href={d.telHref}><span class="nowrap" data-setting="phoneDisplay">{d.phoneDisplay}</span></a></> : <a class="link" href="/contact/">contact him</a>} and he’ll find a time for you.</p>
               {site.on('whatsapp') && <a class="btn btn--ghost bk-wa-on" data-wa data-feature="whatsapp" href={waHref} rel="noopener" target="_blank"><svg class="icon" aria-hidden="true"><use href="#i-whatsapp-logo"/></svg>Chat on WhatsApp</a>}
             </div>
+            {oneWay && <div class="bk-talk"><BookTalk site={site} oneWay={oneWay} /></div>}
             <div class="bk-step__foot"><button type="button" class="btn btn--primary bk-continue" data-continue="3">Continue</button></div>
           </div></div>
         </section>
 
         <section class="bk-step" id="bk-step-4" data-step="4" data-state="todo" aria-labelledby="bk-h-4">
           <div class="bk-step__top">
-            <span class="bk-ldot bk-ldot--char" aria-hidden="true"></span>
-            <h2 class="bk-step__h" id="bk-h-4" tabindex="-1"><span data-head="4">Your details</span><span class="visually-hidden">, step 4 of 6</span></h2>
+            <span class={dot(4)} aria-hidden="true"></span>
+            <h2 class="bk-step__h" id="bk-h-4" tabindex="-1"><span data-head="4">Your details</span><span class="visually-hidden">{count(4)}</span></h2>
             <p class="bk-step__ans" data-ans="4"></p>
             <button type="button" class="bk-change" data-change="4">Change<span class="visually-hidden"> your details</span></button>
           </div>
@@ -215,8 +202,8 @@ const office = [d.office.line1, d.office.line2].filter(Boolean).join(', ');
 
         <section class="bk-step" id="bk-step-5" data-step="5" data-state="todo" aria-labelledby="bk-h-5">
           <div class="bk-step__top">
-            <span class="bk-ldot bk-ldot--ink" aria-hidden="true"></span>
-            <h2 class="bk-step__h" id="bk-h-5" tabindex="-1"><span data-head="5">Birth details</span><span class="visually-hidden">, step 5 of 6</span></h2>
+            <span class={dot(5)} aria-hidden="true"></span>
+            <h2 class="bk-step__h" id="bk-h-5" tabindex="-1"><span data-head="5">Birth details</span><span class="visually-hidden">{count(5)}</span></h2>
             <p class="bk-step__ans" data-ans="5"></p>
             <button type="button" class="bk-change" data-change="5">Change<span class="visually-hidden"> <span data-head-copy="5">birth details</span></span></button>
           </div>
@@ -326,8 +313,8 @@ const office = [d.office.line1, d.office.line2].filter(Boolean).join(', ');
 
         <section class="bk-step" id="bk-step-6" data-step="6" data-state="todo" aria-labelledby="bk-h-6">
           <div class="bk-step__top">
-            <span class="bk-ldot bk-ldot--sand" aria-hidden="true"></span>
-            <h2 class="bk-step__h" id="bk-h-6" tabindex="-1"><span data-head="6">Review and pay</span><span class="visually-hidden">, step 6 of 6</span></h2>
+            <span class={dot(6)} aria-hidden="true"></span>
+            <h2 class="bk-step__h" id="bk-h-6" tabindex="-1"><span data-head="6">Review and pay</span><span class="visually-hidden">{count(6)}</span></h2>
             <p class="bk-step__ans" data-ans="6"></p>
           </div>
           <div class="bk-step__body"><div class="bk-step__in">
@@ -336,7 +323,8 @@ const office = [d.office.line1, d.office.line2].filter(Boolean).join(', ');
             <dl class="bk-review" id="bk-review"></dl>
             <div class="bk-total">
               <p class="bk-total__row"><span class="bk-total__label">Total</span><span class="bk-total__amt tnum" data-bk="total"></span><span class="bk-total__changed" hidden>Changed</span></p>
-              <p class="bk-total__line">The full price. No extra charges later.</p>
+              <p class="bk-total__line bk-paid-online">The full price. No extra charges later.</p>
+              <p class="bk-total__line bk-paid-later" hidden>You pay Vinay at the start of your reading. No extra charges.</p>
             </div>
             <div class="bk-field bk-box bk-consent">
               <p class="bk-err" id="bk-consent-err" hidden></p>
@@ -350,7 +338,6 @@ const office = [d.office.line1, d.office.line2].filter(Boolean).join(', ');
               <button type="button" class="btn btn--shine bk-paybtn" data-pay><span class="bk-spin" aria-hidden="true"></span><span class="btn__label" data-pay-label>Pay</span></button>
               <p class="bk-pay__terms"><span class="bk-paid-online">By paying, you agree to the</span><span class="bk-paid-later" hidden>By confirming, you agree to the</span> <a class="link" href="/terms/" target="_blank" rel="noopener">Terms<span class="visually-hidden"> (opens in a new tab)</span></a> and the <a class="link" href="/booking-policy/" target="_blank" rel="noopener">Booking and cancellations<span class="visually-hidden"> (opens in a new tab)</span></a> policy.</p>
               <p class="bk-pay__lock bk-paid-online"><svg class="icon" aria-hidden="true"><use href="#i-lock-simple"/></svg>Secure payment by UPI or card.</p>
-              <p class="bk-pay__at bk-paid-later" hidden>You pay Vinay at the start of your reading.</p>
             </div>
           </div></div>
         </section>

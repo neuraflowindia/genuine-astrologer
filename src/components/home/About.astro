@@ -7,7 +7,9 @@
    Drawn only while the `about` switch is on (index.astro). `mist`: this paper section is the middle one of three
    paper grounds in a row (switches.ts → settleGrounds), so it is drawn on mist. */
 import BookButton from '../site/BookButton.astro';
+import Portrait from '../site/Portrait.astro';
 import type { SiteState } from '../../lib/site-state.ts';
+import { facts } from '../../lib/facts.ts';
 
 export interface Props {
   site: SiteState;
@@ -22,12 +24,14 @@ const d = site.details;
   <div class="fk-motif fk-place--saptarishi" data-fk-motif="saptarishi" aria-hidden="true"></div>
   <div class="fk-motif fk-place--breeze" data-fk-motif="breeze" aria-hidden="true"></div>
   <div class="wrap about__grid">
-    <div class="about__portrait" aria-hidden="true" data-sc-hide>
+    <div class="about__portrait" aria-hidden={facts.portrait ? undefined : 'true'} data-sc-hide>
       <div class="portrait">
+        {facts.portrait ? <Portrait portrait={facts.portrait} class="portrait__photo" sizes="(max-width: 899.98px) 80vw, 500px" /> : (
         <picture class="portrait__photo">
           <source type="image/avif" srcset="/img/about/vinay-desk-v1-480w.avif 480w, /img/about/vinay-desk-v1-800w.avif 800w" sizes="(max-width: 899.98px) 80vw, 500px">
           <img src="/img/about/vinay-desk-v1-800w.webp" srcset="/img/about/vinay-desk-v1-480w.webp 480w, /img/about/vinay-desk-v1-800w.webp 800w" sizes="(max-width: 899.98px) 80vw, 500px" width="800" height="1000" alt="" loading="lazy" decoding="async">
         </picture>
+        )}
         <span class="portrait__glow" data-loop></span>
         <span class="portrait__light"></span>
       </div>
@@ -44,12 +48,11 @@ const d = site.details;
       <ul class="about__facts" role="list" data-sc-hide>
         <li><svg class="about__fi about__fi--star" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0c.6 3.7 1.6 5.6 3 6.4C12.2 7.1 14 7.6 16 8c-2 .4-3.8.9-5 1.6-1.4.8-2.4 2.7-3 6.4-.6-3.7-1.6-5.6-3-6.4C3.8 8.9 2 8.4 0 8c2-.4 3.8-.9 5-1.6C6.4 5.6 7.4 3.7 8 0z" fill="currentColor"/></svg>Vedic astrology</li>
         <li><svg class="about__fi icon" aria-hidden="true"><use href="#i-map-pin"/></svg>{d.city}</li>
-        <li><svg class="about__fi icon" aria-hidden="true"><use href="#i-translate"/></svg>Hindi and English</li>
+        <li><svg class="about__fi icon" aria-hidden="true"><use href="#i-translate"/></svg>{facts.languagesAnd}</li>
       </ul>
       <div class="actions about__actions" data-sc-hide>
         <BookButton site={site} class="btn btn--primary btn--laptop" label="Book a reading" />
         <a class="link about__more" href="/about/" data-feature="about">More about Vinay</a>
-        {site.on('wa-twin') && <a class="link about__wa" href={d.waHref()} data-wa data-wa-twin data-feature="whatsapp" rel="noopener" target="_blank"><svg class="icon" aria-hidden="true"><use href="#i-whatsapp-logo"/></svg>Chat on WhatsApp</a>}
       </div>
     </div>
   </div>

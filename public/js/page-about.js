@@ -31,18 +31,19 @@
   }
 
   if (Sc) {
-    /* 1. First screen (about 2.6 s): W the words · 1 the jharokha appears, shutters closed · 2 the shutters part about
-       their outer hinges, the turning panels darken · 3 morning light arrives: the veil lifts, the light band slides in. */
+    /* 1. First screen (about 2 s): the words · 1 the arch settles while morning light arrives in the room (the veil lifts,
+       the light band slides in) · 2 the arch is drawn in light. */
     Sc.define('ab-top', function (el, tl, ctx) {
       tl.add(q(el, '.ab-h1'), { opacity: [0, 1], transform: rise(ctx.px(12)) }, { at: 0, dur: 450 });
       tl.add(q(el, '.ab-top__twin'), { opacity: [0, 1], transform: rise(ctx.px(12)) }, { at: 100, dur: 400 });
       tl.add(q(el, '.ab-top__lede'), { opacity: [0, 1], transform: rise(ctx.px(12)) }, { at: 180, dur: 420 });
       tl.add([q(el, '.ab-top__actions'), q(el, '.ab-facts')], { opacity: [0, 1] }, { at: 300, dur: 400, stagger: 60 });
-      tl.add(q(el, '.ab-jk'), { opacity: [0, 1], transform: ['scale(0.98)', 'none'] }, { at: 100, dur: 600 });
-      tl.add(qa(el, '.ab-jk__shutter'), { transform: ['scaleX(1)', 'scaleX(0)'] }, { at: 650, dur: 1250, ease: 'inout' });
-      tl.add(qa(el, '.ab-jk__shade'), { opacity: [0, 0.35] }, { at: 650, dur: 1250, ease: 'inout' });
-      tl.add(q(el, '.ab-jk__veil'), { opacity: [0.18, 0] }, { at: 1200, dur: 1300 });
-      tl.add(q(el, '.ab-jk__band'), { opacity: [0, 1], transform: ['translate(-7.6%, -6.5%)', 'none'] }, { at: 1200, dur: 1300 });
+      tl.add(q(el, '.ab-arch'), { opacity: [0, 1], transform: ['scale(0.98)', 'none'] }, { at: 100, dur: 600 });
+      tl.add(q(el, '.ab-arch__lit'), [
+        { opacity: 1, strokeDasharray: '0 1' }, { opacity: 1, strokeDasharray: '1 1', offset: 0.62 }, { opacity: 0, strokeDasharray: '1 1' }
+      ], { at: 500, dur: 1600, ease: 'inout' });
+      tl.add(q(el, '.ab-arch__veil'), { opacity: [0.3, 0] }, { at: 400, dur: 1400 });
+      tl.add(q(el, '.ab-arch__band'), { opacity: [0, 1], transform: ['translate(-7.6%, -6.5%)', 'none'] }, { at: 700, dur: 1500 });
     });
 
     /* 2. "The way I read" (about 1.3 s): the words fade · 1 the mat is laid · 2 the picture settles into it. */
@@ -67,30 +68,23 @@
       tl.add(shown([q(el, '.ab-readings__head h2'), q(el, '.ab-readings__line'), q(el, '.ab-readings__more--top'), q(el, '.ab-readings__more--end')]), { opacity: [0, 1] }, { at: 0, dur: 450, stagger: 60 });
       shown(qa(el, '.ab-row')).forEach(function (row, i) {
         var at = 300 + i * 120, li = row.closest('[data-reading]');
-        tl.add(q(row, '.ab-orb'), { opacity: [0.35, 1], transform: ['scale(0.86)', 'none'] }, { at: at, dur: 420 });
+        tl.add(q(row, '.ab-world'), { opacity: [0.35, 1], transform: ['scale(0.86)', 'none'] }, { at: at, dur: 420 });
         tl.add(row, { opacity: [0.88, 1] }, { at: at, dur: 420 });
         if (li) tl.add(q(el, '.ab-sky__p[data-for="' + li.getAttribute('data-reading') + '"]'), { opacity: [0.35, 1] }, { at: at, dur: 420 });
       });
     });
 
-    /* 5. Closing (about 2.1 s): words by 500 ms, buttons by 900 ms · 1 the window's outline · 2 the moon rises from the
-       sill inside the opening · 3 its halo blooms · 4 the stars come out. */
+    /* 5. Closing (about 1.8 s): words by 500 ms, buttons by 750 ms · the crescent moon rises · its light blooms. */
     Sc.define('ab-close', function (el, tl, ctx) {
       tl.add([q(el, '.ab-close__title'), q(el, '.ab-close__line')], { opacity: [0, 1], transform: rise(ctx.px(10)) }, { at: 0, dur: 450, stagger: 60 });
       tl.add([q(el, '.ab-close__actions'), q(el, '.ab-close__timings')], { opacity: [0, 1] }, { at: 300, dur: 450, stagger: 80 });
-      tl.add(q(el, '.ab-mw__outline'), { opacity: [0, 1] }, { at: 0, dur: 500 });
-      var moon = q(el, '.ab-mw__rise');
-      tl.add(moon, { opacity: [0, 1] }, { at: 300, dur: 240 });
-      tl.add(moon, { transform: ['translateY(190px)', 'none'] }, { at: 300, dur: 1300, ease: 'out' });
-      tl.add(q(el, '.ab-mw__halo'), { opacity: [0, 1], transform: ['scale(0.8)', 'none'] }, { at: 1100, dur: 800 });
-      tl.add(q(el, '.ab-mw__stars'), { opacity: [0, 1] }, { at: 1200, dur: 200 });
-      tl.add(qa(el, '.ab-mw__stars > *'), { opacity: [0, 1], transform: ['scale(0.4)', 'none'] }, { at: 1200, dur: 500, stagger: 70 });
+      tl.add(q(el, '.globe'), { opacity: [0, 1], transform: ['translateY(' + ctx.px(56) + 'px) scale(0.94)', 'none'] }, { at: 0, dur: 1500, ease: 'soft' });
+      tl.add(q(el, '.globe__light'), { opacity: [0, 1] }, { at: 500, dur: 1300, ease: 'soft' });
     });
   }
 
   function init() {
-    living(document.querySelector('.ab-jk'));
-    living(document.querySelector('.ab-close__art'));
+    living(document.querySelector('.ab-arch'));
     living(document.querySelector('.ab-sky'));
     // a reading that is switched off: its planet on the ring stays faint, so the ring never points at a missing row
     var F = window.SITE_FEATURES || {};
