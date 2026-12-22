@@ -79,6 +79,9 @@
     "email": "bookings@notify.neuraflow.co.in",
     "reply_to": "neuraflowindia@gmail.com"
   },
+  "resource_notifications": {
+    "vinay": "neuraflowindia@gmail.com"
+  },
   "providers": {
     "payment": "razorpay",
     "calendar": "google",
