@@ -1,8 +1,8 @@
 ---
 /* 04 Meet Vinay (owner: builder 2). Paper. Lead move: morning light crosses the portrait panel and settles as a
    glow on its upper right; his name is written once in indigo ink. Living layer: the glow drifts very slowly.
-   The panel is a finished, designed ground (a warm reading-room wall in window light) with the premium seal and the
-   caption; once img/about/portrait-backdrop-*.avif|webp exist, the photograph shows over that ground by itself.
+   The panel is a finished, designed ground (a warm reading-room wall in window light) with the premium seal on it, and
+   no words (his name stands beside it); once img/about/portrait-backdrop-*.avif|webp exist, the photograph shows over that ground by itself.
 
    Drawn only while the `about` switch is on (index.astro). `mist`: this paper section is the middle one of three
    paper grounds in a row (switches.ts → settleGrounds), so it is drawn on mist. */
@@ -70,7 +70,6 @@ const d = site.details;
         <span class="portrait__light"></span>
         <span class="portrait__mark">
           <img class="portrait__seal" src="/img/logo-seal.svg" alt="" width="96" height="96" loading="lazy" decoding="async">
-          <span class="portrait__caption">Vinay&rsquo;s portrait</span>
           <span class="portrait__rule"><svg class="star4" viewBox="0 0 16 16"><path d="M8 0c.6 3.7 1.6 5.6 3 6.4C12.2 7.1 14 7.6 16 8c-2 .4-3.8.9-5 1.6-1.4.8-2.4 2.7-3 6.4-.6-3.7-1.6-5.6-3-6.4C3.8 8.9 2 8.4 0 8c2-.4 3.8-.9 5-1.6C6.4 5.6 7.4 3.7 8 0z" fill="currentColor"/></svg></span>
         </span>
       </div>

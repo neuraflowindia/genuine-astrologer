@@ -3,7 +3,8 @@
    Contact 2 · "Send a message" (owner: page builder D). 05-other-pages.md §7.3: textured sand; the form sits straight on the
    sand (no card). Send composes the message, laid out in blocks (opening line, blank line, the message, blank line, one fact
    per line), and opens WhatsApp or the visitor's own email app with it ready; nothing is stored or sent by this website.
-   Lead move: the fields arrive in reading order (each usable as it lands). Motif: the orbits, under the line on the left.
+   Lead move: the fields arrive in reading order (each usable as it lands). A framed still life of
+   tied letters (StillPhoto) sits under the line on the left, laptops only.
    Seams: the deckled edge with the rosette at the top (paper bites into sand); the sand's lower deckled edge (bead) onto the
    paper below. Drawn only while the form is on and WhatsApp or email is there to send by (contact-form-shown); otherwise only
    an empty, hidden #contact-message is drawn, the marker css/page-contact.css reads to open section 3 with the
@@ -12,6 +13,7 @@
    (.ct-req, hidden from screen readers, which hear "required"); the reading choice carries nothing; a failed Send marks
    each field in a few words under its label and moves focus to the first, with no list repeating them. Scene "ct-msg"
    and the form's behaviour in js/page-contact.js. */
+import StillPhoto from '../site/StillPhoto.astro';
 import type { SiteState } from '../../lib/site-state.ts';
 
 export interface Props {
@@ -27,7 +29,7 @@ const wa = site.on('whatsapp');
     <div class="ct-msg__head">
       <h2 class="t-h2" id="contact-message-title" data-sc-hide>Send a message</h2>
       <p class="ct-msg__line" data-sc-hide data-off-whatsapp="Your message opens in email, ready to send.">{site.contactFormLine()}</p>
-      <div class="fk-motif fk-place--orbits ct-msg__orbits" data-fk-motif="orbits" aria-hidden="true"></div>
+      <StillPhoto class="ct-msg__still" names={['letters']} sizes="(min-width: 1680px) 460px, 370px" data-sc-hide />
     </div>
 
     <form class="ct-form" id="ct-form" action="#" method="post" novalidate>

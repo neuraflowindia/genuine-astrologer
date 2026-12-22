@@ -2,9 +2,9 @@
 /* 02 First screen (owner: the hero helper, session 3). The "Neelambar niche" photograph: a window of night in a morning
    wall, with a jharokha's lattice shadow drifting softly on the wall and a deeper field of stars inside the niche; a sharp
    tulsi whose leaves sway a little; morning sun through a neem branch on the left and centre of the wall (its shadows
-   move in the same breeze, a faint beam, drifting motes); planets that come and go in the kundli's houses; sparkles and an
+   move in the same breeze, a faint beam, drifting motes); the logo's seven planets seated in the kundli's houses, one of them moving on now and then; sparkles and an
    occasional shooting star in the niche. Opening (js/home-top.js, scene "hero", once per visit): night in the paper →
-   first light → morning opens around it → the tulsi, the sun and the branch's shadows → the first planets arrive.
+   first light → morning opens around it, the planets taking their houses → the tulsi, the sun and the branch's shadows.
    Geometry of the photograph, the veil's opening and the light is pure CSS (css/home-top.css §1).
 
    Server-drawn parts: the Book button (BookButton), the WhatsApp twin (only while booking and WhatsApp are both on),
@@ -35,8 +35,8 @@ const waysLine = ways.length === 1 && ways[0] !== 'in-person' ? `By ${ways[0]}` 
         <picture class={part}>
           <source media="(max-aspect-ratio: 4/5)" type="image/avif" srcset="/img/hero/hero-niche2-portrait-noplant-640w.avif 640w, /img/hero/hero-niche2-portrait-noplant-1024w.avif 1024w, /img/hero/hero-niche2-portrait-noplant-1536w.avif 1536w" sizes="130vw">
           <source media="(max-aspect-ratio: 4/5)" type="image/webp" srcset="/img/hero/hero-niche2-portrait-noplant-640w.webp 640w, /img/hero/hero-niche2-portrait-noplant-1024w.webp 1024w, /img/hero/hero-niche2-portrait-noplant-1536w.webp 1536w" sizes="130vw">
-          <source type="image/avif" srcset="/img/hero/hero-niche2-landscape-noplant-960w.avif 960w, /img/hero/hero-niche2-landscape-noplant-1536w.avif 1536w, /img/hero/hero-niche2-landscape-noplant-2400w.avif 2400w, /img/hero/hero-niche2-landscape-noplant-2880w.avif 2880w" sizes="(max-aspect-ratio: 3/2) 150vh, 100vw">
-          <img class="hero__img" src="/img/hero/hero-niche2-landscape-noplant-1536w.webp" srcset="/img/hero/hero-niche2-landscape-noplant-960w.webp 960w, /img/hero/hero-niche2-landscape-noplant-1536w.webp 1536w, /img/hero/hero-niche2-landscape-noplant-2400w.webp 2400w, /img/hero/hero-niche2-landscape-noplant-2880w.webp 2880w" sizes="(max-aspect-ratio: 3/2) 150vh, 100vw" width="1536" height="1024" alt="" fetchpriority="high" decoding="async">
+          <source type="image/avif" srcset="/img/hero/hero-niche4-landscape-noplant-960w.avif 960w, /img/hero/hero-niche4-landscape-noplant-1536w.avif 1536w, /img/hero/hero-niche4-landscape-noplant-2400w.avif 2400w, /img/hero/hero-niche4-landscape-noplant-2880w.avif 2880w" sizes="(max-aspect-ratio: 3/2) 150vh, 100vw">
+          <img class="hero__img" src="/img/hero/hero-niche4-landscape-noplant-1536w.webp" srcset="/img/hero/hero-niche4-landscape-noplant-960w.webp 960w, /img/hero/hero-niche4-landscape-noplant-1536w.webp 1536w, /img/hero/hero-niche4-landscape-noplant-2400w.webp 2400w, /img/hero/hero-niche4-landscape-noplant-2880w.webp 2880w" sizes="(max-aspect-ratio: 3/2) 150vh, 100vw" width="1536" height="1024" alt="" fetchpriority="high" decoding="async">
         </picture>
         ))}
         <svg class="hero__jali hero__jali--land" viewBox="0 0 1536 1024" preserveAspectRatio="none" focusable="false">
@@ -151,8 +151,8 @@ const waysLine = ways.length === 1 && ways[0] !== 'in-person' ? `By ${ways[0]}` 
         <svg class="hero__glints hero__glints--land" viewBox="0 0 1536 1024" preserveAspectRatio="none" focusable="false" data-stars="1126.0,406.6 1172.0,451.4 1131.6,574.0 1216.4,325.0 1120.4,486.8 1133.6,329.6 1097.8,363.4 1206.4,408.4 1276.0,413.2 1237.6,479.1 1061.5,499.5 1269.2,531.4 1094.6,534.5 1216.5,564.5 1160.4,293.5 1173.8,365.8 1246.0,367.8 1084.7,437.0 1201.6,505.4 1170.1,530.5 1157.8,408.7 1085.6,609.1 1052.9,648.0 1049.9,430.1 1052.3,568.0 1272.6,336.0 1048.0,465.5 1053.4,394.8" data-size="9"></svg>
         <svg class="hero__glints hero__glints--port" viewBox="0 0 1024 1536" preserveAspectRatio="none" focusable="false" data-stars="681.8,898.9 599.7,888.9 737.0,922.1 648.0,935.0 724.0,966.0 552.8,1022.5 573.0,1083.0 607.1,961.8 679.0,854.3 641.0,873.7 648.0,977.7 587.3,997.0 692.0,1052.3 770.3,1060.0 625.7,1063.1 686.2,996.1 716.6,877.2 577.6,931.3 787.8,1013.5 656.0,1024.1 674.5,822.5 613.5,921.4 765.5,946.5 540.5,956.5 683.5,956.5 763.5,985.5 533.5,996.6 587.5,1041.6" data-size="9"></svg>
         <div class="hero__meteors"><span class="hero__meteor"></span></div>
-        {/* small full-bodied planets that come and go in the houses of the hand-inked kundli (js/home-top.js) */}
-        <svg class="hero__chart hero__chart--land" viewBox="0 0 1536 1024" preserveAspectRatio="none" focusable="false" data-corners="789,512 981,513 983,716 785,715" data-r="8.8" data-hidden=""></svg>
+        {/* small full-bodied planets seated in the houses of the hand-inked kundli (js/home-top.js) */}
+        <svg class="hero__chart hero__chart--land" viewBox="0 0 1536 1024" preserveAspectRatio="none" focusable="false" data-corners="760.2,512 952.2,513 954.2,716 756.2,715" data-r="8.8" data-hidden=""></svg>
         <svg class="hero__chart hero__chart--port" viewBox="0 0 1024 1536" preserveAspectRatio="none" focusable="false" data-corners="224,977 452,977 458,1211 226,1212" data-r="10.8" data-hidden="9"></svg>
         {/* the tulsi: sharp; the pot and its shadow stay still, the leaves sway a little in the breeze */}
         <div class="hero__plant">

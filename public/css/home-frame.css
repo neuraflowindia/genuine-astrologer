@@ -32,11 +32,16 @@
 .site-footer__legal > span::before { content: "·"; display: inline-block; width: 1.125rem; text-align: center; }
 @media (max-width: 1099.98px) { .site-footer__grid { grid-template-columns: 1fr 1fr; gap: 2.5rem 3rem; } }
 @media (max-width: 599.98px) {
-  .site-footer { padding: 4rem 0 calc(6rem + env(safe-area-inset-bottom)); }
-  .site-footer__grid { grid-template-columns: 1fr; gap: 2.25rem; }
+  .site-footer { padding: 3.25rem 0 calc(2.5rem + env(safe-area-inset-bottom)); }
+  .site-footer__grid { grid-template-columns: auto minmax(0, 1fr); gap: 1.75rem 2rem; }     /* the links beside the contact lines */
+  .site-footer__brand { grid-column: 1 / -1; display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 1rem; align-items: center; }
+  .site-footer__brand .seal { grid-row: 1 / span 2; }
+  .site-footer__name { margin-top: 0; align-self: end; }
+  .site-footer__by { align-self: start; }
+  .site-footer__end { grid-column: 1 / -1; }
   .site-footer__end .btn { width: min(100%, 26.25rem); }
   .site-footer__contact li:has(> .link) + li:not(:has(> .link)) { margin-top: 0.75rem; }
-  .site-footer__base { margin-top: 2.75rem; flex-direction: column; gap: 0.375rem; }
+  .site-footer__base { margin-top: 1.75rem; flex-direction: column; gap: 0.375rem; }
 }
 
 /* Tonight's moon: a small hand-drawn disc; its lit part follows the real phase (js/home-frame.js) */
@@ -80,4 +85,5 @@
 @media (max-width: 899.98px) {
   .site-footer ul { gap: 0; }
   .site-footer li > a, .site-footer__base a { display: inline-block; padding-block: 0.6875rem; }
+  .site-footer li > .link { background-position: 0 calc(100% - 0.5rem), 0 calc(100% - 0.5rem); }
 }

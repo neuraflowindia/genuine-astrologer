@@ -12,7 +12,7 @@ This folder holds the website's code (Astro 7, server mode, on Vercel). The proj
 5. See the site while working: `CHOKIDAR_USEPOLLING=true npx astro dev --port 4371 --host 127.0.0.1 --ignore-lock`, then open http://127.0.0.1:4371/.
    - On the D: drive it takes about a minute to start, and file changes are only seen with polling on.
    - Add `?off=reviews,whatsapp` (or any switch names) to an address to preview parts switched off; this works only here, never on the live site.
-6. Publish: from the project folder, `0007-deployment/deploy.sh` gives a preview address, and `0007-deployment/deploy.sh --prod` publishes the live site, https://genuine-astrologer.vercel.app. The script publishes only the last commit.
+6. Publish: commit the work, then run the `publish-live-website.sh` command with this website's number (010) and one plain sentence on what changed. It first only shows what would change on https://genuine-astrologer.vercel.app; adding `--go` publishes. It copies the last commit into the website's public repository, from which Vercel builds the live site.
 
 ## Where things are
 - `appointment-settings/`: booking 2.0's settings for this website (`project.json`, `business-settings.json`, `provider-profiles.json`, `hosting-files.json`, `monitor.json`). The switches, fees, contact details, hours and reviews are changed in the control room and reach the pages through the public read (`src/lib/settings-source.ts`); `src/data/site-content.json` holds the few words the booking system does not keep (the city, the office lines, the WhatsApp texts).

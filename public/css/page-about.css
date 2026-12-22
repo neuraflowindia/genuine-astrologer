@@ -173,8 +173,7 @@
   content: ""; position: absolute; left: 50%; top: 3rem; width: 12.5rem; height: 12.5rem; translate: -50% -50%; z-index: -1; border-radius: 50%;
   background: radial-gradient(closest-side, rgba(255, 252, 246, 0.8), rgba(255, 249, 238, 0.35) 55%, rgba(255, 249, 238, 0));
 }
-.ab-panel__seal { width: 6rem; height: 6rem; filter: drop-shadow(-0.25rem 0.4375rem 0.5625rem rgba(90, 64, 36, 0.24)); }
-.ab-panel__caption { font-family: var(--font-display); font-weight: 500; font-size: 1.25rem; line-height: 1.3; color: var(--primary); }
+.ab-panel__seal { width: 7.5rem; height: 7.5rem; filter: drop-shadow(-0.25rem 0.4375rem 0.5625rem rgba(90, 64, 36, 0.24)); }
 .ab-panel__star { width: 0.75rem; height: 0.75rem; color: var(--secondary); fill: var(--secondary); }
 
 /* 3. "What I suggest, and what I never sell": the pale indigo wash; the balance --------------------------------------- */
@@ -381,8 +380,7 @@
   .ab-list__d { font-size: 1.03125rem; }
   .ab-row__name { font-size: 1.125rem; }
   .ab-row__meta { font-size: 0.9375rem; }
-  .ab-panel__caption { font-size: 1.1875rem; }
-  .ab-panel__seal { width: 4.5rem; height: 4.5rem; }
+  .ab-panel__seal { width: 6rem; height: 6rem; }
   .ab-panel__mark { gap: 0.625rem; translate: 0 -36%; }
   .ab-close__line { font-size: 1.125rem; }
   .ab-close__copy { grid-template-columns: minmax(0, 1fr); }   /* keeps to the panel's width at 320 px (fit review 19) */

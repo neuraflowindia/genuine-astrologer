@@ -91,7 +91,7 @@
   --gutter: clamp(1.25rem, 6vw, 6rem);      /* nothing but grounds touches the screen edge */
   --container: 75rem;
   --inset: clamp(0.75rem, 1.8vw, 1.75rem);     /* inset frames (hero photograph, panels) stand this far from the screen edge */
-  --section-pad: clamp(6rem, 13vh, 10rem);
+  --section-pad: clamp(5.5rem, 11vh, 8.5rem);
   --header-h: 5.25rem;
 
   /* Shadows (always offset and soft) */

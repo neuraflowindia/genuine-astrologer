@@ -163,19 +163,16 @@
 @media (max-aspect-ratio: 4/5) { .hero__stars--land { display: none; } .hero__stars--port { display: block; } }
 .hero__stars .st { transform-box: fill-box; transform-origin: center; }
 
-/* The kundli's planets (session 3): small full-bodied ceramic spheres in the logo's family (ink, charcoal, sand, saffron,
-   tan) appear and fade in the houses of the hand-inked chart, one change every 2–3 s, at most three at once, never two
-   in one house (js/home-top.js). Drawn in SVG over the photograph's own chart, so they track the cover crop everywhere.
+/* The kundli's planets: the logo's seven, small full-bodied ceramic spheres (two ink, two charcoal, sand, saffron, tan),
+   always seated in the hand-inked chart, one to a house; every few seconds one moves on to the next house
+   (js/home-top.js). Drawn in SVG over the photograph's own chart, so they track the cover crop everywhere.
    The light is the photograph's: from the upper right, so the gloss sits upper right and the contact shadow lower left. */
 .hero__chart { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
 .hero__chart--port { display: none; }
 @media (max-aspect-ratio: 4/5) { .hero__chart--land { display: none; } .hero__chart--port { display: block; } }
 .hp__in {
   transform-box: fill-box; transform-origin: 60.3% 47.2%;      /* the sphere's centre inside its group (sphere + contact shadow) */
-  opacity: 0; transform: translateY(-3px) scale(0.42);
-  transition: opacity 900ms var(--ease-out), transform 1100ms var(--ease-out);
 }
-.hp.is-on .hp__in { opacity: 1; transform: none; }
 .hp__ring { fill: none; stroke: var(--planet-saffron); stroke-width: 1.1; vector-effect: non-scaling-stroke; opacity: 0; transform-box: fill-box; transform-origin: center; }
 
 /* The niche's sparkles: a fine four-point glint now and then over one of the photograph's own painted stars */

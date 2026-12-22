@@ -19,7 +19,7 @@
       the closing panel's sky and moon ring (js/night-window.js, js/finish.js).
    4. Deep links: #q-… opens that answer on load and when the address changes.
    5. The companion (laptops, fix round 1): .qp-side (the group index and the invitation to ask) is sticky beside the
-      questions; .is-stuck once it is pinned (the orbits motif joins it), and the group being read is marked
+      questions; .is-stuck once it is pinned (a framed still life joins it, the one for that group), and the group being read is marked
       (aria-current="true", its point's ring, --primary). */
 (function () {
   'use strict';
@@ -123,6 +123,7 @@
   var index = document.querySelector('.qp-index');
   var groups = all('.qg').filter(function (g) { return !g.hidden; });
   var links = groups.map(function (g) { return index && index.querySelector('a[href="#' + g.id + '"]'); });
+  var stills = all('.qp-side__still .still__pic');
   var mqLaptop = window.matchMedia('(min-width: 1024px)');
   if (side && index && groups.length) {
     var current = null, rq = 0;
@@ -140,6 +141,7 @@
         a.classList.toggle('is-current', a === cur);
         if (a === cur) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current');
       });
+      if (cur) stills.forEach(function (p, i) { p.classList.toggle('is-on', i === links.indexOf(cur)); });
     };
     var onScroll = function () { if (!rq) rq = requestAnimationFrame(sync); };
     window.addEventListener('scroll', onScroll, { passive: true });

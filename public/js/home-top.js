@@ -1,8 +1,8 @@
 /* Genuine Astrologer — Home, top sections (owners: the hero helper for §1 from session 3; builder 1; BUILD-CONTRACT.md).
    1. The first screen's opening (scene "hero", ../00003-website-ideation/04-home-page.md §2; session 3: the tulsi is
-      sharp, no focus pull; the opening ends with the sun, the branch's shadows and the first planets), its living
-      layer (the niche's stars and sparkles, an occasional shooting star, planets that come and go in the kundli's
-      houses, motes in the beam; the CSS breeze), and on phones the measured end of the words.
+      sharp, no focus pull; the opening ends with the sun and the branch's shadows), its living
+      layer (the niche's stars and sparkles, an occasional shooting star, a planet moving to the kundli's
+      next house now and then, motes in the beam; the CSS breeze), and on phones the measured end of the words.
    2. The readings chooser (scene "readings", §3): a real tab list on laptops (click, tap, arrow keys, Home, End;
       hover only highlights), rows that open their card in place on phones (one at a time); the card folds up and
       unfolds again from the chosen row; the pictures fade in when they have loaded.
@@ -107,19 +107,23 @@
     if (hero) hero.addEventListener('scene:done', function () { if (isLive()) arm(); });
   }
 
-  /* — The kundli's planets — */
+  /* — The kundli's planets: the logo's seven, always in the chart, one to a house. Now and then one moves on to the next
+     house, as planets do (a chart's houses run anticlockwise), so the chart is never empty and never busy. — */
   var PLANET_COLOURS = [
     { k: 'ink', c: '#1E1A17', hi: '#5A514B', sh: '#0B0908' },
     { k: 'saffron', c: '#E2965B', hi: '#F7C996', sh: '#A8612F' },
     { k: 'sand', c: '#EAD2B2', hi: '#FFF6E8', sh: '#B89C77' },
     { k: 'charcoal', c: '#594E49', hi: '#93867E', sh: '#2E2724' },
-    { k: 'tan', c: '#BA9C76', hi: '#E8D3B4', sh: '#7F6446' }
+    { k: 'tan', c: '#BA9C76', hi: '#E8D3B4', sh: '#7F6446' },
+    { k: 'ink-2', c: '#1E1A17', hi: '#5A514B', sh: '#0B0908' },
+    { k: 'charcoal-2', c: '#594E49', hi: '#93867E', sh: '#2E2724' }
   ];
+  var SEATS = [3, 1, 4, 12, 7, 10, 6];      // each planet's house at the start, in the order above
   // the twelve houses of a North Indian chart, in the unit square of its outer frame (kites at their centres, the
   // triangles at their incentres), house 1 at the top
   var HOUSES = [[0.5, 0.25], [0.25, 0.1036], [0.1036, 0.25], [0.25, 0.5], [0.1036, 0.75], [0.25, 0.8964],
                 [0.5, 0.75], [0.75, 0.8964], [0.8964, 0.75], [0.75, 0.5], [0.8964, 0.25], [0.75, 0.1036]];
-  var charts = [], planets = [], occupied = {}, onOrder = [];
+  var charts = [], seats = SEATS.slice(), lastMoved = -1;
   function buildChart(svg, idx) {
     var c = (svg.getAttribute('data-corners') || '').split(' ').map(function (p) { return p.split(',').map(Number); });
     if (c.length !== 4) return null;
@@ -155,67 +159,38 @@
     var hidden = (svg.getAttribute('data-hidden') || '').split(/[\s,]+/).filter(Boolean).map(Number);
     return { svg: svg, at: at, nodes: nodes, hidden: hidden };
   }
-  function placePlanet(i, house) {
+  function seat(ch, i, house) {
+    var h = HOUSES[house - 1], pt = ch.at(h[0], h[1]);
+    ch.nodes[i].g.setAttribute('transform', 'translate(' + pt[0].toFixed(1) + ' ' + pt[1].toFixed(1) + ')');
+    return 'translate(' + pt[0].toFixed(1) + 'px, ' + pt[1].toFixed(1) + 'px)';
+  }
+  // the next house, stepping over the ones the front plant covers on phones
+  function nextHouse(i) {
+    var h = seats[i];
+    do { h = h % 12 + 1; } while (charts.some(function (ch) { return ch.hidden.indexOf(h) !== -1; }));
+    return seats.indexOf(h) === -1 ? h : 0;
+  }
+  function transit() {
+    var free = seats.map(function (h, k) { return k; }).filter(function (k) { return k !== lastMoved && nextHouse(k); });
+    if (!free.length) return;
+    var i = pick(free), from = seats[i], to = nextHouse(i);
+    seats[i] = to; lastMoved = i;
     charts.forEach(function (ch) {
-      var h = HOUSES[house - 1], pt = ch.at(h[0], h[1]);
-      ch.nodes[i].g.setAttribute('transform', 'translate(' + pt[0].toFixed(1) + ' ' + pt[1].toFixed(1) + ')');
+      var a = seat(ch, i, from), b = seat(ch, i, to), n = ch.nodes[i];
+      if (!ch.svg.getClientRects().length || typeof n.g.animate !== 'function') return;
+      n.g.animate({ transform: [a, b] }, { duration: 2200, easing: 'cubic-bezier(0.65, 0, 0.35, 1)' });
+      n.ring.animate({ transform: ['scale(0.7)', 'scale(2.3)'], opacity: [0, 0.75, 0] },
+        { duration: 1300, delay: 2050, easing: 'cubic-bezier(0.16, 1, 0.3, 1)' });
     });
-  }
-  function setPlanet(i, on, withRing) {
-    var p = planets[i];
-    if (on) {
-      occupied[p.house] = i; onOrder.push(i);
-      charts.forEach(function (ch) {
-        ch.nodes[i].g.classList.add('is-on');
-        if (withRing && ch.svg.getClientRects().length && typeof ch.nodes[i].ring.animate === 'function') {
-          ch.nodes[i].ring.animate({ transform: ['scale(0.7)', 'scale(2.3)'], opacity: [0, 0.75, 0] },
-            { duration: 1300, delay: 260, easing: 'cubic-bezier(0.16, 1, 0.3, 1)' });
-        }
-      });
-    } else {
-      if (occupied[p.house] === i) delete occupied[p.house];
-      onOrder = onOrder.filter(function (k) { return k !== i; });
-      charts.forEach(function (ch) { ch.nodes[i].g.classList.remove('is-on'); });
-    }
-    p.on = on;
-  }
-  function freeHouse(avoid) {
-    var hiddenAll = {};
-    charts.forEach(function (ch) { ch.hidden.forEach(function (h) { hiddenAll[h] = 1; }); });
-    var opts = [];
-    for (var h = 1; h <= 12; h++) if (occupied[h] === undefined && !hiddenAll[h] && h !== avoid) opts.push(h);
-    return opts.length ? pick(opts) : 0;
-  }
-  function arrive(withRing) {
-    var off = planets.map(function (p, k) { return k; }).filter(function (k) { return !planets[k].on && !planets[k].busy; });
-    if (!off.length) return -1;
-    var i = pick(off), house = freeHouse(planets[i].house);
-    if (!house) return -1;
-    planets[i].house = house;
-    placePlanet(i, house);
-    setPlanet(i, true, withRing);
-    return i;
-  }
-  function leave() {
-    var i = onOrder[0];
-    if (i === undefined) return;
-    planets[i].busy = true;
-    setPlanet(i, false);
-    setTimeout(function () { planets[i].busy = false; }, 1200);   // the fade completes before it can return elsewhere
   }
   if (hero) {
     Array.prototype.forEach.call(hero.querySelectorAll('.hero__chart'), function (svg, idx) {
-      var ch = buildChart(svg, idx); if (ch) charts.push(ch);
+      var ch = buildChart(svg, idx);
+      if (!ch) return;
+      charts.push(ch);
+      ch.nodes.forEach(function (n, i) { seat(ch, i, seats[i]); });
     });
-    if (charts.length) {
-      planets = PLANET_COLOURS.map(function () { return { on: false, house: 0, busy: false }; });
-      // the opening's two planets (and, under reduced motion, a third for the still frame)
-      var first = [arrive(false), arrive(false)];
-      if (mqReduce.matches) arrive(false);
-      hero.__firstPlanets = first.filter(function (k) { return k >= 0; });
-      // one change every 2–3 s: a third arrives, then the oldest leaves, then another arrives … (two or three at once)
-      clock(2100, 3000, function () { if (onOrder.length >= 3) leave(); else arrive(true); });
-    }
+    if (charts.length) clock(3200, 4600, transit);
   }
 
   /* — Sparkles over the niche's painted stars — */
@@ -351,12 +326,10 @@
     if (sun) tl.add(sun, { opacity: [0, parseFloat(getComputedStyle(sun).opacity) || 0.55] }, { at: 2600, dur: 1300, ease: 'soft' });
     if (beam) tl.add(beam, { opacity: [0, parseFloat(getComputedStyle(beam).opacity) || 0.26] }, { at: 2800, dur: 1200, ease: 'soft' });
     tl.add(all('.hero__leafshade-pic', el), { opacity: [0, 1], transform: ['translate(-1.4%, -1%) rotate(-0.6deg)', 'none'] }, { at: 2950, dur: 1150, ease: 'soft' });
-    // 6 — the first planets arrive in the kundli's houses, one after the other
-    var firsts = (el.__firstPlanets || []).map(function (k) { return all('.hero__chart:not([hidden]) .hp', el).filter(function (g) { return g.classList.contains('hp--' + PLANET_COLOURS[k].k); }); });
-    firsts.forEach(function (gs, n) {
-      gs.forEach(function (g) {
-        var inner = g.querySelector('.hp__in');
-        if (inner) tl.add(inner, { opacity: [0, 1], transform: ['translateY(-3px) scale(0.42)', 'none'] }, { at: 3550 + n * 300, dur: 650, ease: 'out' });
+    // 6 — the planets take their houses while the paper opens, so the chart is never seen empty
+    all('.hero__chart', el).forEach(function (svg) {
+      all('.hp__in', svg).forEach(function (inner, n) {
+        tl.add(inner, { opacity: [0, 1], transform: ['translateY(-3px) scale(0.42)', 'none'] }, { at: 1650 + n * 110, dur: 650, ease: 'out' });
       });
     });
     // 3b — the photograph settles back

@@ -1,7 +1,7 @@
 {
  "note": "Round 2 (19 Nov 2026): the diya, its glow, the marigold bowl and the two loose petals are gone; a small tulsi in a matte indigo pot stands in the bowl's place, softly out of focus. All values are fractions of the image width (x) and height (y), measured from the pixels of the graded images. Boxes: x0,y0 top-left; x1,y1 bottom-right; cx,cy centre. nicheNight = the painted indigo interior; niche = the outer carved outline with rim, finial and sill (unchanged from round 1). plant = the tulsi and its pot as seen in the hero (lens-blurred body, not its shadow). stars = the gold stars painted in the niche, measured on the no-plant plate (r = dot radius as a fraction of width); behindPlant = true where the plant covers that star in the hero (skip those for overlays while the plant is shown). inkContrastOnTextSafe = WCAG contrast of ink #1E1A17 on the graded wall inside textSafe (minimum pixel, 1st percentile, mean). plantLayer = where the separated plant layers sit (sharp and blurred share one box, which also holds the plant's soft shadow): the layer image fills exactly this box. Round 1's diyaFlame, diya, marigoldBowl, petals and bowlLayer no longer exist.",
  "landscape": {
-  "file": "hero-niche2-landscape-<w>w.(avif|webp) (with the plant); hero-niche2-landscape-noplant-<w>w (the plate)",
+  "file": "hero-niche4-landscape-noplant-<w>w (the plate)",
   "aspect": "3:2",
   "sourcePixels": "1536x1024 (round-1 graded hero-scene-014, edited: diya and petals removed in hero-scene-021, plant added in hero-scene-023)",
   "nicheNight": {
@@ -25,21 +25,21 @@
    "h": 0.53
   },
   "kundli": {
-   "x0": 0.5,
+   "x0": 0.4813,
    "y0": 0.467,
-   "x1": 0.651,
+   "x1": 0.6322,
    "y1": 0.731,
-   "cx": 0.5755,
+   "cx": 0.5567,
    "cy": 0.599,
    "w": 0.151,
    "h": 0.264
   },
   "kundliChartLines": {
-   "x0": 0.5111,
+   "x0": 0.4924,
    "y0": 0.5,
-   "x1": 0.6406,
+   "x1": 0.6218,
    "y1": 0.7012,
-   "cx": 0.5758,
+   "cx": 0.557,
    "cy": 0.6006,
    "w": 0.1296,
    "h": 0.2012
@@ -372,11 +372,11 @@
    "cy": 0.7236,
    "w": 0.2695,
    "h": 0.252,
-   "files": "hero-niche2-landscape-plant-<2880|1536>w and hero-niche2-landscape-plant-blurred-<same>w (.webp|.avif, with alpha); lay over hero-niche2-landscape-noplant-<w>w at this box. The number is the hero width the layer matches."
+   "files": "hero-niche2-landscape-plant-<2880|1536>w and hero-niche2-landscape-plant-blurred-<same>w (.webp|.avif, with alpha); lay over hero-niche4-landscape-noplant-<w>w at this box. The number is the hero width the layer matches."
   }
  },
  "portrait": {
-  "file": "hero-niche2-portrait-<w>w.(avif|webp) (with the plant); hero-niche2-portrait-noplant-<w>w (the plate)",
+  "file": "hero-niche2-portrait-noplant-<w>w (the plate)",
   "aspect": "2:3",
   "sourcePixels": "1024x1536 (round-1 graded hero-scene-018, edited: diya and petals removed in hero-scene-022, plant added in hero-scene-024)",
   "nicheNight": {
@@ -776,7 +776,7 @@
   }
  },
  "session3": {
-  "note": "20 Nov 2026 (hero helper): the sharp tulsi (round 3) replaces the plant layers; kundli corners for the planets; all fractions of each photograph unless marked px.",
+  "note": "20 Nov 2026 (hero helper): the sharp tulsi (round 3) replaces the plant layers; kundli corners for the planets; all fractions of each photograph unless marked px. 22 Dec 2026 (round 4, hero-niche4-landscape-noplant): on the laptop photograph the kundli card stands 0.01875 further left, clear of the arch; its values here are already moved.",
   "landscape": {
    "plantLayer3": {
     "x0": 0.6771,
@@ -800,19 +800,19 @@
    },
    "kundliCornersPx1536": [
     [
-     789,
+     760.2,
      512
     ],
     [
-     981,
+     952.2,
      513
     ],
     [
-     983,
+     954.2,
      716
     ],
     [
-     785,
+     756.2,
      715
     ]
    ]

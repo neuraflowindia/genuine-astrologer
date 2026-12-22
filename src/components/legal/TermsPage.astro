@@ -1,10 +1,10 @@
 ---
 /* TermsPage — was pages/terms/10-page.html.
-   Terms (owner: page builder A). A quiet page (05-other-pages.md §8): the first screen (words, the date, the breeze motif;
+   Terms (owner: page builder A). A quiet page (05-other-pages.md §8): the first screen (words, the date, framed letters;
    the "In short" card), then the text with its sticky "On this page" list. Words: 00004-legal/03-terms-draft.md (owner marks
    published with their recommended words; notes/builder-A.md lists them). Styles css/page-legal.css; script js/page-legal.js. */
-import ArtTerms from './ArtTerms.astro';
 import RulePetal from './RulePetal.astro';
+import StillPhoto from '../site/StillPhoto.astro';
 import { legalFormats, officeLine } from './legal.ts';
 import type { SiteState } from '../../lib/site-state.ts';
 
@@ -21,12 +21,7 @@ const phone = site.legalPhoneShown();
       <h1 class="t-title lg-h1" id="lg-title" data-sc-hide>Terms</h1>
       <p class="lg-lede" data-sc-hide>The terms for using Genuine Astrologer and booking a reading with Vinay: what a reading is, booking and payment, and your rights.</p>
       <p class="lg-date" data-sc-hide><svg class="icon" aria-hidden="true"><use href="#i-calendar-blank"/></svg><span>Last updated: <time datetime="2026-11-20">20&nbsp;November 2026</time></span></p>
-      <div class="lg-scene" aria-hidden="true">
-        <div class="lg-art" data-sc-hide>
-          <ArtTerms />
-        </div>
-        <div class="fk-motif fk-place--breeze lg-motif" data-fk-motif="breeze" aria-hidden="true"></div>
-      </div>
+      <StillPhoto class="lg-still" names={['letters']} sizes="(min-width: 1680px) 690px, (min-width: 1024px) 570px, 92vw" data-sc-hide />
     </div>
     <aside class="lg-short" aria-labelledby="lg-short-title" data-sc-hide>
       <span class="brass-edge" aria-hidden="true"></span>

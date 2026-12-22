@@ -47,7 +47,7 @@ const mist = (id: string) => walk.some((s, i) => s.id === id && s.ground === 'pa
 
 const preloads = [
   '<link rel="preload" as="image" type="image/avif" media="(max-aspect-ratio: 4/5)" imagesrcset="/img/hero/hero-niche2-portrait-noplant-640w.avif 640w, /img/hero/hero-niche2-portrait-noplant-1024w.avif 1024w, /img/hero/hero-niche2-portrait-noplant-1536w.avif 1536w" imagesizes="130vw" fetchpriority="high">',
-  '<link rel="preload" as="image" type="image/avif" media="(min-aspect-ratio: 4.0001/5)" imagesrcset="/img/hero/hero-niche2-landscape-noplant-960w.avif 960w, /img/hero/hero-niche2-landscape-noplant-1536w.avif 1536w, /img/hero/hero-niche2-landscape-noplant-2400w.avif 2400w, /img/hero/hero-niche2-landscape-noplant-2880w.avif 2880w" imagesizes="(max-aspect-ratio: 3/2) 150vh, 100vw" fetchpriority="high">',
+  '<link rel="preload" as="image" type="image/avif" media="(min-aspect-ratio: 4.0001/5)" imagesrcset="/img/hero/hero-niche4-landscape-noplant-960w.avif 960w, /img/hero/hero-niche4-landscape-noplant-1536w.avif 1536w, /img/hero/hero-niche4-landscape-noplant-2400w.avif 2400w, /img/hero/hero-niche4-landscape-noplant-2880w.avif 2880w" imagesizes="(max-aspect-ratio: 3/2) 150vh, 100vw" fetchpriority="high">',
 ].join('\n');
 const jsonld = `{"@context":"https://schema.org","@graph":[
  {"@type":"Person","@id":"#vinay","name":"Vinay","jobTitle":"Vedic astrologer","knowsLanguage":["hi","en"]},

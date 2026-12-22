@@ -2,7 +2,7 @@
    Markup src/components/questions/; script js/page-questions.js.
    Laptop (one 12-column grid for the whole section): the words (1–5), the photograph of a folded question and cowrie
    shells (7–12); the companion (1–4: the group index and, under it, the invitation to ask Vinay) stays pinned beside the
-   questions while they scroll, marks the group being read, and the orbits motif joins it once pinned. The four groups
+   questions while they scroll, marks the group being read, and a framed still life for that group joins it once pinned. The four groups
    (6–12) each have their heading, line and rows right of one brass margin line that runs unbroken through them all, with
    a point on it for each question. Then "Still have a question?" in the site's night panel. Tablets and phones: one
    column; the photograph between the words and the index; nothing pinned.
@@ -44,12 +44,12 @@
 .qp-index__row a:focus-visible { outline-offset: 2px; border-radius: var(--r-xs); }
 .qp-index__row a.is-current .qp-index__name { color: var(--primary); }
 .qp-index__row a.is-current .qq-pt__ring { opacity: 1; scale: 1; }
-/* Once pinned beside the questions, the orbits motif joins the companion (kit drawing and loop; it fades in); not on
-   short screens, where it would crowd the list */
-.qp-side > .qp-side__motif { position: relative; display: none; width: clamp(12.5rem, 17vw, 15.625rem); margin: 2.75rem 0 0 0.75rem; }
-.qp-side.is-stuck > .qp-side__motif { display: block; }
-@starting-style { .qp-side.is-stuck > .qp-side__motif { opacity: 0; } }
-@media (max-height: 819.98px) { .qp-side.is-stuck > .qp-side__motif { display: none; } }
+/* Once pinned beside the questions, a framed still life for the group being read joins the companion (base.css §21b);
+   not on short screens, where it would crowd the list */
+.qp-side > .qp-side__still { width: calc(100% - 1rem); aspect-ratio: 4 / 3; margin: 2.75rem 0 0 0.5rem; opacity: 0; translate: 0 0.75rem; transition: opacity 600ms var(--ease-out), translate 900ms var(--ease-out); }
+.qp-side.is-stuck > .qp-side__still { opacity: 1; translate: none; }
+@media (max-height: 819.98px) { .qp-side > .qp-side__still { display: none; } }
+@media (prefers-reduced-motion: reduce) { .qp-side > .qp-side__still { translate: none; transition: none; } }
 
 /* The points: --stone before they light, saffron after (the lit layer is what the scenes bring in) */
 .qq-pt { position: relative; display: block; width: 0.4375rem; height: 0.4375rem; border-radius: 50%; background: var(--stone); }
@@ -139,7 +139,7 @@
   .qp-layout { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; row-gap: 3rem; }
   .qp-intro, .qp-side, .qp-art, .qp-groups { grid-column: 1 / -1; grid-row: auto; }
   .qp-side { position: static; }
-  .qp-side > .qp-side__motif { display: none !important; }
+  .qp-side > .qp-side__still { display: none; }
   .qp-index__row a { grid-template-columns: 0.4375rem minmax(0, 1fr) auto 1.125rem; grid-template-areas: none; padding-block: 0.375rem; }
   .qp-index__row .qq-pt, .qp-index__name, .qp-index__count, .qp-index__row .icon { grid-area: auto; }
   .qp-index__count { font-size: 0.96875rem; }
@@ -185,7 +185,7 @@
   .qg__rail { forced-color-adjust: none; background: CanvasText; }
 }
 @media print {
-  .qp-art, .qg__rail, .qq-pt, .qp-side__motif, .qp-ask, .qp-close { display: none; }
+  .qp-art, .qg__rail, .qq-pt, .qp-side__still, .qp-ask, .qp-close { display: none; }
   .qp-layout { display: block; }
   .qp-side { position: static; }
 }

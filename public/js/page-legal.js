@@ -12,9 +12,8 @@
         words  h1 0 → 450 ms, lede 180 → 600 ms, date 300 → 700 ms (rise 12 px, ease-out; readable by 600 ms)
         1      the "In short" card settles (rise 12 px, opacity), 150 → 650 ms, ease-out
         2      the contents' brass hairline runs down, 300 → 1,000 ms, ease-in-out (laptop only; on phones it is folded);
-               the page's drawing is drawn in fine line (stroke-dashoffset, 18 ms apart) 250 → about 900 ms, its fills
-               fade in 550 → 1,000 ms (tablets and laptops; fix round 2)
-      Then the page's one motif arrives (js/finish.js, after scene:done). Under reduced motion all of it is settled.
+               the framed still life fades in and settles in its frame (scale 1.05 → 1), 100 → 1,400 ms (tablets, laptops)
+      Under reduced motion all of it is settled.
    3. "On this page": open beside the text on laptops (sticky), a closed <details> on tablets and phones; the part being
       read carries aria-current="true" and a saffron point (CSS :target-current where the browser has it, otherwise the
       position of the parts against the header). */
@@ -66,11 +65,10 @@
       rise(el.querySelector('.lg-short'), 150, 500);
       var line = el.querySelector('.lg-toc__line');
       if (line && mqLaptop.matches) tl.add(line, { transform: ['scaleY(0)', 'none'] }, { at: 300, dur: 700, ease: 'inout' });
-      var art = el.querySelector('.lg-art');
-      if (art && art.offsetParent) {
-        tl.add(art, { opacity: [1, 1] }, { at: 0, dur: 100 });
-        tl.add(art.querySelectorAll('.la-line'), { strokeDashoffset: [1.02, 0] }, { at: 250, dur: 480, ease: 'inout', stagger: 18 });
-        tl.add(art.querySelectorAll('.la-fill'), { opacity: [0, 1] }, { at: 550, dur: 450, ease: 'out' });
+      var still = el.querySelector('.lg-still');
+      if (still && still.offsetParent) {
+        tl.add(still, { opacity: [0, 1] }, { at: 100, dur: 500, ease: 'out' });
+        tl.add(still.querySelectorAll('.still__pic img'), { transform: ['scale(1.05)', 'none'] }, { at: 100, dur: 1300, ease: 'soft' });
       }
     });
   }

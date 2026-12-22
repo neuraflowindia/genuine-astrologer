@@ -35,6 +35,7 @@
     /* 2. Send a message (about 0.9 s): the heading and line · the fields arrive in reading order, 70 ms apart. */
     Sc.define('ct-msg', function (el, tl, ctx) {
       tl.add([q('.ct-msg__head h2', el), q('.ct-msg__line', el)], { opacity: [0, 1] }, { at: 0, dur: 500, stagger: 60 });
+      tl.add(q('.ct-msg__still', el), { opacity: [0, 1] }, { at: 200, dur: 700 });
       tl.add(shown(qa('.ct-form > [data-sc-hide]', el)), { opacity: [0, 1], transform: rise(ctx.px(10)) }, { at: 0, dur: 420, stagger: 70 });
     });
 

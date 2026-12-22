@@ -231,7 +231,7 @@
 @media (max-width: 899.98px) {
   :is(body:not(.pg), .pg--home) #readings > .fk-place--orbits { top: 0.25rem; left: auto; right: var(--gutter); width: min(9rem, 36vw); }
   /* beside the heading, under the portrait (min(80%, 360px) wide, 4:5) */
-  :is(body:not(.pg), .pg--home) #about > .fk-place--saptarishi { top: calc(clamp(5rem, 11vh, 6rem) + min(88vw, 28.125rem) + 2.125rem); right: var(--gutter); width: min(6.25rem, 26vw); }
+  :is(body:not(.pg), .pg--home) #about > .fk-place--saptarishi { top: calc(3.75rem + min(88vw, 28.125rem) + 2.125rem); right: var(--gutter); width: min(6.25rem, 26vw); }
   :is(body:not(.pg), .pg--home) #reviews > .fk-place--moons { top: 2.75rem; left: auto; right: var(--gutter); width: min(10rem, 40vw); }
   :is(body:not(.pg), .pg--home) #questions > .fk-place--breeze, :is(body:not(.pg), .pg--home) #about > .fk-place--breeze { display: none; }   /* no 40 px of air beside the words here */
 }

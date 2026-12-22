@@ -3,11 +3,12 @@
    and the four groups (QuestionsGroups draws them inside its layout grid). First screen: the words and the group index
    (left), a photograph of a folded question with cowrie shells on indigo cloth (right; the shells are how a Prashna is
    cast). On laptops the group index stays beside the questions as you read (sticky; the group being read is marked, and
-   the orbits motif joins it once it is pinned), with the invitation to ask Vinay under it. Opening, scene "questions"
+   a framed still life for that group joins it once it is pinned), with the invitation to ask Vinay under it. Opening, scene "questions"
    (js/page-questions.js, the first view in a visit): the words rise, the photograph settles in its frame, the index rows
    arrive with their points lighting in turn. Living layer: the leaf-light over the photograph drifts. Styles
    css/page-questions.css. */
 import QuestionsGroups from './QuestionsGroups.astro';
+import StillPhoto, { type StillName } from '../site/StillPhoto.astro';
 import type { SiteState } from '../../lib/site-state.ts';
 
 export interface Props {
@@ -17,6 +18,9 @@ const { site } = Astro.props;
 const d = site.details;
 /* the invitation to ask is drawn only while WhatsApp or email is there to ask by */
 const groups = site.questionGroups.filter((g) => g.questions.length > 0);
+/* the companion's picture for each group: a diary to choose a day in, the kundli being written, the summary's letters,
+   a sealed envelope */
+const STILLS: Record<string, StillName> = { before: 'diary', reading: 'scroll', after: 'letters', payment: 'envelope' };
 ---
 <section class="section qp" id="questions-page" data-scene="questions" data-scene-trigger="load" data-scene-once="visit" data-ground="paper" aria-labelledby="qp-title">
   <div class="wrap qp-layout">
@@ -32,7 +36,7 @@ const groups = site.questionGroups.filter((g) => g.questions.length > 0);
       </ul>
     </nav>
       {(site.on('whatsapp') || site.on('email')) && <p class="qp-ask" data-sc-hide data-hide-action-bar><span class="qp-ask__line">Your question isn’t here? Vinay replies himself.</span>{site.on('whatsapp') && <a class="link" data-wa data-feature="whatsapp" href={d.waHref()} rel="noopener" target="_blank"><svg class="icon" aria-hidden="true"><use href="#i-whatsapp-logo"/></svg><span>Chat on WhatsApp</span></a>}{!site.on('whatsapp') && site.on('email') && <a class="link" data-mail data-q-when-off="whatsapp" href={d.mailHref}><svg class="icon" aria-hidden="true"><use href="#i-envelope-simple"/></svg><span>Email Vinay</span></a>}</p>}
-      <div class="fk-motif fk-place--orbits qp-side__motif" data-fk-motif="orbits" aria-hidden="true"></div>
+      <StillPhoto class="qp-side__still" names={groups.map((g) => STILLS[g.id] ?? 'diary')} sizes="(min-width: 1680px) 460px, 370px" />
     </div>
     <div class="qp-art">
       <div class="qp-photo" data-loop data-sc-hide>
