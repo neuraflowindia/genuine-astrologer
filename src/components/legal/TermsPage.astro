@@ -1,6 +1,6 @@
 ---
 /* TermsPage — was pages/terms/10-page.html.
-   Terms (owner: page builder A). A quiet page (05-other-pages.md §8): the first screen (words, the date, framed letters;
+   Terms (owner: page builder A). A quiet page (05-other-pages.md §8): the first screen (words, the date, the shelf of scrolls, framed;
    the "In short" card), then the text with its sticky "On this page" list. Words: 00004-legal/03-terms-draft.md (owner marks
    published with their recommended words; notes/builder-A.md lists them). Styles css/page-legal.css; script js/page-legal.js. */
 import RulePetal from './RulePetal.astro';
@@ -21,14 +21,15 @@ const phone = site.legalPhoneShown();
       <h1 class="t-title lg-h1" id="lg-title" data-sc-hide>Terms</h1>
       <p class="lg-lede" data-sc-hide>The terms for using Genuine Astrologer and booking a reading with Vinay: what a reading is, booking and payment, and your rights.</p>
       <p class="lg-date" data-sc-hide><svg class="icon" aria-hidden="true"><use href="#i-calendar-blank"/></svg><span>Last updated: <time datetime="2026-11-20">20&nbsp;November 2026</time></span></p>
-      <StillPhoto class="lg-still" names={['letters']} sizes="(min-width: 1680px) 690px, (min-width: 1024px) 570px, 92vw" data-sc-hide />
+      <StillPhoto class="lg-still" names={['shelf']} sizes="(min-width: 1680px) 690px, (min-width: 1024px) 570px, 92vw" data-sc-hide />
     </div>
     <aside class="lg-short" aria-labelledby="lg-short-title" data-sc-hide>
       <span class="brass-edge" aria-hidden="true"></span>
       <h2 class="lg-short__h" id="lg-short-title"><svg class="star4" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 0c.6 3.7 1.6 5.6 3 6.4C12.2 7.1 14 7.6 16 8c-2 .4-3.8.9-5 1.6-1.4.8-2.4 2.7-3 6.4-.6-3.7-1.6-5.6-3-6.4C3.8 8.9 2 8.4 0 8c2-.4 3.8-.9 5-1.6C6.4 5.6 7.4 3.7 8 0z"/></svg>In short</h2>
       <ul class="lg-list lg-short__list" role="list">
         <li>A reading is Vinay’s guidance from Vedic astrology. It is not a guarantee, and it is not medical, legal or financial advice.</li>
-        <li>You pay the fee shown when you book. There are no extra charges later.</li>
+        {site.on('online-payment') && <li data-feature="onlinePayment">You pay the fee shown when you book. There are no extra charges later.</li>}
+        {!site.on('online-payment') && <li data-legal-when-off="onlinePayment">You pay Vinay at your reading: the fee shown when you booked, with no extra charges.</li>}
         <li>Remedies are never required. Vinay will never pressure you to buy anything.</li>
         <li>Changes and cancellations follow our <a class="link" href="/booking-policy/">Booking and cancellations</a> page.</li>
         <li>These terms follow Indian law, and your rights as a consumer always stay with you.</li>
@@ -74,7 +75,7 @@ const phone = site.legalPhoneShown();
 
       <section class="lg-sec" id="the-readings" aria-labelledby="the-readings-h" tabindex="-1">
         <h2 id="the-readings-h">The readings</h2>
-        <p>Vinay gives readings <span data-legal-formats="by phone|by video call on Google Meet|in person in Delhi">{legalFormats(site, 'by phone|by video call on Google Meet|in person in Delhi', 'by phone, by video call on Google Meet, or in person in Delhi')}</span>, in Hindi or English. Each reading’s page shows what it covers, how long it lasts, the ways you can talk, and its fee.</p>
+        <p>Vinay gives readings <span data-legal-formats="by phone|by video call on Google Meet|in person in Delhi">{legalFormats(site, 'by phone|by video call on Google Meet|in person in Delhi', 'by phone, by video call on Google Meet, or in person in Delhi')}</span>, in Hindi or English. Each reading’s page shows what it covers, how long it lasts, how you talk, and its fee.</p>
       </section>
 
       <section class="lg-sec" id="what-a-reading-is" aria-labelledby="what-a-reading-is-h" tabindex="-1">

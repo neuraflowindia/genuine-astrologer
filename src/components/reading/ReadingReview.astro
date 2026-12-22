@@ -1,7 +1,8 @@
 ---
 /* ReadingReview.astro — "What people say": one letter on the pale indigo wash (was section 3 of
    pages/reading/reading.html). The review is the settings' review the reading names (`review_id`); the page draws this
-   section only while reviews are on and that review is shown. Mirrored on three readings. Scene "rp-review". */
+   section only while reviews are on and that review is shown. Beside it, the reading's own still life in the site's
+   frame (css/base.css §21b): img/readings/review-<slug>-<640|1024>w, a different picture from the page's first one. Mirrored on three readings. Scene "rp-review". */
 import type { ReadingView, ReviewView } from '../../lib/site-state.ts';
 
 export interface Props {
@@ -9,12 +10,20 @@ export interface Props {
   review: ReviewView;
 }
 const { r, review } = Astro.props;
+const sizes = '(min-width: 1200px) 480px, (min-width: 900px) 40vw, 88vw';
 ---
 <section class={`section ground-wash rp-review${r.mirror ? ' rp-review--mirror' : ''}`} id="review" data-scene="rp-review" data-feature="reviews" data-ground="wash" aria-labelledby="rp-review-title">
   <div class="wrap rp-review__in">
     <div class="rp-review__side">
       <h2 class="t-h2 rp-review__h" id="rp-review-title" data-sc-hide>What people say</h2>
-      <div class="rp-ill" aria-hidden="true"><svg class="ill" viewBox="0 0 320 240" focusable="false" data-ill={r.slug}></svg></div>
+      <div class="still rp-still" aria-hidden="true" data-sc-hide>
+        <div class="still__pics">
+          <picture class="still__pic is-on">
+            <source type="image/avif" srcset={`/img/readings/review-${r.slug}-640w.avif 640w, /img/readings/review-${r.slug}-1024w.avif 1024w`} sizes={sizes}>
+            <img src={`/img/readings/review-${r.slug}-1024w.webp`} srcset={`/img/readings/review-${r.slug}-640w.webp 640w, /img/readings/review-${r.slug}-1024w.webp 1024w`} sizes={sizes} width="1024" height="683" alt="" loading="lazy" decoding="async">
+          </picture>
+        </div>
+      </div>
     </div>
     <div class="rp-review__stage">
       <figure class="rp-letter" data-sc-hide>

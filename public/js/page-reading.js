@@ -188,8 +188,8 @@
   }
   // The band's arc: an ellipse wider than the band, its centre below it (fractions of the band's width and height). The
   // planet rests where the arc reaches REST of the width. Muhurat's arc passes through the photograph's own half moon
-  // (MOON: its centre in the band file, 0–1; the moon was placed there in the picture, image-log "Session 4, round 3"; measured in reading-muhurat-v3-band).
-  var BAND = { cx: 0.47, cy: 1.45, rx: 0.6, ry: 1.15, rest: SLUG === 'muhurat' ? 0.92 : 0.78 };
+  // (MOON: its centre in the band file, 0–1; the moon was placed there in the picture, image-log "Session 4, round 3"; measured in reading-muhurat-v4-band).
+  var BAND = { cx: 0.47, cy: 1.45, rx: 0.6, ry: 1.15, rest: 0.78 };
   var MOON = SLUG === 'muhurat' ? [0.7414, 0.3834] : null;
   var bandImg = LAYOUT === 'band' ? stage.querySelector('.rp-frame img') : null;
   function upperPhi(g, x) { return 360 - Math.acos(Math.max(-1, Math.min(1, (x - g.cx) / g.rx))) / RAD; }  // the arc's top half, tilt 0
@@ -215,8 +215,8 @@
     var phi = 200, p;
     for (; phi < 300; phi += 0.5) { p = pt(g, phi); if (p[0] >= (over ? tx + g.orb : g.orb * 0.6) && p[1] <= h - g.orb * 0.6) break; }
     g.from = phi; g.startX = pt(g, phi)[0];
-    // on the phone's 3:2 crop muhurat's bowl reaches up into the arc's end: the planet rests earlier, on the wall above it
-    var restX = (MOON && h / w > 0.55 ? 0.84 : BAND.rest) * w;
+    // muhurat's arc ends at the photograph's own moon (its planet is not drawn: css/page-reading.css)
+    var restX = g.moon ? g.moon[0] - Math.max(16, 0.026 * w) : BAND.rest * w;
     g.rest = upperPhi(g, restX);
     g.glintFrom = upperPhi(g, Math.min(g.startX + 0.2 * w, restX - 40));
     if (g.moon) {               // six phases waxing along the arc towards the photograph's half moon
@@ -426,7 +426,7 @@
     tl.add(el.querySelector('.rp-letter'), { opacity: [0, 1], transform: ['translateY(' + ctx.px(24) + 'px) rotate(2deg)', 'none'] }, { at: 100, dur: 800, ease: 'soft' });
     tl.add(el.querySelector('.rp-disc'), { opacity: [0, 1], transform: ['scale(0.8)', 'none'] }, { at: 700, dur: 400, ease: 'out' });
     tl.add(el.querySelector('.rp-letter__who'), { opacity: [0, 1], transform: ['translateX(' + ctx.px(-8) + 'px)', 'none'] }, { at: 820, dur: 400, ease: 'out' });
-    illDraw(tl, illDay, 250, 1800);
+    tl.add(el.querySelector('.rp-still'), { opacity: [0, 1], transform: ['scale(1.025)', 'none'] }, { at: 80, dur: 900, ease: 'soft' });
   });
   Scenes.define('rp-questions', function (el, tl, ctx) {
     tl.add(el.querySelectorAll('.rp-qs__head [data-sc-hide]'), { opacity: [0, 1], transform: ['translateY(' + ctx.px(12) + 'px)', 'none'] }, { at: 0, dur: 550, ease: 'out', stagger: 90 });
@@ -532,7 +532,6 @@
       live.a = planetAt(top[0] - 17, top[1] - 6, 11, 'tan');
       live.b = planetAt(top[0] + 16, top[1] - 4, 9, 'sand');
       live.star = star(top[0], top[1] - 34, 5.5);
-      C(A[0], A[1], 1.8, 'ill-f fill-br'); C(B[0], B[1], 1.8, 'ill-f fill-br');
     } else if (slug === 'career-and-money') {
       D('M20 206H262', 'ill-d ln ln--faint');
       D('M34 206V184H78V160H122V136H166V112H210V88H244', 'ill-d ln');
@@ -606,7 +605,7 @@
     tl.add(parts, { opacity: [0, 1] }, { at: at + Math.min(900, lines.length * step) * 0.6, dur: 500, ease: 'out', stagger: 40 });
   }
   var ills = all('svg.ill').map(illustrate);
-  var illDay = ills[0], illNight = ills[1];
+  var illNight = ills[0];
   // living: each drawing has one gentle loop of its own (Web Animations, paused off-screen and on a hidden tab)
   var illLoops = [];
   function illLoop(ill) {
@@ -633,7 +632,7 @@
     list.forEach(function (a) { a.pause(); });
     illLoops.push({ ill: ill, list: list });
   }
-  illLoop(illDay); illLoop(illNight);
+  illLoop(illNight);
   function illLive(ill, on) {
     illLoops.forEach(function (l) { if (l.ill === ill) l.list.forEach(function (a) { if (on) a.play(); else a.pause(); }); });
     if (ill) ill.svg.classList.toggle('is-live', !!on);
@@ -737,19 +736,15 @@
     if (closePanel) closePanel.classList.toggle('is-live', live);
     illLive(illNight, live && close.classList.contains('sc-done'));
   }
-  var review = document.querySelector('.rp-review'), reviewSeen = false;
-  function refreshReview() { if (review) illLive(illDay, reviewSeen && liveOK() && review.classList.contains('sc-done')); }
-  if (review) review.addEventListener('scene:done', refreshReview);
   if ('IntersectionObserver' in window) {
-    if (review && illDay) new IntersectionObserver(function (es) { reviewSeen = es[0].isIntersecting; refreshReview(); }, { threshold: 0 }).observe(illDay.svg);
     new IntersectionObserver(function (es) { topSeen = es[0].isIntersecting; refreshTop(); }, { threshold: 0.2 }).observe(stage);
     // the panel lives while its art is on screen (on phones the stars and the art share the panel's lower part)
     if (closePanel) new IntersectionObserver(function (es) { closeSeen = es[0].isIntersecting; refreshClose(); }, { threshold: 0 }).observe(closePanel.querySelector('.rp-night-art') || closePanel);
   }
   top.addEventListener('scene:done', function (e) { if (e.target === top) refreshTop(); });
   if (close) { close.addEventListener('scene:done', refreshClose); close.addEventListener('scene:start', refreshClose); }
-  document.addEventListener('visibilitychange', function () { refreshTop(); refreshClose(); refreshReview(); });
-  if (mqReduce.addEventListener) mqReduce.addEventListener('change', function () { refreshTop(); refreshClose(); refreshReview(); });
+  document.addEventListener('visibilitychange', function () { refreshTop(); refreshClose(); });
+  if (mqReduce.addEventListener) mqReduce.addEventListener('change', function () { refreshTop(); refreshClose(); });
   // with fees switched off, the page's structured data carries no price either (craft review 16, finding 8)
   if (!on('fees')) all('script[type="application/ld+json"]').forEach(function (sc) {
     try {

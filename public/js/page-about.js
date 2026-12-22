@@ -45,23 +45,20 @@
       tl.add(q(el, '.ab-jk__band'), { opacity: [0, 1], transform: ['translate(-7.6%, -6.5%)', 'none'] }, { at: 1200, dur: 1300 });
     });
 
-    /* 2. "The way I read" (about 1.3 s): the words fade · 1 the mat is laid · 2 the panel settles into it · 3 the seal. */
+    /* 2. "The way I read" (about 1.3 s): the words fade · 1 the mat is laid · 2 the picture settles into it. */
     Sc.define('ab-way', function (el, tl, ctx) {
       tl.add([q(el, '.ab-way__text h2'), q(el, '.ab-way__body'), q(el, '.ab-way__more')], { opacity: [0, 1] }, { at: 0, dur: 500, stagger: 60 });
       tl.add(q(el, '.ab-mat'), { opacity: [0, 1], transform: rise(ctx.px(24)) }, { at: 0, dur: 700 });
       tl.add(q(el, '.ab-panel'), { opacity: [0, 1], transform: ['scale(1.03)', 'none'] }, { at: 400, dur: 800, ease: 'soft' });
-      tl.add(q(el, '.ab-panel__seal'), { opacity: [0, 1], transform: ['scale(0.9)', 'none'] }, { at: 900, dur: 400 });
     });
 
-    /* 3. The promise (about 1.4 s): the heading · 1 the two lists arrive from either side · 2 the beam levels. */
+    /* 3. The promise (about 1.4 s): the heading · 1 the two lists arrive from either side · 2 the line draws between them. */
     Sc.define('ab-promise', function (el, tl, ctx) {
       var phone = ctx.phone;
       tl.add(q(el, '.ab-promise__title'), { opacity: [0, 1] }, { at: 0, dur: 450 });
       tl.add(q(el, '.ab-list--yes'), { opacity: [0, 1], transform: [phone ? 'translateY(' + ctx.px(16) + 'px)' : 'translateX(-24px)', 'none'] }, { at: 0, dur: 700 });
       tl.add(q(el, '.ab-list--no'), { opacity: [0, 1], transform: [phone ? 'translateY(' + ctx.px(16) + 'px)' : 'translateX(24px)', 'none'] }, { at: phone ? 160 : 0, dur: 700 });
-      tl.add(q(el, '.ab-balance__beam'), { transform: ['rotate(4deg)', 'none'] }, { at: 600, dur: 800, ease: 'inout' });
-      tl.add(q(el, '.ab-balance__pan--l'), { transform: ['translateY(-3.9px)', 'none'] }, { at: 600, dur: 800, ease: 'inout' });
-      tl.add(q(el, '.ab-balance__pan--r'), { transform: ['translateY(3.9px)', 'none'] }, { at: 600, dur: 800, ease: 'inout' });
+      tl.add(q(el, '.ab-promise__line'), { opacity: [0, 0.6], transform: [phone ? 'scaleX(0)' : 'scaleY(0)', 'none'] }, { at: 350, dur: 900, ease: 'inout' });
     });
 
     /* 4. Readings with Vinay (about 1.2 s): the rows are readable at once (88 %); each row's planet lights in turn,

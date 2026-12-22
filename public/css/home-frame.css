@@ -44,12 +44,13 @@
   .site-footer__base { margin-top: 1.75rem; flex-direction: column; gap: 0.375rem; }
 }
 
-/* Tonight's moon: a small hand-drawn disc; its lit part follows the real phase (js/home-frame.js) */
+/* Tonight's moon: a small shaded disc with its darker seas; its lit part follows the real phase (js/home-frame.js) */
 .moon { display: inline-flex; align-items: center; gap: 0.75rem; margin: 0; font-size: 0.96875rem; color: var(--ink-2); }
 .moon__disc { width: 2.25rem; height: 2.25rem; flex: none; }
-.moon__dark { fill: #DCD7CF; }
-.moon__lit { fill: var(--paper-white); }
-.moon__rim { fill: none; stroke: var(--brass-2); stroke-width: 1.25; }
+.moon__disc { filter: drop-shadow(0 1px 2px rgba(42, 30, 18, 0.35)); }
+.moon__dark { fill: url(#moon-night); }
+.moon__lit { fill: url(#moon-face); }
+.moon__seas { fill: #7A6544; opacity: 0.2; }
 
 /* Small phones: the name stays on one line beside the WhatsApp and menu buttons (360 px) */
 @media (max-width: 389.98px) {

@@ -387,6 +387,10 @@ input:focus-visible + .chip { outline: 2px solid var(--primary); outline-offset:
     radial-gradient(ellipse 60% 80% at 74% 62%, var(--sky-glow), transparent 70%),
     linear-gradient(180deg, var(--night) 0%, var(--sky-mid) 78%, color-mix(in srgb, var(--dawn) 55%, var(--sky-mid)) 100%);
 }
+/* the four skies (js/night-window.js, data-nw-sky): each page's window has its own still frames */
+[data-nw-sky="b"] { --nw-still-panel: url("../img/nw-still-panel-b.webp"); --nw-still-panel-phone: url("../img/nw-still-panel-phone-b.webp"); }
+[data-nw-sky="c"] { --nw-still-panel: url("../img/nw-still-panel-c.webp"); --nw-still-panel-phone: url("../img/nw-still-panel-phone-c.webp"); }
+[data-nw-sky="d"] { --nw-still-panel: url("../img/nw-still-panel-d.webp"); --nw-still-panel-phone: url("../img/nw-still-panel-phone-d.webp"); }
 @media (max-width: 899.98px) {
   .nw--panel .nw-ink {
     background:
@@ -612,7 +616,10 @@ html.nw-js .nw--panel[data-nw-gather]:not(.is-gathered) { background: transparen
 .action-bar > .btn:not(.btn--icon) { flex: 1; --btn-h: 3.25rem; }
 .action-bar .btn--icon { --btn-h: 3.25rem; flex: none; }
 .action-bar.is-shown { transform: none; }
-@media (max-width: 899.98px) { .action-bar { display: flex; } }
+@media (max-width: 899.98px) {
+  .action-bar { display: flex; }
+  .btn--laptop { display: none; }      /* the bar at the bottom of the screen already offers the same button */
+}
 
 /* 24. Scenes (js/scene.js): multi-stage choreography ---------------------------------------------------- */
 /* Content is visible by default. With scripts, a scene's moving parts start hidden only until the scene plays

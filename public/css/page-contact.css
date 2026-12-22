@@ -234,6 +234,7 @@ h2.ct-runs__h { font-weight: 500; }   /* with in-person off it becomes the secti
 @media (max-width: 599.98px) {
   .ct-top__lede { font-size: 1.09375rem; }
   .ct-way__value { font-size: 1.1875rem; }
+  .ct-way__value--mail { font-size: clamp(0.9375rem, 4.1vw, 1.1875rem); }      /* an address of about 24 letters keeps to one line */
   .ct-way__label { font-size: 0.9375rem; }
   .ct-timings { font-size: 0.96875rem; }
   .ct-timings__sep { display: block; height: 0; overflow: hidden; }

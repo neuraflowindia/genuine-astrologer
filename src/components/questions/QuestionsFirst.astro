@@ -18,9 +18,9 @@ const { site } = Astro.props;
 const d = site.details;
 /* the invitation to ask is drawn only while WhatsApp or email is there to ask by */
 const groups = site.questionGroups.filter((g) => g.questions.length > 0);
-/* the companion's picture for each group: a diary to choose a day in, the kundli being written, the summary's letters,
-   a sealed envelope */
-const STILLS: Record<string, StillName> = { before: 'diary', reading: 'scroll', after: 'letters', payment: 'envelope' };
+/* the companion's picture for each group: a book and an hourglass, the kundli being written, the scrolls kept on
+   the shelf, a sealed letter */
+const STILLS: Record<string, StillName> = { before: 'hourglass', reading: 'scroll', after: 'shelf', payment: 'sealed' };
 ---
 <section class="section qp" id="questions-page" data-scene="questions" data-scene-trigger="load" data-scene-once="visit" data-ground="paper" aria-labelledby="qp-title">
   <div class="wrap qp-layout">
@@ -36,7 +36,7 @@ const STILLS: Record<string, StillName> = { before: 'diary', reading: 'scroll', 
       </ul>
     </nav>
       {(site.on('whatsapp') || site.on('email')) && <p class="qp-ask" data-sc-hide data-hide-action-bar><span class="qp-ask__line">Your question isn’t here? Vinay replies himself.</span>{site.on('whatsapp') && <a class="link" data-wa data-feature="whatsapp" href={d.waHref()} rel="noopener" target="_blank"><svg class="icon" aria-hidden="true"><use href="#i-whatsapp-logo"/></svg><span>Chat on WhatsApp</span></a>}{!site.on('whatsapp') && site.on('email') && <a class="link" data-mail data-q-when-off="whatsapp" href={d.mailHref}><svg class="icon" aria-hidden="true"><use href="#i-envelope-simple"/></svg><span>Email Vinay</span></a>}</p>}
-      <StillPhoto class="qp-side__still" names={groups.map((g) => STILLS[g.id] ?? 'diary')} sizes="(min-width: 1680px) 460px, 370px" />
+      <StillPhoto class="qp-side__still" names={groups.map((g) => STILLS[g.id] ?? 'hourglass')} sizes="(min-width: 1680px) 460px, 370px" />
     </div>
     <div class="qp-art">
       <div class="qp-photo" data-loop data-sc-hide>

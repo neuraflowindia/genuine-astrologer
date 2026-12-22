@@ -17,6 +17,8 @@
      data-nw-stars-area  "x0 y0 x1 y1" fractions (panel); circles keep stars inside 0.9 of the radius
      data-nw-stars-area-phone  the same, used on phones (where the text spans the whole band)
      data-nw-seed        integer, to vary star placement between windows
+     data-nw-sky         a (default), b, c or d: which part of the clouds this window shows, so pages do not share one sky;
+                         each has its own still frames (img/nw-still-panel-<sky>.webp and -phone-, css/base.css §13)
    v2.1 (fix round 1): circles carry a crisp double rim (the logo's two rings: an outer hairline, an inner ring
    and two four-petal stars between them, CSS --nw-rim-gap); the feathered ink stays inside the inner ring, and the
    rim draws itself once as the ink gathers.
@@ -33,6 +35,7 @@
   var SVGNS = 'http://www.w3.org/2000/svg';
   var STAR_PATH = 'M8 0c.6 3.7 1.6 5.6 3 6.4C12.2 7.1 14 7.6 16 8c-2 .4-3.8.9-5 1.6-1.4.8-2.4 2.7-3 6.4-.6-3.7-1.6-5.6-3-6.4C3.8 8.9 2 8.4 0 8c2-.4 3.8-.9 5-1.6C6.4 5.6 7.4 3.7 8 0z';
 
+  var SKIES = { a: [0, 0], b: [37.4, 8.6], c: [14.8, 33.1], d: [61.7, 14.6] };   // where in the endless cloud field each window looks
   var hosts = [];
   var gl = null, canvas = null, prog = null, U = {}, glFailed = false, glReady = false;
   var active = null, raf = 0, lastFrame = 0, simTime = T_START, lastTick = 0;
@@ -106,6 +109,7 @@
     h.dawn = num(h.el.getAttribute('data-nw-dawn'), h.shape === 'panel' ? 0.6 : 0.55);
     var g = (h.el.getAttribute('data-nw-glow') || '0.74 0.6').split(/\s+/).map(parseFloat);
     h.glow = [num(g[0], 0.74), num(g[1], 0.6)];
+    h.off = SKIES[h.el.getAttribute('data-nw-sky')] || SKIES.a;
     h.featherPx = num(h.el.getAttribute('data-nw-feather'), mqPhone.matches ? 16 : 21);
     if (h.rim) sizeRim(h);
   }
@@ -166,7 +170,7 @@
   function fragSource(prec, oct) {
     return [
       'precision ' + prec + ' float;',
-      'uniform vec2 u_res;uniform float u_time;uniform float u_shape;uniform vec4 u_geo;uniform vec2 u_glowPos;',
+      'uniform vec2 u_res;uniform vec2 u_off;uniform float u_time;uniform float u_shape;uniform vec4 u_geo;uniform vec2 u_glowPos;',
       'uniform float u_depth;uniform float u_alpha;uniform float u_dawn;uniform float u_rim;',
       'uniform vec3 c_mist;uniform vec3 c_glow;uniform vec3 c_mid;uniform vec3 c_night;uniform vec3 c_dawn;uniform vec3 c_dawn2;',
       'float h(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}',
@@ -174,7 +178,7 @@
       'float fbm(vec2 p){float v=0.,a=.5;mat2 m=mat2(1.6,1.2,-1.2,1.6);for(int i=0;i<' + oct + ';i++){v+=a*n(p);p=m*p;a*=.5;}return v;}',
       'void main(){',
       '  vec2 fc=gl_FragCoord.xy; vec2 uv=fc/u_res; uv.y=1.-uv.y; float asp=u_res.x/u_res.y; vec2 P=vec2(uv.x*asp,uv.y);',
-      '  float t=u_time*.018; vec2 p=P*1.55;',
+      '  float t=u_time*.018; vec2 p=P*1.55+u_off;',
       '  vec2 q=vec2(fbm(p+vec2(0.,t)),fbm(p+vec2(5.2,1.3)-t));',
       '  vec2 w=vec2(fbm(p+2.4*q+vec2(1.7,9.2)+t*1.4),fbm(p+2.4*q+vec2(8.3,2.8)-t*.8));',
       '  float f=fbm(p*1.1+2.8*w);',
@@ -240,7 +244,7 @@
       var b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b);
       gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
       var loc = gl.getAttribLocation(prog, 'a'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
-      ['u_res', 'u_time', 'u_shape', 'u_geo', 'u_glowPos', 'u_depth', 'u_alpha', 'u_dawn', 'u_rim', 'c_mist', 'c_glow', 'c_mid', 'c_night', 'c_dawn', 'c_dawn2']
+      ['u_res', 'u_off', 'u_time', 'u_shape', 'u_geo', 'u_glowPos', 'u_depth', 'u_alpha', 'u_dawn', 'u_rim', 'c_mist', 'c_glow', 'c_mid', 'c_night', 'c_dawn', 'c_dawn2']
         .forEach(function (k) { U[k] = gl.getUniformLocation(prog, k); });
       canvas.addEventListener('webglcontextlost', function (e) { e.preventDefault(); stop(); glReady = false; glFailed = true; if (canvas.parentNode) canvas.remove(); });
       glReady = true;
@@ -264,6 +268,7 @@
     var c = h.colors;
     gl.viewport(0, 0, canvas.width, canvas.height);
     gl.uniform2f(U.u_res, canvas.width, canvas.height);
+    gl.uniform2f(U.u_off, h.off[0], h.off[1]);
     gl.uniform1f(U.u_time, time);
     gl.uniform1f(U.u_shape, h.shape === 'panel' ? 1 : 0);
     var fe = h.shape === 'circle' ? h.featherPx / Math.max(1, h.rInk * h.cssH) : 0;

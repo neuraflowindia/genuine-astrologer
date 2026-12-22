@@ -62,7 +62,7 @@ const readings = defineCollection({
          (band-open: the open sky first, the words centred below it); half = the picture left, a half-ring under it
          (half-right: the picture on the right) */
       first_screen: z.enum(['orbit', 'orbit-left', 'band', 'band-open', 'half', 'half-right']),
-      night: z.object({ glow: z.string(), dawn: z.string(), stars: z.string(), seed: z.string(), area: z.string() }).strict(),
+      night: z.object({ sky: z.enum(['a', 'b', 'c', 'd']), glow: z.string(), dawn: z.string(), stars: z.string(), seed: z.string(), area: z.string() }).strict(),
       og_image: z.string().startsWith('/img/'),
     })
     .strict(),

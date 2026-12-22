@@ -76,7 +76,10 @@
   position: absolute; top: -12%; bottom: -12%; left: 22%; width: 70%;
   background: linear-gradient(118deg, rgba(140, 104, 62, 0.10) 0 17%, rgba(255, 250, 238, 0.95) 22% 27%, rgba(140, 104, 62, 0.10) 32% 42%,
     rgba(255, 250, 238, 0.95) 47% 52%, rgba(140, 104, 62, 0.10) 57% 67%, rgba(255, 250, 238, 0.95) 72% 77%, rgba(140, 104, 62, 0.10) 82%);
-  -webkit-mask-image: radial-gradient(60% 52% at 62% 42%, #000 30%, transparent 100%); mask-image: radial-gradient(60% 52% at 62% 42%, #000 30%, transparent 100%);
+  /* faded out on every side: the second mask brings both ends to nothing before the layer's own edge */
+  -webkit-mask-image: radial-gradient(60% 52% at 62% 42%, #000 30%, transparent 100%), linear-gradient(90deg, transparent 0, #000 26% 66%, transparent 94%);
+  mask-image: radial-gradient(60% 52% at 62% 42%, #000 30%, transparent 100%), linear-gradient(90deg, transparent 0, #000 26% 66%, transparent 94%);
+  -webkit-mask-composite: source-in; mask-composite: intersect;
   opacity: 0.7;
 }
 .rp-window::after {      /* the soft shade between the bars, so the light reads on the pale paper */
@@ -174,6 +177,7 @@ body[data-page-reading="career-and-money"] .rp-top--band { --band-y: 55%; }
 body[data-page-reading="muhurat"] .rp-top--band { --band-y: 58%; }
 .rp-top--band .rp-phase__dark { fill: color-mix(in srgb, var(--primary) 20%, var(--paper-white)); }   /* pale moons on the pale sky */
 .rp-top--band .rp-phase__rim { stroke-opacity: 0.8; }
+.rp-top--open .rp-planet { display: none; }      /* muhurat: the photograph's own half moon ends the arc, so there is one moon */
 
 @media (min-width: 1024px) {
   /* the band: the picture spans the column, at most 1 : 3.6 and about 40 % of the view's height; the title sits on its
@@ -182,7 +186,7 @@ body[data-page-reading="muhurat"] .rp-top--band { --band-y: 58%; }
   .rp-top--band .rp-figure { grid-column: 1 / -1; grid-row: 1; margin: 0; }
   .rp-top--band .rp-stage { aspect-ratio: auto; height: clamp(16.25rem, max(40vh, 100cqw / 3.6), 29.375rem); }
   .rp-top--band .rp-top__title { grid-column: 1 / span 6; grid-row: 1; align-self: start; position: relative; z-index: 5; padding: clamp(1.75rem, 4.4vh, 2.875rem) 0 0 var(--band-in); }
-  .rp-top--band .rp-top__rest { grid-column: 1 / -1; grid-row: 2; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--s-5); align-items: start; margin-top: clamp(0.25rem, 1vh, 0.75rem); }
+  .rp-top--band .rp-top__rest { grid-column: 1 / -1; grid-row: 2; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--s-5); align-items: start; margin-top: clamp(1.75rem, 3.6vh, 2.5rem); }
   .rp-top--band .rp-lede { margin-top: 0; }
   .rp-top--band .rp-facts { margin-top: 0; }
   .rp-top--band .rp-actions { margin-top: 1.5rem; }
@@ -199,8 +203,8 @@ body[data-page-reading="muhurat"] .rp-top--band { --band-y: 58%; }
      the facts and the buttons in one row */
   .rp-top--open .rp-top__grid { grid-template-rows: auto auto auto; }
   .rp-top--open .rp-stage { height: clamp(15rem, min(40vh, 100cqw / 3.4), 27.5rem); }
-  .rp-top--open .rp-caption { margin-top: 0.75rem; }
-  .rp-top--open .rp-top__title { grid-column: 1 / -1; grid-row: 2; justify-self: center; padding: 0; margin-top: clamp(0.625rem, 1.6vh, 1.25rem); text-align: center; }
+  .rp-top--open .rp-caption { justify-content: center; margin-top: 1.25rem; }      /* like the title and the words: centred under the band */
+  .rp-top--open .rp-top__title { grid-column: 1 / -1; grid-row: 2; justify-self: center; padding: 0; margin-top: clamp(0.875rem, 2vh, 1.375rem); text-align: center; }
   .rp-top--open .rp-twin { justify-content: center; }
   .rp-top--open .rp-top__rest { grid-row: 3; display: flex; flex-direction: column; align-items: center; margin-top: 0; }
   .rp-top--open .rp-lede { max-width: 36rem; margin-top: 0.75rem; padding: 0; text-align: center; }
@@ -308,8 +312,8 @@ body[data-page-reading="muhurat"] .rp-top--band { --band-y: 58%; }
 .rp-review--mirror .rp-review__side { grid-column: 8 / span 5; justify-items: end; }
 .rp-review--mirror .rp-review__h { text-align: right; }
 .rp-review--mirror .rp-review__stage { grid-column: 1 / span 7; justify-self: start; }
-/* the reading's own drawing beside the letter (js/page-reading.js draws it) */
-.rp-ill { width: min(25rem, 100%); margin-top: 0.25rem; }
+/* the reading's own still life beside the letter (css/base.css §21b) */
+.rp-still { width: calc(100% - 1rem); max-width: 29rem; aspect-ratio: 3 / 2; margin: 0.25rem 0.5rem 0; }
 .rp-letter {
   position: relative; z-index: 1; width: 100%; margin: 0; padding: 3.25rem 3.5rem 2.75rem; border-radius: 1.25rem;
   background-color: var(--paper-white);
@@ -472,7 +476,7 @@ body[data-page-reading="muhurat"] .rp-top--band { --band-y: 58%; }
   /* tablets: the heading and the drawing side by side above the letter */
   .rp-review__side, .rp-review--mirror .rp-review__side { grid-column: 1; grid-row: auto; grid-template-columns: minmax(0, 1fr) auto; align-items: center; justify-items: start; }
   .rp-review--mirror .rp-review__h { text-align: left; }
-  .rp-ill { width: min(16.25rem, 40vw); }
+  .rp-still { width: min(20rem, 42vw); }
   .rp-review__stage, .rp-review--mirror .rp-review__stage { grid-column: 1; grid-row: auto; justify-self: start; width: min(40rem, 100%); margin-top: 2.25rem; }
   .rp-qs__head { grid-column: 1 / span 5; }
   .rp-qs__list { grid-column: 6 / span 7; }
@@ -530,7 +534,7 @@ body[data-page-reading="muhurat"] .rp-top--band { --band-y: 58%; }
   .rp-letter { padding: 2.25rem 1.75rem 2rem; }
   .rp-review__side, .rp-review--mirror .rp-review__side { grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 2rem; }
   .rp-review__h { justify-self: start; }
-  .rp-ill { width: min(15.625rem, 74vw); }
+  .rp-still { width: calc(100% - 1rem); max-width: 25rem; }
   .rp-review__stage, .rp-review--mirror .rp-review__stage { width: 100%; margin-top: 2.5rem; }
   .rp-covers > .fk-motif { display: none; }     /* no 180 px of air beside the headings on phones */
   .rp-planet .rp-rays { width: 240%; height: 240%; }
@@ -560,7 +564,7 @@ body[data-page-reading="muhurat"] .rp-top--band { --band-y: 58%; }
 }
 @keyframes rp-words-in { from { opacity: 0; } }
 @media (forced-colors: active) {
-  .rp-ring, .rp-planet, .rp-sheet__glow, .rp-window, .rp-ill, .rp-night-art { display: none; }
+  .rp-ring, .rp-planet, .rp-sheet__glow, .rp-window, .rp-still, .rp-night-art { display: none; }
   .rp-sheet::before { border: 1px solid CanvasText; }
 }
 /* end of page-reading.css */

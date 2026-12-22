@@ -81,6 +81,7 @@
     "mirror": false,
     "first_screen": "half",
     "night": {
+      "sky": "b",
       "glow": "0.78 0.78",
       "dawn": "0.9",
       "stars": "9",
@@ -170,6 +171,7 @@
     "mirror": true,
     "first_screen": "orbit",
     "night": {
+      "sky": "c",
       "glow": "0.66 0.48",
       "dawn": "0.5",
       "stars": "16",
@@ -259,6 +261,7 @@
     "mirror": false,
     "first_screen": "band",
     "night": {
+      "sky": "d",
       "glow": "0.88 0.32",
       "dawn": "0.3",
       "stars": "12",
@@ -351,6 +354,7 @@
     "mirror": true,
     "first_screen": "half-right",
     "night": {
+      "sky": "a",
       "glow": "0.72 0.62",
       "dawn": "0.65",
       "stars": "13",
@@ -427,7 +431,7 @@
       "q-full-price"
     ],
     "picture": {
-      "base": "reading-muhurat-v3",
+      "base": "reading-muhurat-v4",
       "alt": "An open panchang with handwritten tables of dates on a rooftop ledge at first light, beside a brass bell and a silver bowl of water, with a half moon in the pale sky",
       "width": 960,
       "height": 1200
@@ -440,6 +444,7 @@
     "mirror": false,
     "first_screen": "band-open",
     "night": {
+      "sky": "c",
       "glow": "0.82 0.26",
       "dawn": "0.25",
       "stars": "18",
@@ -525,6 +530,7 @@
     "mirror": true,
     "first_screen": "orbit-left",
     "night": {
+      "sky": "b",
       "glow": "0.7 0.22",
       "dawn": "0.2",
       "stars": "22",

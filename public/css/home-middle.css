@@ -45,17 +45,14 @@
   box-shadow: 0 2px 0.25rem rgba(30, 26, 23, 0.06), 0 1.875rem 3.75rem -1.875rem rgba(var(--tint-shadow), 0.42), inset 0 0 0 1px rgba(30, 26, 23, 0.05);
 }
 .portrait > * { position: absolute; inset: 0; }
-.portrait__room { width: 100%; height: 100%; z-index: 0; }
 .portrait__photo { z-index: 1; display: block; }
-.portrait__photo img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 45%; opacity: 0; transition: opacity 900ms var(--ease-out); }
-.portrait__photo.is-loaded img, html:not(.sc-js) .portrait__photo img { opacity: 1; }
-.portrait__photo.is-missing { display: none; }
+.portrait__photo img { width: 100%; height: 100%; object-fit: cover; }
 /* The settled glow on the upper right, where the window's light rests on the wall; it drifts very slowly once the
    scene has played */
 .portrait__glow {
   z-index: 2; inset: -12%; pointer-events: none;
   background:
-    radial-gradient(36% 26% at 72% 36%, rgba(255, 232, 192, 0.46), rgba(255, 226, 182, 0.16) 55%, rgba(255, 226, 182, 0) 100%),
+    radial-gradient(36% 26% at 72% 36%, rgba(255, 232, 192, 0.2), rgba(255, 226, 182, 0.08) 55%, rgba(255, 226, 182, 0) 100%),
     radial-gradient(60% 46% at 88% 26%, rgba(255, 210, 150, 0.14), rgba(255, 210, 150, 0) 72%);
 }
 /* The morning light: a soft warm band that crosses once from left to right (rests invisible) */
@@ -64,21 +61,6 @@
   background: linear-gradient(90deg, rgba(255, 236, 204, 0), rgba(255, 236, 204, 0.24) 26%, rgba(255, 241, 216, 0.64) 50%,
     rgba(255, 236, 204, 0.24) 74%, rgba(255, 236, 204, 0));
 }
-/* The seal, on a soft pool of pearl light so it reads on any photograph */
-.portrait__mark {
-  z-index: 4; display: grid; place-content: center; justify-items: center; gap: 0.875rem; text-align: center;
-  padding: 12% 12% 24%;
-}
-.portrait__mark::before {
-  content: ""; position: absolute; left: 50%; top: 43%; width: 92%; height: 64%; translate: -50% -50%; z-index: -1;
-  border-radius: 50%;
-  background: radial-gradient(closest-side, rgba(252, 249, 244, 0.86), rgba(252, 249, 244, 0.58) 52%, rgba(252, 249, 244, 0));
-}
-.portrait__seal { width: 8.5rem; height: 8.5rem; filter: drop-shadow(0 0.5rem 0.75rem rgba(42, 30, 18, 0.2)) drop-shadow(0 1px 1px rgba(42, 30, 18, 0.12)); }
-.portrait__rule { display: flex; align-items: center; gap: 0.625rem; width: 8.75rem; color: var(--secondary); }
-.portrait__rule::before, .portrait__rule::after { content: ""; flex: 1; height: 1px; background: linear-gradient(90deg, rgba(168, 135, 78, 0), var(--brass-2)); }
-.portrait__rule::after { background: linear-gradient(90deg, var(--brass-2), rgba(168, 135, 78, 0)); }
-.portrait__rule .star4 { width: 0.6875rem; height: 0.6875rem; }
 /* fine grain over the whole panel, like a print */
 .portrait::after {
   content: ""; position: absolute; inset: 0; z-index: 5; pointer-events: none; border-radius: inherit;
@@ -95,15 +77,9 @@
   max-width: 20em; text-indent: -0.4em; text-wrap: pretty;
 }
 .about__name { margin-top: 1.125rem; }
-/* "Vinay" in indigo ink: revealed left to right by a feathered mask, as if written once with a nib */
-.about__ink {
-  display: inline-block; padding: 0.12em 0.3em 0.16em 0.06em; margin: -0.12em -0.3em -0.16em -0.06em;
-  font-family: var(--font-display); font-weight: 700; font-size: 2.375rem; line-height: 1.1; letter-spacing: 0.01em;
-  color: var(--primary); rotate: -2deg; transform-origin: 0 70%;
-  -webkit-mask-image: linear-gradient(90deg, #000 44%, transparent 56%); mask-image: linear-gradient(90deg, #000 44%, transparent 56%);
-  -webkit-mask-size: 240% 100%; mask-size: 240% 100%;
-  -webkit-mask-position: 0% 0; mask-position: 0% 0; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat;
-}
+/* whose words they are: his name after a short brass line, set plainly */
+.about__by { display: inline-flex; align-items: center; gap: 0.75rem; font-family: var(--font-display); font-weight: 600; font-size: 1.25rem; line-height: 1.2; color: var(--ink); }
+.about__by::before { content: ""; width: 2rem; height: 1px; background: var(--brass-2); }
 /* The facts: three quiet items with small marks, divided by brass hairlines */
 .about__facts { display: flex; flex-wrap: wrap; row-gap: 0.625rem; margin: 2.375rem 0 0; padding: 0; list-style: none; }
 .about__facts li {
@@ -122,7 +98,6 @@
 @media (max-width: 1199.98px) {
   .about__portrait { grid-column: 1 / span 5; }
   .about__quote p { font-size: 1.4375rem; }
-  .about__ink { font-size: 2.125rem; }
 }
 @media (max-width: 899.98px) {
   .about__grid { grid-template-columns: minmax(0, 1fr); min-height: 0; }
@@ -132,11 +107,9 @@
   .about__text { grid-column: 1; margin-top: 4rem; justify-self: center; width: min(100%, 35rem); padding-left: 0; }
   .about__title { margin-bottom: 1.375rem; }
   .about__quote p { font-size: 1.3125rem; line-height: 1.45; text-indent: 0; }
-  .about__ink { font-size: 1.9375rem; padding-left: 0; margin-left: 0; rotate: -1.5deg; }
   .about__facts { margin-top: 1.625rem; }
   .about__facts li { font-size: 0.96875rem; }
   .about__actions { margin-top: 1.75rem; }
-  .portrait__seal { width: 6.5rem; height: 6.5rem; }
 }
 @media (max-width: 599.98px) {
   .about__facts { flex-direction: column; row-gap: 0.75rem; }

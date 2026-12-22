@@ -20,8 +20,8 @@
 
 /* 0. Tokens ------------------------------------------------------------------------------------------------------- */
 :root {
-  --fk-strip: #E8DECD;            /* header body: deeper than the pearl ground (L* 89 vs 96) */
-  --fk-strip-ink-2: #463F3A;      /* small words on it: 7.7:1 */
+  --fk-strip: #F8EFDF;            /* header body: a warm ivory, richer than the pearl ground beside it; its brass line and shadow give it its edge */
+  --fk-strip-ink-2: #463F3A;      /* small words on it: 8.9:1 */
   --fk-sand: #F1E9DC;             /* Meet Vinay's ground: --ink-2 7.2:1 */
   --fk-brass-dark: #8B6D3D;
   --fk-brass-glow: #D8C08E;
@@ -40,7 +40,7 @@
   background-color: var(--fk-strip);
   background-image:
     linear-gradient(rgba(255,255,255,0.72), rgba(255,255,255,0.72)),
-    linear-gradient(180deg, rgba(255,255,255,0.4), rgba(255,255,255,0) 48%, rgba(110,85,48,0.04)),
+    linear-gradient(180deg, rgba(255,255,255,0.4), rgba(255,255,255,0) 48%, rgba(198,150,82,0.1)),
     var(--grain);
   background-size: 100% 1px, auto, auto; background-repeat: no-repeat, no-repeat, repeat;
   opacity: 0; transition: opacity 260ms var(--ease-out);

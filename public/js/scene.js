@@ -126,8 +126,11 @@
     var subj = subjSel ? (el.querySelector(subjSel) || el) : el;
     var r = subj.getBoundingClientRect(), vh = window.innerHeight || 800;
     var visible = Math.max(0, Math.min(r.bottom, vh) - Math.max(r.top, 0));
-    if (subj !== el) return r.height > 0 && visible / r.height >= 0.5;
-    return r.height > 0 && (visible / r.height >= 0.33 || visible >= vh * 0.5);
+    // On phones a section fills the screen: it starts as soon as its first lines come up over the button bar, so nobody
+    // scrolls through blank paper. On laptops it waits until a third of it, or half a screen, is in view.
+    var phone = window.innerWidth < 900;
+    if (subj !== el) return r.height > 0 && visible / r.height >= (phone ? 0.2 : 0.5);
+    return r.height > 0 && (visible / r.height >= (phone ? 0.16 : 0.33) || visible >= vh * (phone ? 0.16 : 0.5));
   }
 
   var io = null;

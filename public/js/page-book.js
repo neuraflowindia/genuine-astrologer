@@ -158,11 +158,15 @@
         '<span class="bk-rd__ring" aria-hidden="true"><span class="bk-ldot bk-ldot--' + dotOf(r) + '"></span></span></label>';
     }).join('');
   }
-  function showPick(r) {
-    var fig = $('.bk-pick'), pics = $('.bk-pick__pics'), cap = $('.bk-pick__cap'), lede = $('.bk-pick__lede');
-    fig.classList.toggle('has-pick', !!r);
-    cap.hidden = lede.hidden = !r;
-    if (!r) { pics.innerHTML = ''; return; }
+  // The picture beside the list: the chosen reading's; until one is chosen, the birth chart's (or the one pointed at),
+  // with its name, so the panel shows at once what a reading covers. Choosing nothing for the visitor.
+  function showPick(chosen, pointed) {
+    var r = chosen || pointed || find('birth-chart') || LIST[0];
+    if (!r) return;
+    var fig = $('.bk-pick'), pics = $('.bk-pick__pics'), cap = $('.bk-pick__cap'), lede = $('.bk-pick__lede'), name = $('.bk-pick__name');
+    fig.classList.toggle('is-preview', !chosen);
+    cap.hidden = !chosen; name.hidden = !!chosen; lede.hidden = false;
+    name.innerHTML = r.name;
     var cur = pics.querySelector('picture:not(.is-leaving)');
     if (cur && cur.getAttribute('data-slug') === r.slug) return;
     var b = r.picture.base, sizes = '(max-width: 1199px) 96px, 240px';
@@ -812,6 +816,7 @@
       p.classList.toggle('is-set', set);
       p.classList.toggle('is-lifted', set && st.open === n && !st.confirmed);
     });
+    $$('.bk-glow').forEach(function (g) { g.classList.toggle('is-here', +g.getAttribute('data-n') === st.open && !st.done[st.open] && !st.confirmed); });
   }
   function updateList() {
     $$('.bk-list__item').forEach(function (li) {
@@ -1275,9 +1280,6 @@
     var at = 250 + i * 40;
     if (p.classList.contains('is-set')) {        // arriving with ?reading: out from the centre, then it sets
       tl.add(p, [{ transform: from, opacity: 0, offset: 0, easing: Scenes.ease.out }, { transform: wait, opacity: 1, offset: 0.63, easing: Scenes.ease.out }, { transform: 'none', opacity: 1, offset: 1 }], { at: at, dur: 950, ease: 'linear' });
-      tl.add(p.firstElementChild, [{ opacity: 0.55, offset: 0 }, { opacity: 0.55, offset: 0.63 }, { opacity: 1, offset: 1 }], { at: at, dur: 950, ease: 'linear' });
-    } else {
-      tl.add(p, { transform: [from, wait], opacity: [0, 1] }, { at: at, dur: 600, ease: 'out' });
     }
   }
   if (window.Scenes) {
@@ -1322,6 +1324,10 @@
     $('[data-note="reading-off"]').hidden = false;           // that reading is switched off: choose another
   }
   showPick(st.r);
+  $('#bk-readings').addEventListener('pointerover', function (e) {      // pointing at a reading shows it, until one is chosen
+    var l = !st.r && e.pointerType === 'mouse' && e.target.closest('.bk-rd');
+    if (l) showPick(null, find(l.getAttribute('data-slug')));
+  });
   openStep(st.open);
   try { history.replaceState({ bk: st.open, d: 0 }, ''); } catch (e) { /* no history */ }
   if (st.r) $$('.bk-pl[data-n="1"]').forEach(function (p) { p.classList.add('is-set'); });

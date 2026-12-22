@@ -153,30 +153,16 @@
     inset 0 0 0 1px rgba(30, 26, 23, 0.06), inset 0 0.1875rem 0.5rem -2px rgba(90, 64, 36, 0.14),
     0 0 0 0.3125rem var(--paper-white), 0 0 0 0.375rem rgba(168, 135, 78, 0.6);      /* a fine brass line on the mat, 5 px out */
 }
-.ab-panel::before {             /* the plaster's grain, warmed: multiplied faintly over the pearl, its light from the upper left */
-  content: ""; position: absolute; inset: 0; z-index: -2; transform: scaleX(-1); opacity: 0.3; mix-blend-mode: multiply;
-  background: center / cover no-repeat;
-}
-.ab-way.is-near .ab-panel::before {
-  background-image: image-set(url("../img/textures/texture-plaster-warm-grey-1200w.avif") type("image/avif"), url("../img/textures/texture-plaster-warm-grey-1200w.webp") type("image/webp"));
-}
 .ab-panel__photo, .ab-panel__photo img { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; }
-.ab-panel__photo img { object-fit: cover; object-position: 50% 100%; }   /* a corner of the reading room: the shelf low down, plain wall above */
+.ab-panel__photo img { object-fit: cover; object-position: 50% 60%; }
 .ab-panel::after {              /* a fine brass hairline set 10 px inside the panel, like a mount line */
   content: ""; position: absolute; inset: 0.625rem; border-radius: calc(var(--r-lg) - 0.5rem); pointer-events: none;
   padding: 1px; background: var(--brass-line); opacity: 0.6;
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
   mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
 }
-.ab-panel__mark { position: relative; display: grid; justify-items: center; gap: 0.875rem; translate: 0 -30%; }   /* on the plain wall, clear of the shelf */
-.ab-panel__mark::before {       /* a soft pearl light behind the seal */
-  content: ""; position: absolute; left: 50%; top: 3rem; width: 12.5rem; height: 12.5rem; translate: -50% -50%; z-index: -1; border-radius: 50%;
-  background: radial-gradient(closest-side, rgba(255, 252, 246, 0.8), rgba(255, 249, 238, 0.35) 55%, rgba(255, 249, 238, 0));
-}
-.ab-panel__seal { width: 7.5rem; height: 7.5rem; filter: drop-shadow(-0.25rem 0.4375rem 0.5625rem rgba(90, 64, 36, 0.24)); }
-.ab-panel__star { width: 0.75rem; height: 0.75rem; color: var(--secondary); fill: var(--secondary); }
 
-/* 3. "What I suggest, and what I never sell": the pale indigo wash; the balance --------------------------------------- */
+/* 3. "What I suggest, and what I never sell": the pale indigo wash --------------------------------------- */
 .ab-promise { --ink-2: var(--ink-2-on-grey); isolation: isolate; background-color: var(--primary-tint); }
 .ab-promise::before {           /* handmade-paper fibres at low strength */
   content: ""; position: absolute; inset: 0; z-index: -2; pointer-events: none; opacity: 0.5; mix-blend-mode: multiply;
@@ -198,22 +184,8 @@
 .ab-list__mark--no svg { width: 0.9375rem; height: 0.9375rem; fill: none; stroke: var(--primary); stroke-width: 1.4; stroke-linecap: round; }
 .ab-list__t { font-family: var(--font-display); font-weight: 700; font-size: 1.1875rem; line-height: 1.3; color: var(--ink); }
 .ab-list__d { font-size: 1.0625rem; line-height: 1.55; color: var(--ink-2); max-width: 26rem; }
-/* The balance: a fine brass beam on a pivot, with two small pans, centred in the gap between the two lists */
-.ab-balance { position: absolute; left: 50%; top: 1px; width: 8.75rem; translate: -50% 0; pointer-events: none; }
-.ab-balance svg { display: block; width: 8.75rem; height: 4rem; overflow: visible; }
-.ab-balance path { fill: none; stroke: var(--brass-2); stroke-width: 1.2; stroke-linecap: round; stroke-linejoin: round; }
-.ab-balance .ab-balance__bar { stroke-width: 1.5; }
-.ab-balance .ab-balance__dish { fill: rgba(168, 135, 78, 0.14); }
-.ab-balance__stand { opacity: 0.8; }
-.ab-balance__pivot, .ab-balance__tip { fill: var(--brass-2); }
-.ab-balance__pin { fill: var(--brass-3); }
-.ab-balance__beam { transform-box: view-box; transform-origin: 70px 14px; }
-/* Before its scene plays the beam waits tilted, so the scene never starts with a jump */
-@media (prefers-reduced-motion: no-preference) {
-  html.sc-ready .ab-promise:not(.sc-done):not(.sc-playing) .ab-balance__beam { transform: rotate(4deg); }
-  html.sc-ready .ab-promise:not(.sc-done):not(.sc-playing) .ab-balance__pan--l { transform: translateY(-3.9px); }
-  html.sc-ready .ab-promise:not(.sc-done):not(.sc-playing) .ab-balance__pan--r { transform: translateY(3.9px); }
-}
+/* one fine brass line stands between what he suggests and what he never sells */
+.ab-promise__line { position: absolute; left: 50%; top: 0.25rem; bottom: 0; width: 1px; background: linear-gradient(180deg, rgba(168, 135, 78, 0), var(--brass-2) 14%, var(--brass-2) 86%, rgba(168, 135, 78, 0)); opacity: 0.6; }
 .ab-promise > .fk-place--saptarishi {
   top: calc(var(--section-pad) - 4rem); right: calc(max(var(--gutter), (100% - var(--container)) / 2) + 1%);
   width: clamp(12.5rem, 17vw, 16.25rem);
@@ -349,8 +321,7 @@
   .ab-promise > .fk-place--saptarishi { display: none; }
   .ab-promise__grid { grid-template-columns: minmax(0, 1fr); row-gap: 0; }
   .ab-list--yes, .ab-list--no { grid-column: 1 / -1; }
-  .ab-balance { position: static; translate: none; justify-self: center; width: 6.25rem; margin: 2.25rem 0 2rem; }
-  .ab-balance svg { width: 6.25rem; height: auto; }
+  .ab-promise__line { position: static; justify-self: stretch; width: auto; height: 1px; margin: 2.25rem 0 2rem; background: linear-gradient(90deg, rgba(168, 135, 78, 0), var(--brass-2) 14%, var(--brass-2) 86%, rgba(168, 135, 78, 0)); }
   .ab-sky { justify-self: center; width: min(88%, 23.75rem); margin: 2.25rem 0 0; }
   .ab-readings__more--top { display: none; }
   .ab-readings__more--end { display: block; margin-top: 1.75rem; }
@@ -380,8 +351,6 @@
   .ab-list__d { font-size: 1.03125rem; }
   .ab-row__name { font-size: 1.125rem; }
   .ab-row__meta { font-size: 0.9375rem; }
-  .ab-panel__seal { width: 6rem; height: 6rem; }
-  .ab-panel__mark { gap: 0.625rem; translate: 0 -36%; }
   .ab-close__line { font-size: 1.125rem; }
   .ab-close__copy { grid-template-columns: minmax(0, 1fr); }   /* keeps to the panel's width at 320 px (fit review 19) */
   .ab-close__actions { flex-direction: column; align-self: stretch; justify-self: stretch; width: 100%; gap: 0.625rem; }

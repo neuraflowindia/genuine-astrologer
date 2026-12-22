@@ -23,8 +23,8 @@
 .lg-date { display: flex; align-items: center; gap: 0.625rem; margin-top: 1.375rem; font-size: 0.9375rem; font-weight: 500; line-height: 1.4; color: var(--ink-2); }
 .lg-date .icon { width: 1.125rem; height: 1.125rem; color: var(--primary); }
 .lg-date time { font-variant-numeric: lining-nums; }
-/* Under the date, the page's own still life (base.css §21b): a diary for Booking, a sealed envelope for Privacy, tied
-   letters for Terms. It fills the column down to the foot of the "In short" card beside it. */
+/* Under the date, the page's own still life (base.css §21b): the almanac at dusk for Booking, a sealed letter for Privacy, the
+   scrolls and books on their shelf for Terms. It fills the column down to the foot of the "In short" card beside it. */
 .lg-still { flex: 1 1 auto; min-height: 16rem; margin: 2.5rem 0 0.5rem 0.5rem; }
 .lg-still .still__pic img { object-position: 50% 78%; }
 

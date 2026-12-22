@@ -1,6 +1,6 @@
 /* Genuine Astrologer — Home, middle sections: Meet Vinay (#about), Kind words (#reviews), How a reading works (#how).
    Owners (BUILD-CONTRACT.md §2b): builder 2 (Meet Vinay, Kind words); the Sky-and-How helper (How a reading works). Specification: ../00003-website-ideation/04-home-page.md §4–§6.
-   - Scenes (js/scene.js): 'about' (morning light crosses the portrait; "Vinay" is written once in indigo ink),
+   - Scenes (js/scene.js): 'about' (morning light crosses his desk),
      'reviews' (the letters arrive as a stack and settle), 'how' (the night band, session 3: a pale-brass thread is
      drawn out between four pins, the travelling planet glides along it and rests on each pin as its step comes
      forward, then becomes the letter's seal; on phones each step comes forward as it scrolls into view and the planet
@@ -57,15 +57,10 @@
       ], { at: 300, dur: 1700, ease: 'inout' });
       // … and settles as a gentle glow on its upper right
       tl.add($('.portrait__glow', el), { opacity: [0, 1], transform: ['scale(1.06)', 'none'] }, { at: 1250, dur: 1000, ease: 'soft' });
-      // his name is written once in indigo ink, which darkens a little as it dries
-      var ink = $('.about__ink', el);
-      tl.add(ink, { maskPosition: ['100% 0', '0% 0'], webkitMaskPosition: ['100% 0', '0% 0'] }, { at: 1000, dur: 1000, ease: 'cubic-bezier(0.38, 0.12, 0.42, 1)' });
-      tl.add(ink, { opacity: [0.74, 1] }, { at: 1000, dur: 1300, ease: 'soft' });
+      tl.add($('.about__by', el), { opacity: [0, 1] }, { at: 420, dur: 450, ease: 'out' });
     });
     // The living layer: the glow drifts only once the scene has played, while on screen and the tab is visible.
     loop(about, $('.portrait__glow', about));
-    // The reading-room photograph shows over the designed ground once its file exists and has loaded.
-    photoOverGround($('.portrait__photo', about));
   }
 
   /* A photograph over a finished drawn ground: it fades in once loaded; a missing file leaves the drawn ground. */

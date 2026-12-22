@@ -1,7 +1,7 @@
 ---
 /* PolicyPage — was pages/booking-policy/10-page.html.
    Booking and cancellations (owner: page builder A). A quiet page (05-other-pages.md §8): the first screen (words, the date,
-   a framed diary; the "In short" card), then the text with its sticky "On this page" list. Words: 00004-legal/
+   the almanac at dusk, framed; the "In short" card), then the text with its sticky "On this page" list. Words: 00004-legal/
    04-booking-and-cancellations-draft.md (owner marks published with their recommended words; notes/builder-A.md lists them).
    Styles css/page-legal.css; script js/page-legal.js (opening "legal", the list, the switch wording). */
 import RulePetal from './RulePetal.astro';
@@ -27,7 +27,7 @@ const reachBy = site.policyReach('by');
       <h1 class="t-title lg-h1" id="lg-title" data-sc-hide>Booking and cancellations</h1>
       <p class="lg-lede" data-sc-hide>How to book a reading with Vinay, how readings are given, and what happens if a booking changes.</p>
       <p class="lg-date" data-sc-hide><svg class="icon" aria-hidden="true"><use href="#i-calendar-blank"/></svg><span>Last updated: <time datetime="2026-12-22">22&nbsp;December 2026</time></span></p>
-      <StillPhoto class="lg-still" names={['diary']} sizes="(min-width: 1680px) 690px, (min-width: 1024px) 570px, 92vw" data-sc-hide />
+      <StillPhoto class="lg-still" names={['dusk']} sizes="(min-width: 1680px) 690px, (min-width: 1024px) 570px, 92vw" data-sc-hide />
     </div>
     <aside class="lg-short" aria-labelledby="lg-short-title" data-sc-hide>
       <span class="brass-edge" aria-hidden="true"></span>

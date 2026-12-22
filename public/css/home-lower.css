@@ -131,7 +131,7 @@
   .sky__stage { --orb: min(86vw, 23.75rem); justify-self: center; margin-top: 3rem; }
   .sky__list { justify-self: center; width: min(100%, 25rem); max-width: none; margin-top: 2.5rem; }
   .sky__item { font-size: 1.125rem; padding-block: 0.8125rem; }
-  .sky__actions { margin-top: 3.5rem; }
+  .sky__actions { display: none; }      /* its button is the bar's (base.css, .btn--laptop) */
 }
 
 /* The living layer: the starfield turns very slowly (six minutes a turn); now and then one planet's highlight glints

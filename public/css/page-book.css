@@ -65,14 +65,12 @@ html:not(.sc-js) .bk-form, html:not(.sc-js) .bk-panel, html:not(.sc-js) .bk-stri
 .bk-glow.is-on { animation: bk-glow 700ms var(--ease-out) 1 both; }
 @keyframes bk-glow { 0% { opacity: 0; transform: scale(0.86); } 40% { opacity: 0.9; transform: scale(1); } 100% { opacity: 0; transform: scale(1.12); } }
 
-/* The planets: each waits 14 px outside its socket at 55 %; a finished step sets it; changing a step lifts it 8 px */
-.bk-pl { transform: translate(var(--wx), var(--wy)); transition: transform 420ms var(--ease-out); }
-.bk-pl__b { opacity: 0.55; transition: opacity 420ms var(--ease-out); }
-.bk-pl.is-set { transform: none; }
-.bk-pl.is-set .bk-pl__b { opacity: 1; }
-.bk-pl.is-set.is-lifted { transform: translate(var(--lx), var(--ly)); }
-.is-live .bk-pl:not(.is-set) .bk-pl__b { animation: bk-breathe 6s ease-in-out infinite alternate; animation-delay: var(--bd, 0s); }
-@keyframes bk-breathe { from { opacity: 0.5; } to { opacity: 0.62; } }
+/* The planets: until its step is done a socket stays empty, and the step being filled in has a saffron ring round its
+   socket; a finished step's stone comes in from just outside and sits, solid; changing a step picks its stone up a little */
+.bk-glow.is-here { animation: none; opacity: 0.95; }
+.bk-pl { transform: translate(var(--wx), var(--wy)); opacity: 0; transition: transform 420ms var(--ease-out), opacity 260ms var(--ease-out); }
+.bk-pl.is-set { transform: none; opacity: 1; }
+.bk-pl.is-set.is-lifted { transform: scale(1.1); }
 
 /* The centre: the ringed tan planet arrives and its ring closes on confirmation — the seal becomes the logo */
 .bk-centre-pl { opacity: 0; transform: scale(0.6); transform-box: fill-box; transform-origin: center; transition: opacity 500ms var(--ease-out) 300ms, transform 500ms var(--ease-out) 300ms; }
@@ -96,7 +94,7 @@ html:not(.sc-js) .bk-form, html:not(.sc-js) .bk-panel, html:not(.sc-js) .bk-stri
 .bk-list__done .icon { width: 1rem; height: 1rem; }
 .bk-list__item.is-done .bk-list__done { display: inline-flex; }
 
-/* The little planet dots (list and step headings): an empty socket until the step's turn, then the planet */
+/* The little planet dots (list and step headings): an empty socket, ringed in saffron on the step's turn; the planet once it is done */
 .bk-ldot {
   --c: var(--planet-ink); --shade: var(--planet-ink-shade);
   display: block; width: 0.75rem; height: 0.75rem; border-radius: 50%; flex: none;
@@ -110,7 +108,7 @@ html:not(.sc-js) .bk-form, html:not(.sc-js) .bk-panel, html:not(.sc-js) .bk-stri
 .bk-list__item:not(.is-done):not(.is-current) .bk-ldot, .bk-step[data-state="todo"] .bk-step__top > .bk-ldot {
   background: transparent; box-shadow: inset 0 0 0 1px rgba(30, 26, 23, 0.32);
 }
-.bk-list__item.is-current:not(.is-done) .bk-ldot, .bk-step[data-state="open"]:not(.is-done) .bk-step__top > .bk-ldot { opacity: 0.6; }
+.bk-list__item.is-current:not(.is-done) .bk-ldot, .bk-step[data-state="open"]:not(.is-done) .bk-step__top > .bk-ldot { background: transparent; box-shadow: inset 0 0 0 2px var(--secondary); }
 
 /* The summary */
 .bk-sum { margin-top: 1.25rem; padding-top: 1.125rem; border-top: 1px solid var(--hairline); font-size: 1rem; line-height: 1.45; }
@@ -196,7 +194,7 @@ html:not(.sc-js) .bk-form, html:not(.sc-js) .bk-panel, html:not(.sc-js) .bk-stri
   .bk-continue { width: 100%; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .bk-step__body, .bk-pl, .bk-pl__b, .bk-centre-pl, .bk-centre-ring, .bk-seal__centre-wait, .bk-step { transition: none !important; }
+  .bk-step__body, .bk-pl, .bk-centre-pl, .bk-centre-ring, .bk-seal__centre-wait, .bk-step { transition: none !important; }
   .bk-glow.is-on { animation: none; }
   .is-complete .bk-seal__light { animation: none; opacity: 0.4; }
   .is-complete .bk-glint { animation: none; }
@@ -332,11 +330,8 @@ html:not(.sc-js) .bk-form, html:not(.sc-js) .bk-panel, html:not(.sc-js) .bk-stri
 .bk-pick__pics picture { position: absolute; inset: 0; transition: opacity 300ms var(--ease-out); }
 .bk-pick__pics picture.is-leaving { opacity: 0; }
 .bk-pick__pics img { width: 100%; height: 100%; object-fit: cover; }
-.bk-pick__empty { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 0.875rem; padding: 1.5rem; text-align: center; font-size: 0.96875rem; line-height: 1.45; color: var(--ink-2); }
-.bk-pick__seal { width: 3.25rem; height: 3.25rem; }
-.bk-pick__seal svg { width: 100%; height: 100%; overflow: visible; }
-.bk-pick.has-pick .bk-pick__empty { display: none; }
 .bk-pick__cap { display: flex; align-items: center; gap: 0.625rem; margin-top: 1.375rem; font-size: 0.9375rem; line-height: 1.4; color: var(--ink-2); }
+.bk-pick__name { margin-top: 1.375rem; font-family: var(--font-display); font-weight: 700; font-size: 1.125rem; line-height: 1.25; color: var(--ink); }
 .bk-pick__lede { margin-top: 0.5rem; max-width: 30ch; font-size: 1rem; line-height: 1.5; color: var(--ink-2); }
 .bk-help { margin-top: 1.375rem; font-size: 1rem; line-height: 1.5; color: var(--ink-2); }
 .bk-help .link { position: relative; }
@@ -344,7 +339,7 @@ html:not(.sc-js) .bk-form, html:not(.sc-js) .bk-panel, html:not(.sc-js) .bk-stri
 @container (max-width: 560px) {
   .bk-s1 { grid-template-columns: minmax(0, 1fr); }
   .bk-pick { display: grid; grid-template-columns: 6rem minmax(0, 1fr); column-gap: 1.125rem; align-items: center; margin-top: 1.125rem; padding: 0.375rem; }
-  .bk-pick:not(.has-pick) { display: none; }
+  .bk-pick.is-preview { display: none; }      /* on a phone the picture joins the list only once a reading is chosen */
   .bk-pick__frame { grid-row: span 2; width: 6rem; border-radius: 1rem; }
   .bk-pick__frame::after { inset: -0.375rem; border-radius: 1.375rem; }
   .bk-pick__cap { margin-top: 0; align-self: end; }

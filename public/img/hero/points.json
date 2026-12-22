@@ -783,7 +783,7 @@
     "y0": 0.5664,
     "x1": 0.9089,
     "y1": 0.8457,
-    "files": "hero-niche3-landscape-plant-{base,leaves}-<1536|2880>w",
+    "files": "hero-niche5-landscape-plant-{base,leaves}-<1536|2880>w",
     "leavesOrigin": "65.03% 65.73% of the box (the soil's centre)"
    },
    "plantBody": {
@@ -823,7 +823,7 @@
     "y0": 0.7114,
     "x1": 0.6422,
     "y1": 0.9069,
-    "files": "hero-niche3-portrait-plant-{base,leaves}-<640|1024|1536|2048>w (the laptop plant x1.05)"
+    "files": "hero-niche5-portrait-plant-{base,leaves}-<640|1024|1536|2048>w (the laptop plant x1.05)"
    },
    "plantBody": {
     "x0": 0.4082,

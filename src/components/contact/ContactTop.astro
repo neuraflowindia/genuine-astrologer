@@ -54,7 +54,7 @@ const lede = site.contactLede();
         {site.on('email') && (
         <li class="ct-way" data-sc-hide>
           <span class="ct-ring" aria-hidden="true"><svg class="icon" focusable="false"><use href="#i-envelope-simple"/></svg></span>
-          <span class="ct-way__text"><span class="ct-way__label">Email</span><span class="ct-way__value" data-setting="email">{d.email}</span></span>
+          <span class="ct-way__text"><span class="ct-way__label">Email</span><span class="ct-way__value ct-way__value--mail" data-setting="email">{d.email}</span></span>
           <a class="btn btn--ghost ct-way__act" href={d.mailHref} data-mail><span class="ct-act__long">Write an email</span><span class="ct-act__short" aria-hidden="true">Email</span><svg class="icon ct-act__go" aria-hidden="true" focusable="false"><use href="#i-caret-right"/></svg></a>
         </li>
         )}
