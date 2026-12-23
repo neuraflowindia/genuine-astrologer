@@ -36,7 +36,6 @@ export function readingJsonLd(
     description: r.description,
     url,
     provider: { '@type': 'Person', name: facts.fullName, jobTitle: 'Vedic astrologer' },
-    areaServed: { '@type': 'Country', name: 'India' },
     availableLanguage: facts.languageCodes,
   };
   if (feesShown) service.offers = { '@type': 'Offer', price: String(r.feeRupees), priceCurrency: 'INR', url };

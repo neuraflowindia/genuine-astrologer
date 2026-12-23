@@ -4,7 +4,7 @@
                     one is switched off ("a, b or c"); with all three on, the drafts' own wording stays
      legalRemote    data-legal-remote: "For phone and video readings, …", rewritten for one way or left out for none
      messageCarriers  the Privacy page's list of the services that carry messages
-     officeLine     data-legal-office: "Lajpat Nagar II, New Delhi 110024" with a no-break space before the PIN */
+     officeLine     the address with a no-break space before its PIN; "" while there is none */
 
 import { NBSP } from '../../lib/format.ts';
 import type { SiteState } from '../../lib/site-state.ts';

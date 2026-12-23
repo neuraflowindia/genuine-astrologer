@@ -6,8 +6,8 @@
      languages           the languages he reads in, the first one first
      night               the hours that count as night and how many hours before they must be booked (Book offers no
                          night time later than that); null: night is like day
-     office              the address, with its town, state and PIN for the search data
-     courts              the place whose courts the Terms name
+     office              an address: named only on the Terms page's last card, and to people who visit while in-person
+                         readings are on; empty: no page names one
      portrait            null, or his photograph as made by the project's make-portrait.py: { base, alt } */
 import type { NightRule } from './format.ts';
 import content from '../data/site-content.json' with { type: 'json' };
@@ -18,11 +18,9 @@ export interface Portrait {
   alt: string;
 }
 export interface FactsFile {
-  city: string;
-  courts: string;
   person: { full_name: string; experience: string; tradition: string };
   languages: string[];
-  office: { line1: string; line2: string; maps_query: string; town: string; state: string; pin: string };
+  office: { line1: string; line2: string; maps_query: string };
   portrait: Portrait | null;
   night: NightRule | null;
 }
@@ -46,12 +44,9 @@ function list(words: string[], join: 'or' | 'and'): string {
 }
 
 export function factsFrom(file: FactsFile) {
-  const { person, office } = file;
-  const address = { '@type': 'PostalAddress', addressLocality: office.town, addressRegion: office.state, addressCountry: 'IN' };
+  const { person } = file;
   return {
     fullName: person.full_name,
-    city: file.city,
-    courts: file.courts,
     experience: person.experience,
     tradition: person.tradition,
     /** "Vedic (Parashari)", or "Vedic astrology" with no tradition named */
@@ -68,8 +63,6 @@ export function factsFrom(file: FactsFile) {
     languagesOr: list(file.languages, 'or'),
     languagesAnd: list(file.languages, 'and'),
     languageCodes: file.languages.map((l) => CODES[l] ?? l),
-    /** the search data's address: the town, and with `full` its PIN */
-    postalAddress: (full = false): Record<string, string> => (full ? { ...address, postalCode: office.pin } : address),
     portrait: file.portrait,
     night: file.night,
   };
@@ -77,9 +70,9 @@ export function factsFrom(file: FactsFile) {
 
 export const facts = factsFrom(content as FactsFile);
 
-/** Fills the facts named in a text of src/content/: {city}, {languages_or} ("English or Hindi"), {languages_and}. */
+/** Fills the facts named in a text of src/content/: {languages_or} ("English or Hindi"), {languages_and}. */
 export function fillFacts<T extends string | null>(text: T, from: ReturnType<typeof factsFrom> = facts): T {
   return (text === null
     ? null
-    : text.replaceAll('{city}', from.city).replaceAll('{languages_or}', from.languagesOr).replaceAll('{languages_and}', from.languagesAnd)) as T;
+    : text.replaceAll('{languages_or}', from.languagesOr).replaceAll('{languages_and}', from.languagesAnd)) as T;
 }

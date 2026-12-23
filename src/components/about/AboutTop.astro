@@ -23,7 +23,7 @@ const ARCH = 'M10 329V124A37 37 0 0 1 25 79A35 35 0 0 1 56 43A36 36 0 0 1 96 24Q
     <div class="ab-top__words">
       <h1 class="t-title ab-h1" id="about-title" data-sc-hide>About Vinay</h1>
       <p class="twin ab-top__twin" data-sc-hide><svg class="star4" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 0c.6 3.7 1.6 5.6 3 6.4C12.2 7.1 14 7.6 16 8c-2 .4-3.8.9-5 1.6-1.4.8-2.4 2.7-3 6.4-.6-3.7-1.6-5.6-3-6.4C3.8 8.9 2 8.4 0 8c2-.4 3.8-.9 5-1.6C6.4 5.6 7.4 3.7 8 0z"/></svg><span class="t-twin" lang="hi">सरल बात, सच्ची सलाह</span></p>
-      <p class="ab-top__lede" data-sc-hide>{facts.fullName} is a Vedic astrologer in {facts.city}. He reads your chart himself and explains it to you, in {facts.languagesOr}.</p>
+      <p class="ab-top__lede" data-sc-hide>{facts.fullName} is a Vedic astrologer. He reads your chart himself and explains it to you, in {facts.languagesOr}.</p>
       <div class="actions ab-top__actions" data-hide-action-bar data-sc-hide>
         <BookButton site={site} class="btn btn--shine" label="Book a reading" />
         {site.on('wa-twin') && <a class="btn btn--ghost ab-top__wa" href={d.waHref()} data-wa data-wa-twin data-feature="whatsapp" rel="noopener" target="_blank"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-whatsapp-logo"/></svg><span><span class="ab-top__wa-pre">Chat on </span>WhatsApp</span></a>}
@@ -32,7 +32,6 @@ const ARCH = 'M10 329V124A37 37 0 0 1 25 79A35 35 0 0 1 56 43A36 36 0 0 1 96 24Q
       <ul class="ab-facts" role="list" data-sc-hide>
         <li><svg class="ab-facts__i ab-facts__i--star" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 0c.6 3.7 1.6 5.6 3 6.4C12.2 7.1 14 7.6 16 8c-2 .4-3.8.9-5 1.6-1.4.8-2.4 2.7-3 6.4-.6-3.7-1.6-5.6-3-6.4C3.8 8.9 2 8.4 0 8c2-.4 3.8-.9 5-1.6C6.4 5.6 7.4 3.7 8 0z" fill="currentColor"/></svg>{facts.traditionShort}</li>
         {facts.experienceShort && <li><svg class="ab-facts__i icon" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg>{facts.experienceShort}</li>}
-        <li><svg class="ab-facts__i icon" aria-hidden="true" focusable="false"><use href="#i-map-pin"/></svg>{facts.city}</li>
         <li><svg class="ab-facts__i icon" aria-hidden="true" focusable="false"><use href="#i-translate"/></svg>{facts.languagesAnd}</li>
       </ul>
     </div>

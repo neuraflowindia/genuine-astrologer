@@ -13,7 +13,7 @@ const site = await getSiteState(Astro);
 const ways = [site.on('whatsapp') ? 'WhatsApp' : '', site.on('call') ? 'call' : '', site.on('email') ? 'email' : ''].filter(Boolean);
 const waysLine = ways.length ? `${ways.length > 1 ? `${ways.slice(0, -1).join(', ')} or ${ways[ways.length - 1]}` : ways[0]} Vinay. ` : '';
 const reach = waysLine.charAt(0).toUpperCase() + waysLine.slice(1);
-const description = `${reach}Consultation timings${site.on('format:in-person') ? ` and how to visit in ${facts.city}` : ''}.`;
+const description = `${reach}Consultation timings${site.on('format:in-person') ? ' and how to visit' : ''}.`;
 const jsonld = {
   '@context': 'https://schema.org',
   '@type': 'ContactPage',
@@ -26,7 +26,6 @@ const jsonld = {
     '@type': 'Person',
     name: facts.fullName,
     jobTitle: 'Vedic astrologer',
-    address: facts.postalAddress(true),
   },
 };
 const preloads = '<link rel="preload" as="image" type="image/avif" media="(max-width: 899.98px)" imagesrcset="/img/contact/contact-envelope-portrait-640w.avif 640w, /img/contact/contact-envelope-portrait-1024w.avif 1024w" imagesizes="125vw"><link rel="preload" as="image" type="image/avif" media="(min-width: 900px)" imagesrcset="/img/contact/contact-envelope-landscape-960w.avif 960w, /img/contact/contact-envelope-landscape-1600w.avif 1600w" imagesizes="max(100vw, 150vh)">';

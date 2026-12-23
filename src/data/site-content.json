@@ -1,7 +1,5 @@
 {
-  "_about": "The facts and words the website shows that the booking system does not keep, all in this one file (read by src/lib/facts.ts and src/lib/settings-source.ts): his name on the legal lines, his experience and tradition, his languages, the city and office address, his photograph, the longer notice a night reading needs, and the opening lines of the WhatsApp messages. Everything else the pages show (switches, fees, contact lines, hours, the notice a day reading needs, reviews) comes from the booking system's public read.",
-  "city": "Delhi",
-  "courts": "Delhi",
+  "_about": "The facts and words the website shows that the booking system does not keep, all in this one file (read by src/lib/facts.ts and src/lib/settings-source.ts): his name on the legal lines, his experience and tradition, his languages, an address (empty: no page names one), his photograph, the longer notice a night reading needs, and the opening lines of the WhatsApp messages. Everything else the pages show (switches, fees, contact lines, hours, the notice a day reading needs, reviews) comes from the booking system's public read.",
   "person": {
     "full_name": "Vinay Verma",
     "experience": "about 15 years",
@@ -12,14 +10,14 @@
     "Hindi"
   ],
   "office": {
-    "line1": "Lajpat Nagar II",
-    "line2": "New Delhi 110024",
-    "maps_query": "Lajpat Nagar II, New Delhi",
-    "town": "New Delhi",
-    "state": "Delhi",
-    "pin": "110024"
+    "line1": "",
+    "line2": "",
+    "maps_query": ""
   },
-  "portrait": null,
+  "portrait": {
+    "base": "vinay-portrait-001",
+    "alt": "An astrologer at his desk, in an ivory kurta and an indigo stole"
+  },
   "night": {
     "from": "22:00",
     "to": "06:00",

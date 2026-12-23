@@ -89,7 +89,7 @@ test('details', () => {
   refuses((d) => { d.details.whatsapp = '+91 99999'; }, /digits only/);
   refuses((d) => { d.details.phone = '99999'; }, /a \+ and digits/);
   refuses((d) => { d.details.email = 'not-an-email'; }, /email/);
-  refuses((d) => { d.details.city = ' Delhi'; }, /space at one end/);
+  refuses((d) => { d.details.phone_display = ' 89505 75678'; }, /space at one end/);
   refuses((d) => { d.details.wa_text.book_reading = 'Namaste'; }, /\{reading\}/);
   refuses((d) => { d.details.office.line1 = 'Lajpat\u0007Nagar'; }, /control character/);
 });

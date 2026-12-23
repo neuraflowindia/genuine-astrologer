@@ -40,7 +40,7 @@ test('the ways to talk follow what is on', () => {
 
 test('answers name the ways to talk that are on', () => {
   const phoneOnly = site(today());
-  assert.equal(answer(phoneOnly, 'q-in-person'), 'No. Every reading is&nbsp;by phone.');
+  assert.equal(answer(phoneOnly, 'q-in-person'), undefined, 'no visits: nothing about them');
   assert.match(answer(phoneOnly, 'q-match-online') ?? '', /talk to Vinay&nbsp;by phone\.$/);
   assert.match(answer(site(everythingOn()), 'q-in-person') ?? '', /^No\. Most readings are by phone or video call\./);
   const visitsOnly = site(applyOff(everythingOn(), ['phone', 'video']).settings);

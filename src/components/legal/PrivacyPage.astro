@@ -6,7 +6,7 @@
    js/page-legal.js. */
 import RulePetal from './RulePetal.astro';
 import StillPhoto from '../site/StillPhoto.astro';
-import { legalFormats, messageCarriers, officeLine } from './legal.ts';
+import { legalFormats, messageCarriers } from './legal.ts';
 import { agreedMessages } from '../../lib/booking-messages.ts';
 import { orList, writtenWays } from '../../lib/switches.ts';
 import type { SiteState } from '../../lib/site-state.ts';
@@ -72,7 +72,7 @@ const ways = [...written, ...(site.on('call') ? ['by phone'] : [])];
     <div class="lg-text">
       <section class="lg-sec" id="who-we-are" aria-labelledby="who-we-are-h" tabindex="-1">
         <h2 id="who-we-are-h">Who we are</h2>
-        <p>This website, Genuine Astrologer, is run by Vinay, a Vedic astrologer, from <span data-legal-office>{officeLine(d)}</span>, India. In this policy, “we” and “us” mean Vinay and Genuine Astrologer, and “you” means anyone who uses the site or books a reading.</p>
+        <p>This website, Genuine Astrologer, is run by Vinay, a Vedic astrologer. In this policy, “we” and “us” mean Vinay and Genuine Astrologer, and “you” means anyone who uses the site or books a reading.</p>
         <p>Vinay collects and keeps your details, decides how they are used, and is the person to talk to about them (see “Questions and complaints” below).</p>
       </section>
 

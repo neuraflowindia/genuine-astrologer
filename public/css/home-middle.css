@@ -81,13 +81,13 @@
 .about__by { display: inline-flex; align-items: center; gap: 0.75rem; font-family: var(--font-display); font-weight: 600; font-size: 1.25rem; line-height: 1.2; color: var(--ink); }
 .about__by::before { content: ""; width: 2rem; height: 1px; background: var(--brass-2); }
 /* The facts: three quiet items with small marks, divided by brass hairlines */
-.about__facts { display: flex; flex-wrap: wrap; row-gap: 0.625rem; margin: 2.375rem 0 0; padding: 0; list-style: none; }
+/* every fact has a line before it; the ones that start a row fall on the list's clipped left edge */
+.about__facts { display: flex; flex-wrap: wrap; row-gap: 0.625rem; margin: 2.375rem 0 0 -1.25rem; padding: 0; list-style: none; clip-path: inset(0 0 0 2px); }
 .about__facts li {
   position: relative; display: inline-flex; align-items: center; gap: 0.5625rem; padding: 0 1.25rem;
   font-size: 1rem; line-height: 1.5; font-weight: 500; color: var(--ink-2); letter-spacing: 0.005em;
 }
-.about__facts li:first-child { padding-left: 0; }
-.about__facts li + li::before { content: ""; position: absolute; left: 0; top: 50%; width: 1px; height: 1.125rem; margin-top: -0.5625rem; background: var(--brass-hairline); }
+.about__facts li::before { content: ""; position: absolute; left: 0; top: 50%; width: 1px; height: 1.125rem; margin-top: -0.5625rem; background: var(--brass-hairline); }
 .about__fi { width: 1.1875rem; height: 1.1875rem; flex: none; color: var(--primary); }
 .about__fi--star { width: 0.8125rem; height: 0.8125rem; color: var(--secondary); }
 .about__actions { margin-top: 2.375rem; align-items: center; column-gap: 1.75rem; row-gap: 1rem; }
@@ -110,9 +110,9 @@
   .about__actions { margin-top: 1.75rem; }
 }
 @media (max-width: 599.98px) {
-  .about__facts { flex-direction: column; row-gap: 0.75rem; }
+  .about__facts { flex-direction: column; row-gap: 0.75rem; margin-left: 0; clip-path: none; }
   .about__facts li { padding: 0; }
-  .about__facts li + li::before { display: none; }
+  .about__facts li::before { display: none; }
   .about__actions { flex-direction: column; align-items: stretch; width: 100%; }
   .about__actions .btn { width: 100%; --btn-h: 3.375rem; }
   .about__more { align-self: flex-start; min-height: 2.75rem; display: inline-flex; align-items: center; }

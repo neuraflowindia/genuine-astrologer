@@ -36,7 +36,7 @@
   {
     "id": "q-match-online",
     "group": "before",
-    "question": "Can Vinay match charts for marriage online?",
+    "question": "Can Vinay match two charts for marriage?",
     "answer": "Yes. Send both people’s birth details and talk to Vinay&nbsp;{remote}.",
     "variants": {
       "remote_off": null,
@@ -89,10 +89,10 @@
     "id": "q-in-person",
     "group": "before",
     "question": "Do I need to come in person?",
-    "answer": "No. Most readings are {remote}. {in_person_readings} can also be in person, at Vinay’s office in&nbsp;{city}.",
+    "answer": "No. Most readings are {remote}. {in_person_readings} can also be in person, at Vinay’s&nbsp;office.",
     "variants": {
       "remote_off": null,
-      "in_person_off": "No. Every reading is&nbsp;{remote}."
+      "in_person_off": null
     },
     "shown_on": [
       "questions"
@@ -271,7 +271,7 @@
     "question": "How do I pay?",
     "answer": "You pay when you book, by UPI or card. There are no extra charges&nbsp;later.",
     "variants": {
-      "online_payment_off": "You pay in advance, before your reading. Once you book, Vinay sends you the payment details. There are no extra charges&nbsp;later."
+      "online_payment_off": "Once you book, Vinay sends you the payment details. There are no extra charges&nbsp;later."
     },
     "shown_on": [
       "home",

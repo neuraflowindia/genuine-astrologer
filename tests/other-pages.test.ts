@@ -70,4 +70,5 @@ test('the office line keeps the PIN with its city', () => {
   assert.equal(officeLine(details), 'Lajpat Nagar II, New Delhi 110024');
   assert.equal(officeLine({ ...details, office: { ...details.office, line2: '' } }), 'Lajpat Nagar II');
   assert.equal(officeLine({ ...details, office: { ...details.office, line2: 'Delhi' } }), 'Lajpat Nagar II, Delhi');
+  assert.equal(officeLine({ ...details, office: { line1: '', line2: '', mapsQuery: '' } }), '', 'no address: nothing to draw');
 });

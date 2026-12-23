@@ -35,8 +35,8 @@ const reachBy = site.policyReach('by');
       <span class="brass-edge" aria-hidden="true"></span>
       <h2 class="lg-short__h" id="lg-short-title"><svg class="star4" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 0c.6 3.7 1.6 5.6 3 6.4C12.2 7.1 14 7.6 16 8c-2 .4-3.8.9-5 1.6-1.4.8-2.4 2.7-3 6.4-.6-3.7-1.6-5.6-3-6.4C3.8 8.9 2 8.4 0 8c2-.4 3.8-.9 5-1.6C6.4 5.6 7.4 3.7 8 0z"/></svg>In short</h2>
       <ul class="lg-list lg-short__list" role="list">
-        {site.on('booking') && <li data-feature="booking">Book online: choose a reading{oneWay ? ' and' : ', a way to talk and'} a time, share your details, and {site.on('online-payment') && <span data-feature="onlinePayment">pay</span>}{!site.on('online-payment') && <span data-legal-when-off="onlinePayment">confirm</span>}.</li>}
-        <li>Vinay gives readings <span data-legal-formats={`by phone|by Google Meet video call|in person in ${facts.city}`}>{legalFormats(site, `by phone|by Google Meet video call|in person in ${facts.city}`, `by phone, by Google Meet video call or in person in ${facts.city}`)}</span>, <span data-setting="timings">{d.timings}</span>{d.timingsZone}.</li>
+        {site.on('booking') && <li data-feature="booking">Book on this website: choose a reading{oneWay ? ' and' : ', a way to talk and'} a time, share your details, and {site.on('online-payment') && <span data-feature="onlinePayment">pay</span>}{!site.on('online-payment') && <span data-legal-when-off="onlinePayment">confirm</span>}.</li>}
+        <li>Vinay gives readings <span data-legal-formats={`by phone|by Google Meet video call|in person`}>{legalFormats(site, `by phone|by Google Meet video call|in person`, `by phone, by Google Meet video call or in person`)}</span>, <span data-setting="timings">{d.timings}</span>{d.timingsZone}.</li>
         <li>Your written summary comes to you <span data-off-whatsapp="by email">{site.phrase('legal.on-whatsapp')}</span> within 48&nbsp;hours.</li>
         <li>If Vinay has to cancel or move your reading, you choose a new time or the full fee back.</li>
         <li>If you need to change or cancel, please contact Vinay at {phone && <><a class="link" data-tel href={d.telHref}><span class="nowrap" data-setting="phoneDisplay">{d.phoneDisplay}</span></a></>}{phone && mail && ' or '}{mail && <a class="link" data-mail href={d.mailHref}><span data-setting="email">{d.email}</span></a>}.</li>
@@ -91,7 +91,7 @@ const reachBy = site.policyReach('by');
         <ul class="lg-list" role="list">
           <li>Each reading’s fee is shown in Indian rupees on its page and again before you pay. The fee shown is the full amount you pay, including any taxes. There are no extra charges later, and no charge for paying.</li>
           {site.on('online-payment') && <li data-feature="onlinePayment">You pay when you book, by UPI or card, through our payment company, Razorpay. Your card, bank and UPI details go straight to them over a secure connection; we never see them.</li>}
-          {!site.on('online-payment') && <li data-legal-when-off="onlinePayment">You pay in advance, before your reading. Once you book, Vinay sends you the payment details.</li>}
+          {!site.on('online-payment') && <li data-legal-when-off="onlinePayment">You pay the fee shown when you book. Vinay sends you the payment details once you have booked.</li>}
           <li>Each booking is one single payment. There are no subscriptions and no repeat payments.</li>
           <li>If you have a question about a payment, please contact us first.{site.on('online-payment') && <span data-feature="onlinePayment"> You can also contact Razorpay at <a class="link" href="https://razorpay.com/support" target="_blank" rel="noopener">razorpay.com/support<span class="visually-hidden"> (opens in a new tab)</span></a>, or your bank if you believe a payment was taken wrongly.</span>}</li>
         </ul>

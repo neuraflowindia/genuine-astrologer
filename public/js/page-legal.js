@@ -6,7 +6,6 @@
         data-legal-formats="by phone|by video|in person"        the ways to talk, rewritten when one is switched off
                                                                  (in the order phone, video, in person)
         data-legal-remote                                        "For phone and video readings", rewritten or hidden
-        data-legal-office                                        the office address, from SITE.office
       A part (section) that is switched off also leaves the "On this page" list.
    2. The quiet opening, scene "legal" (about 1 s; the first view of the address in a visit, js/scene.js):
         words  h1 0 → 450 ms, lede 180 → 600 ms, date 300 → 700 ms (rise 12 px, ease-out; readable by 600 ms)
@@ -39,12 +38,6 @@
       if (!p && !v) el.hidden = true;
       else if (!p || !v) el.textContent = 'For ' + (p ? 'phone' : 'video') + ' readings, choose a quiet place with a good network.';
     });
-  }
-
-  var office = SITE.office;
-  if (office && office.line1) {
-    var addr = office.line1 + (office.line2 ? ', ' + String(office.line2).replace(/ (\d{6})$/, ' $1') : '');
-    all('[data-legal-office]').forEach(function (el) { el.textContent = addr; });
   }
 
   // A switched-off part leaves the list too.

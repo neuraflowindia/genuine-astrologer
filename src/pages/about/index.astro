@@ -28,14 +28,13 @@ const jsonld = {
     name: facts.fullName,
     jobTitle: 'Vedic astrologer',
     knowsLanguage: facts.languageCodes,
-    address: facts.postalAddress(),
     url: `${site.origin}/about/`,
   },
 };
 // the first screen's picture is asked for at once (AboutTop.astro, same sizes)
 const preloads = `<link rel="preload" as="image" type="image/avif" imagesrcset="${facts.portrait ? portraitSet(facts.portrait, 'avif') : roomSet('avif')}" imagesizes="${ABOUT_SIZES}">`;
 ---
-<Base site={site} id="about" title={`About Vinay, Vedic astrologer in ${facts.city} · Genuine Astrologer`} description={description} path="/about/"
+<Base site={site} id="about" title="About Vinay, Vedic astrologer · Genuine Astrologer" description={description} path="/about/"
   nav="about" navCurrent="page" pageFeature="about" pageOff="/" preloads={preloads}
   css={['/css/page-about.css']} js={['/js/night-window.js', '/js/page-about.js']} jsonld={jsonld}>
 <main id="main" class="page" tabindex="-1">

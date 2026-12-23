@@ -11,7 +11,7 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const file = (over: Partial<FactsFile> = {}): FactsFile => ({ ...(structuredClone(content) as FactsFile), ...over });
 
 test('the facts file holds what the pages need, and any photograph it names is there', () => {
-  for (const v of [facts.fullName, facts.city, facts.courts, ...facts.languages, content.office.line1, content.office.town, content.office.state]) {
+  for (const v of [facts.fullName, ...facts.languages]) {
     assert.ok(v && v.trim() === v, JSON.stringify(v));
   }
   for (const k of ['avif', 'webp'] as const) for (const f of roomSet(k).split(', ')) assert.ok(existsSync(join(root, 'public', f.split(' ')[0])), f);
@@ -20,8 +20,6 @@ test('the facts file holds what the pages need, and any photograph it names is t
     assert.match(facts.night.to, /^\d\d:\d\d$/);
     assert.ok(facts.night.notice_hours > 0);
   }
-  assert.match(content.office.pin, /^\d{6}$/);
-  assert.ok(content.office.line2.endsWith(content.office.pin), 'the address line carries the same PIN');
   if (facts.portrait) {
     assert.ok(facts.portrait.alt);
     for (const w of PORTRAIT_WIDTHS) for (const k of ['avif', 'webp']) assert.ok(existsSync(join(root, `public/img/about/${facts.portrait.base}-${w}w.${k}`)));
@@ -55,11 +53,9 @@ test('a reading’s search data names him and his languages from the facts', () 
   assert.deepEqual(service.availableLanguage, facts.languageCodes);
 });
 
-test('the search data’s address and the texts’ facts come from the same file', () => {
-  const f = factsFrom(file({ city: 'Pune', languages: ['Marathi', 'Hindi'], office: { ...content.office, town: 'Pune', state: 'Maharashtra', pin: '411004' } }));
-  assert.deepEqual(f.postalAddress(), { '@type': 'PostalAddress', addressLocality: 'Pune', addressRegion: 'Maharashtra', addressCountry: 'IN' });
-  assert.equal(f.postalAddress(true).postalCode, '411004');
-  assert.equal(fillFacts('{languages_and}, in {city}: {languages_or}', f), 'Marathi and Hindi, in Pune: Marathi or Hindi');
+test('the texts’ facts come from the same file', () => {
+  const f = factsFrom(file({ languages: ['Marathi', 'Hindi'] }));
+  assert.equal(fillFacts('{languages_and}: {languages_or}', f), 'Marathi and Hindi: Marathi or Hindi');
   assert.equal(fillFacts(null), null);
   assert.equal(portraitSet({ base: 'x', alt: '' }, 'webp'), '/img/about/x-480w.webp 480w, /img/about/x-800w.webp 800w, /img/about/x-1200w.webp 1200w');
 });

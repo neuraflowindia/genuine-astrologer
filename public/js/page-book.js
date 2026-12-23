@@ -1134,7 +1134,7 @@
   function printFooter(phone, email) {
     var t = ist(Date.now()), lines = [
       'Booked by: ' + val('bk-name') + ' · ' + phone.replace(/\u00a0/g, ' ') + (email ? ' · ' + email : ''),
-      ONLINE ? 'Paid online on ' + t.d + ' ' + MON[t.mo] + ' ' + t.y + ' (UPI or card).' : 'To pay in advance, before the reading: ' + plain(st.r.fee) + '.',
+      ONLINE ? 'Paid online on ' + t.d + ' ' + MON[t.mo] + ' ' + t.y + ' (UPI or card).' : 'To pay: ' + plain(st.r.fee) + '.',
       ['Genuine Astrologer', 'Vinay', office(), (on('call') || WA) ? phoneText() : '', on('email') ? (S.email || '') : ''].filter(Boolean).join(' · ')
     ];
     $('[data-bk="print"]').textContent = lines.join('\n');
@@ -1151,7 +1151,7 @@
     var rows = [
       reviewRow('Reading', r.name), reviewRow('Day and time', whenLong(st.slot, true) + (AWAY ? '<span class="bk-sub">' + yourTime(st.slot) + ' your time</span>' : '')),
       reviewRow('Length', r.length), reviewRow('Way to talk', talkRow(checked('format'), phone, email)),
-      reviewRow(ONLINE ? 'Paid' : 'Payment', ONLINE ? plain(r.fee) : plain(r.fee) + '<span class="bk-sub">You pay in advance. Vinay sends you the payment details.</span>')
+      reviewRow(ONLINE ? 'Paid' : 'Payment', ONLINE ? plain(r.fee) : plain(r.fee) + '<span class="bk-sub">Vinay sends you the payment details.</span>')
     ];
     byId('bk-done-rows').innerHTML = rows.join('');
     $$('#bk-done-rows .bk-review__row').forEach(function (row, i) { row.style.setProperty('--i', i); });

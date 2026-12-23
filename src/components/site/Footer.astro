@@ -41,7 +41,6 @@ const links = FOOTER_LINKS.filter((l) => !l.for || site.on(l.for));
         {site.on('call-line') && <li data-show-when-wa-off><a class="link" data-tel href={d.telHref}>Call <span class="nowrap" data-setting="phoneDisplay">{d.phoneDisplay}</span></a></li>}
         {site.on('email') && <li><a class="link" data-mail href={d.mailHref}><span data-setting="email">{d.email}</span></a></li>}
         <li>Consultation timings: <span data-setting="timings">{d.timings}</span></li>
-        <li>Based in <span data-setting="city">{d.city}</span></li>
       </ul>
     </div>
     <div class="site-footer__end">

@@ -40,7 +40,7 @@ const mapsHref = `https://www.google.com/maps/search/?api=1&query=${encodeURICom
       <div class="ct-runs" data-sc-hide>
         <span class="brass-edge" aria-hidden="true"></span>
         <h3 class="ct-runs__h" id="contact-runs-title">Business details</h3>
-        <p class="ct-runs__p">Genuine Astrologer is run by its proprietor, {facts.fullName}{!inPerson && <>, from <span data-office="full">{`${o.line1}, ${o.line2}`}</span></>}.</p>
+        <p class="ct-runs__p">Genuine Astrologer is run by its proprietor, {facts.fullName}.</p>
         <p class="ct-runs__p">Grievance Officer: {facts.fullName}{site.legalPhoneShown() && <><span class="ct-runs__sep">&nbsp;· </span><a class="link" data-tel href={d.telHref}><span class="nowrap" data-setting="phoneDisplay">{d.phoneDisplay}</span></a></>}{site.on('email') && <><span class="ct-runs__sep">&nbsp;· </span><a class="link" data-mail href={d.mailHref}><span data-setting="email">{d.email}</span></a></>}</p>
         <p class="ct-runs__more"><a class="link" href="/privacy/">How we handle your details<svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow-right"/></svg></a></p>
       </div>

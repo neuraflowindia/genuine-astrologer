@@ -52,7 +52,7 @@ const preloads = [
 ].join('\n');
 const jsonld = `{"@context":"https://schema.org","@graph":[
  {"@type":"Person","@id":"#vinay","name":${JSON.stringify(facts.fullName)},"jobTitle":"Vedic astrologer","knowsLanguage":${JSON.stringify(facts.languageCodes)}},
- {"@type":"ProfessionalService","name":"Genuine Astrologer","founder":{"@id":"#vinay"},"description":"Birth chart readings explained in plain, calm words, ${site.ways}.","areaServed":"IN","availableLanguage":${JSON.stringify(facts.languages)}}
+ {"@type":"ProfessionalService","name":"Genuine Astrologer","founder":{"@id":"#vinay"},"description":"Birth chart readings explained in plain, calm words, ${site.ways}.","availableLanguage":${JSON.stringify(facts.languages)}}
 ]}`;
 ---
 <Base

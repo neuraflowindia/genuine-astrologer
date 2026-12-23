@@ -186,7 +186,8 @@ test('details, links and wording helpers', () => {
   assert.equal(site.details.telHref, 'tel:+918950575678');
   assert.equal(site.details.mailHref, 'mailto:email@email.com');
   assert.match(site.details.waHref(), /^https:\/\/wa\.me\/918950575678\?text=/);
-  assert.equal(site.details.office.mapsQuery, 'Lajpat Nagar II, New Delhi');
+  assert.deepEqual(site.details.office, { line1: '', line2: '', mapsQuery: '' }, 'no address is known, so no page names one');
+  assert.ok(!('office' in block(site)) && !('city' in block(site)));
   assert.equal(site.book({ label: 'Book a reading' })?.href, '/book/');
   assert.equal(site.fallback(), null);
   assert.equal(typeof site.phrase('how.send'), 'string');

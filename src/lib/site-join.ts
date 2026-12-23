@@ -4,7 +4,7 @@
 
      site.on('reviews')                 a switch or derived key (switches.ts); an unknown key throws
      site.board                         every key at once (for the public block and the dev note)
-     site.details                       phone, phoneDisplay, email, city, office, timings, and the links
+     site.details                       phone, phoneDisplay, email, office, timings, and the links
      site.readings / site.readingsOn    the six readings (or those switched on), prose + fee, length and ways applied
      site.reading('muhurat')            one reading (throws on an unknown slug)
      site.reviews                       the shown reviews, in the settings' order; site.reviewsFor('home' | 'page');
@@ -169,7 +169,6 @@ export interface SiteState {
     phoneDisplay: string;
     whatsappDisplay: string;
     email: string;
-    city: string;
     office: { line1: string; line2: string; mapsQuery: string };
     /** "Monday to Saturday, 10 am to 7 pm", "24 hours, every day" */
     timings: string;
@@ -288,7 +287,7 @@ export function joinSite(input: JoinInput): SiteState {
     /* `{reach}`: how to reach Vinay; `{remote}`: how to talk without a visit. Both name only what is on (switches.ts).
        `{in_person_readings}`, `{lengths}`: which readings can be in person, and how long the readings are.
        `{timings}`, `{timings_zone}`, `{book_ahead}`: his hours and how late a reading can be booked (format.ts).
-       `{city}`, `{languages_or}`, `{languages_and}`: his facts (facts.ts) */
+       `{languages_or}`, `{languages_and}`: his facts (facts.ts) */
     const lengths = lengthsPhrase(settings.readings);
     const written = q.answer.includes('{lengths}') && lengths === null ? null : answerFor(q, board);
     const answer = fillFacts(written)?.replaceAll('{reach}', reachPhrase(board, d)).replaceAll('{remote}', remotePhrase(board))
@@ -391,8 +390,7 @@ export function joinSite(input: JoinInput): SiteState {
     ...(board.whatsapp || board.call ? { phoneDisplay } : {}),
     ...(board.email ? { email: d.email } : {}),
     timings,
-    city: d.city,
-    office,
+    ...(board['format:in-person'] ? { office } : {}),
     booking: {
       days: r.days,
       open: r.open,
@@ -420,7 +418,6 @@ export function joinSite(input: JoinInput): SiteState {
       phoneDisplay,
       whatsappDisplay,
       email: d.email,
-      city: d.city,
       office,
       timings,
       timingsZone,

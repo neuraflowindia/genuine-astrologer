@@ -3,7 +3,7 @@
    The values come from the booking system's public read (`GET <origin>/api/public-read`, sent from the server only,
    with the read's site key in `X-Site-Read`; the key never reaches a browser). `fromPublicRead` maps the read onto the
    same `SiteSettings` the pages have always received, joined with the website's own words that the booking system
-   does not keep (src/data/site-content.json: the city, the office lines and the WhatsApp openings).
+   does not keep (src/data/site-content.json: the address lines and the WhatsApp openings).
 
    `readSettings` reads with a time-out of a few seconds and keeps a short copy in this server instance's memory, so
    a burst of pages costs one read. If a read fails (the free database resting too long, a network fault, an answer
@@ -93,8 +93,7 @@ const detailsSchema = z
     phone: z.string().regex(/^\+\d{8,15}$/, 'a + and digits only'),
     phone_display: trimmed(1, 40),
     email: z.email(),
-    city: trimmed(1, 80),
-    office: z.object({ line1: trimmed(1, 120), line2: trimmed(1, 120), maps_query: trimmed(1, 200) }).strict(),
+    office: z.object({ line1: trimmed(0, 120), line2: trimmed(0, 120), maps_query: trimmed(0, 200) }).strict(),
     wa_text: z
       .object({
         book: trimmed(1, 300),
@@ -198,11 +197,10 @@ export function parseSettings(input: unknown, log: (msg: string) => void = conso
 
 /** The website's own words that the booking system does not keep (src/data/site-content.json). */
 export interface SiteContent {
-  city: string;
   office: { line1: string; line2: string; maps_query: string };
   wa_text: { book: string; book_reading: string; contact: string };
 }
-export const SITE_CONTENT: SiteContent = { city: content.city, office: { line1: content.office.line1, line2: content.office.line2, maps_query: content.office.maps_query }, wa_text: content.wa_text };
+export const SITE_CONTENT: SiteContent = { office: { line1: content.office.line1, line2: content.office.line2, maps_query: content.office.maps_query }, wa_text: content.wa_text };
 
 /** The booking system's names for the ways to talk, and the website's. */
 const KIND_TO_MEETING: Record<string, Meeting> = { phone: 'phone', google_meet: 'video', in_person: 'in-person' };
@@ -304,7 +302,6 @@ export function fromPublicRead(read: unknown, own: SiteContent = SITE_CONTENT): 
       phone,
       phone_display: phoneDisplay(phone),
       email: contact.email,
-      city: own.city,
       office: { ...own.office },
       wa_text: { ...own.wa_text },
     },

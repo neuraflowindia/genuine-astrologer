@@ -5,7 +5,7 @@
    published with their recommended words; notes/builder-A.md lists them). Styles css/page-legal.css; script js/page-legal.js. */
 import RulePetal from './RulePetal.astro';
 import StillPhoto from '../site/StillPhoto.astro';
-import { legalFormats, officeLine } from './legal.ts';
+import { legalFormats } from './legal.ts';
 import type { SiteState } from '../../lib/site-state.ts';
 import { facts } from '../../lib/facts.ts';
 
@@ -31,7 +31,7 @@ const mail = site.on('email');
       <ul class="lg-list lg-short__list" role="list">
         <li>A reading is Vinay’s guidance from Vedic astrology. It is not a guarantee, and it is not medical, legal or financial advice.</li>
         {site.on('online-payment') && <li data-feature="onlinePayment">You pay the fee shown when you book. There are no extra charges later.</li>}
-        {!site.on('online-payment') && <li data-legal-when-off="onlinePayment">You pay in advance: the fee shown when you booked, with no extra charges.</li>}
+        {!site.on('online-payment') && <li data-legal-when-off="onlinePayment">You pay the fee shown when you booked, with no extra charges.</li>}
         <li>Remedies are never required. Vinay will never pressure you to buy anything.</li>
         <li>Changes and cancellations follow our <a class="link" href="/booking-policy/">Booking and cancellations</a> page.</li>
         <li>These terms follow Indian law, and your rights as a consumer always stay with you.</li>
@@ -72,12 +72,12 @@ const mail = site.on('email');
     <div class="lg-text">
       <section class="lg-sec" id="about-these-terms" aria-labelledby="about-these-terms-h" tabindex="-1">
         <h2 id="about-these-terms-h">About these terms</h2>
-        <p>These terms apply when you use this website or book a reading with Genuine Astrologer, run by Vinay from <span data-legal-office>{officeLine(d)}</span>, India (“we”, “us”). By booking a reading, you agree to them. Please read them together with our <a class="link" href="/privacy/">Privacy policy</a> and our <a class="link" href="/booking-policy/">Booking and cancellations</a> page.</p>
+        <p>These terms apply when you use this website or book a reading with Genuine Astrologer, run by Vinay (“we”, “us”). By booking a reading, you agree to them. Please read them together with our <a class="link" href="/privacy/">Privacy policy</a> and our <a class="link" href="/booking-policy/">Booking and cancellations</a> page.</p>
       </section>
 
       <section class="lg-sec" id="the-readings" aria-labelledby="the-readings-h" tabindex="-1">
         <h2 id="the-readings-h">The readings</h2>
-        <p>Vinay gives readings <span data-legal-formats={`by phone|by video call on Google Meet|in person in ${facts.city}`}>{legalFormats(site, `by phone|by video call on Google Meet|in person in ${facts.city}`, `by phone, by video call on Google Meet, or in person in ${facts.city}`)}</span>, in {facts.languagesOr}. Each reading’s page shows what it covers, how long it lasts, how you talk, and its fee.</p>
+        <p>Vinay gives readings <span data-legal-formats={`by phone|by video call on Google Meet|in person`}>{legalFormats(site, `by phone|by video call on Google Meet|in person`, `by phone, by video call on Google Meet, or in person`)}</span>, in {facts.languagesOr}. Each reading’s page shows what it covers, how long it lasts, how you talk, and its fee.</p>
       </section>
 
       <section class="lg-sec" id="what-a-reading-is" aria-labelledby="what-a-reading-is-h" tabindex="-1">
@@ -104,7 +104,7 @@ const mail = site.on('email');
         <ul class="lg-list" role="list">
           <li>Fees are in Indian rupees. They are shown on each reading’s page and again before you pay. The fee shown is the full amount you pay, including any taxes. There are no extra charges later.</li>
           {site.on('online-payment') && <li data-feature="onlinePayment">You pay when you book, by UPI or card, through our payment company.</li>}
-          {!site.on('online-payment') && <li data-legal-when-off="onlinePayment">You pay in advance, before your reading. Once you book, Vinay sends you the payment details.</li>}
+          {!site.on('online-payment') && <li data-legal-when-off="onlinePayment">You pay the fee shown when you book. Vinay sends you the payment details once you have booked.</li>}
           <li>Your booking is confirmed when {site.on('online-payment') && <span data-feature="onlinePayment">your payment succeeds and </span>}you see your booking number. That is when our agreement for that reading begins.</li>
           <li>If you have a question before booking, {site.on('whatsapp') && <span data-feature="whatsapp">message Vinay on WhatsApp at <a class="link" data-wa href={d.waHref({ contact: true })} rel="noopener" target="_blank"><span class="nowrap">{d.whatsappDisplay}</span></a></span>}{!site.on('whatsapp') && phone && <span data-legal-when-off="whatsapp">call Vinay at <a class="link" data-tel href={d.telHref}><span class="nowrap" data-setting="phoneDisplay">{d.phoneDisplay}</span></a></span>}{!site.on('whatsapp') && mail && <span data-legal-when-off="whatsapp"> {phone ? 'or email' : 'email Vinay at'} <a class="link" data-mail href={d.mailHref}><span data-setting="email">{d.email}</span></a></span>}.</li>
         </ul>
@@ -144,7 +144,7 @@ const mail = site.on('email');
 
       <section class="lg-sec" id="law-and-courts" aria-labelledby="law-and-courts-h" tabindex="-1">
         <h2 id="law-and-courts-h">Law and courts</h2>
-        <p>These terms are governed by the laws of India. Any dispute will be settled by the courts at {facts.courts}. This does not stop you from approaching a consumer commission where you live or work, as Indian consumer law allows. We would always rather solve a problem by talking first.</p>
+        <p>These terms are governed by the laws of India. Any dispute will be settled by the courts of India. This does not stop you from approaching a consumer commission where you live or work, as Indian consumer law allows. We would always rather solve a problem by talking first.</p>
       </section>
 
       <section class="lg-sec" id="changes-to-these-terms" aria-labelledby="changes-to-these-terms-h" tabindex="-1">

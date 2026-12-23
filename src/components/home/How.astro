@@ -31,7 +31,7 @@ const talkLine = !mins.length ? null : ways ? `By ${ways}, for ${span}.` : `For 
 const steps = [
   { pic: 'details-v2', title: 'Send your birth details', line: site.phrase('how.send') },
   { pic: 'chart', title: 'Vinay draws your chart', line: `Your kundli is ready before you${NBSP}talk.` },
-  { pic: 'talk-v2', title: 'Talk it through', line: talkLine },
+  { pic: 'talk-v3', title: 'Talk it through', line: talkLine },
   { pic: 'summary-v2', title: 'A written summary', line: site.phrase('how.summary') },
 ];
 const set = (pic: string, ext: string) => [272, 408, 544].map((w) => `/img/steps/step-${pic}-${w}w.${ext} ${w}w`).join(', ');

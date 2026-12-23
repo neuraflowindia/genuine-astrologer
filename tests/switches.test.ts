@@ -162,7 +162,7 @@ test('answers: variants of §0.13', () => {
   assert.equal(answerFor(which, board('one-question', 'whatsapp')), which.variants.whatsapp_one_question_off);
   assert.equal(answerFor(q('q-someone-else'), board('for-someone-else')), null);
   assert.equal(answerFor(q('q-full-price'), board('fees')), null);
-  assert.equal(answerFor(q('q-in-person'), board('in-person')), 'No. Every reading is&nbsp;{remote}.');
+  assert.equal(answerFor(q('q-in-person'), board('in-person')), null);
   assert.equal(answerFor(q('q-pay'), board('online-payment')), q('q-pay').variants.online_payment_off);
   assert.equal(answerFor({ answer: 'a' }, board('whatsapp')), 'a');
   assert.equal(answerFor({ answer: 'a', variants: null }, board()), 'a');

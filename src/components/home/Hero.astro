@@ -198,7 +198,7 @@ const waysLine = ways.length === 1 && ways[0] !== 'in-person' ? `By ${ways[0]}` 
         {site.on('wa-twin') && <a class="btn btn--ghost hero__wa" href={wa} data-wa data-wa-twin data-feature="whatsapp" rel="noopener" target="_blank"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-whatsapp-logo"/></svg><span><span class="hero__wa-pre">Chat on </span>WhatsApp</span></a>}
       </div>
       <p class="hero__meta" data-sc-hide>{ways.length === 1 ? <span>{waysLine}, in {facts.languagesOr.replace(/ (\S+)$/, '\u00a0$1')}</span> : <>{waysLine && <><span class="nowrap">{waysLine}</span><span class="hero__sep">&nbsp;· </span></>}<span class="nowrap">{facts.languagesOr}</span></>}</p>
-      {site.on('no-actions') && <p class="hero__meta hero__meta--quiet" data-show-when-no-actions>Consultation timings: <span data-setting="timings">{d.timings}</span>{site.on('email') && <>&nbsp;· <a class="link" data-mail href={d.mailHref}><span data-setting="email">{d.email}</span></a></>}&nbsp;· <span data-setting="city">{d.city}</span></p>}
+      {site.on('no-actions') && <p class="hero__meta hero__meta--quiet" data-show-when-no-actions>Consultation timings: <span data-setting="timings">{d.timings}</span>{site.on('email') && <>&nbsp;· <a class="link" data-mail href={d.mailHref}><span data-setting="email">{d.email}</span></a></>}</p>}
     </div>
   </div>
   {/* Phones: the objects start below the words (their measured end + air, never above 55 % of the screen). Measured here,
