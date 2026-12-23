@@ -184,6 +184,7 @@
 .letter[data-pos="0"] { z-index: 3; }
 .letter[data-pos="1"] { z-index: 2; transform: var(--l1); background-color: #F9F6F1; box-shadow: 0 1px 2px rgba(30, 26, 23, 0.05), 0 0.75rem 1.625rem -1rem rgba(var(--tint-shadow), 0.26); }
 .letter[data-pos="2"] { z-index: 1; transform: var(--l2); background-color: #F5F1EA; box-shadow: 0 1px 2px rgba(30, 26, 23, 0.05), 0 0.625rem 1.375rem -1rem rgba(var(--tint-shadow), 0.22); }
+.letter:not([data-pos="0"], [data-pos="1"], [data-pos="2"]) { z-index: 0; transform: var(--l2); opacity: 0; }   /* three show at a time */
 .letter > :is(.letter__quote, .letter__by) { position: relative; transition: opacity 320ms var(--ease-out); }
 .letter:not([data-pos="0"]) > :is(.letter__quote, .letter__by) { opacity: 0; transition-duration: 200ms; }
 .letter__quote { margin: 0; }
@@ -224,6 +225,8 @@
   box-shadow: 0 0.3125rem 0.625rem -0.3125rem rgba(42, 30, 18, 0.45), inset 0 0 0 0.5px rgba(42, 30, 18, 0.14), 0 0 0 0.21875rem var(--mist), 0 0 0 0.3125rem var(--brass-2);
 }
 .kind__tab:focus-visible { outline: 2px solid var(--primary); outline-offset: 0.5rem; }
+.kind__count { display: none; margin: 0; font-size: 1.0625rem; font-weight: 500; font-variant-numeric: tabular-nums lining-nums; }
+.kind__all { margin-left: auto; font-size: 1.0625rem; font-weight: 600; white-space: nowrap; }
 .kind__arrows { display: flex; gap: 0.75rem; }
 .kind__arrow {
   display: inline-grid; place-items: center; width: 3rem; height: 3rem; border: 0; border-radius: 50%; color: var(--ink);
@@ -235,6 +238,10 @@
 .kind__arrow:active { transform: scale(0.96); transition-duration: var(--dur-press); }
 .kind__arrow:focus-visible { outline-offset: 0.1875rem; }
 
+@media (max-width: 799.98px), (min-width: 900px) and (max-width: 1299.98px) {   /* no room for all three in one row: the link goes under the discs and the arrows */
+  .kind__controls { flex-wrap: wrap; }
+  .kind__all { order: 3; margin: 0; }
+}
 @media (max-width: 1199.98px) {
   .kind__titles { padding-right: 0; }
   .kind__mark { display: none; }
@@ -265,10 +272,11 @@
   .letter__quote p { text-indent: 0; }
   .letter__name, .letter__reading { display: block; }
   .letter__sep { display: none; }
+  .kind__tabs { display: none; }        /* phones: a count, the arrows and a swipe */
+  .kind__count { display: block; }
 }
 @media (max-width: 399.98px) {
   .letter { padding: 2rem 1.5rem 1.75rem; }
-  .kind__tabs { gap: 0.75rem; }
   .kind__arrows { gap: 0.5rem; }
 }
 

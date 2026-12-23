@@ -244,6 +244,7 @@
     '/about': { moons: ['row'], orbits: ['three'], saptarishi: ['saptarishi'] },
     '/questions': { saptarishi: ['krittika'], moons: ['ring'] },
     '/readings': { starline: ['swoop'], saptarishi: ['simha'] },
+    '/reviews': { orbits: ['two'] },
     '/contact': { moons: ['halfarc'], saptarishi: ['shravana'] },
     '/my-booking': { starline: ['rise'] },
     '/readings/birth-chart': { saptarishi: ['rohini', 'mrigashira'], breeze: ['drift'], moons: ['row'] },

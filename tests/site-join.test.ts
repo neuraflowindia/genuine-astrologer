@@ -1,5 +1,5 @@
 /* The join of the settings with the prose (src/lib/site-join.ts): today's real settings and prose, checked by the real
-   content schemas, and the settings edits a room can make (a seventh review, a review removed or hidden, channels off)
+   content schemas, and the settings edits a room can make (a review added, removed or hidden, channels off)
    — none of which may take a page down (review finding 1). */
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -7,37 +7,37 @@ import { test } from 'node:test';
 import { collections } from '../src/content.config.ts';
 import { DEFAULT_ORIGIN, joinSite, originOf, type QuestionData, type ReadingProse, type SiteState } from '../src/lib/site-join.ts';
 import { NBSP } from '../src/lib/format.ts';
+import placeFile from '../src/data/review-places.json' with { type: 'json' };
 import type { SiteSettings } from '../src/lib/settings-source.ts';
 import { writtenWays } from '../src/lib/switches.ts';
 import { changed, today } from './helpers.ts';
 
-const content = (name: string) => JSON.parse(readFileSync(new URL(`../src/content/${name}.json`, import.meta.url), 'utf8')) as unknown[];
+const content = (name: string): any => JSON.parse(readFileSync(new URL(`../src/content/${name}.json`, import.meta.url), 'utf8'));
 /* The prose exactly as Astro hands it to the join: each entry checked by the collection's own schema. */
-const PROSE = content('readings').map((e) => (collections.readings.schema as any).parse(e) as ReadingProse);
-const QUESTIONS = content('questions').map((e) => (collections.questions.schema as any).parse(e) as QuestionData);
+const PROSE: ReadingProse[] = content('readings').map((e: unknown) => (collections.readings.schema as any).parse(e));
+const QUESTIONS: QuestionData[] = content('questions').map((e: unknown) => (collections.questions.schema as any).parse(e));
 
+const places = placeFile as { home: string[]; page: string[]; readings: Record<string, string[]> };
 const dev = { enabled: false, off: [], unknown: [] };
 const join = (settings: SiteSettings, prose: ReadingProse[] = PROSE, questions: QuestionData[] = QUESTIONS): SiteState =>
   joinSite({ settings, readings: prose, questions, origin: DEFAULT_ORIGIN, dev });
 const block = (site: SiteState) => JSON.parse(site.publicJson) as Record<string, any>;
 const ids = (list: { id: string }[]) => list.map((r) => r.id);
 
-test('today’s settings and prose: every reading credited with the review it names', () => {
+test('today’s settings and prose: every reading draws the reviews listed for it, credited to it', () => {
   const site = join(today());
   assert.equal(site.readings.length, 6);
-  assert.deepEqual(ids(site.reviews), ['r1', 'r2', 'r3', 'r4', 'r5', 'r6']);
-  assert.deepEqual(ids(site.reviewsFor('home')), ['r1', 'r2', 'r3']);
+  assert.equal(site.reviews.length, 22);
+  assert.deepEqual(ids(site.reviewsFor('home')), places.home);
   for (const p of PROSE) {
     const r = site.reading(p.id);
-    assert.equal(r.review?.id, p.review_id, `${p.id} draws its review`);
-    assert.equal(r.review?.readingSlug, p.id);
-    assert.equal(r.review?.readingName, p.name);
-    assert.equal(r.review?.planetCss, p.planet.css);
-    assert.equal(site.reviewFor(p.id)?.id, p.review_id);
+    assert.deepEqual(ids(r.reviews), places.readings[p.id], `${p.id} draws its reviews, in their order`);
+    assert.ok(r.reviews.every((x) => x.readingSlug === p.id && x.readingName === p.name && x.planetCss === p.planet.css));
   }
   const r1 = site.reviews[0];
   assert.equal(r1.name, `Sunita${NBSP}M.`);
   assert.equal(r1.initials, 'SM');
+  assert.equal(r1.lang, undefined);
   assert.equal(r1.credit, `— Sunita${NBSP}M., Jaipur${NBSP}· ${site.reading('marriage-matching').name}`);
   assert.equal(site.reading('muhurat').fee, '₹1,100');
   assert.ok(site.questions('home').length > 0);
@@ -46,56 +46,81 @@ test('today’s settings and prose: every reading credited with the review it na
   assert.throws(() => site.reading('tarot'), /Unknown reading "tarot"/);
 });
 
-test('a seventh shown review that no reading names: drawn uncredited, no page fails', () => {
+test('the lists name only reviews that are there, each once, and every review has a reading and a place on its page', () => {
+  const known = ids(today().reviews);
+  const listed = Object.values(places.readings).flat();
+  for (const list of [places.home, places.page, listed]) {
+    assert.equal(new Set(list).size, list.length, 'no review twice');
+    assert.ok(list.every((id) => known.includes(id)));
+  }
+  assert.deepEqual([...places.page].sort(), [...known].sort());
+  assert.deepEqual([...listed].sort(), [...known].sort());
+  assert.deepEqual(ids(join(today()).reviewsFor('page')), places.page);
+});
+
+test('words in Hindi letters carry their language', () => {
+  const site = join(today());
+  assert.deepEqual(ids(site.reviews.filter((r) => r.lang === 'hi')), ['r11', 'r17']);
+});
+
+test('a shown review that no list names: drawn uncredited, last on the Reviews page, no page fails', () => {
   const site = join(
     changed((d) => {
-      d.reviews.push({ id: 'r7', name: 'Pooja D.', place: null, text: { en: 'Kind and clear.' }, stars: null, shown: true });
+      d.reviews.push({ id: 'r90', name: 'Pooja D.', place: null, text: { en: 'Kind and clear.' }, stars: null, shown: true });
     }),
   );
-  const r7 = site.reviews.find((r) => r.id === 'r7');
-  assert.ok(r7);
-  assert.equal(r7.readingSlug, null);
-  assert.equal(r7.readingName, null);
-  assert.equal(r7.planetCss, null);
-  assert.equal(r7.credit, `— Pooja${NBSP}D.`, 'no place and no reading: nothing dangles');
-  assert.ok(site.readings.every((r) => r.review?.id !== 'r7'));
-  assert.deepEqual(ids(site.reviewsFor('home')), ['r1', 'r2', 'r3']);
+  const extra = site.reviews.find((r) => r.id === 'r90');
+  assert.ok(extra);
+  assert.equal(extra.readingSlug, null);
+  assert.equal(extra.readingName, null);
+  assert.equal(extra.planetCss, null);
+  assert.equal(extra.credit, `— Pooja${NBSP}D.`, 'no place and no reading: nothing dangles');
+  assert.ok(site.readings.every((r) => !ids(r.reviews).includes('r90')));
+  assert.deepEqual(ids(site.reviewsFor('home')), places.home);
+  assert.equal(site.reviewsFor('page').at(-1)?.id, 'r90');
 });
 
-test('a review removed from the settings: its reading draws no review section, the rest is unchanged', () => {
-  const site = join(changed((d) => { d.reviews = d.reviews.filter((r: { id: string }) => r.id !== 'r6'); }));
-  assert.equal(site.reading('one-question').review, null);
-  assert.equal(site.reviewFor('one-question'), null);
-  assert.equal(site.reading('muhurat').review?.id, 'r5');
-  assert.deepEqual(ids(site.reviews), ['r1', 'r2', 'r3', 'r4', 'r5']);
+test('reviews removed from the settings: their reading draws no review section, the rest is unchanged', () => {
+  const gone = places.readings['one-question'];
+  const site = join(changed((d) => { d.reviews = d.reviews.filter((r: { id: string }) => !gone.includes(r.id)); }));
+  assert.deepEqual(site.reading('one-question').reviews, []);
+  assert.deepEqual(ids(site.reading('muhurat').reviews), places.readings.muhurat);
+  assert.equal(site.reviews.length, 22 - gone.length);
 });
 
-test('a hidden review: gone from its reading and from Home; Home’s section goes when all three are hidden', () => {
-  const site = join(changed((d) => { d.reviews[2].shown = false; }));
-  assert.equal(site.reading('birth-chart').review, null);
-  assert.deepEqual(ids(site.reviewsFor('home')), ['r1', 'r2']);
-  assert.ok(!ids(site.reviews).includes('r3'));
-  const none = join(changed((d) => { for (const r of d.reviews.slice(0, 3)) r.shown = false; }));
+test('a hidden review: gone from its reading, from Home and from the Reviews page; no page of reviews when all are hidden', () => {
+  const site = join(changed((d) => { d.reviews.find((r: { id: string }) => r.id === 'r10').shown = false; }));
+  assert.deepEqual(ids(site.reading('birth-chart').reviews), places.readings['birth-chart'].filter((id) => id !== 'r10'));
+  assert.deepEqual(ids(site.reviewsFor('home')), places.home.filter((id) => id !== 'r10'));
+  assert.ok(!ids(site.reviewsFor('page')).includes('r10'));
+  assert.equal(site.on('reviews-page'), true);
+  const none = join(changed((d) => { for (const r of d.reviews) r.shown = false; }));
   assert.deepEqual(none.reviewsFor('home'), []);
+  assert.equal(none.on('reviews-page'), false);
 });
 
 test('reviews switched off: no review anywhere', () => {
   const site = join(changed((d) => { d.switches.reviews = false; }));
-  assert.ok(site.readings.every((r) => r.review === null));
+  assert.ok(site.readings.every((r) => r.reviews.length === 0));
   assert.deepEqual(site.reviewsFor('home'), []);
+  assert.deepEqual(site.reviewsFor('page'), []);
+  assert.equal(site.on('reviews-page'), false);
   assert.equal(site.questions('home').length > 0, true);
   const noQuestions = join(changed((d) => { d.switches.questions = false; }));
   assert.deepEqual(noQuestions.questions('home'), []);
   assert.ok(noQuestions.readings.every((r) => r.questions.length === 0));
 });
 
-test('two readings naming one review: each page credits itself; the review list credits the first', () => {
-  const prose = PROSE.map((p) => (p.id === 'one-question' ? { ...p, review_id: 'r5' } : p));
-  const site = join(today(), prose);
-  assert.equal(site.reading('one-question').review?.readingSlug, 'one-question');
-  assert.equal(site.reading('muhurat').review?.readingSlug, 'muhurat');
-  assert.equal(site.reviews.find((r) => r.id === 'r5')?.readingSlug, 'muhurat');
-  assert.equal(site.reviews.find((r) => r.id === 'r6')?.readingSlug, null);
+test('open day and night: the timings, the two notices and the night block follow his hours', () => {
+  const site = join(today());
+  assert.equal(site.details.timingsZone, '');
+  assert.match(site.details.bookAhead, /night reading/);
+  assert.deepEqual(block(site).booking.night, content('../data/site-content').night);
+  const days = join(changed((d) => { Object.assign(d.booking.rules, { days: [1, 2, 3], open: '10:00', close: '19:00' }); }));
+  assert.equal(days.details.timingsZone, ', Indian time');
+  assert.doesNotMatch(days.details.bookAhead, /night/);
+  assert.ok(site.questions('questions').every((q) => !/\{[a-z_]+\}/.test(q.answer)), 'every fact in the answers is filled in');
+  assert.ok(!join(changed((d) => { d.booking.on = false; })).questions('questions').some((q) => q.id === 'q-abroad'));
 });
 
 test('the repo’s own prose must be whole: a missing reading, question or group is an error', () => {
@@ -109,23 +134,23 @@ test('the repo’s own prose must be whole: a missing reading, question or group
 
 test('the public block leaves out every way to reach Vinay that is switched off (review finding 4)', () => {
   const all = block(join(today()));
-  assert.equal(all.whatsapp, '919999999999');
-  assert.equal(all.phone, '+919999999999');
-  assert.equal(all.phoneDisplay, `+91${NBSP}99999${NBSP}99999`);
+  assert.equal(all.whatsapp, '918950575678');
+  assert.equal(all.phone, '+918950575678');
+  assert.equal(all.phoneDisplay, `+91${NBSP}89505${NBSP}75678`);
   assert.equal(all.email, 'email@email.com');
   assert.deepEqual(Object.keys(all).slice(0, 5), ['whatsapp', 'phone', 'phoneDisplay', 'email', 'timings'], 'today’s order');
 
   const quiet = block(join(changed((d) => { d.switches.whatsapp = false; d.switches.call = false; })));
   for (const k of ['whatsapp', 'phone', 'phoneDisplay']) assert.ok(!(k in quiet), `${k} left out`);
   assert.equal(quiet.email, 'email@email.com');
-  assert.doesNotMatch(join(changed((d) => { d.switches.whatsapp = false; d.switches.call = false; })).publicJson, /99999/);
+  assert.doesNotMatch(join(changed((d) => { d.switches.whatsapp = false; d.switches.call = false; })).publicJson, /89505|75678/);
 
   const waOnly = block(join(changed((d) => { d.switches.call = false; d.switches.email = false; })));
-  assert.deepEqual([waOnly.whatsapp, waOnly.phone, waOnly.email], ['919999999999', undefined, undefined]);
+  assert.deepEqual([waOnly.whatsapp, waOnly.phone, waOnly.email], ['918950575678', undefined, undefined]);
   assert.ok(waOnly.phoneDisplay, 'the number is shown beside the WhatsApp link');
 
   const callOnly = block(join(changed((d) => { d.switches.whatsapp = false; d.switches.email = false; })));
-  assert.deepEqual([callOnly.whatsapp, callOnly.phone, callOnly.email], [undefined, '+919999999999', undefined]);
+  assert.deepEqual([callOnly.whatsapp, callOnly.phone, callOnly.email], [undefined, '+918950575678', undefined]);
   assert.ok(callOnly.phoneDisplay);
   assert.equal(callOnly.features.whatsapp, false);
   assert.equal(callOnly.features.call, true);
@@ -138,7 +163,7 @@ test('“Can I change or cancel?” names only the ways to reach Vinay that are 
   };
   assert.equal(
     answer(),
-    'Please contact Vinay at <a class="link" data-tel data-setting="phoneDisplay" href="tel:+919999999999">+91&nbsp;99999&nbsp;99999</a> or <a class="link" data-mail data-setting="email" href="mailto:email@email.com">email@email.com</a> as early as you can. The Booking and cancellations page has the&nbsp;details.',
+    'Please contact Vinay at <a class="link" data-tel data-setting="phoneDisplay" href="tel:+918950575678">+91&nbsp;89505&nbsp;75678</a> or <a class="link" data-mail data-setting="email" href="mailto:email@email.com">email@email.com</a> as early as you can. The Booking and cancellations page has the&nbsp;details.',
     'today’s words, unchanged',
   );
   for (const off of [[], ['whatsapp'], ['email'], ['whatsapp', 'email'], ['call'], ['call', 'email'], ['call', 'whatsapp']]) {
@@ -158,9 +183,9 @@ test('the public block cannot close its script element', () => {
 
 test('details, links and wording helpers', () => {
   const site = join(today());
-  assert.equal(site.details.telHref, 'tel:+919999999999');
+  assert.equal(site.details.telHref, 'tel:+918950575678');
   assert.equal(site.details.mailHref, 'mailto:email@email.com');
-  assert.match(site.details.waHref(), /^https:\/\/wa\.me\/919999999999\?text=/);
+  assert.match(site.details.waHref(), /^https:\/\/wa\.me\/918950575678\?text=/);
   assert.equal(site.details.office.mapsQuery, 'Lajpat Nagar II, New Delhi');
   assert.equal(site.book({ label: 'Book a reading' })?.href, '/book/');
   assert.equal(site.fallback(), null);
@@ -191,7 +216,7 @@ test('a WhatsApp number of its own: each line shows the number it opens', () => 
     if (off) d.switches[off] = false;
   }));
   const both = two();
-  assert.equal(both.details.phoneDisplay, `+91${NBSP}99999${NBSP}99999`);
+  assert.equal(both.details.phoneDisplay, `+91${NBSP}89505${NBSP}75678`);
   assert.equal(both.details.whatsappDisplay, `+91${NBSP}94460${NBSP}12345`);
   assert.equal(both.legalPhoneLabel('contact'), 'Call', 'the number for calls is not offered for WhatsApp');
   assert.equal(both.policyReach('verb'), 'call');

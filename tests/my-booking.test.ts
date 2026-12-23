@@ -105,7 +105,7 @@ test('one booking’s rows: day and time, length, way to talk, payment (the read
     { label: 'Day and time', value: `Saturday 19${NB}December 2026, 11:00${NB}am`, sub: 'Indian time' },
     { label: 'Length', value: `60${NB}minutes` },
     { label: 'Way to talk', value: 'Phone call', sub: 'Vinay will call you on the number you booked with.' },
-    { label: 'Payment', value: '₹2,100', sub: 'You pay Vinay at the start of your reading.' },
+    { label: 'Payment', value: '₹2,100', sub: 'You pay in advance. Vinay sends you the payment details.' },
   ]);
   const away = detailRows({ ...RECEIPT, timezone: 'Europe/London', display_duration: false });
   assert.equal(away[0].sub, undefined, 'another time zone is not called Indian time');
@@ -127,7 +127,7 @@ test('every way to talk and every payment reads as it should', () => {
   assert.equal(pay({ appointment_state: 'cancelled', payment_method: 'online', captured_paise: 210000, refunded_paise: 210000 })?.value, 'Refunded ₹2,100');
   assert.deepEqual(pay({ payment_method: 'online', captured_paise: 210000, receipt_number: 'GA/2026-27/0042' }), { label: 'Payment', value: 'Paid ₹2,100', sub: 'Receipt GA/2026-27/0042' });
   assert.deepEqual(pay({ payment_method: 'online', captured_paise: 0 }), { label: 'Payment', value: '₹2,100, payment being checked', sub: undefined });
-  assert.equal(pay({ direct_note: undefined })?.sub, 'You pay Vinay at the start of your reading.', 'the line is the website’s own, whatever note the booking system keeps');
+  assert.equal(pay({ direct_note: undefined })?.sub, 'You pay in advance. Vinay sends you the payment details.', 'the line is the website’s own, whatever note the booking system keeps');
 });
 
 test('a refusal is one line that says what to do', () => {

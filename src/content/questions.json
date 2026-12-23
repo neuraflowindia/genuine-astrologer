@@ -43,8 +43,20 @@
       "marriage_matching_off": null
     },
     "shown_on": [
-      "home",
       "marriage-matching",
+      "questions"
+    ]
+  },
+  {
+    "id": "q-when",
+    "group": "before",
+    "question": "When can I have a reading?",
+    "answer": "{timings}{timings_zone}. {book_ahead}",
+    "variants": {
+      "booking_off": "{timings}{timings_zone}."
+    },
+    "shown_on": [
+      "home",
       "questions"
     ]
   },
@@ -81,6 +93,18 @@
     "variants": {
       "remote_off": null,
       "in_person_off": "No. Every reading is&nbsp;{remote}."
+    },
+    "shown_on": [
+      "questions"
+    ]
+  },
+  {
+    "id": "q-abroad",
+    "group": "before",
+    "question": "Can I book from outside India?",
+    "answer": "Yes. When you pick a time, you see it in Indian time and in your own. Give your mobile number with its country&nbsp;code.",
+    "variants": {
+      "booking_off": null
     },
     "shown_on": [
       "questions"
@@ -247,7 +271,7 @@
     "question": "How do I pay?",
     "answer": "You pay when you book, by UPI or card. There are no extra charges&nbsp;later.",
     "variants": {
-      "online_payment_off": "You pay Vinay at the start of your reading. There are no extra charges&nbsp;later."
+      "online_payment_off": "You pay in advance, before your reading. Once you book, Vinay sends you the payment details. There are no extra charges&nbsp;later."
     },
     "shown_on": [
       "home",

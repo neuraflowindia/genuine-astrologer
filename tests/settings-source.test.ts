@@ -15,9 +15,9 @@ test('today’s settings pass their check', () => {
   assert.equal(s.switches.whatsapp, true);
   // video waits for his Google connection and in-person readings are off: each reading is offered by phone today
   assert.deepEqual(s.readings.muhurat, { on: true, fee_rupees: 1100, minutes: 30, meetings: ['phone'], kinds: 2 });
-  assert.equal(s.details.phone_display, '+91 99999 99999');
-  assert.equal(s.reviews.length, 6);
-  assert.deepEqual(s.reviews[0], { id: 'r1', name: 'Sunita M.', place: 'Jaipur', text: { en: 'He matched my daughter’s chart patiently and explained every point. No fear, only clear advice.' }, stars: null, shown: true });
+  assert.equal(s.details.phone_display, '+91 89505 75678');
+  assert.equal(s.reviews.length, 22);
+  assert.deepEqual(s.reviews[0], { id: 'r1', name: 'Sunita M.', place: 'Jaipur', text: { en: 'Got my daughters kundli matched with two rishtas. He told us clearly which one suits her better and why, and what to keep in mind later on. No long list of poojas or stones to buy. Very patient with my 100 questions 🙏' }, stars: null, shown: true });
 });
 
 test('the document as a whole', () => {

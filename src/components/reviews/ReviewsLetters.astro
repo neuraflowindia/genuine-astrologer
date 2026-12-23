@@ -1,0 +1,70 @@
+---
+/* ReviewsLetters — Reviews: "the letters laid out on the table". Every shown review is a letter on handmade paper, with the
+   postmark of the town it came from; the first one is the large letter, the others lie in two columns beside the companion, with a letter
+   on night paper across both now and then.
+   The companion (words, and the list of readings with a count each) stays pinned on laptops while the letters scroll; on
+   smaller screens the list is one row of chips that slides sideways and stays under the header. A choice in the list keeps that reading's letters only (js/page-reviews.js; the
+   address says which, /reviews/#birth-chart, so a reading's page can lead straight to its own). Without scripts the list is
+   not drawn and every letter stands. Phones open with the first eight; one button shows the rest.
+   Opening scene "rvpage"; each letter settles, and its postmark lands, as it comes into view. */
+import Postmark from './Postmark.astro';
+import type { SiteState } from '../../lib/site-state.ts';
+
+export interface Props {
+  site: SiteState;
+}
+const { site } = Astro.props;
+const reviews = site.reviewsFor('page');
+const readings = site.readings
+  .map((r) => ({ slug: r.slug, name: r.name, count: reviews.filter((x) => x.readingSlug === r.slug).length, on: r.on }))
+  .filter((r) => r.count > 0);
+const planetOf = new Map(site.readings.map((r) => [r.slug, r.planet.name]));
+const live = new Set(readings.filter((r) => r.on).map((r) => r.slug));
+/* short letters are written larger, long ones smaller */
+const cut = (quote: string) => (quote.length < 90 ? 'short' : quote.length > 185 ? 'long' : 'mid');
+const DISCS = ['sand', 'tan', 'saffron'];
+/* the large letter first; further down, a letter on night paper across both columns every seventh or so (all reviews together) */
+const NIGHTS = [8, 15];
+---
+<section class="section section--mist rv" id="reviews-page" data-scene="rvpage" data-scene-trigger="load" data-scene-once="visit" data-ground="mist" aria-labelledby="rv-title">
+  <div class="wrap rv-layout">
+    <div class="rv-side">
+      <div class="rv-intro">
+        <h1 class="t-title" id="rv-title" data-sc-hide>Kind words</h1>
+        <p class="qp-hindi rv-hindi" data-sc-hide><svg class="star4" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 0c.6 3.7 1.6 5.6 3 6.4C12.2 7.1 14 7.6 16 8c-2 .4-3.8.9-5 1.6-1.4.8-2.4 2.7-3 6.4-.6-3.7-1.6-5.6-3-6.4C3.8 8.9 2 8.4 0 8c2-.4 3.8-.9 5-1.6C6.4 5.6 7.4 3.7 8 0z"/></svg><span lang="hi">आपके शब्दों में</span></p>
+        <p class="qp-lede" data-sc-hide>What people say after a&nbsp;reading.</p>
+      </div>
+      {readings.length > 1 && (
+      <div class="rv-filter" role="group" aria-label="Show reviews about">
+        <button class="rv-pick is-on" type="button" data-pick="" aria-pressed="true" data-sc-hide><span class="qq-pt" aria-hidden="true"><span class="qq-pt__ring"></span><span class="qq-pt__lit"></span></span><span class="rv-pick__name">All</span><span class="rv-pick__count">{reviews.length}</span></button>
+        {readings.map((r) => (<button class="rv-pick" type="button" data-pick={r.slug} aria-pressed="false" data-sc-hide><span class="qq-pt" aria-hidden="true"><span class="qq-pt__ring"></span><span class="qq-pt__lit"></span></span><span class="rv-pick__name">{r.name}</span><span class="rv-pick__count">{r.count}</span></button>))}
+      </div>
+      )}
+      <div class="qp-photo rv-photo" data-loop aria-hidden="true" data-sc-hide>
+        <picture class="qp-photo__media">
+          <source type="image/avif" srcset="/img/art-photo/art-letters-v2-480w.avif 480w, /img/art-photo/art-letters-v2-960w.avif 960w" sizes="(min-width: 1680px) 460px, 370px">
+          <img src="/img/art-photo/art-letters-v2-480w.webp" srcset="/img/art-photo/art-letters-v2-480w.webp 480w, /img/art-photo/art-letters-v2-960w.webp 960w" sizes="(min-width: 1680px) 460px, 370px" width="960" height="1200" alt="" loading="lazy" decoding="async">
+        </picture>
+        <span class="qp-photo__light"></span>
+      </div>
+    </div>
+    <div class="rv-main">
+      <ul class="rv-list" role="list" id="rv-list">
+        {reviews.map((r, i) => (
+        <li class:list={['rv-item', i === 0 && 'is-lead', NIGHTS.includes(i) && 'is-night']} data-reading={r.readingSlug ?? ''}>
+          <article class:list={['rv-letter', `rv-letter--${cut(r.quote)}`]}>
+            <span class="rv-letter__edge" aria-hidden="true"></span>
+            <blockquote class="rv-letter__quote" lang={r.lang}><p><span class="q-open">“</span>{r.quote}”</p></blockquote>
+            <div class="rv-letter__foot">
+              <p class="rv-letter__by"><span class={`rv-disc rv-disc--${DISCS[i % DISCS.length]}`} aria-hidden="true">{r.initials}</span><span class="rv-letter__who"><span class="rv-letter__name">{r.name}</span>{r.place && <span class="rv-letter__place">{r.place}</span>}{r.readingName && r.readingSlug && (live.has(r.readingSlug) ? <a class="rv-letter__reading" href={`/readings/${r.readingSlug}/`}>{r.readingName}</a> : <span class="rv-letter__reading">{r.readingName}</span>)}</span></p>
+              {r.place && <Postmark place={r.place} id={`pm-${i + 1}`} planet={r.readingSlug ? planetOf.get(r.readingSlug) : undefined} />}
+            </div>
+          </article>
+        </li>
+        ))}
+      </ul>
+      <p class="rv-more" hidden><button class="btn btn--ghost" type="button" data-rv-more><span>Show <span data-rv-left></span> more</span></button></p>
+      <p class="visually-hidden" aria-live="polite" data-rv-live></p>
+    </div>
+  </div>
+</section>

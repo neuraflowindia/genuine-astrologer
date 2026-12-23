@@ -1,8 +1,71 @@
 {
-  "_about": "Which shown reviews each place draws, in this order. A reading page draws the review its reading names (src/content/readings.json, review_id).",
+  "_about": "Which reviews the pages draw, by the id each has in the booking system, in this order: Home's letters; the reviews of each reading (its page draws the first two; the Reviews page credits each one to its reading); and the order of the Reviews page (the first one shown there, of all or of one reading, is the large letter). A shown review that is listed nowhere here still stands on the Reviews page, after the others, with its name and place only.",
   "home": [
     "r1",
+    "r10",
+    "r9",
+    "r14",
+    "r20",
+    "r6"
+  ],
+  "page": [
+    "r22",
+    "r10",
+    "r9",
+    "r7",
+    "r3",
+    "r12",
+    "r20",
+    "r19",
+    "r4",
+    "r6",
+    "r1",
+    "r11",
+    "r13",
     "r2",
-    "r3"
-  ]
+    "r16",
+    "r8",
+    "r17",
+    "r18",
+    "r14",
+    "r5",
+    "r15",
+    "r21"
+  ],
+  "readings": {
+    "birth-chart": [
+      "r10",
+      "r3",
+      "r8",
+      "r19",
+      "r11"
+    ],
+    "marriage-matching": [
+      "r1",
+      "r7",
+      "r22",
+      "r13",
+      "r16"
+    ],
+    "career-and-money": [
+      "r2",
+      "r9",
+      "r12",
+      "r18"
+    ],
+    "children-and-family": [
+      "r4",
+      "r14",
+      "r17"
+    ],
+    "muhurat": [
+      "r20",
+      "r5"
+    ],
+    "one-question": [
+      "r6",
+      "r15",
+      "r21"
+    ]
+  }
 }

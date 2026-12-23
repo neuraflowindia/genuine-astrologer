@@ -1,15 +1,16 @@
 ---
-/* ReadingReview.astro — "What people say": one letter on the pale indigo wash (was section 3 of
-   pages/reading/reading.html). The review is the settings' review the reading names (`review_id`); the page draws this
-   section only while reviews are on and that review is shown. Beside it, the reading's own still life in the site's
+/* ReadingReview.astro — "What people say": the reading's first two reviews (src/data/review-places.json) as two letters on
+   the pale indigo wash, the second one smaller and set back; a link leads to the rest of this reading's reviews. Drawn only
+   while reviews are on and at least one of them is shown. Beside it, the reading's own still life in the site's
    frame (css/base.css §21b): img/readings/review-<slug>-v2-<640|1024>w, a different picture from the page's first one. Mirrored on three readings. Scene "rp-review". */
-import type { ReadingView, ReviewView } from '../../lib/site-state.ts';
+import type { ReadingView } from '../../lib/site-state.ts';
 
 export interface Props {
   r: ReadingView;
-  review: ReviewView;
 }
-const { r, review } = Astro.props;
+const { r } = Astro.props;
+const letters = r.reviews.slice(0, 2);
+const rest = r.reviews.length > letters.length;
 const sizes = '(min-width: 1200px) 480px, (min-width: 900px) 40vw, 88vw';
 ---
 <section class={`section ground-wash rp-review${r.mirror ? ' rp-review--mirror' : ''}`} id="review" data-scene="rp-review" data-feature="reviews" data-ground="wash" aria-labelledby="rp-review-title">
@@ -26,11 +27,14 @@ const sizes = '(min-width: 1200px) 480px, (min-width: 900px) 40vw, 88vw';
       </div>
     </div>
     <div class="rp-review__stage">
-      <figure class="rp-letter" data-sc-hide>
+      {letters.map((review, i) => (
+      <figure class={i ? 'rp-letter rp-letter--second' : 'rp-letter'} data-sc-hide>
         <span class="rp-letter__edge" aria-hidden="true"></span>
-        <blockquote class="rp-letter__quote"><p><span class="q-open">“</span>{review.quote}”</p></blockquote>
-        <figcaption class="rp-letter__by"><span class={`orb orb--${r.planet.colour} rp-disc`} aria-hidden="true" data-sc-hide><span>{review.initials}</span></span><span class="rp-letter__who" data-sc-hide>—&nbsp;<span class="rp-letter__name">{review.name}</span>{review.place && `, ${review.place}`}<span class="rp-letter__reading"><span class="rp-letter__sep">&nbsp;· </span><Fragment set:html={review.readingName} /></span></span></figcaption>
+        <blockquote class="rp-letter__quote" lang={review.lang}><p><span class="q-open">“</span>{review.quote}”</p></blockquote>
+        <figcaption class="rp-letter__by"><span class={`orb orb--${i ? 'sand' : r.planet.colour} rp-disc`} aria-hidden="true" data-sc-hide><span>{review.initials}</span></span><span class="rp-letter__who" data-sc-hide>—&nbsp;<span class="rp-letter__name">{review.name}</span>{review.place && `, ${review.place}`}</span></figcaption>
       </figure>
+      ))}
+      {rest && <p class="rp-review__all" data-sc-hide><a class="link" href={`/reviews/#${r.slug}`}>Read all {r.reviews.length} about this reading</a></p>}
     </div>
   </div>
 </section>

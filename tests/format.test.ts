@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import {
-  clockText, daysPhrase, feeLength, feeLengthShort, groupIndian, initials, keepTogether, meetingItems, meetingKeys,
-  meetingsLine, meetingsShort, minutesShort, minutesText, NBSP, orderMeetings, rupees, timingsLine,
+  bookAheadLine, clockText, daysPhrase, feeLength, feeLengthShort, groupIndian, initials, keepTogether, meetingItems, meetingKeys,
+  meetingsLine, meetingsShort, minutesShort, minutesText, NBSP, noticeText, orderMeetings, roundTheClock, rupees, timingsLine,
 } from '../src/lib/format.ts';
 
 const nb = (s: string) => s.replace(/&nbsp;/g, NBSP);
@@ -50,11 +50,30 @@ test('the timings line', () => {
   assert.throws(() => clockText('9am'), RangeError);
 });
 
+test('open day and night, and how far ahead to book', () => {
+  const all = { days: [0, 1, 2, 3, 4, 5, 6], open: '00:00', close: '23:59', notice_minutes: 90 };
+  const day = { days: [1, 2, 3, 4, 5, 6], open: '10:00', close: '19:00', notice_minutes: 120 };
+  const night = { from: '22:00', to: '06:00', notice_hours: 24 };
+  assert.equal(roundTheClock(all), true);
+  assert.equal(roundTheClock(day), false);
+  assert.equal(timingsLine(all), nb('24&nbsp;hours, every day'));
+  assert.equal(timingsLine({ ...all, days: [1] }), nb('24&nbsp;hours, Monday'));
+  assert.equal(noticeText(90), nb('90&nbsp;minutes'));
+  assert.equal(noticeText(120), nb('2&nbsp;hours'));
+  assert.equal(noticeText(60), nb('1&nbsp;hour'));
+  assert.equal(bookAheadLine(all, night), nb('Book a day reading at least 90&nbsp;minutes ahead, and a night reading (10&nbsp;pm to 6&nbsp;am) at least 24&nbsp;hours ahead.'));
+  assert.equal(bookAheadLine(day, night), nb('Book at least 2&nbsp;hours ahead.'), 'no night hours: one notice');
+  assert.equal(bookAheadLine({ ...all, notice_minutes: 0 }, null), '');
+});
+
 test('names and numbers kept together', () => {
   assert.equal(keepTogether('+91 99999 99999'), nb('+91&nbsp;99999&nbsp;99999'));
   assert.equal(keepTogether('Sunita M.'), nb('Sunita&nbsp;M.'));
   assert.equal(initials('Sunita M.'), 'SM');
   assert.equal(initials(nb('Neha&nbsp;P.')), 'NP');
+  assert.equal(initials('Pooja and Nikhil'), 'PN');
+  assert.equal(initials('R. K. Gupta'), 'RG');
+  assert.equal(initials('Meera'), 'M');
 });
 
 test('counts in words', async () => {

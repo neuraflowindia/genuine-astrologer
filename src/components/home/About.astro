@@ -47,6 +47,7 @@ const d = site.details;
       </figure>
       <ul class="about__facts" role="list" data-sc-hide>
         <li><svg class="about__fi about__fi--star" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0c.6 3.7 1.6 5.6 3 6.4C12.2 7.1 14 7.6 16 8c-2 .4-3.8.9-5 1.6-1.4.8-2.4 2.7-3 6.4-.6-3.7-1.6-5.6-3-6.4C3.8 8.9 2 8.4 0 8c2-.4 3.8-.9 5-1.6C6.4 5.6 7.4 3.7 8 0z" fill="currentColor"/></svg>Vedic astrology</li>
+        {facts.experienceShort && <li><svg class="about__fi icon" aria-hidden="true"><use href="#i-clock"/></svg>{facts.experienceShort}</li>}
         <li><svg class="about__fi icon" aria-hidden="true"><use href="#i-map-pin"/></svg>{d.city}</li>
         <li><svg class="about__fi icon" aria-hidden="true"><use href="#i-translate"/></svg>{facts.languagesAnd}</li>
       </ul>

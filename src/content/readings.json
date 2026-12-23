@@ -61,7 +61,6 @@
       }
     ],
     "send_note": "Not sure of your birth time? Share what you know; Vinay will tell you which parts depend on&nbsp;it.",
-    "review_id": "r3",
     "question_ids": [
       "q-birth-time",
       "q-during",
@@ -151,7 +150,6 @@
       }
     ],
     "send_note": "You can book even if only one of you will be on the&nbsp;call.",
-    "review_id": "r1",
     "question_ids": [
       "q-match-online",
       "q-both-join",
@@ -241,7 +239,6 @@
       }
     ],
     "send_note": "Vinay doesn’t give financial or investment advice; the decisions are always&nbsp;yours.",
-    "review_id": "r2",
     "question_ids": [
       "q-decide",
       "q-remedies",
@@ -334,7 +331,6 @@
       }
     ],
     "send_note": "Vinay doesn’t make predictions about health, illness or having&nbsp;children.",
-    "review_id": "r4",
     "question_ids": [
       "q-someone-else",
       "q-health",
@@ -424,7 +420,6 @@
       }
     ],
     "send_note": "A few weeks’ notice gives the most good dates to choose&nbsp;from.",
-    "review_id": "r5",
     "question_ids": [
       "q-muhurat",
       "q-muhurat-ahead",
@@ -510,7 +505,6 @@
       }
     ],
     "send_note": "Keep it to one question; a new question needs a new&nbsp;reading.",
-    "review_id": "r6",
     "question_ids": [
       "q-prashna",
       "q-what-to-ask",

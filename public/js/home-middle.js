@@ -93,6 +93,7 @@
     var letters = $$('.letter', stack);
     var tabs = $$('[role="tab"]', kind);
     var live = $('[data-kind-live]', kind);
+    var now = $('[data-kind-now]', kind);
     var current = 0, running = [];
     var n = letters.length;
     photoOverGround($('.kind__pic', kind));
@@ -105,7 +106,7 @@
       tl.add($('.kind__photo', el), { opacity: [0, 1], transform: ['scale(1.025)', 'none'] }, { at: 80, dur: 900, ease: 'soft' });
       tl.add(stack, { opacity: [0, 1] }, { at: 200, dur: 500, ease: 'out' });
       // the letters arrive from the right as a stack, the back ones a breath earlier …
-      var byPos = letters.slice().sort(function (a, b) { return +b.getAttribute('data-pos') - +a.getAttribute('data-pos'); });
+      var byPos = letters.filter(function (l) { return +l.getAttribute('data-pos') < 3; }).sort(function (a, b) { return +b.getAttribute('data-pos') - +a.getAttribute('data-pos'); });
       byPos.forEach(function (l, i) {
         var dx = ctx.phone ? 16 + (2 - i) * 4 : 48 + (2 - i) * 10;      // phones: short enough to stay inside the gutter
         tl.add(l, { translate: [dx + 'px 0', '0 0'] }, { at: 200 + i * 60, dur: 900 - i * 60, ease: 'soft' });
@@ -129,6 +130,7 @@
         t.tabIndex = i === k ? 0 : -1;
       });
       current = k;
+      if (now) now.textContent = String(k + 1);
     }
     function finishRunning() { running.forEach(function (a) { try { a.finish(); } catch (e) {} }); running = []; }
 
@@ -148,12 +150,15 @@
       var DUR = 600;
       letters.forEach(function (l, i) {
         var p0 = pos(i, current), p1 = pos(i, k), kf;
+        // only the first three show: a letter further back is out of sight (o0, o1), and fades as it joins or leaves them
+        var o0 = p0 < 3 ? 1 : 0, o1 = p1 < 3 ? 1 : 0;
+        if (o0 + o1 === 0) return;
         if (dir === 1 && p0 === 0) {          // the top letter lifts up and away, then settles at the back
-          kf = [{ transform: T[0], easing: 'cubic-bezier(0.3, 0, 0.4, 1)' }, { transform: 'translate(10px, ' + -lift + 'px) rotate(3deg)', offset: 0.42, easing: ease }, { transform: T[2] }];
-        } else if (dir === -1 && p0 === 2) { // the back letter rises out from behind and settles on top
-          kf = [{ transform: T[2], easing: 'cubic-bezier(0.3, 0, 0.4, 1)' }, { transform: 'translate(-12px, ' + -lift + 'px) rotate(-3deg)', offset: 0.42, easing: ease }, { transform: T[0] }];
+          kf = [{ transform: T[0], opacity: 1, easing: 'cubic-bezier(0.3, 0, 0.4, 1)' }, { transform: 'translate(10px, ' + -lift + 'px) rotate(3deg)', opacity: 1, offset: 0.42, easing: ease }, { transform: T[n - 1], opacity: o1 }];
+        } else if (dir === -1 && i === k) {   // the chosen letter rises out from behind and settles on top
+          kf = [{ transform: T[p0], opacity: 1, easing: 'cubic-bezier(0.3, 0, 0.4, 1)' }, { transform: 'translate(-12px, ' + -lift + 'px) rotate(-3deg)', opacity: 1, offset: 0.42, easing: ease }, { transform: T[0], opacity: 1 }];
         } else {
-          kf = [{ transform: T[p0] }, { transform: T[p1] }];
+          kf = [{ transform: T[p0], opacity: o0 }, { transform: T[p1], opacity: o1 }];
         }
         var a = l.animate(kf, { duration: DUR, easing: kf.length === 2 ? ease : 'linear' });
         running.push(a);

@@ -15,6 +15,11 @@ test('the facts file holds what the pages need, and any photograph it names is t
     assert.ok(v && v.trim() === v, JSON.stringify(v));
   }
   for (const k of ['avif', 'webp'] as const) for (const f of roomSet(k).split(', ')) assert.ok(existsSync(join(root, 'public', f.split(' ')[0])), f);
+  if (facts.night) {
+    assert.match(facts.night.from, /^\d\d:\d\d$/);
+    assert.match(facts.night.to, /^\d\d:\d\d$/);
+    assert.ok(facts.night.notice_hours > 0);
+  }
   assert.match(content.office.pin, /^\d{6}$/);
   assert.ok(content.office.line2.endsWith(content.office.pin), 'the address line carries the same PIN');
   if (facts.portrait) {
@@ -35,9 +40,11 @@ test('languages read naturally in a sentence, however many there are', () => {
 
 test('About says only what is known of his practice', () => {
   const person = (experience: string, tradition: string) => factsFrom(file({ person: { full_name: 'Vinay', experience, tradition } }));
-  assert.equal(person('nine years', 'Parashari').practice, 'I have studied and practised Vedic astrology for nine years. I follow the Parashari tradition, the way it has been taught for centuries.');
-  assert.equal(person('', 'KP').practice, 'I follow the KP tradition, the way it has been taught for centuries.');
-  assert.equal(person('', '').practice, '');
+  assert.equal(person('nine years', 'Parashari').practice, 'I have practised Vedic astrology for nine years, and only Vedic astrology. It is a wide subject: kundlis, predictions, matching two charts, good dates, and a chart drawn for a single question. I follow the Parashari tradition, the way it has been taught for centuries.');
+  assert.equal(person('', 'KP').practice, 'Vedic astrology is a wide subject: kundlis, predictions, matching two charts, good dates, and a chart drawn for a single question. I follow the KP tradition, the way it has been taught for centuries.');
+  assert.equal(person('', '').practice, 'Vedic astrology is a wide subject: kundlis, predictions, matching two charts, good dates, and a chart drawn for a single question.');
+  assert.equal(person('about 15 years', '').experienceShort, 'About 15\u00a0years of practice');
+  assert.equal(person('', '').experienceShort, '');
   assert.equal(person('', '').traditionShort, 'Vedic astrology');
   assert.equal(person('', 'KP').traditionShort, 'Vedic (KP)');
 });

@@ -6,7 +6,9 @@
 
    The letters are the reviews of the settings document listed for Home in src/data/review-places.json, shown ones
    only (site.reviewsFor('home')); the section is drawn only while the `reviews` switch is on and at least one is
-   shown (index.astro). A review that no reading names ends with its name and place (no "· reading"). Home's own
+   shown (index.astro). A review that is listed for no reading ends with its name and place (no "· reading"). Three
+   letters show at a time, however many there are; phones count them ("1 of 6") in place of the discs. "Read all 22"
+   leads to the Reviews page while it holds more than Home does. Home's own
    touches: the discs' colours go sand, tan, saffron by position, and the last word of each quote is kept with the one
    before it (a no-break space, as today). */
 import { NBSP } from '../../lib/format.ts';
@@ -17,6 +19,7 @@ export interface Props {
 }
 const { site } = Astro.props;
 const DISCS = ['sand', 'tan', 'saffron'];
+const total = site.reviews.length;
 const letters = site.reviewsFor('home').map((r, i) => ({
   r,
   n: i + 1,
@@ -99,7 +102,7 @@ const letters = site.reviewsFor('home').map((r, i) => ({
 
       <div class="kind__stack" data-sc-hide>
         {letters.map(({ r, n, disc, quote }, i) => (
-          <>{i > 0 && '\n        '}<div class={i === 0 ? 'letter is-top' : 'letter'} id={`review-${n}`} role="tabpanel" aria-labelledby={`review-tab-${n}`} tabindex="0" data-pos={String(i)} inert={i > 0}>
+          <>{i > 0 && '\n        '}<div class={i === 0 ? 'letter is-top' : 'letter'} id={`review-${n}`} role="tabpanel" aria-labelledby={`review-tab-${n}`} tabindex="0" data-pos={String(i)} inert={i > 0} lang={r.lang}>
           <span class="letter__edge" aria-hidden="true"></span>
           <blockquote class="letter__quote"><p><span class="q-open">&ldquo;</span>{quote}&rdquo;</p></blockquote>
           <p class="letter__by"><span class={`letter__disc letter__disc--${disc}`} aria-hidden="true">{r.initials}</span><span class="letter__who"><span class="letter__name">&mdash;&nbsp;{r.name}{r.place ? `, ${r.place}` : ''}</span>{r.readingName && <><span class="letter__sep">&nbsp;· </span><span class="letter__reading">{r.readingName}</span></>}</span></p>
@@ -113,6 +116,8 @@ const letters = site.reviewsFor('home').map((r, i) => ({
             <>{i > 0 && '\n          '}<button class={`kind__tab letter__disc letter__disc--${disc}`} type="button" role="tab" id={`review-tab-${n}`} aria-controls={`review-${n}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? '0' : '-1'}><span aria-hidden="true">{r.initials}</span><span class="visually-hidden">Review from {r.name}</span></button></>
           ))}
         </div>
+        {letters.length > 1 && <p class="kind__count" aria-hidden="true"><span data-kind-now>1</span> of {letters.length}</p>}
+        {site.on('reviews-page') && total > letters.length && <a class="link kind__all" href="/reviews/">Read all {total} reviews</a>}
         <div class="kind__arrows">
           <button class="kind__arrow" type="button" data-kind="prev" aria-label="Previous review"><svg class="icon" aria-hidden="true"><use href="#i-caret-left"/></svg></button>
           <button class="kind__arrow" type="button" data-kind="next" aria-label="Next review"><svg class="icon" aria-hidden="true"><use href="#i-caret-right"/></svg></button>

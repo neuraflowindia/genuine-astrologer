@@ -387,7 +387,14 @@ html:not(.sc-js) .bk-form, html:not(.sc-js) .bk-panel, html:not(.sc-js) .bk-stri
 
 .bk-times-group { margin-top: 1.625rem; }
 .bk-tz { margin: -0.25rem 0 0.75rem; font-size: 0.96875rem; line-height: 1.45; color: var(--ink-2); }
+.bk-parts { display: flex; gap: 0.5rem; margin-bottom: 0.875rem; }
+.bk-parts[hidden] { display: none; }
+.bk-part { flex: 1 1 auto; min-width: 0; padding-inline: 0.5rem; }
+@container (max-width: 340px) { .bk-parts { gap: 0.3125rem; } .bk-part { padding-inline: 0.25rem; font-size: 0.90625rem; } }
+.bk-soon { margin-bottom: 0.875rem; font-size: 1rem; line-height: 1.45; color: var(--ink-2); }
 .bk-times { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.5rem; }
+.bk-times__h { grid-column: 1 / -1; font-size: 1rem; line-height: 1.4; color: var(--ink-2); }
+.bk-times__h:not(:first-child) { margin-top: 0.625rem; }
 .bk-time { position: relative; }
 @container (max-width: 600px) { .bk-times.is-away { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @container (max-width: 440px) { .bk-times.is-away { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

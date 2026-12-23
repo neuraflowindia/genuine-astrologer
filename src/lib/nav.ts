@@ -2,19 +2,20 @@
    switched-off pages' forwards (302) and the sitemap's list (chunk 04 plan §3 and §4).
 
    Section anchors in the shared parts become real addresses: #readings → /readings/, #about → /about/,
-   #questions → /questions/, #contact → /contact/; #top and #how stay anchors on Home (they are Home's own sections)
+   #reviews → /reviews/, #questions → /questions/, #contact → /contact/; #top and #how stay anchors on Home (they are Home's own sections)
    and become / and /#how on every other page. Book buttons go to /book/ (switches.ts → bookAction). */
 
 import { READING_SLUGS, type ReadingSlug } from '../data/site-catalogue.ts';
 import type { OnKey } from './switches.ts';
 import { switchedOffForward } from './query.ts';
 
-export type Anchor = '#top' | '#readings' | '#about' | '#questions' | '#contact' | '#how' | '#my-booking';
+export type Anchor = '#top' | '#readings' | '#about' | '#reviews' | '#questions' | '#contact' | '#how' | '#my-booking';
 
 const TARGET: Record<Anchor, { home: string; other: string }> = {
   '#top': { home: '#top', other: '/' },
   '#readings': { home: '/readings/', other: '/readings/' },
   '#about': { home: '/about/', other: '/about/' },
+  '#reviews': { home: '/reviews/', other: '/reviews/' },
   '#questions': { home: '/questions/', other: '/questions/' },
   '#contact': { home: '/contact/', other: '/contact/' },
   '#how': { home: '#how', other: '/#how' },
@@ -30,7 +31,7 @@ export function navHref(anchor: Anchor, isHome: boolean): string {
 export interface NavLink {
   label: string;
   anchor: Anchor;
-  nav?: 'readings' | 'about' | 'questions' | 'contact' | 'my-booking';
+  nav?: 'readings' | 'about' | 'reviews' | 'questions' | 'contact' | 'my-booking';
   for?: OnKey;
 }
 
@@ -45,6 +46,7 @@ export const MENU_LINKS: NavLink[] = [
   { label: 'Readings', anchor: '#readings', nav: 'readings' },
   { label: 'About Vinay', anchor: '#about', nav: 'about', for: 'about' },
   { label: 'How it works', anchor: '#how', for: 'how-it-works' },
+  { label: 'Reviews', anchor: '#reviews', nav: 'reviews', for: 'reviews-page' },
   { label: 'Questions', anchor: '#questions', nav: 'questions', for: 'questions' },
   { label: 'Contact', anchor: '#contact', nav: 'contact' },
   { label: 'My booking', anchor: '#my-booking', nav: 'my-booking', for: 'booking' },
@@ -54,6 +56,7 @@ export const FOOTER_LINKS: NavLink[] = [
   { label: 'Readings', anchor: '#readings' },
   { label: 'About Vinay', anchor: '#about', for: 'about' },
   { label: 'How it works', anchor: '#how', for: 'how-it-works' },
+  { label: 'Reviews', anchor: '#reviews', for: 'reviews-page' },
   { label: 'Questions', anchor: '#questions', for: 'questions' },
   { label: 'Contact', anchor: '#contact' },
   { label: 'My booking', anchor: '#my-booking', for: 'booking' },
@@ -61,10 +64,11 @@ export const FOOTER_LINKS: NavLink[] = [
 
 /* ---------- switched-off pages ---------- */
 
-export type Guard = { page: 'about' | 'questions' | 'book' | 'my-booking' } | { reading: ReadingSlug };
+export type Guard = { page: 'about' | 'reviews' | 'questions' | 'book' | 'my-booking' } | { reading: ReadingSlug };
 
 const PAGE_GUARD = {
   about: { key: 'about', to: '/' },
+  reviews: { key: 'reviews-page', to: '/' },
   questions: { key: 'questions', to: '/' },
   book: { key: 'booking', to: '/contact/' },
   'my-booking': { key: 'booking', to: '/contact/' },
@@ -86,6 +90,7 @@ export function sitemapPaths(on: (k: OnKey) => boolean): string[] {
   for (const slug of READING_SLUGS) if (on(`reading:${slug}`)) paths.push(`/readings/${slug}/`);
   if (on('booking')) paths.push('/book/');
   if (on('about')) paths.push('/about/');
+  if (on('reviews-page')) paths.push('/reviews/');
   if (on('questions')) paths.push('/questions/');
   paths.push('/contact/', '/booking-policy/', '/privacy/', '/terms/');
   return paths;

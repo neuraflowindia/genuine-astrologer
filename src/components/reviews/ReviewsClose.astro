@@ -1,0 +1,33 @@
+---
+/* ReviewsClose — Reviews: the closing invitation in the site's inset night panel (the live sky of js/night-window.js), with
+   the slow orbits of the finish kit on the right. The panel's shape and type are the Questions page's (css/page-questions.css
+   §3). Scene "rvclose" (js/page-reviews.js). */
+import BookButton from '../site/BookButton.astro';
+import RuleStar from '../legal/RuleStar.astro';
+import type { SiteState } from '../../lib/site-state.ts';
+
+export interface Props {
+  site: SiteState;
+}
+const { site } = Astro.props;
+---
+<section class="section qp-close" id="your-own-reading" data-scene="rvclose" data-ground="paper" aria-labelledby="rv-close-title">
+  <RuleStar />
+  <div class="wrap">
+    <div class="nw nw--panel on-night qp-close__panel" data-nw-sky="b" data-nw-glow="0.78 0.6" data-nw-stars="14" data-nw-sparkles="2" data-nw-stars-area="0.5 0.08 0.97 0.92" data-nw-stars-area-phone="0.08 0.70 0.92 0.96" data-nw-seed="52">
+      <div class="nw-ink" aria-hidden="true"></div>
+      <span class="brass-edge" aria-hidden="true"></span>
+      <div class="nw-content qp-close__in">
+        <div class="qp-close__copy">
+          <h2 class="t-h2 qp-close__h" id="rv-close-title" data-sc-hide>Your turn to ask</h2>
+          <p class="qp-close__line" data-sc-hide>Each reading has its own price and&nbsp;length.</p>
+          <div class="actions qp-close__ways" data-hide-action-bar="over">
+            <BookButton site={site} class="btn btn--shine btn--shine-pearl qp-close__mid" label="Book a reading" attrs={{ 'data-sc-hide': '' }} />
+            <a class="btn btn--ghost-pearl qp-close__side" href="/readings/" data-sc-hide>See the readings</a>
+          </div>
+        </div>
+        <div class="fk-motif qp-close__motif rv-close__motif" data-fk-motif="orbits" aria-hidden="true"></div>
+      </div>
+    </div>
+  </div>
+</section>

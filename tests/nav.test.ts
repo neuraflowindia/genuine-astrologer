@@ -16,8 +16,8 @@ test('section links (build.py’s nav map)', () => {
   assert.equal(navHref('#contact', false), '/contact/');
   assert.deepEqual(HEADER_LINKS.map((l) => l.label), ['Readings', 'About Vinay', 'Questions', 'Contact']);
   assert.equal(navHref('#my-booking', true), '/my-booking/');
-  assert.deepEqual(MENU_LINKS.map((l) => l.label), ['Readings', 'About Vinay', 'How it works', 'Questions', 'Contact', 'My booking']);
-  assert.deepEqual(FOOTER_LINKS.map((l) => l.label), ['Readings', 'About Vinay', 'How it works', 'Questions', 'Contact', 'My booking']);
+  assert.deepEqual(MENU_LINKS.map((l) => l.label), ['Readings', 'About Vinay', 'How it works', 'Reviews', 'Questions', 'Contact', 'My booking']);
+  assert.deepEqual(FOOTER_LINKS.map((l) => l.label), ['Readings', 'About Vinay', 'How it works', 'Reviews', 'Questions', 'Contact', 'My booking']);
   for (const list of [MENU_LINKS, FOOTER_LINKS]) assert.equal(list.find((l) => l.label === 'My booking')?.for, 'booking');
 });
 
@@ -25,6 +25,8 @@ test('switched-off pages answer 302', () => {
   assert.equal(offForward(on(), { page: 'about' }), null);
   assert.equal(offForward(on('about'), { page: 'about' })?.headers.get('location'), '/');
   assert.equal(offForward(on('questions'), { page: 'questions' })?.headers.get('location'), '/');
+  assert.equal(offForward(on(), { page: 'reviews' }), null);
+  assert.equal(offForward(on('reviews'), { page: 'reviews' })?.headers.get('location'), '/');
   assert.equal(offForward(on('booking'), { page: 'book' })?.headers.get('location'), '/contact/');
   assert.equal(offForward(on('booking'), { page: 'my-booking' })?.headers.get('location'), '/contact/');
   assert.equal(offForward(on(), { reading: 'muhurat' }), null);
@@ -34,10 +36,11 @@ test('switched-off pages answer 302', () => {
 });
 
 test('the sitemap lists only drawn pages', () => {
-  assert.equal(sitemapPaths(on()).length, 15);
+  assert.equal(sitemapPaths(on()).length, 16);
+  assert.ok(sitemapPaths(on()).includes('/reviews/') && !sitemapPaths(on('reviews')).includes('/reviews/'));
   const fewer = sitemapPaths(on('muhurat', 'booking', 'about', 'questions'));
   assert.ok(!fewer.includes('/readings/muhurat/') && !fewer.includes('/book/') && !fewer.includes('/about/') && !fewer.includes('/questions/'));
-  assert.equal(fewer.length, 11);
+  assert.equal(fewer.length, 12);
   const xml = sitemapXml('https://example.org/', ['/', '/readings/']);
   assert.match(xml, /<loc>https:\/\/example\.org\/<\/loc>/);
   assert.match(xml, /<loc>https:\/\/example\.org\/readings\/<\/loc>/);
@@ -49,7 +52,7 @@ test('structured data written as today', () => {
   assert.throws(() => pyJson(() => 1), TypeError);
   const o = 'https://genuine-astrologer.vercel.app';
   const r = { slug: 'birth-chart', namePlain: 'Birth chart reading', description: 'Vinay draws your kundli and explains your nature, your strengths and the year ahead, in plain Hindi or English.', feeRupees: 1500 };
-  const today = '{"@context": "https://schema.org", "@graph": [{"@type": "Service", "name": "Birth chart reading", "serviceType": "Vedic astrology reading", "description": "Vinay draws your kundli and explains your nature, your strengths and the year ahead, in plain Hindi or English.", "url": "https://genuine-astrologer.vercel.app/readings/birth-chart/", "provider": {"@type": "Person", "name": "Vinay", "jobTitle": "Vedic astrologer"}, "areaServed": {"@type": "Country", "name": "India"}, "availableLanguage": ["hi", "en"], "offers": {"@type": "Offer", "price": "1500", "priceCurrency": "INR", "url": "https://genuine-astrologer.vercel.app/readings/birth-chart/"}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://genuine-astrologer.vercel.app/"}, {"@type": "ListItem", "position": 2, "name": "Readings", "item": "https://genuine-astrologer.vercel.app/readings/"}, {"@type": "ListItem", "position": 3, "name": "Birth chart reading", "item": "https://genuine-astrologer.vercel.app/readings/birth-chart/"}]}]}';
+  const today = '{"@context": "https://schema.org", "@graph": [{"@type": "Service", "name": "Birth chart reading", "serviceType": "Vedic astrology reading", "description": "Vinay draws your kundli and explains your nature, your strengths and the year ahead, in plain Hindi or English.", "url": "https://genuine-astrologer.vercel.app/readings/birth-chart/", "provider": {"@type": "Person", "name": "Vinay Verma", "jobTitle": "Vedic astrologer"}, "areaServed": {"@type": "Country", "name": "India"}, "availableLanguage": ["en", "hi"], "offers": {"@type": "Offer", "price": "1500", "priceCurrency": "INR", "url": "https://genuine-astrologer.vercel.app/readings/birth-chart/"}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://genuine-astrologer.vercel.app/"}, {"@type": "ListItem", "position": 2, "name": "Readings", "item": "https://genuine-astrologer.vercel.app/readings/"}, {"@type": "ListItem", "position": 3, "name": "Birth chart reading", "item": "https://genuine-astrologer.vercel.app/readings/birth-chart/"}]}]}';
   assert.equal(pyJson(readingJsonLd(o, r, true)), today);
   assert.doesNotMatch(pyJson(readingJsonLd(o, r, false)), /Offer/);
 });

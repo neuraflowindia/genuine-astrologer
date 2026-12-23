@@ -51,10 +51,10 @@ test('the read maps onto the website’s settings: switches, booking, readings, 
   assert.equal(s.booking.fees_shown, true);
   assert.equal(s.booking.online_payment, false, 'paid at the reading');
   assert.equal(s.booking.verify_code, false, 'no phone code: Cloudflare checks the visitor instead');
-  assert.deepEqual(s.booking.rules, { days: [1, 2, 3, 4, 5, 6], open: '10:00', close: '19:00', notice_minutes: 120, horizon_days: 21, time_zone: 'Asia/Kolkata' });
+  assert.deepEqual(s.booking.rules, { days: [0, 1, 2, 3, 4, 5, 6], open: '00:00', close: '23:59', notice_minutes: 90, horizon_days: 21, time_zone: 'Asia/Kolkata' });
   assert.deepEqual(s.readings['marriage-matching'], { on: true, fee_rupees: 2100, minutes: 60, meetings: ['phone'], kinds: 2 });
-  assert.equal(s.details.whatsapp, '919999999999');
-  assert.equal(s.details.phone, '+919999999999');
+  assert.equal(s.details.whatsapp, '918950575678');
+  assert.equal(s.details.phone, '+918950575678');
   assert.equal(s.details.email, 'email@email.com');
   assert.deepEqual(s.details.office, SITE_CONTENT.office);
   assert.ok(!('fees-shown' in s.switches), 'Fees shown is a booking member, not a page switch');
@@ -100,10 +100,10 @@ test('the read: booking follows both the website’s switch and his own; his hou
 test('the read: contact lines, one number for both when one is hidden', () => {
   const read = publicRead();
   read.providers[0].contact.whatsapp = null;
-  assert.equal(parseSettings(fromPublicRead(read)).details.whatsapp, '919999999999');
+  assert.equal(parseSettings(fromPublicRead(read)).details.whatsapp, '918950575678');
   const r2 = publicRead();
   r2.providers[0].contact.phone = null;
-  assert.equal(parseSettings(fromPublicRead(r2)).details.phone, '+919999999999');
+  assert.equal(parseSettings(fromPublicRead(r2)).details.phone, '+918950575678');
   const r3 = publicRead();
   r3.providers[0].contact.phone = null;
   r3.providers[0].contact.whatsapp = null;

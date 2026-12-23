@@ -1,12 +1,15 @@
 /* facts.ts — the facts about the astrologer that the pages say and the booking system does not keep, from one file:
    src/data/site-content.json. Change them there and every page, the legal pages and the search data follow.
      person.full_name    the name on the legal lines and in the search data (sentences say "Vinay")
-     person.experience   "more than twelve years"; empty: About leaves the sentence out
+     person.experience   "about 15 years"; empty: About and Home leave it out
      person.tradition    "Parashari"; empty: About names no tradition
      languages           the languages he reads in, the first one first
+     night               the hours that count as night and how many hours before they must be booked (Book offers no
+                         night time later than that); null: night is like day
      office              the address, with its town, state and PIN for the search data
      courts              the place whose courts the Terms name
      portrait            null, or his photograph as made by the project's make-portrait.py: { base, alt } */
+import type { NightRule } from './format.ts';
 import content from '../data/site-content.json' with { type: 'json' };
 
 export interface Portrait {
@@ -21,6 +24,7 @@ export interface FactsFile {
   languages: string[];
   office: { line1: string; line2: string; maps_query: string; town: string; state: string; pin: string };
   portrait: Portrait | null;
+  night: NightRule | null;
 }
 
 /** The widths make-portrait.py makes of his photograph (4:5), and the width it is drawn at in About's arch (the reading
@@ -52,9 +56,12 @@ export function factsFrom(file: FactsFile) {
     tradition: person.tradition,
     /** "Vedic (Parashari)", or "Vedic astrology" with no tradition named */
     traditionShort: person.tradition ? `Vedic (${person.tradition})` : 'Vedic astrology',
+    /** "About 15 years of practice", for the short lists of facts; "" while it is not known */
+    experienceShort: person.experience && `${person.experience.charAt(0).toUpperCase()}${person.experience.slice(1).replace(/ (?=\S+$)/, '\u00a0')} of practice`,
     /** About's sentences on where he learnt: each is said only while its fact is known */
     practice: [
-      person.experience && `I have studied and practised Vedic astrology for ${person.experience}.`,
+      person.experience && `I have practised Vedic astrology for ${person.experience}, and only Vedic astrology.`,
+      `${person.experience ? 'It' : 'Vedic astrology'} is a wide subject: kundlis, predictions, matching two charts, good dates, and a chart drawn for a single question.`,
       person.tradition && `I follow the ${person.tradition} tradition, the way it has been taught for centuries.`,
     ].filter(Boolean).join(' '),
     languages: file.languages,
@@ -64,12 +71,13 @@ export function factsFrom(file: FactsFile) {
     /** the search data's address: the town, and with `full` its PIN */
     postalAddress: (full = false): Record<string, string> => (full ? { ...address, postalCode: office.pin } : address),
     portrait: file.portrait,
+    night: file.night,
   };
 }
 
 export const facts = factsFrom(content as FactsFile);
 
-/** Fills the facts named in a text of src/content/: {city}, {languages_or} ("Hindi or English"), {languages_and}. */
+/** Fills the facts named in a text of src/content/: {city}, {languages_or} ("English or Hindi"), {languages_and}. */
 export function fillFacts<T extends string | null>(text: T, from: ReturnType<typeof factsFrom> = facts): T {
   return (text === null
     ? null

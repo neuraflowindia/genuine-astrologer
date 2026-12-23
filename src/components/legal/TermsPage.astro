@@ -31,7 +31,7 @@ const mail = site.on('email');
       <ul class="lg-list lg-short__list" role="list">
         <li>A reading is Vinay’s guidance from Vedic astrology. It is not a guarantee, and it is not medical, legal or financial advice.</li>
         {site.on('online-payment') && <li data-feature="onlinePayment">You pay the fee shown when you book. There are no extra charges later.</li>}
-        {!site.on('online-payment') && <li data-legal-when-off="onlinePayment">You pay Vinay at your reading: the fee shown when you booked, with no extra charges.</li>}
+        {!site.on('online-payment') && <li data-legal-when-off="onlinePayment">You pay in advance: the fee shown when you booked, with no extra charges.</li>}
         <li>Remedies are never required. Vinay will never pressure you to buy anything.</li>
         <li>Changes and cancellations follow our <a class="link" href="/booking-policy/">Booking and cancellations</a> page.</li>
         <li>These terms follow Indian law, and your rights as a consumer always stay with you.</li>
@@ -104,7 +104,7 @@ const mail = site.on('email');
         <ul class="lg-list" role="list">
           <li>Fees are in Indian rupees. They are shown on each reading’s page and again before you pay. The fee shown is the full amount you pay, including any taxes. There are no extra charges later.</li>
           {site.on('online-payment') && <li data-feature="onlinePayment">You pay when you book, by UPI or card, through our payment company.</li>}
-          {!site.on('online-payment') && <li data-legal-when-off="onlinePayment">You pay Vinay at the start of your reading.</li>}
+          {!site.on('online-payment') && <li data-legal-when-off="onlinePayment">You pay in advance, before your reading. Once you book, Vinay sends you the payment details.</li>}
           <li>Your booking is confirmed when {site.on('online-payment') && <span data-feature="onlinePayment">your payment succeeds and </span>}you see your booking number. That is when our agreement for that reading begins.</li>
           <li>If you have a question before booking, {site.on('whatsapp') && <span data-feature="whatsapp">message Vinay on WhatsApp at <a class="link" data-wa href={d.waHref({ contact: true })} rel="noopener" target="_blank"><span class="nowrap">{d.whatsappDisplay}</span></a></span>}{!site.on('whatsapp') && phone && <span data-legal-when-off="whatsapp">call Vinay at <a class="link" data-tel href={d.telHref}><span class="nowrap" data-setting="phoneDisplay">{d.phoneDisplay}</span></a></span>}{!site.on('whatsapp') && mail && <span data-legal-when-off="whatsapp"> {phone ? 'or email' : 'email Vinay at'} <a class="link" data-mail href={d.mailHref}><span data-setting="email">{d.email}</span></a></span>}.</li>
         </ul>

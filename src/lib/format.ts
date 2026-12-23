@@ -124,18 +124,56 @@ export function daysPhrase(days: readonly number[]): string {
   return andList(parts);
 }
 
-/** "Monday to Saturday, 10 am to 7 pm" from the booking rules. */
-export function timingsLine(rules: { days: readonly number[]; open: string; close: string }): string {
-  return `${daysPhrase(rules.days)}, ${clockText(rules.open)} to ${clockText(rules.close)}`;
+export interface DayRules {
+  days: readonly number[];
+  open: string;
+  close: string;
 }
 
-/** "Sunita M." → "SM" */
+/** Open day and night: from midnight to the day's last minute (the booking system's hours end at 23:59 at the latest). */
+export function roundTheClock(rules: DayRules): boolean {
+  return rules.open === '00:00' && rules.close >= '23:30';
+}
+
+/** "Monday to Saturday, 10 am to 7 pm" from the booking rules; open day and night: "24 hours, every day". */
+export function timingsLine(rules: DayRules): string {
+  const days = daysPhrase(rules.days);
+  if (roundTheClock(rules)) return `24${NBSP}hours, ${rules.days.length === 7 ? 'every day' : days}`;
+  return `${days}, ${clockText(rules.open)} to ${clockText(rules.close)}`;
+}
+
+/** The hours that count as night, and how many hours before they must be booked (src/data/site-content.json). */
+export interface NightRule {
+  from: string;
+  to: string;
+  notice_hours: number;
+}
+
+/** The night rule, while the opening hours reach into the night; otherwise null (nothing to say about it). */
+export function nightRuleFor(rules: DayRules, night: NightRule | null): NightRule | null {
+  return night && (rules.open < night.to || rules.close > night.from) ? night : null;
+}
+
+/** 90 → "90 minutes", 120 → "2 hours", 60 → "1 hour" */
+export function noticeText(minutes: number): string {
+  if (minutes < 60 || minutes % 60) return minutesText(minutes);
+  return `${minutes / 60}${NBSP}${minutes === 60 ? 'hour' : 'hours'}`;
+}
+
+/** How late a reading can still be booked: "Book a day reading at least 90 minutes ahead, and a night reading (10 pm to
+    6 am) at least 24 hours ahead."; without a night rule "Book at least 2 hours ahead."; "" when no notice is asked. */
+export function bookAheadLine(rules: DayRules & { notice_minutes: number }, night: NightRule | null): string {
+  const day = rules.notice_minutes ? `at least ${noticeText(rules.notice_minutes)} ahead` : 'at any time before';
+  const late = nightRuleFor(rules, night);
+  if (late) return `Book a day reading ${day}, and a night reading (${clockText(late.from)} to ${clockText(late.to)}) at least ${noticeText(late.notice_hours * 60)} ahead.`;
+  return rules.notice_minutes ? `Book ${day}.` : '';
+}
+
+/** "Sunita M." → "SM", "Pooja and Nikhil" → "PN", "R. K. Gupta" → "RG": never more than two letters */
 export function initials(name: string): string {
-  return name
-    .split(/[\s ]+/)
-    .filter(Boolean)
-    .map((w) => w.charAt(0).toUpperCase())
-    .join('');
+  const words = name.split(/\s+/).filter((w) => w && !/^(and|&|aur)$/i.test(w));
+  const ends = words.length > 2 ? [words[0], words[words.length - 1]] : words;
+  return ends.map((w) => w.charAt(0).toUpperCase()).join('');
 }
 
 const NUMBER_WORDS = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve'];

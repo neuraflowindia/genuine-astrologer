@@ -75,10 +75,10 @@ test('on(): unknown keys stop the page', () => {
 });
 
 test('links', () => {
-  assert.equal(waHref(details), 'https://wa.me/919999999999?text=Namaste%20Vinay%20ji%2C%20I%20would%20like%20to%20book%20a%20reading.');
-  assert.equal(waHref(details, { reading: 'muhurat reading' }), 'https://wa.me/919999999999?text=Namaste%20Vinay%20ji%2C%20I%20would%20like%20to%20book%20a%20muhurat%20reading.');
-  assert.equal(waHref(details, { contact: true }), 'https://wa.me/919999999999?text=Namaste%20Vinay%20ji%2C%20I%20have%20a%20question.');
-  assert.equal(telHref(details), 'tel:+919999999999');
+  assert.equal(waHref(details), 'https://wa.me/918950575678?text=Namaste%20Vinay%20ji%2C%20I%20would%20like%20to%20book%20a%20reading.');
+  assert.equal(waHref(details, { reading: 'muhurat reading' }), 'https://wa.me/918950575678?text=Namaste%20Vinay%20ji%2C%20I%20would%20like%20to%20book%20a%20muhurat%20reading.');
+  assert.equal(waHref(details, { contact: true }), 'https://wa.me/918950575678?text=Namaste%20Vinay%20ji%2C%20I%20have%20a%20question.');
+  assert.equal(telHref(details), 'tel:+918950575678');
   assert.equal(mailHref(details), 'mailto:email@email.com');
 });
 
@@ -184,9 +184,9 @@ test('never three paper grounds in a row', () => {
 });
 
 test('reachPhrase names only the ways to reach Vinay that are on, in every allowed combination', () => {
-  const tel = '<a class="link" data-tel data-setting="phoneDisplay" href="tel:+919999999999">+91&nbsp;99999&nbsp;99999</a>';
+  const tel = '<a class="link" data-tel data-setting="phoneDisplay" href="tel:+918950575678">+91&nbsp;89505&nbsp;75678</a>';
   const mail = '<a class="link" data-mail data-setting="email" href="mailto:email@email.com">email@email.com</a>';
-  const wa = '<a class="link" data-wa href="https://wa.me/919999999999?text=Namaste%20Vinay%20ji%2C%20I%20have%20a%20question." rel="noopener" target="_blank">WhatsApp</a>';
+  const wa = '<a class="link" data-wa href="https://wa.me/918950575678?text=Namaste%20Vinay%20ji%2C%20I%20have%20a%20question." rel="noopener" target="_blank">WhatsApp</a>';
   const cases: [string[], string][] = [
     [[], `contact Vinay at ${tel} or ${mail}`],
     [['whatsapp'], `contact Vinay at ${tel} or ${mail}`],

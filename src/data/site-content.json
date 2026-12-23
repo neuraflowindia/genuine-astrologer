@@ -1,15 +1,15 @@
 {
-  "_about": "The facts and words the website shows that the booking system does not keep, all in this one file (read by src/lib/facts.ts and src/lib/settings-source.ts): his name on the legal lines, his experience and tradition, his languages, the city and office address, his photograph, and the opening lines of the WhatsApp messages. Everything else the pages show (switches, fees, contact lines, hours, reviews) comes from the booking system's public read.",
+  "_about": "The facts and words the website shows that the booking system does not keep, all in this one file (read by src/lib/facts.ts and src/lib/settings-source.ts): his name on the legal lines, his experience and tradition, his languages, the city and office address, his photograph, the longer notice a night reading needs, and the opening lines of the WhatsApp messages. Everything else the pages show (switches, fees, contact lines, hours, the notice a day reading needs, reviews) comes from the booking system's public read.",
   "city": "Delhi",
   "courts": "Delhi",
   "person": {
-    "full_name": "Vinay",
-    "experience": "more than twelve years",
-    "tradition": "Parashari"
+    "full_name": "Vinay Verma",
+    "experience": "about 15 years",
+    "tradition": ""
   },
   "languages": [
-    "Hindi",
-    "English"
+    "English",
+    "Hindi"
   ],
   "office": {
     "line1": "Lajpat Nagar II",
@@ -20,6 +20,11 @@
     "pin": "110024"
   },
   "portrait": null,
+  "night": {
+    "from": "22:00",
+    "to": "06:00",
+    "notice_hours": 24
+  },
   "wa_text": {
     "book": "Namaste Vinay ji, I would like to book a reading.",
     "book_reading": "Namaste Vinay ji, I would like to book a {reading}.",

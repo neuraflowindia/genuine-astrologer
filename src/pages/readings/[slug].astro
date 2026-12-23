@@ -1,7 +1,7 @@
 ---
 /* A reading page (/readings/<slug>/) — was pages/reading/ (one template, reading.html, filled once per item of
    data/readings.json; 05-other-pages.md §3). The six readings are the readings collection (prose) joined with the
-   settings (on, fee, minutes, ways to talk), the review they name and their questions (src/lib/site-state.ts). Everything
+   settings (on, fee, minutes, ways to talk), their reviews and their questions (src/lib/site-state.ts). Everything
    pages/reading/sync-data.py made ready (ways to talk with labels, motifs, the preload, the share image, the structured
    data, the questions' switch attributes) is worked out from those sources.
    An unknown slug answers with the 404 page; a reading that is off answers 302 to /readings/.
@@ -43,7 +43,7 @@ const jsonld = readingJsonLd(site.origin, { slug: r.slug, namePlain: r.name_plai
 
 <ReadingCovers site={site} r={r} />
 
-{r.review && <ReadingReview r={r} review={r.review} />}
+{r.reviews.length > 0 && <ReadingReview r={r} />}
 
 {site.on('questions') && r.questions.length > 0 && <ReadingQuestions r={r} />}
 

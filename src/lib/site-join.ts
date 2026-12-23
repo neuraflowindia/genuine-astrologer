@@ -7,7 +7,8 @@
      site.details                       phone, phoneDisplay, email, city, office, timings, and the links
      site.readings / site.readingsOn    the six readings (or those switched on), prose + fee, length and ways applied
      site.reading('muhurat')            one reading (throws on an unknown slug)
-     site.reviews                       the shown reviews; site.reviewFor(slug), site.reviewsFor('home')
+     site.reviews                       the shown reviews, in the settings' order; site.reviewsFor('home' | 'page');
+                                        site.reading(slug).reviews (a reading's own)
      site.questions('home')             the questions drawn at a place, answer variants applied, hidden ones gone
      site.questionGroups                Questions' four groups, each with its drawn questions
      site.book({...}), site.fallback()  Book buttons and the "Email Vinay" fallback (switches.ts)
@@ -15,9 +16,9 @@
      site.publicJson                    the public block for <script type="application/json" id="site-public">
      site.origin                        the site's address (SITE_URL), for canonical, og:image and JSON-LD
 
-   Reviews are tolerant (the settings change in the room, the prose lives in the repo): a reading whose review is
-   missing or hidden draws no review section; a shown review that no reading names is still drawn where
-   src/data/review-places.json lists it, credited without a reading. Nothing here throws on a settings value that
+   Reviews are tolerant (the settings change in the room, src/data/review-places.json lives in the repo): a listed review
+   that is missing or hidden is left out, a reading with none left draws no review section, and a shown review listed
+   for no reading is credited without one. Nothing here throws on a settings value that
    passed its check; the checks that remain are about the repo's own prose (its questions and groups). */
 
 import type { CollectionEntry } from 'astro:content';
@@ -26,6 +27,7 @@ import places from '../data/review-places.json' with { type: 'json' };
 import questionFile from '../content/questions.json' with { type: 'json' };
 import { MEETINGS, READING_SLUGS, type Meeting, type ReadingSlug } from '../data/site-catalogue.ts';
 import {
+  bookAheadLine,
   byMeetings,
   feeLength,
   feeLengthShort,
@@ -38,10 +40,12 @@ import {
   minutesShort,
   minutesText,
   NBSP,
+  nightRuleFor,
+  roundTheClock,
   rupees,
   timingsLine,
 } from './format.ts';
-import { fillFacts } from './facts.ts';
+import { facts, fillFacts } from './facts.ts';
 import type { MessageChannel } from './booking-messages.ts';
 import { phoneDisplay as plainNumber, type Review, type SiteSettings } from './settings-source.ts';
 import {
@@ -80,16 +84,18 @@ export interface ReviewView {
   name: string;
   place: string | null;
   quote: string;
+  /** the quote's language when it is not the page's: "hi" for words written in Hindi letters */
+  lang: 'hi' | undefined;
   initials: string;
-  /** the reading it is about; null when no reading names it */
+  /** the reading it is about; null when it is listed for none */
   readingSlug: ReadingSlug | null;
   readingName: string | null;
   planetCss: string | null;
-  /** "— Sunita M., Jaipur · Marriage matching" ("— Sunita M., Jaipur" when no reading names it) */
+  /** "— Sunita M., Jaipur · Marriage matching" ("— Sunita M., Jaipur" when it is listed for no reading) */
   credit: string;
 }
 
-/** A review drawn on the page of the reading that names it: always credited to that reading. */
+/** A review drawn on the page of its reading: always credited to that reading. */
 export interface ReadingReviewView extends ReviewView {
   readingSlug: ReadingSlug;
   readingName: string;
@@ -136,8 +142,8 @@ export interface ReadingView extends Omit<ReadingProse, 'id' | 'send'> {
   inPerson: boolean;
   /** the first screen's picture preload (raw <link>) */
   preloads: string;
-  /** null while reviews are off, or when the review it names is missing or hidden */
-  review: ReadingReviewView | null;
+  /** its shown reviews, in the order of src/data/review-places.json; none while reviews are off */
+  reviews: ReadingReviewView[];
   questions: QuestionView[];
 }
 
@@ -165,8 +171,12 @@ export interface SiteState {
     email: string;
     city: string;
     office: { line1: string; line2: string; mapsQuery: string };
-    /** "Monday to Saturday, 10 am to 7 pm" */
+    /** "Monday to Saturday, 10 am to 7 pm", "24 hours, every day" */
     timings: string;
+    /** ", Indian time" after the timings; "" while he is open day and night */
+    timingsZone: string;
+    /** "Book a day reading at least 90 minutes ahead, and a night reading (10 pm to 6 am) at least 24 hours ahead." */
+    bookAhead: string;
     waHref: (opts?: { reading?: string; contact?: boolean }) => string;
     telHref: string;
     mailHref: string;
@@ -179,8 +189,7 @@ export interface SiteState {
   readingsOn: ReadingView[];
   reading: (slug: string) => ReadingView;
   reviews: ReviewView[];
-  reviewFor: (slug: ReadingSlug) => ReviewView | null;
-  reviewsFor: (place: 'home') => ReviewView[];
+  reviewsFor: (place: 'home' | 'page') => ReviewView[];
   questions: (place: string) => QuestionView[];
   questionGroups: QuestionGroupView[];
   book: (opts: { label: string; kind?: 'book' | 'this'; reading?: string; slug?: ReadingSlug }) => Action | null;
@@ -219,7 +228,9 @@ function countLabel(n: number): string {
   return `${n} ${n === 1 ? 'question' : 'questions'}`;
 }
 
-/** One shown review, credited to a reading when one names it. */
+const placesOf = (slug: ReadingSlug): string[] => places.readings[slug];
+
+/** One shown review, credited to its reading when it is listed for one. */
 function reviewView(r: Review, rd: ReadingProse): ReadingReviewView;
 function reviewView(r: Review, rd: ReadingProse | undefined): ReviewView;
 function reviewView(r: Review, rd: ReadingProse | undefined): ReviewView {
@@ -230,6 +241,7 @@ function reviewView(r: Review, rd: ReadingProse | undefined): ReviewView {
     name,
     place: r.place,
     quote: r.text.en,
+    lang: /[\u0900-\u097f]/.test(r.text.en) ? 'hi' : undefined,
     initials: initials(r.name),
     readingSlug: rd ? rd.id : null,
     readingName: rd ? rd.name : null,
@@ -248,17 +260,19 @@ export function joinSite(input: JoinInput): SiteState {
   const d = board.whatsapp && !board.call ? { ...given, phone: `+${given.whatsapp}`, phone_display: plainNumber(`+${given.whatsapp}`) } : given;
   const oneNumber: Board = d.phone === `+${d.whatsapp}` ? board : { ...board, whatsapp: false };
   const timings = timingsLine(settings.booking.rules);
+  const timingsZone = roundTheClock(settings.booking.rules) ? '' : ', Indian time';
+  const bookAhead = bookAheadLine(settings.booking.rules, facts.night);
 
   const prose = new Map(input.readings.map((p) => [p.id as string, p]));
   for (const slug of READING_SLUGS) if (!prose.has(slug)) throw new Error(`No prose for the reading "${slug}"`);
 
-  /* reviews: the shown ones, each credited to the first reading (in the website's order) that names it */
+  /* reviews: the shown ones, each credited to the first reading (in the website's order) it is listed for */
   const shown = settings.reviews.filter((r) => r.shown);
   const shownById = new Map(shown.map((r) => [r.id, r]));
   const firstReadingOf = new Map<string, ReadingProse>();
   for (const slug of READING_SLUGS) {
     const p = prose.get(slug) as ReadingProse;
-    if (!firstReadingOf.has(p.review_id)) firstReadingOf.set(p.review_id, p);
+    for (const id of placesOf(slug)) if (!firstReadingOf.has(id)) firstReadingOf.set(id, p);
   }
   const reviews: ReviewView[] = shown.map((r) => reviewView(r, firstReadingOf.get(r.id)));
   const reviewById = new Map(reviews.map((r) => [r.id, r]));
@@ -273,11 +287,13 @@ export function joinSite(input: JoinInput): SiteState {
   for (const q of inFileOrder) {
     /* `{reach}`: how to reach Vinay; `{remote}`: how to talk without a visit. Both name only what is on (switches.ts).
        `{in_person_readings}`, `{lengths}`: which readings can be in person, and how long the readings are.
+       `{timings}`, `{timings_zone}`, `{book_ahead}`: his hours and how late a reading can be booked (format.ts).
        `{city}`, `{languages_or}`, `{languages_and}`: his facts (facts.ts) */
     const lengths = lengthsPhrase(settings.readings);
     const written = q.answer.includes('{lengths}') && lengths === null ? null : answerFor(q, board);
     const answer = fillFacts(written)?.replaceAll('{reach}', reachPhrase(board, d)).replaceAll('{remote}', remotePhrase(board))
-      .replaceAll('{in_person_readings}', inPersonPhrase(settings.readings)).replaceAll('{lengths}', lengths ?? '') ?? null;
+      .replaceAll('{in_person_readings}', inPersonPhrase(settings.readings)).replaceAll('{lengths}', lengths ?? '')
+      .replaceAll('{timings}', timings).replaceAll('{timings_zone}', timingsZone).replaceAll('{book_ahead}', bookAhead).trim() ?? null;
     const name = groupName.get(q.group);
     if (!name) throw new Error(`Unknown question group "${q.group}"`);
     allQuestions.set(q.id, {
@@ -303,7 +319,7 @@ export function joinSite(input: JoinInput): SiteState {
     const send = p.send
       .map((item) => ({ icon: item.icon, label: answerFor({ answer: item.label, variants: item.variants }, board) }))
       .filter((item): item is { icon: string; label: string } => item.label !== null);
-    const named = shownById.get(p.review_id);
+    const own = placesOf(slug).map((id) => shownById.get(id)).filter((x): x is Review => !!x);
     return {
       ...rest,
       description: fillFacts(p.description),
@@ -328,7 +344,7 @@ export function joinSite(input: JoinInput): SiteState {
       meetingsShort: meetingsShort(s.meetings),
       inPerson: s.meetings.includes('in-person'),
       preloads: `<link rel="preload" as="image" type="image/avif" imagesrcset="/img/readings/${p.picture.base}-480w.avif 480w, /img/readings/${p.picture.base}-720w.avif 720w, /img/readings/${p.picture.base}-960w.avif 960w" imagesizes="(min-width: 1680px) and (min-height: 860px) 552px, (min-width: 1024px) 460px, 64vw" fetchpriority="high">`,
-      review: on('reviews') && named ? reviewView(named, p) : null,
+      reviews: on('reviews') ? own.map((x) => reviewView(x, p)) : [],
       questions: on('questions') ? qs.filter((q): q is QuestionView => q !== null) : [],
     };
   });
@@ -384,6 +400,7 @@ export function joinSite(input: JoinInput): SiteState {
       noticeMinutes: r.notice_minutes,
       horizonDays: r.horizon_days,
       timezone: r.time_zone,
+      night: nightRuleFor(r, facts.night),
     },
     confirmationBy: settings.booking.confirmation_channels,
     waText: d.wa_text.book,
@@ -392,7 +409,6 @@ export function joinSite(input: JoinInput): SiteState {
     features,
   };
 
-  const homeIds: string[] = places.home;
   return {
     revision: settings.revision,
     origin,
@@ -407,6 +423,8 @@ export function joinSite(input: JoinInput): SiteState {
       city: d.city,
       office,
       timings,
+      timingsZone,
+      bookAhead,
       waHref: (opts) => waHref(d, opts),
       telHref: telHref(d),
       mailHref: mailHref(d),
@@ -421,8 +439,11 @@ export function joinSite(input: JoinInput): SiteState {
       return v;
     },
     reviews,
-    reviewFor: (slug) => bySlug.get(slug)?.review ?? null,
-    reviewsFor: () => (on('reviews') ? homeIds.map((id) => reviewById.get(id)).filter((x): x is ReviewView => !!x) : []),
+    reviewsFor: (place) => {
+      if (!on('reviews')) return [];
+      const listed = places[place].map((id) => reviewById.get(id)).filter((x): x is ReviewView => !!x);
+      return place === 'home' ? listed : [...listed, ...reviews.filter((r) => !listed.includes(r))];
+    },
     questions: (place) => (on('questions') ? questions(place) : []),
     questionGroups,
     book: (opts) => bookAction(board, d, opts),

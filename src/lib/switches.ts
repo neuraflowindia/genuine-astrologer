@@ -18,6 +18,7 @@
        code-step                Book shows the mobile code step (the booking system's phone code is on; otherwise a
                                 booking paid at the reading is guarded by Cloudflare's check)
        contact-form-shown       Contact's message form is drawn (its switch on, and WhatsApp or email to send by)
+       reviews-page             the Reviews page and the links to it: reviews on, and at least one shown
 
    The Book page's own step wording (nothing free, booking closed, confirmation, consent, pay at the reading) is
    written by public/js/page-book.js in the browser, from the same switches (the public block, site-state.ts). */
@@ -33,7 +34,8 @@ export type DerivedKey =
   | 'no-actions'
   | 'call-line'
   | 'code-step'
-  | 'contact-form-shown';
+  | 'contact-form-shown'
+  | 'reviews-page';
 export type OnKey = SwitchKey | BookingKey | `reading:${ReadingSlug}` | `format:${Meeting}` | DerivedKey;
 export type Board = Record<OnKey, boolean>;
 
@@ -96,6 +98,7 @@ export function deriveBoard(settings: SiteSettings): Board {
   b['call-line'] = !wa && b.call;
   b['code-step'] = b['verify-code'];
   b['contact-form-shown'] = b['contact-form'] && (wa || b.email);
+  b['reviews-page'] = b.reviews && settings.reviews.some((r) => r.shown);
   return b;
 }
 
@@ -359,7 +362,8 @@ export type VariantKey =
   | 'in_person_off'
   | 'remote_off'
   | 'online_payment_off'
-  | 'fees_off';
+  | 'fees_off'
+  | 'booking_off';
 
 export function activeVariants(board: Board): Record<VariantKey, boolean> {
   const wa = !board.whatsapp;
@@ -375,6 +379,7 @@ export function activeVariants(board: Board): Record<VariantKey, boolean> {
     remote_off: !board['format:phone'] && !board['format:video'],
     online_payment_off: !board['online-payment'],
     fees_off: !board.fees,
+    booking_off: !board.booking,
   };
 }
 

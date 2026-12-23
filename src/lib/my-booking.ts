@@ -147,7 +147,7 @@ export function detailRows(b: Receipt): DetailRow[] {
     rows.push({ label: 'Way to talk', value: 'In person', sub: `${b.location.name}, ${b.location.address}`, link: { href: b.location.maps_url, text: 'Open in Google Maps' } });
   }
   if (b.appointment_state === 'cancelled') rows.push({ label: 'Payment', value: b.refunded_paise ? `Refunded ${rupees(b.refunded_paise)}` : 'Nothing to pay' });
-  else if (b.payment_method === 'direct') rows.push({ label: 'Payment', value: rupees(b.amount_due_paise), sub: 'You pay Vinay at the start of your reading.' });
+  else if (b.payment_method === 'direct') rows.push({ label: 'Payment', value: rupees(b.amount_due_paise), sub: 'You pay in advance. Vinay sends you the payment details.' });
   else rows.push({ label: 'Payment', value: b.captured_paise ? `Paid ${rupees(b.captured_paise)}` : `${rupees(b.amount_paise)}, payment being checked`, sub: b.receipt_number ? `Receipt ${b.receipt_number}` : undefined });
   return rows;
 }

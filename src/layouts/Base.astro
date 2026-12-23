@@ -16,7 +16,7 @@
      preloads    raw <link rel="preload"> lines (page.json `preloads`)
      css, js     the page's own files, added after the shared ones (Home: its full lists come from lib/head.ts)
      jsonld      an object (written as today, lib/jsonld.ts) or a raw string (Home's hand-written block)
-     nav         which link is current (readings | about | questions | contact); navCurrent 'page' or 'true'
+     nav         which link is current (readings | about | reviews | questions | contact); navCurrent 'page' or 'true'
      pageFeature, pageReading, pageOff, readingName, actionBar   today's <body> data attributes
                  (actionBar: 'off' leaves the phone action bar out; readingName / pageReading make it book and
                  message about that reading) */
@@ -43,7 +43,7 @@ export interface Props {
   css?: string[];
   js?: string[];
   jsonld?: unknown;
-  nav?: 'readings' | 'about' | 'questions' | 'contact' | '';
+  nav?: 'readings' | 'about' | 'reviews' | 'questions' | 'contact' | '';
   navCurrent?: 'page' | 'true';
   pageFeature?: string;
   pageReading?: ReadingSlug;

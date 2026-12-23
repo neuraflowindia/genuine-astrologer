@@ -104,6 +104,7 @@
   function ist(ms) { var d = new Date(ms + OFF); return { y: d.getUTCFullYear(), mo: d.getUTCMonth(), d: d.getUTCDate(), wd: d.getUTCDay(), h: d.getUTCHours(), mi: d.getUTCMinutes() }; }
   function minutes(s) { var p = String(s || '').split(':'); return (+p[0] || 0) * 60 + (+p[1] || 0); }
   function clock(h, mi) { return (h % 12 || 12) + ':' + pad(mi) + NB + (h < 12 ? 'am' : 'pm'); }
+  function hourText(m) { return (Math.floor(m / 60) % 12 || 12) + (m % 60 ? ':' + pad(m % 60) : '') + NB + (m < 720 ? 'am' : 'pm'); }
   function clock24(v) { var p = String(v || '').split(':'); return p.length > 1 ? clock(+p[0], +p[1]) : ''; }
   var TZ = '';
   try { TZ = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) { TZ = ''; }
@@ -114,7 +115,7 @@
     var p = {};
     yourFmt.formatToParts(new Date(ms)).forEach(function (x) { p[x.type] = x.value; });
     var t = (+p.hour || 12) + ':' + p.minute + NB + String(p.dayPeriod || '').toLowerCase().replace(/\./g, '');
-    return WDS[ist(ms).wd] === p.weekday ? t : t + ' (' + p.weekday + ')';
+    return WDS[ist(ms).wd] === p.weekday ? t : p.weekday + ' ' + t;
   }
   function whenShort(ms) { var t = ist(ms); return WDS[t.wd] + ' ' + t.d + ' ' + MONS[t.mo] + ', ' + clock(t.h, t.mi); }
   function whenLong(ms, year) { var t = ist(ms); return WD[t.wd] + ' ' + t.d + ' ' + MON[t.mo] + (year ? ' ' + t.y : '') + ', ' + clock(t.h, t.mi) + ' (Indian time)'; }
@@ -127,7 +128,7 @@
   var JOINED = !steps[1], ORDER = [1, 2, 3, 4, 5, 6].filter(function (n) { return steps[n - 1]; });
   function place(n) { return ORDER.indexOf(n) + 1; }      // where a step stands for the visitor, and its planet on the seal
   var seal = $('.bk-seal'), strip = $('.bk-strip'), done = byId('bk-done');
-  var st = { open: 1, done: JOINED ? { 2: true } : {}, r: null, day: '', slot: 0, verified: '', members: 0, mseq: 0, confirmed: false, paying: false, retried: false, ref: '', checkedTaken: false };
+  var st = { open: 1, done: JOINED ? { 2: true } : {}, r: null, day: '', part: '', slot: 0, verified: '', members: 0, mseq: 0, confirmed: false, paying: false, retried: false, ref: '', checkedTaken: false };
   var FORMAT_NAME = { phone: 'Phone call', video: 'Video call', 'in-person': 'In person' };
   function langText() { var i = document.querySelector('[name="language"]:checked'); return i ? i.getAttribute('data-say') : ''; }
   var WHOSE = {     // the readings that ask "Whose chart should Vinay read?": [label, what 2.0 receives]
@@ -218,13 +219,27 @@
      The free times are the booking system's (its whole window for the chosen reading in one answer, kept for a minute):
      a day is "No readings" when Vinay is not reading that day, "No times left" when every time is taken or past. Each
      time chip is one of the answer's free starts, in Indian time. Continue asks that day again, so a time just taken is
-     caught before the details. */
+     caught before the details.
+     Two notices: the booking system keeps the one for the day; a night time (the public block's booking.night, from
+     src/data/site-content.json) needs its own, longer one, so a night time that begins sooner than that is left out
+     here (takeTimes). A window long enough to be hard to scan is shown one part of the day at a time. */
   var TIMES = { slug: '', at: 0, loading: null, days: [], promise: '', error: '' };
   function todayKey() { var t = ist(Date.now()); return t.y + '-' + pad(t.mo + 1) + '-' + pad(t.d); }
   function toSlot(s) { var ms = Date.parse(s.starts_at), t = ist(ms); return { ms: ms, h: t.h, mi: t.mi, state: 'free', at: s.starts_at }; }
   function toDay(d) {
     var p = d.date.split('-'), y = +p[0], mo = +p[1] - 1, dd = +p[2];
-    return { y: y, mo: mo, d: dd, wd: new Date(Date.UTC(y, mo, dd)).getUTCDay(), key: d.date, works: d.day !== 'off', slots: d.slots.map(toSlot) };
+    return takeTimes({ y: y, mo: mo, d: dd, wd: new Date(Date.UTC(y, mo, dd)).getUTCDay(), key: d.date, works: d.day !== 'off' }, d.slots);
+  }
+  var NIGHT = B.night || null, DUSK = minutes(NIGHT ? NIGHT.from : '22:00'), DAWN = minutes(NIGHT ? NIGHT.to : '06:00');
+  function partOf(s) {
+    var m = s.h * 60 + s.mi;
+    return m < DAWN || m >= DUSK ? 'night' : m < 720 ? 'morning' : m < 1020 ? 'afternoon' : 'evening';
+  }
+  function takeTimes(day, times) {
+    var all = times.map(toSlot), from = Date.now() + (NIGHT ? NIGHT.notice_hours * 3600000 : 0);
+    day.slots = all.filter(function (s) { return !NIGHT || partOf(s) !== 'night' || s.ms >= from; });
+    day.nightSoon = day.slots.length < all.length;       // some night times are left out: they are too soon
+    return day;
   }
   function fresh() { return !!st.r && TIMES.slug === st.r.slug && !TIMES.error && !TIMES.loading && Date.now() - TIMES.at < 60000; }
   function loadTimes() {
@@ -243,6 +258,17 @@
   function dayOf(key) { for (var i = 0; i < TIMES.days.length; i++) if (TIMES.days[i].key === key) return TIMES.days[i]; return null; }
   function slotsOf(day) { return day ? day.slots : []; }
   function freeIn(day) { return slotsOf(day).length; }
+  var PARTS = [['morning', 'Morning'], ['afternoon', 'Afternoon'], ['evening', 'Evening'], ['night', 'Night']];
+  function longDays() { return TIMES.days.some(function (d) { return freeIn(d) > 20; }); }
+  function slotsIn(day, part) { return slotsOf(day).filter(function (s) { return partOf(s) === part; }); }
+  // The part shown: the chosen time's; else the one last looked at, if it still has times; else the day's first with any.
+  function partFor(day) {
+    var hit = st.slot && slotAt(st.slot);
+    if (hit) return partOf(hit);
+    if (st.part && (slotsIn(day, st.part).length || (st.part === 'night' && day.nightSoon))) return st.part;
+    for (var i = 0; i < PARTS.length; i++) if (slotsIn(day, PARTS[i][0]).length) return PARTS[i][0];
+    return 'night';
+  }
   function slotAt(ms) {
     var t = ist(ms), day = dayOf(t.y + '-' + pad(t.mo + 1) + '-' + pad(t.d));
     var hit = slotsOf(day).filter(function (s) { return s.ms === ms; });
@@ -294,7 +320,7 @@
     keepInView(input.parentNode);
     renderTimes(false);
     byId('bk-tz').hidden = !AWAY;
-    if (AWAY) byId('bk-tz').textContent = 'Times are in Indian time (IST). Your time zone: ' + TZ.replace(/_/g, ' ') + '.';
+    if (AWAY) byId('bk-tz').textContent = 'Indian time, with your own time below it (' + TZ.split('/').pop().replace(/_/g, ' ') + ').';
     byId('bk-length').textContent = 'Your reading lasts ' + plain(st.r.length) + '.';
   }
   function keepInView(chip, gently) {
@@ -319,13 +345,29 @@
     }
     byId('bk-loading').hidden = true;
     box.removeAttribute('aria-busy');
-    if (!day) { box.innerHTML = ''; return; }
+    var parts = byId('bk-parts'), soon = byId('bk-soon');
+    if (!day) { box.innerHTML = ''; parts.hidden = soon.hidden = true; return; }
     box.classList.toggle('is-away', AWAY);
-    var list = slotsOf(day);
     if (st.slot && !slotAt(st.slot)) st.slot = 0;
-    box.innerHTML = list.map(function (s) {
-      var sub = AWAY ? yourTime(s.ms) + ' your time' : '';
-      return '<label class="bk-time"><input type="radio" name="slot" id="bk-t-' + s.ms + '" value="' + s.ms + '" required aria-describedby="bk-time-err"' +
+    var split = longDays(), part = split ? partFor(day) : '', list = split ? slotsIn(day, part) : slotsOf(day);
+    parts.hidden = !split;
+    if (split) {
+      parts.innerHTML = PARTS.map(function (p) {
+        var some = slotsIn(day, p[0]).length || (p[0] === 'night' && day.nightSoon);
+        return '<button type="button" class="chip bk-part" data-part="' + p[0] + '" aria-pressed="' + (p[0] === part) + '"' + (some ? '' : ' disabled') + '>' + p[1] + '</button>';
+      }).join('');
+    }
+    soon.hidden = !(day.nightSoon && (!split || part === 'night'));
+    if (!soon.hidden) soon.textContent = 'Night times (' + hourText(DUSK) + ' to ' + hourText(DAWN) + ') need ' + NIGHT.notice_hours + NB + 'hours’ notice.' + (list.length ? '' : ' Please choose a later day.');
+    // A night belongs to two dates: its early hours and its late hours are named apart, each with the day it falls on.
+    var early = list.filter(function (s) { return s.h * 60 + s.mi < DAWN; }).length, headed = part === 'night';
+    function head(i) {
+      if (!headed || (i !== 0 && i !== early)) return '';
+      return '<p class="bk-times__h">' + (i < early ? 'Early ' + WD[day.wd] + ', before ' + hourText(DAWN) : 'Late ' + WD[day.wd] + ', from ' + hourText(DUSK)) + '</p>';
+    }
+    box.innerHTML = list.map(function (s, i) {
+      var sub = AWAY ? yourTime(s.ms) + '<span class="visually-hidden"> your time</span>' : '';
+      return head(i) + '<label class="bk-time"><input type="radio" name="slot" id="bk-t-' + s.ms + '" value="' + s.ms + '" required aria-describedby="bk-time-err"' +
         (s.ms === st.slot ? ' checked' : '') + '><span class="bk-time__face"><span class="bk-time__t">' + clock(s.h, s.mi) + '</span>' +
         (sub ? '<span class="bk-time__s">' + sub + '</span>' : '') + '</span></label>';
     }).join('');
@@ -338,7 +380,7 @@
     client().then(function (c) { return c.booking.day({ service_id: slug, day: key }); }).then(function (ans) {
       var day = dayOf(key);
       TIMES.promise = ans.promise;
-      if (day) day.slots = ans.slots.map(toSlot);
+      if (day) takeTimes(day, ans.slots);
       if (!slotAt(ms)) { timeTaken(); return; }
       complete(3);
     }, function (e) {
@@ -803,6 +845,7 @@
     if (n === 1 && !st.r) { validateStep(1, true); return; }
     if (!validateStep(n, true)) return;
     if (n === 3) {
+      if (!st.slot) { noTime(); return; }
       if (CHECK === 'taken' && !st.checkedTaken) { st.checkedTaken = true; timeTaken(); return; }
       checkDay();
       return;
@@ -813,6 +856,11 @@
       if (note.length > 4000) { var c = checkFor(byId('bk-notes')); c.ok = false; paint(c, true); summary(5, [c]); return; }
     }
     complete(n);
+  }
+  function noTime() {                                      // the part shown has no time to choose (a night that is too soon)
+    var g = byId('bk-time'), shown = $('.bk-part[aria-pressed="true"]');
+    var c = { box: g, ok: false, msg: g.getAttribute('data-err'), inputs: [], errEl: byId('bk-time-err'), focus: shown };
+    paint(c, true); summary(3, [c]);
   }
   function timeTaken() {
     st.slot = 0; st.done[3] = false;
@@ -1077,7 +1125,7 @@
   function printFooter(phone, email) {
     var t = ist(Date.now()), lines = [
       'Booked by: ' + val('bk-name') + ' · ' + phone.replace(/\u00a0/g, ' ') + (email ? ' · ' + email : ''),
-      ONLINE ? 'Paid online on ' + t.d + ' ' + MON[t.mo] + ' ' + t.y + ' (UPI or card).' : 'To pay Vinay at the start of the reading: ' + plain(st.r.fee) + '.',
+      ONLINE ? 'Paid online on ' + t.d + ' ' + MON[t.mo] + ' ' + t.y + ' (UPI or card).' : 'To pay in advance, before the reading: ' + plain(st.r.fee) + '.',
       ['Genuine Astrologer', 'Vinay', office(), (on('call') || WA) ? phoneText() : '', on('email') ? (S.email || '') : ''].filter(Boolean).join(' · ')
     ];
     $('[data-bk="print"]').textContent = lines.join('\n');
@@ -1094,7 +1142,7 @@
     var rows = [
       reviewRow('Reading', r.name), reviewRow('Day and time', whenLong(st.slot, true) + (AWAY ? '<span class="bk-sub">' + yourTime(st.slot) + ' your time</span>' : '')),
       reviewRow('Length', r.length), reviewRow('Way to talk', talkRow(checked('format'), phone, email)),
-      reviewRow(ONLINE ? 'Paid' : 'Payment', ONLINE ? plain(r.fee) : plain(r.fee) + '<span class="bk-sub">You pay Vinay at the start of your reading.</span>')
+      reviewRow(ONLINE ? 'Paid' : 'Payment', ONLINE ? plain(r.fee) : plain(r.fee) + '<span class="bk-sub">You pay in advance. Vinay sends you the payment details.</span>')
     ];
     byId('bk-done-rows').innerHTML = rows.join('');
     $$('#bk-done-rows .bk-review__row').forEach(function (row, i) { row.style.setProperty('--i', i); });
@@ -1168,6 +1216,12 @@
       var oq = byId('bk-r-one-question'); if (!oq) return;
       oq.checked = true; setReading(find('one-question'));
       openStep(1, { focus: true, remember: true });
+    }
+    else if (t.hasAttribute('data-part')) {
+      st.part = t.getAttribute('data-part'); st.slot = 0;
+      paint({ box: byId('bk-time'), ok: true, inputs: [], errEl: byId('bk-time-err') }, false);
+      renderTimes(false); updateSummary();
+      $('.bk-part[aria-pressed="true"]').focus({ preventScroll: true });
     }
     else if (t.hasAttribute('data-days')) {
       var box = byId('bk-days');

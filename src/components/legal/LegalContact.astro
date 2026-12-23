@@ -17,6 +17,6 @@ const phoneLabel = site.legalPhoneLabel('contact');
   <ul class="lg-contact__list" role="list">
     <li><svg class="icon" aria-hidden="true"><use href="#i-map-pin"/></svg><span>Genuine Astrologer, <span data-legal-office>{officeLine(d)}</span></span></li>
     <li><svg class="icon" aria-hidden="true"><use href="#i-phone"/></svg><span>{phoneLabel && <><span data-off-whatsapp="Call">{phoneLabel}</span> <a class="link" data-tel href={d.telHref}><span class="nowrap" data-setting="phoneDisplay">{d.phoneDisplay}</span></a></>}{phoneLabel && site.on('email') && <>&nbsp;· </>}{site.on('email') && <a class="link" data-mail href={d.mailHref}><span data-setting="email">{d.email}</span></a>}</span></li>
-    <li><svg class="icon" aria-hidden="true"><use href="#i-clock"/></svg><span>Consultation timings: <span data-setting="timings">{d.timings}</span>, Indian time</span></li>
+    <li><svg class="icon" aria-hidden="true"><use href="#i-clock"/></svg><span>Consultation timings: <span data-setting="timings">{d.timings}</span>{d.timingsZone}</span></li>
   </ul>
 </div>

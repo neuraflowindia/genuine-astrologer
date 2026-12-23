@@ -323,7 +323,14 @@ body[data-page-reading="muhurat"] .rp-top--band { --band-y: 58%; }
 .rp-disc.orb--ink > span, .rp-disc.orb--charcoal > span { color: var(--on-night); }
 .rp-disc.orb--sand > span, .rp-disc.orb--saffron > span, .rp-disc.orb--tan > span { color: var(--ink); }
 .rp-letter__name { font-weight: 600; }
-.rp-letter__reading { color: var(--ink-2); }
+/* the second letter: smaller, set back to the other side, a little under the first */
+.rp-letter--second { z-index: 0; width: calc(100% - 5rem); margin: -0.625rem 0 0 auto; padding: 2.625rem 2.75rem 2.125rem; transform: rotate(0.7deg); background-color: #F9F6F1; }
+.rp-letter--second .rp-letter__quote p { font-size: clamp(1.1875rem, 0.6vw + 0.875rem, 1.375rem); line-height: 1.46; }
+.rp-letter--second .rp-disc { --size: 2.625rem; }
+.rp-letter--second .rp-disc > span { font-size: 0.9375rem; }
+.rp-review--mirror .rp-letter--second { margin-inline: 0 auto; transform: rotate(-0.7deg); }
+.rp-review__all { margin-top: 1.75rem; font-size: 1.0625rem; font-weight: 600; text-align: right; }
+.rp-review--mirror .rp-review__all { text-align: left; }
 
 /* 7. Questions about this reading -------------------------------------------------------------------------------------- */
 .rp-qs__grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--s-5); align-items: start; }
@@ -468,9 +475,9 @@ body[data-page-reading="muhurat"] .rp-top--band { --band-y: 58%; }
   .rp-covers > .fk-motif { display: none; }     /* no 180 px of air beside the headings on phones */
   .rp-letter__edge { inset: 0.5625rem; border-radius: 0.625rem; }
   .rp-letter__quote p { font-size: 1.3125rem; }
-  .rp-letter__by { align-items: flex-start; }
-  .rp-letter__reading { display: block; }
-  .rp-letter__sep { display: none; }
+  .rp-letter--second { width: calc(100% - 1.25rem); padding: 2rem 1.625rem 1.75rem; }
+  .rp-letter--second .rp-letter__quote p { font-size: 1.1875rem; }
+  .rp-review__all, .rp-review--mirror .rp-review__all { text-align: left; }
   /* the closing words and buttons keep to the panel's own width (fit review 19: at 320 px they ran 18 px past its right inset) */
   .close-panel__copy { grid-template-columns: minmax(0, 1fr); }
   .close-panel__actions { flex-direction: column; align-self: stretch; justify-self: stretch; gap: 0.625rem; }

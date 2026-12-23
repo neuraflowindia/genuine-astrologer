@@ -101,6 +101,8 @@ const waHref = d.waHref();
                 <legend class="bk-label">Time<span class="bk-req" aria-hidden="true">*</span></legend>
                 <p class="bk-tz" id="bk-tz" hidden></p>
                 <p class="bk-err" id="bk-time-err" hidden></p>
+                <div class="bk-parts" id="bk-parts" role="group" aria-label="Part of the day" hidden></div>
+                <p class="bk-soon" id="bk-soon" hidden></p>
                 <div class="bk-times" id="bk-times"></div>
                 <p class="bk-loading" id="bk-loading" hidden>Finding free times…</p>
                 <p class="bk-length" id="bk-length"></p>
@@ -324,7 +326,7 @@ const waHref = d.waHref();
             <div class="bk-total">
               <p class="bk-total__row"><span class="bk-total__label">Total</span><span class="bk-total__amt tnum" data-bk="total"></span><span class="bk-total__changed" hidden>Changed</span></p>
               <p class="bk-total__line bk-paid-online">The full price. No extra charges later.</p>
-              <p class="bk-total__line bk-paid-later" hidden>You pay Vinay at the start of your reading. No extra charges.</p>
+              <p class="bk-total__line bk-paid-later" hidden>You pay in advance: once you book, Vinay sends you the payment details. No extra charges.</p>
             </div>
             <div class="bk-field bk-box bk-consent">
               <p class="bk-err" id="bk-consent-err" hidden></p>

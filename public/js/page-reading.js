@@ -411,9 +411,12 @@
 
   Scenes.define('rp-review', function (el, tl, ctx) {
     tl.add(el.querySelector('.rp-review__h'), { opacity: [0, 1], transform: ['translateY(' + ctx.px(12) + 'px)', 'none'] }, { at: 0, dur: 450, ease: 'out' });
-    tl.add(el.querySelector('.rp-letter'), { opacity: [0, 1], transform: ['translateY(' + ctx.px(24) + 'px) rotate(2deg)', 'none'] }, { at: 100, dur: 800, ease: 'soft' });
-    tl.add(el.querySelector('.rp-disc'), { opacity: [0, 1], transform: ['scale(0.8)', 'none'] }, { at: 700, dur: 400, ease: 'out' });
-    tl.add(el.querySelector('.rp-letter__who'), { opacity: [0, 1], transform: ['translateX(' + ctx.px(-8) + 'px)', 'none'] }, { at: 820, dur: 400, ease: 'out' });
+    all('.rp-letter', el).forEach(function (l, i) {          // the first letter, then the one behind it
+      tl.add(l, { opacity: [0, 1], translate: ['0 ' + ctx.px(24) + 'px', '0 0'], rotate: [(i ? -2 : 2) + 'deg', '0deg'] }, { at: 100 + i * 160, dur: 800, ease: 'soft' });
+      tl.add(l.querySelector('.rp-disc'), { opacity: [0, 1], transform: ['scale(0.8)', 'none'] }, { at: 600 + i * 160, dur: 400, ease: 'out' });
+      tl.add(l.querySelector('.rp-letter__who'), { opacity: [0, 1], transform: ['translateX(' + ctx.px(-8) + 'px)', 'none'] }, { at: 700 + i * 160, dur: 400, ease: 'out' });
+    });
+    tl.add(el.querySelector('.rp-review__all'), { opacity: [0, 1] }, { at: 600, dur: 400, ease: 'out' });
     tl.add(el.querySelector('.rp-still'), { opacity: [0, 1], transform: ['scale(1.025)', 'none'] }, { at: 80, dur: 900, ease: 'soft' });
   });
   Scenes.define('rp-questions', function (el, tl, ctx) {
