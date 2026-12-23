@@ -224,7 +224,6 @@
      src/data/site-content.json) needs its own, longer one, so a night time that begins sooner than that is left out
      here (takeTimes). A window long enough to be hard to scan is shown one part of the day at a time. */
   var TIMES = { slug: '', at: 0, loading: null, days: [], promise: '', error: '' };
-  function todayKey() { var t = ist(Date.now()); return t.y + '-' + pad(t.mo + 1) + '-' + pad(t.d); }
   function toSlot(s) { var ms = Date.parse(s.starts_at), t = ist(ms); return { ms: ms, h: t.h, mi: t.mi, state: 'free', at: s.starts_at }; }
   function toDay(d) {
     var p = d.date.split('-'), y = +p[0], mo = +p[1] - 1, dd = +p[2];
@@ -242,14 +241,24 @@
     return day;
   }
   function fresh() { return !!st.r && TIMES.slug === st.r.slug && !TIMES.error && !TIMES.loading && Date.now() - TIMES.at < 60000; }
+  // The window, a week at a time: open day and night, three weeks of times are more than the booking client takes in one answer.
+  function weeks() {
+    var t = ist(Date.now()), left = B.horizonDays || 21, out = [];
+    for (var n = 0; left > 0; n += 7, left -= 7) {
+      var d = new Date(Date.UTC(t.y, t.mo, t.d + n));
+      out.push({ from: d.getUTCFullYear() + '-' + pad(d.getUTCMonth() + 1) + '-' + pad(d.getUTCDate()), days: Math.min(7, left) });
+    }
+    return out;
+  }
   function loadTimes() {
     var slug = st.r.slug;
     if (TIMES.loading && TIMES.slug === slug) return TIMES.loading;
     TIMES.slug = slug; TIMES.error = ''; TIMES.days = [];
-    var p = client().then(function (c) { return c.booking.times({ service_id: slug, from: todayKey(), days: B.horizonDays || 21 }); })
-      .then(function (ans) {
+    var p = client().then(function (c) { return Promise.all(weeks().map(function (w) { return c.booking.times({ service_id: slug, from: w.from, days: w.days }); })); })
+      .then(function (all) {
         if (TIMES.slug !== slug) return;
-        TIMES.at = Date.now(); TIMES.promise = ans.promise; TIMES.days = ans.days.map(toDay);
+        TIMES.at = Date.now(); TIMES.promise = all[all.length - 1].promise;
+        TIMES.days = all.reduce(function (days, ans) { return days.concat(ans.days.map(toDay)); }, []);
       }, function (e) { if (TIMES.slug === slug) TIMES.error = kindOf(e); })
       .then(function () { if (TIMES.loading === p) TIMES.loading = null; });
     TIMES.loading = p;
