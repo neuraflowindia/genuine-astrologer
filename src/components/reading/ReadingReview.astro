@@ -22,7 +22,7 @@ const rest = r.reviews.length > letters.length;
     </div>
     <div class="rp-letters" data-count={letters.length}>
       {letters.map((review, i) => (
-      <figure class="rp-sheet rp-letter">
+      <figure class="paper-sheet rp-letter">
         <blockquote class="rp-letter__quote" lang={review.lang}><p><span class="q-open">“</span>{review.quote}”</p></blockquote>
         <figcaption class="rp-letter__by"><span class={`rp-disc rp-disc--${i ? 'sand' : 'saffron'}`} aria-hidden="true">{review.initials}</span><span class="rp-letter__name">{review.name}{review.place && `, ${review.place}`}</span></figcaption>
       </figure>

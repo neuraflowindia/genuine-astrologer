@@ -6,7 +6,7 @@
 import type { Globe } from '../../lib/planets.ts';
 
 export interface Props {
-  planet: Exclude<Globe, 'moon-crescent'>;
+  planet: Globe;
   class?: string;
   /** held back for a page's own entrance (js/scenes.js) */
   hide?: boolean;

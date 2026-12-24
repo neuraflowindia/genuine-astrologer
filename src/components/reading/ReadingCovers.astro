@@ -45,7 +45,7 @@ const STARS = [[4, 12, 9], [31, 6, 6], [47, 17, 8], [71, 8, 6], [93, 15, 10], [9
     </div>
   </div>
   <div class="wrap">
-    <div class="rp-sheet rp-ready">
+    <div class="paper-sheet rp-ready">
       <h3 class="rp-ready__h">Have ready</h3>
       <ul class="rp-ready__list" role="list">
         {send.map((s) => (<><li class="rp-ready__item"><svg class="rp-ready__icon" aria-hidden="true" focusable="false"><use href={`#rp-i-${s.icon}`}/></svg><span set:html={s.label}></span></li>{'\n        '}</>))}

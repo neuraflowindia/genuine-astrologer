@@ -1,0 +1,21 @@
+/* Genuine Astrologer — a sheet of torn handmade paper: "Have ready" and the letters on a reading page, Vinay's letter on
+   About. `--sheet` its colour, `--fold` the crease (transparent: none), `--shift` moves the tear along, so two sheets differ; `--side-l`, `--side-r` torn
+   sides instead of cut ones (pictures of 0.5rem, stretched to the sheet's height). */
+.paper-sheet {
+  --fibre: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='320'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.035 0.16' numOctaves='2' seed='11' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.46 0 0 0 0 0.38 0 0 0 0 0.27 0 0 0 1.6 -1.02'/%3E%3C/filter%3E%3Crect width='320' height='320' filter='url(%23f)'/%3E%3C/svg%3E");
+  --sheet: #FCFAF5;
+  position: relative; isolation: isolate; color: var(--ink);
+  filter: drop-shadow(0 1px 1px rgba(30, 26, 23, 0.14)) drop-shadow(0 1rem 1.125rem rgba(var(--tint-shadow), 0.24));
+}
+.paper-sheet::before {          /* the sheet: its fibres, the fold across it, and the torn edges cut out of it */
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background:
+    var(--fold, linear-gradient(180deg, transparent calc(50% - 4rem), rgba(92, 72, 46, 0.045) calc(50% - 1px), rgba(255, 255, 255, 0.5) 50%, rgba(255, 255, 255, 0) calc(50% + 5rem))),
+    linear-gradient(color-mix(in srgb, var(--sheet) 72%, transparent) 0 0), var(--fibre), var(--grain), var(--sheet);
+  --tear: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='360' height='16' preserveAspectRatio='none'%3E%3Cpath d='M0 0H360V10.4l-4 0-4-2.4-4-0.5-4 0.1-4-0.8-4 1-4-1.8-4 0.7-4-0.8-4-1.1-4 0.1-4 0.5-4 1.2-4 0.1-4 1.1-4-0.6-4 0.7-4-0.8-4-0.5-4 0.2-4 0.4-4 0.2-4 0.3-4-1-4 0.4-4-1.5-4 0.9-4 0.5-4 0.7-4 1.2-4 0.7-4 0.3-4 0.3-4-0.4-4 0.6-4 1-4-0.2-4-0.4-4-0.2-4-1.1-4 0.6-4-2.2-4-0.2-4 0-4 0.3-4-0.2-4-0.1-4 1.6-4-0.5-4-0.7-4 0.5-4-1.2-4 0.5-4-0.1-4-0.3-4-0.2-4 0.1-4-1.9-4-0.7-4 0.5-4 0.1-4-0.2-4 0.5-4 0.5-4 0.6-4-0.7-4-0.4-4 1.8-4 1-4 0.1-4 1.2-4-0.8-4 1-4-0.4-4-1.1-4-0.6-4 1.1-4-0.1-4 0.4-4 0-4 0.4-4-0.2-4-0.9-4 0.5-4 0.9-4-0.2-4 0.7-4 1.5-4-1.9-4 0.3Z'/%3E%3C/svg%3E");
+  --torn: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='360' height='16' preserveAspectRatio='none'%3E%3Cpath transform='matrix(-1 0 0 -1 360 16)' d='M0 0H360V10.4l-4 0-4-2.4-4-0.5-4 0.1-4-0.8-4 1-4-1.8-4 0.7-4-0.8-4-1.1-4 0.1-4 0.5-4 1.2-4 0.1-4 1.1-4-0.6-4 0.7-4-0.8-4-0.5-4 0.2-4 0.4-4 0.2-4 0.3-4-1-4 0.4-4-1.5-4 0.9-4 0.5-4 0.7-4 1.2-4 0.7-4 0.3-4 0.3-4-0.4-4 0.6-4 1-4-0.2-4-0.4-4-0.2-4-1.1-4 0.6-4-2.2-4-0.2-4 0-4 0.3-4-0.2-4-0.1-4 1.6-4-0.5-4-0.7-4 0.5-4-1.2-4 0.5-4-0.1-4-0.3-4-0.2-4 0.1-4-1.9-4-0.7-4 0.5-4 0.1-4-0.2-4 0.5-4 0.5-4 0.6-4-0.7-4-0.4-4 1.8-4 1-4 0.1-4 1.2-4-0.8-4 1-4-0.4-4-1.1-4-0.6-4 1.1-4-0.1-4 0.4-4 0-4 0.4-4-0.2-4-0.9-4 0.5-4 0.9-4-0.2-4 0.7-4 1.5-4-1.9-4 0.3Z'/%3E%3C/svg%3E");
+  clip-path: inset(0.125rem 0);      /* the picture of the tear can leave a stray line of itself on the sheet's very edge */
+  -webkit-mask: var(--torn) var(--shift, 0) 0 / 22.5rem 1rem repeat-x, linear-gradient(#000 0 0) 50% 0.9375rem / calc(100% - 0.875rem) calc(100% - 1.875rem) no-repeat, var(--side-l, linear-gradient(#000 0 0)) 0 0.9375rem / 0.5rem calc(100% - 1.875rem) no-repeat, var(--side-r, linear-gradient(#000 0 0)) 100% 0.9375rem / 0.5rem calc(100% - 1.875rem) no-repeat, var(--tear) var(--shift, 0) 100% / 22.5rem 1rem repeat-x;
+  mask: var(--torn) var(--shift, 0) 0 / 22.5rem 1rem repeat-x, linear-gradient(#000 0 0) 50% 0.9375rem / calc(100% - 0.875rem) calc(100% - 1.875rem) no-repeat, var(--side-l, linear-gradient(#000 0 0)) 0 0.9375rem / 0.5rem calc(100% - 1.875rem) no-repeat, var(--side-r, linear-gradient(#000 0 0)) 100% 0.9375rem / 0.5rem calc(100% - 1.875rem) no-repeat, var(--tear) var(--shift, 0) 100% / 22.5rem 1rem repeat-x;
+}
+/* end of sheet.css */

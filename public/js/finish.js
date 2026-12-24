@@ -240,7 +240,6 @@
   /* 3. Which variant: a fixed plan per page address (no exact variant on more than two pages, never twice on one page),
      data-fk-variant to override, and for any other address a choice seeded by the address. */
   var PLAN = {     // per page: each kind's variants in the order the motifs appear (checked 24 Dec 2026)
-    '/about': { moons: ['row'], orbits: ['three'], saptarishi: ['saptarishi'] },
     '/questions': { saptarishi: ['krittika'], moons: ['ring'] },
     '/reviews': { orbits: ['two'] },
     '/contact': { moons: ['halfarc'], saptarishi: ['shravana'] }

@@ -3,10 +3,13 @@
      person.full_name    the name on the legal lines and in the search data (sentences say "Vinay")
      person.experience   "about 15 years"; empty: About and Home leave it out
      person.tradition    "Parashari"; empty: About names no tradition
+     person.story        how he learned, in his own words: opens his letter on About; empty: the letter begins without it
      languages           the languages he reads in, the first one first
      office              an address: named only on the Terms page's last card, and to people who visit while in-person
                          readings are on; empty: no page names one
-     portrait            null, or his photograph as made by the project's make-portrait.py: { base, alt, wall, desk } */
+     portrait            null, or his photograph as made by the project's make-portrait.py: { base, alt, wall, desk }, and
+                         `morning`, the wide picture of him that opens About (make-morning.py); left out, About shows
+                         the photograph itself in a frame */
 import { joinWords } from './format.ts';
 import content from '../data/site-content.json' with { type: 'json' };
 
@@ -20,22 +23,31 @@ export interface Portrait {
   /** the table in front of him, where the picture has one: its share of the picture's height; <base>-desk is the same
       wood drawn on to the right */
   desk?: number;
+  /** him at his table with the wall and the table run on, for About's first screen: public/img/about/<morning>-<width>w,
+      <morning>-tall-<width>w for phones and <morning>-light, the window's light on that wall */
+  morning?: string;
 }
 export interface FactsFile {
-  person: { full_name: string; experience: string; tradition: string };
+  person: { full_name: string; experience: string; tradition: string; story?: string };
   languages: string[];
   office: { line1: string; line2: string; maps_query: string };
   portrait: Portrait | null;
 }
 
-/** The widths make-portrait.py makes of his photograph (4:5), and the width it is drawn at in About's arch (the reading
-    room's photograph while there is none: roomSet). */
+/** The widths make-portrait.py makes of his photograph (4:5), and the width it is drawn at in About's frame, where there is
+    no wide picture of him (the reading room's photograph while there is no photograph at all: roomSet). */
 export const PORTRAIT_WIDTHS = [480, 800, 1200];
 export const ABOUT_SIZES = '(max-width: 899.98px) 78vw, 470px';
 export const portraitSet = (p: Portrait, kind: 'avif' | 'webp') => PORTRAIT_WIDTHS.map((w) => `/img/about/${p.base}-${w}w.${kind} ${w}w`).join(', ');
 
 /** The same wall, painted: a gradient whose colours sit where make-portrait.py read them on the picture. */
 export const wallPaint = (wall: string[]) => `linear-gradient(180deg, ${wall.map((c, i) => `${c} ${i * 12 + 2}%`).join(', ')})`;
+
+/** The wide picture that opens About, and the same cut for phones. */
+export const MORNING_WIDTHS = { wide: [1600, 2560, 3184], tall: [560, 1080] };
+export const morningSet = (base: string, kind: 'avif' | 'webp', tall = false) => (tall ? MORNING_WIDTHS.tall : MORNING_WIDTHS.wide).map((w) => `/img/about/${base}${tall ? '-tall' : ''}-${w}w.${kind} ${w}w`).join(', ');
+/** It covers the first screen, so on a tall window it is drawn wider than the window (2.16 times the section's height). */
+export const MORNING_SIZES = 'max(100vw, 205vh)';
 
 export const roomSet = (kind: 'avif' | 'webp') => [480, 760, 1024].map((w) => `/img/about/about-room-v1-${w}w.${kind} ${w}w`).join(', ');
 
@@ -51,14 +63,17 @@ export function factsFrom(file: FactsFile) {
     fullName: person.full_name,
     experience: person.experience,
     tradition: person.tradition,
+    /** the first lines of his letter on About: how he learned; "" while it is not known */
+    story: person.story ?? '',
     /** "Vedic (Parashari)", or "Vedic astrology" with no tradition named */
     traditionShort: person.tradition ? `Vedic (${person.tradition})` : 'Vedic astrology',
     /** "About 15 years of practice", for the short lists of facts; "" while it is not known */
     experienceShort: person.experience && `${person.experience.charAt(0).toUpperCase()}${person.experience.slice(1).replace(/ (?=\S+$)/, '\u00a0')} of practice`,
-    /** About's sentences on where he learnt: each is said only while its fact is known */
+    /** About's first words, in his own voice: how long he has practised, while that is known */
+    opening: person.experience ? `I’ve practised Vedic astrology for ${person.experience}.` : 'I’m a Vedic astrologer.',
+    /** what he practises, next in his letter; the tradition is named only while it is known */
     practice: [
-      person.experience && `I have practised Vedic astrology for ${person.experience}, and only Vedic astrology.`,
-      `${person.experience ? 'It' : 'Vedic astrology'} is a wide subject: kundlis, predictions, matching two charts, good dates, and a chart drawn for a single question.`,
+      'I practise only Vedic astrology: kundlis, predictions, matching two charts, good dates, and a chart drawn for a single question.',
       person.tradition && `I follow the ${person.tradition} tradition, the way it has been taught for centuries.`,
     ].filter(Boolean).join(' '),
     languages: file.languages,

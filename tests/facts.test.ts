@@ -4,7 +4,7 @@ import { existsSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import content from '../src/data/site-content.json' with { type: 'json' };
-import { facts, factsFrom, fillFacts, portraitSet, roomSet, wallPaint, PORTRAIT_WIDTHS, type FactsFile } from '../src/lib/facts.ts';
+import { facts, factsFrom, fillFacts, morningSet, portraitSet, roomSet, wallPaint, PORTRAIT_WIDTHS, type FactsFile } from '../src/lib/facts.ts';
 import { readingJsonLd } from '../src/lib/jsonld.ts';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -18,6 +18,11 @@ test('the facts file holds what the pages need, and any photograph it names is t
   if (facts.portrait) {
     assert.ok(facts.portrait.alt);
     for (const w of PORTRAIT_WIDTHS) for (const k of ['avif', 'webp']) assert.ok(existsSync(join(root, `public/img/about/${facts.portrait.base}-${w}w.${k}`)));
+    const morning = facts.portrait.morning;
+    if (morning) {
+      const named = (['avif', 'webp'] as const).flatMap((k) => [morningSet(morning, k), morningSet(morning, k, true)].join(', ').split(', '));
+      for (const f of [...named, `/img/about/${morning}-light.webp`]) assert.ok(existsSync(join(root, 'public', f.split(' ')[0])), f);
+    }
   }
 });
 
@@ -33,13 +38,17 @@ test('languages read naturally in a sentence, however many there are', () => {
 
 test('About says only what is known of his practice', () => {
   const person = (experience: string, tradition: string) => factsFrom(file({ person: { full_name: 'Vinay', experience, tradition } }));
-  assert.equal(person('nine years', 'Parashari').practice, 'I have practised Vedic astrology for nine years, and only Vedic astrology. It is a wide subject: kundlis, predictions, matching two charts, good dates, and a chart drawn for a single question. I follow the Parashari tradition, the way it has been taught for centuries.');
-  assert.equal(person('', 'KP').practice, 'Vedic astrology is a wide subject: kundlis, predictions, matching two charts, good dates, and a chart drawn for a single question. I follow the KP tradition, the way it has been taught for centuries.');
-  assert.equal(person('', '').practice, 'Vedic astrology is a wide subject: kundlis, predictions, matching two charts, good dates, and a chart drawn for a single question.');
+  const only = 'I practise only Vedic astrology: kundlis, predictions, matching two charts, good dates, and a chart drawn for a single question.';
+  assert.equal(person('nine years', 'Parashari').practice, `${only} I follow the Parashari tradition, the way it has been taught for centuries.`);
+  assert.equal(person('', '').practice, only);
+  assert.equal(person('nine years', '').opening, 'I’ve practised Vedic astrology for nine years.');
+  assert.equal(person('', 'KP').opening, 'I’m a Vedic astrologer.');
   assert.equal(person('about 15 years', '').experienceShort, 'About 15\u00a0years of practice');
   assert.equal(person('', '').experienceShort, '');
   assert.equal(person('', '').traditionShort, 'Vedic astrology');
   assert.equal(person('', 'KP').traditionShort, 'Vedic (KP)');
+  assert.equal(person('', '').story, '', 'with nothing known of how he learned, his letter begins without it');
+  assert.equal(factsFrom(file({ person: { full_name: 'Vinay', experience: '', tradition: '', story: 'I learned at home.' } })).story, 'I learned at home.');
 });
 
 test('a reading’s search data names him and his languages from the facts', () => {

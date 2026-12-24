@@ -27,7 +27,7 @@ const jsonld = readingJsonLd(site.origin, { slug: r.slug, namePlain: r.name_plai
 <Base site={site} id="reading" title={r.title} description={r.description} path={r.path}
   nav="readings" navCurrent="true" pageReading={r.slug} pageOff="/readings/" readingName={r.reading_name}
   preloads={r.preloads} ogImage={r.og_image}
-  css={['/css/page-reading.css']} js={['/js/page-reading.js']} jsonld={jsonld}>
+  css={['/css/sheet.css', '/css/page-reading.css']} js={['/js/page-reading.js']} jsonld={jsonld}>
 <main id="main" class="page" tabindex="-1">
 <ReadingSprite />
 

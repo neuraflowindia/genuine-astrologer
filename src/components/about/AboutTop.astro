@@ -1,66 +1,50 @@
 ---
-/* AboutTop — About 1 · First screen. The words on the left; on the right his reading room, seen through a tall cusped
-   arch (the arches of Home's "How a reading works") set in a pale plaster rim with a brass line. Once src/data/
-   site-content.json names his photograph, that stands in the arch instead. As the page opens the room brightens and
-   the arch is drawn in light; at rest a soft band of warm light drifts along the photograph's own light.
-   Scene "ab-top" in js/page-about.js; styles css/page-about.css §1; the picture 0003-generated-assets/00013-painted-walls. */
+/* AboutTop — About 1 · Morning. He sits at his table and looks at you; the wall behind him and the table run across the
+   whole screen, and his first words stand on that wall. The window's light is a layer of its own: it comes up the wall
+   as the page opens, and breathes. The picture: 0003-generated-assets/00018-about-day/make-morning.py, named in
+   src/data/site-content.json (portrait.morning). Without it his photograph stands in a frame on the same wall, and
+   without a photograph his reading room. Scene "ab-top" in js/page-about.js; styles css/page-about.css §1. */
 import BookButton from '../site/BookButton.astro';
 import Portrait from '../site/Portrait.astro';
 import FallbackButton from './FallbackButton.astro';
 import type { SiteState } from '../../lib/site-state.ts';
-import { ABOUT_SIZES, facts, roomSet } from '../../lib/facts.ts';
+import { ABOUT_SIZES, facts, MORNING_SIZES, morningSet, roomSet } from '../../lib/facts.ts';
 
 export interface Props {
   site: SiteState;
 }
 const { site } = Astro.props;
 const d = site.details;
-/* How.astro's arch (240 wide) with longer sides: 240 × 330 */
-const ARCH = 'M10 329V124A37 37 0 0 1 25 79A35 35 0 0 1 56 43A36 36 0 0 1 96 24Q113 20 120 5Q127 20 144 24A36 36 0 0 1 184 43A35 35 0 0 1 215 79A37 37 0 0 1 230 124V329Z';
+const morning = facts.portrait?.morning;
 ---
-<section class="section ab-top" id="about-top" data-scene="ab-top" data-scene-trigger="load" data-scene-once="visit" data-ground="paper" aria-labelledby="about-title">
-  <div class="wrap ab-top__grid">
+<section class:list={['section ab-top', !morning && 'ab-top--framed']} id="about-top" data-scene="ab-top" data-scene-trigger="load" data-scene-once="visit" data-ground="wall" aria-labelledby="about-title">
+  <div class="wrap ab-top__in">
     <div class="ab-top__words">
-      <h1 class="t-title ab-h1" id="about-title" data-sc-hide>About Vinay</h1>
-      <p class="twin ab-top__twin" data-sc-hide><svg class="star4" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 0c.6 3.7 1.6 5.6 3 6.4C12.2 7.1 14 7.6 16 8c-2 .4-3.8.9-5 1.6-1.4.8-2.4 2.7-3 6.4-.6-3.7-1.6-5.6-3-6.4C3.8 8.9 2 8.4 0 8c2-.4 3.8-.9 5-1.6C6.4 5.6 7.4 3.7 8 0z"/></svg><span class="t-twin" lang="hi">सरल बात, सच्ची सलाह</span></p>
-      <p class="ab-top__lede" data-sc-hide>{facts.fullName} is a Vedic astrologer. He reads your chart himself and explains it to you, in {facts.languagesOr}.</p>
-      <div class="actions ab-top__actions" data-hide-action-bar data-sc-hide>
+      <h1 class="t-title ab-h1" id="about-title">Namaste, I’m&nbsp;Vinay</h1>
+      <p class="twin ab-top__twin"><svg class="star4" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 0c.6 3.7 1.6 5.6 3 6.4C12.2 7.1 14 7.6 16 8c-2 .4-3.8.9-5 1.6-1.4.8-2.4 2.7-3 6.4-.6-3.7-1.6-5.6-3-6.4C3.8 8.9 2 8.4 0 8c2-.4 3.8-.9 5-1.6C6.4 5.6 7.4 3.7 8 0z"/></svg><span class="t-twin" lang="hi">सरल बात, सच्ची सलाह</span></p>
+      <p class="ab-top__lede">{facts.opening} I read your chart myself and explain it to you, in {facts.languagesOr}.</p>
+      <div class="actions ab-top__actions" data-hide-action-bar>
         <BookButton site={site} class="btn btn--shine" label="Book a reading" />
         {site.on('wa-twin') && <a class="btn btn--ghost ab-top__wa" href={d.waHref({ contact: true })} data-wa data-wa-twin data-feature="whatsapp" rel="noopener" target="_blank"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-whatsapp-logo"/></svg><span class="ab-top__wa-long">Ask on WhatsApp</span><span class="ab-top__wa-short">Ask Vinay</span></a>}
         <FallbackButton site={site} class="btn btn--ghost" />
       </div>
-      <ul class="ab-facts" role="list" data-sc-hide>
-        <li><svg class="ab-facts__i ab-facts__i--star" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 0c.6 3.7 1.6 5.6 3 6.4C12.2 7.1 14 7.6 16 8c-2 .4-3.8.9-5 1.6-1.4.8-2.4 2.7-3 6.4-.6-3.7-1.6-5.6-3-6.4C3.8 8.9 2 8.4 0 8c2-.4 3.8-.9 5-1.6C6.4 5.6 7.4 3.7 8 0z" fill="currentColor"/></svg>{facts.traditionShort}</li>
-        {facts.experienceShort && <li><svg class="ab-facts__i icon" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg>{facts.experienceShort}</li>}
-        <li><svg class="ab-facts__i icon" aria-hidden="true" focusable="false"><use href="#i-translate"/></svg>{facts.languagesAnd}</li>
-      </ul>
     </div>
-
-    <div class="ab-top__art">
-      <div class="ab-arch" data-loop data-sc-hide>
-        <svg class="ab-arch__defs" width="0" height="0" aria-hidden="true" focusable="false"><defs>
-          <clipPath id="ab-arch-clip" clipPathUnits="objectBoundingBox"><path transform="scale(0.0041667 0.0030303)" d={ARCH}/></clipPath>
-          <linearGradient id="ab-arch-rim" x1="1" y1="0" x2="0.15" y2="1"><stop offset="0" stop-color="#FFFEFB"/><stop offset="0.6" stop-color="#F8F2E8"/><stop offset="1" stop-color="#EBE1D2"/></linearGradient>
-          <linearGradient id="ab-arch-brass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8C6F42"/><stop offset="0.3" stop-color="#A8874E"/><stop offset="0.5" stop-color="#D9C291"/><stop offset="0.7" stop-color="#A8874E"/><stop offset="1" stop-color="#8C6F42"/></linearGradient>
-        </defs></svg>
-        {/* the niche's plaster rim, a little larger than the opening */}
-        <svg class="ab-arch__rim" viewBox="0 0 240 330" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path d={ARCH}/></svg>
-        <div class="ab-arch__opening">
-          {facts.portrait ? <Portrait portrait={facts.portrait} class="ab-arch__photo" sizes={ABOUT_SIZES} first /> : (
-          <picture class="ab-arch__photo">
-            <source type="image/avif" srcset={roomSet('avif')} sizes={ABOUT_SIZES}>
-            <img src="/img/about/about-room-v1-760w.webp" srcset={roomSet('webp')} sizes={ABOUT_SIZES} width="760" height="1045" alt="Vinay’s reading room in morning light: a wooden desk by the window with a tied scroll, a brass star dial and a small plant, and a map of the sky on the green wall" fetchpriority="high" decoding="async">
-          </picture>
-          )}
-          <span class="ab-arch__veil" aria-hidden="true"></span>
-          <span class="ab-arch__band" aria-hidden="true"></span>
-          <span class="ab-arch__motes" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
-          <svg class="ab-arch__depth" viewBox="0 0 240 330" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path d={ARCH}/></svg>
-        </div>
-        <svg class="ab-arch__lines" viewBox="0 0 240 330" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path class="ab-arch__line" d={ARCH}/><path class="ab-arch__lit" d={ARCH} pathLength="1"/></svg>
-      </div>
-    </div>
+    {!morning && <div class="ab-frame">
+      {facts.portrait ? <Portrait portrait={facts.portrait} class="ab-frame__photo" sizes={ABOUT_SIZES} first /> : (
+      <picture class="ab-frame__photo">
+        <source type="image/avif" srcset={roomSet('avif')} sizes={ABOUT_SIZES}>
+        <img src="/img/about/about-room-v1-760w.webp" srcset={roomSet('webp')} sizes={ABOUT_SIZES} width="760" height="1045" alt="Vinay’s reading room in morning light: a wooden desk by the window with a tied scroll, a brass star dial and a small plant" fetchpriority="high" decoding="async">
+      </picture>
+      )}
+    </div>}
   </div>
-  {/* the lower-left ground beside the words: one quiet motif, a row of moon phases */}
-  <div class="fk-motif fk-place--moons fk-motif--first" data-fk-motif="moons" aria-hidden="true"></div>
+  {morning && <div class="ab-morning">
+    <picture>
+      <source media="(max-width: 899.98px)" type="image/avif" srcset={morningSet(morning, 'avif', true)} sizes="100vw" width="1080" height="1705">
+      <source media="(max-width: 899.98px)" type="image/webp" srcset={morningSet(morning, 'webp', true)} sizes="100vw" width="1080" height="1705">
+      <source type="image/avif" srcset={morningSet(morning, 'avif')} sizes={MORNING_SIZES}>
+      <img class="ab-morning__pic" src={`/img/about/${morning}-1600w.webp`} srcset={morningSet(morning, 'webp')} sizes={MORNING_SIZES} width="3184" height="1476" alt={facts.portrait!.alt} fetchpriority="high" decoding="async">
+    </picture>
+    <span class="ab-morning__sun" data-loop aria-hidden="true"><img src={`/img/about/${morning}-light.webp`} width="796" height="369" alt="" decoding="async"></span>
+  </div>}
 </section>

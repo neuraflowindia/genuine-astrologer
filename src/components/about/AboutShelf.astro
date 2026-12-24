@@ -1,0 +1,51 @@
+---
+/* AboutShelf — About 3 · "No fear, no remedies to buy". A saffron wall in evening light with a stone ledge across it. Over
+   the things that stand on it (his notebook, his almanac with an hourglass, a lit lamp): what he suggests, each thing
+   under its own words. Over the part of the ledge that is left empty: what he never sells.
+   The pictures: 0003-generated-assets/00018-about-day/make-shelf.py. Scene "ab-shelf" in js/page-about.js; styles
+   css/page-about.css §3. */
+const things = [
+  { name: 'notebook', w: 960, h: 466, sizes: '(max-width: 899.98px) 40vw, 22rem', title: 'Simple, practical steps', line: 'A habit, a way of looking at things, or a good day to begin something.' },
+  { name: 'almanac', w: 960, h: 423, sizes: '(max-width: 899.98px) 40vw, 23rem', title: 'Good timing', line: 'The months that favour what you’re planning.' },
+  { name: 'lamp', w: 560, h: 480, sizes: '(max-width: 899.98px) 26vw, 13rem', title: 'Honest answers', line: 'Including when your chart can’t answer a question.' },
+];
+const never = [
+  { title: 'Gemstones, yantras or pujas', line: 'If you want one, the choice is yours. I don’t sell them.' },
+  { title: 'Fear', line: 'No talk of curses, doom or “bad” charts.' },
+  { title: 'Promises', line: 'No guarantees about health, money, marriage or children.' },
+];
+const set = (name: string, w: number, kind: string) => `/img/about/shelf-${name}-v1-${w / 2}w.${kind} ${w / 2}w, /img/about/shelf-${name}-v1-${w}w.${kind} ${w}w`;
+---
+<section class="section ab-shelf" id="about-shelf" data-scene="ab-shelf" data-ground="wall" aria-labelledby="about-shelf-title">
+  <picture class="ab-shelf__wall" aria-hidden="true">
+    <source type="image/avif" srcset="/img/about/shelf-wall-v1-900w.avif 900w, /img/about/shelf-wall-v1-1600w.avif 1600w, /img/about/shelf-wall-v1-2560w.avif 2560w" sizes="(max-width: 899.98px) 220vw, 100vw">
+    <img src="/img/about/shelf-wall-v1-1600w.webp" srcset="/img/about/shelf-wall-v1-900w.webp 900w, /img/about/shelf-wall-v1-1600w.webp 1600w, /img/about/shelf-wall-v1-2560w.webp 2560w" sizes="(max-width: 899.98px) 220vw, 100vw" width="2560" height="1500" alt="" loading="lazy" decoding="async">
+  </picture>
+  <span class="ab-ledge ab-ledge--foot" aria-hidden="true"></span>
+  <div class="wrap ab-shelf__in">
+    <h2 class="t-h2 ab-shelf__title" id="about-shelf-title">No fear, no remedies to&nbsp;buy</h2>
+    <div class="ab-yes">
+      <h3 class="ab-shelf__h">What I suggest</h3>
+      <ul class="ab-yes__list" role="list">
+        {things.map((t) => <li><h4 class="ab-item__t">{t.title}</h4><p class="ab-item__l">{t.line}</p></li>)}
+      </ul>
+      <div class="ab-things" aria-hidden="true">
+        <span class="ab-ledge ab-ledge--mid"></span>
+        {things.map((t) => (
+        <span class={`ab-thing ab-thing--${t.name}`} data-loop={t.name === 'lamp' || undefined} data-sc-hide>
+          <picture>
+            <source type="image/avif" srcset={set(t.name, t.w, 'avif')} sizes={t.sizes}>
+            <img src={`/img/about/shelf-${t.name}-v1-${t.w}w.webp`} srcset={set(t.name, t.w, 'webp')} sizes={t.sizes} width={t.w} height={t.h} alt="" loading="lazy" decoding="async">
+          </picture>
+          {t.name === 'lamp' && <Fragment><span class="ab-lamp__glow"></span><img class="ab-lamp__flame" src="/img/about/shelf-flame-v1.webp" width="90" height="243" alt="" loading="lazy" decoding="async"></Fragment>}
+        </span>))}
+      </div>
+    </div>
+    <div class="ab-no">
+      <h3 class="ab-shelf__h">What I never sell</h3>
+      <ul class="ab-no__list" role="list">
+        {never.map((t) => <li><h4 class="ab-item__t">{t.title}</h4><p class="ab-item__l">{t.line}</p></li>)}
+      </ul>
+    </div>
+  </div>
+</section>

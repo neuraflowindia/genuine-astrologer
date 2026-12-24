@@ -1,95 +1,46 @@
-/* Genuine Astrologer — About Vinay (/about/): the page's five scenes and its living layers. Markup pages/about/; styles css/page-about.css. Uses window.Scenes (js/scene.js): every keyframe
-   list ends at the element's natural CSS state; transform, opacity and clip-path only; words readable by 600 ms, buttons
-   usable by 1,000 ms (opacity only; pointer events are never switched off). Living layers run only on screen, on a
-   visible tab and after their section's scene (.is-live); never under reduced motion (a still frame). No motion controls.
-   Classic script, no globals. */
+/* Genuine Astrologer — About Vinay (/about/): a day with him, four scenes (js/scene.js), words first in each:
+   "ab-top" (first view in a visit): the window's light comes up the wall; "ab-letter": the sheet is laid on the linen, then he
+   signs it; "ab-shelf": his things are set down one after another and the lamp is lit last; "ab-close": the moon comes up.
+   Living layers ([data-loop], css): only on screen, on a visible tab and where the device allows motion. Every keyframe
+   list ends at the element's natural state. Classic script, no globals. */
 (function () {
   'use strict';
-  var Sc = window.Scenes;
-  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
-  function q(el, s) { return el.querySelector(s); }
-  function qa(el, s) { return Array.prototype.slice.call(el.querySelectorAll(s)); }
-  function shown(list) { return list.filter(function (n) { return n && !n.closest('[hidden]'); }); }
-  function rise(px) { return ['translateY(' + px + 'px)', 'none']; }
+  var mqReduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+  function one(s, r) { return r.querySelector(s); }
+  function all(s, r) { return Array.prototype.slice.call(r.querySelectorAll(s)); }
 
-  /* A living layer: .is-live while its section's scene is done, the host is on screen and the tab is visible. */
-  function living(host) {
-    if (!host) return;
-    var section = host.closest('[data-scene]'), started = false, seen = false;
-    function upd() { host.classList.toggle('is-live', started && seen && document.visibilityState === 'visible' && !reduce.matches); }
-    if ('IntersectionObserver' in window) {
-      new IntersectionObserver(function (es) { es.forEach(function (e) { seen = e.isIntersecting; }); upd(); }, { rootMargin: '40px 0px' }).observe(host);
-    } else { seen = true; }
-    document.addEventListener('visibilitychange', upd);
-    if (reduce.addEventListener) reduce.addEventListener('change', upd);
-    if (section) {
-      section.addEventListener('scene:done', function () { started = true; upd(); });
-      if (section.classList.contains('sc-done')) { started = true; }
-    } else { started = true; }
-    upd();
-  }
-
-  if (Sc) {
-    /* 1. First screen (about 2 s): the words · 1 the arch settles while morning light arrives in the room (the veil lifts,
-       the light band slides in) · 2 the arch is drawn in light. */
-    Sc.define('ab-top', function (el, tl, ctx) {
-      tl.add(q(el, '.ab-h1'), { opacity: [0, 1], transform: rise(ctx.px(12)) }, { at: 0, dur: 450 });
-      tl.add(q(el, '.ab-top__twin'), { opacity: [0, 1], transform: rise(ctx.px(12)) }, { at: 100, dur: 400 });
-      tl.add(q(el, '.ab-top__lede'), { opacity: [0, 1], transform: rise(ctx.px(12)) }, { at: 180, dur: 420 });
-      tl.add([q(el, '.ab-top__actions'), q(el, '.ab-facts')], { opacity: [0, 1] }, { at: 300, dur: 400, stagger: 60 });
-      tl.add(q(el, '.ab-arch'), { opacity: [0, 1], transform: ['scale(0.98)', 'none'] }, { at: 100, dur: 600 });
-      tl.add(q(el, '.ab-arch__lit'), [
-        { opacity: 1, strokeDasharray: '0 1' }, { opacity: 1, strokeDasharray: '1 1', offset: 0.62 }, { opacity: 0, strokeDasharray: '1 1' }
-      ], { at: 500, dur: 1600, ease: 'inout' });
-      tl.add(q(el, '.ab-arch__veil'), { opacity: [0.3, 0] }, { at: 400, dur: 1400 });
-      tl.add(q(el, '.ab-arch__band'), { opacity: [0, 1], transform: ['translate(-7.6%, -6.5%)', 'none'] }, { at: 700, dur: 1500 });
+  if (window.Scenes && window.Scenes.define) {
+    var S = window.Scenes;
+    S.define('ab-top', function (el, tl, ctx) {
+      tl.add(all('.ab-h1, .ab-top__twin, .ab-top__lede, .ab-top__actions', el), { opacity: [0, 1], transform: ['translateY(' + ctx.px(10) + 'px)', 'none'] }, { at: 0, dur: 520, stagger: 60 });
+      var sun = one('.ab-morning__sun', el), frame = one('.ab-frame', el);
+      if (sun) tl.add(sun, { opacity: [0, 1], transform: ['translate(-2.4%, -3.6%)', 'none'] }, { at: 150, dur: 1900, ease: 'soft' });
+      if (frame) tl.add(frame, { opacity: [0, 1], transform: ['translateY(' + ctx.px(16) + 'px)', 'none'] }, { at: 100, dur: 700 });
     });
-
-    /* 2. "The way I read" (about 1.3 s): the words fade · 1 the mat is laid · 2 the picture settles into it. */
-    Sc.define('ab-way', function (el, tl, ctx) {
-      tl.add([q(el, '.ab-way__text h2'), q(el, '.ab-way__body'), q(el, '.ab-way__more')], { opacity: [0, 1] }, { at: 0, dur: 500, stagger: 60 });
-      tl.add(q(el, '.ab-mat'), { opacity: [0, 1], transform: rise(ctx.px(24)) }, { at: 0, dur: 700 });
-      tl.add(q(el, '.ab-panel'), { opacity: [0, 1], transform: ['scale(1.03)', 'none'] }, { at: 400, dur: 800, ease: 'soft' });
+    S.define('ab-letter', function (el, tl, ctx) {
+      tl.add(one('.ab-sheet', el), { opacity: [0, 1, 1], transform: ['translate(' + ctx.px(26) + 'px, ' + ctx.px(34) + 'px) rotate(1.8deg)', 'none'] }, { at: 0, dur: 900, ease: 'soft' });
+      tl.add(one('.ab-ink', el), { opacity: [0, 1], transform: ['translateY(' + ctx.px(-14) + 'px) scale(1.03)', 'none'] }, { at: 350, dur: 700, ease: 'soft' });
+      tl.add(one('.ab-sign__hand', el), { clipPath: ['inset(-10% 100% -10% -5%)', 'inset(-10% -5% -10% -5%)'] }, { at: 800, dur: 1300, ease: 'inout' });
     });
-
-    /* 3. The promise (about 1.4 s): the heading · 1 the two lists arrive from either side · 2 the line draws between them. */
-    Sc.define('ab-promise', function (el, tl, ctx) {
-      var phone = ctx.phone;
-      tl.add(q(el, '.ab-promise__title'), { opacity: [0, 1] }, { at: 0, dur: 450 });
-      tl.add(q(el, '.ab-list--yes'), { opacity: [0, 1], transform: [phone ? 'translateY(' + ctx.px(16) + 'px)' : 'translateX(-24px)', 'none'] }, { at: 0, dur: 700 });
-      tl.add(q(el, '.ab-list--no'), { opacity: [0, 1], transform: [phone ? 'translateY(' + ctx.px(16) + 'px)' : 'translateX(24px)', 'none'] }, { at: phone ? 160 : 0, dur: 700 });
-      tl.add(q(el, '.ab-promise__line'), { opacity: [0, 0.6], transform: [phone ? 'scaleX(0)' : 'scaleY(0)', 'none'] }, { at: 350, dur: 900, ease: 'inout' });
-    });
-
-    /* 4. Readings with Vinay (about 1.2 s): the rows are readable at once (88 %); each row's planet lights in turn,
-       120 ms apart, and its row comes to full strength with it. */
-    Sc.define('ab-readings', function (el, tl) {
-      tl.add(shown([q(el, '.ab-readings__head h2'), q(el, '.ab-readings__line'), q(el, '.ab-readings__more--top'), q(el, '.ab-readings__more--end')]), { opacity: [0, 1] }, { at: 0, dur: 450, stagger: 60 });
-      shown(qa(el, '.ab-row')).forEach(function (row, i) {
-        var at = 300 + i * 120, li = row.closest('[data-reading]');
-        tl.add(q(row, '.ab-world'), { opacity: [0.35, 1], transform: ['scale(0.86)', 'none'] }, { at: at, dur: 420 });
-        tl.add(row, { opacity: [0.88, 1] }, { at: at, dur: 420 });
-        if (li) tl.add(q(el, '.ab-sky__p[data-for="' + li.getAttribute('data-reading') + '"]'), { opacity: [0.35, 1] }, { at: at, dur: 420 });
+    S.define('ab-shelf', function (el, tl, ctx) {
+      all('.ab-thing', el).forEach(function (t, i) {
+        tl.add(t, { opacity: [0, 1], transform: ['translateY(' + ctx.px(-16) + 'px)', 'none'] }, { at: 100 + i * 160, dur: 620, ease: 'soft' });
       });
+      tl.add(one('.ab-lamp__flame', el), { opacity: [0, 1], transform: ['scale(0.3)', 'none'] }, { at: 1000, dur: 520 });
+      tl.add(one('.ab-lamp__glow', el), { opacity: [0, 1], transform: ['scale(0.35)', 'none'] }, { at: 1050, dur: 1400, ease: 'soft' });
     });
-
-    /* 5. Closing (about 1.8 s): words by 500 ms, buttons by 750 ms · the crescent moon rises · its light blooms. */
-    Sc.define('ab-close', function (el, tl, ctx) {
-      tl.add([q(el, '.ab-close__title'), q(el, '.ab-close__line')], { opacity: [0, 1], transform: rise(ctx.px(10)) }, { at: 0, dur: 450, stagger: 60 });
-      tl.add([q(el, '.ab-close__actions'), q(el, '.ab-close__timings')], { opacity: [0, 1] }, { at: 300, dur: 450, stagger: 80 });
-      tl.add(q(el, '.globe'), { opacity: [0, 1], transform: ['translateY(' + ctx.px(56) + 'px) scale(0.94)', 'none'] }, { at: 0, dur: 1500, ease: 'soft' });
-      tl.add(q(el, '.globe__light'), { opacity: [0, 1] }, { at: 500, dur: 1300, ease: 'soft' });
+    S.define('ab-close', function (el, tl) {
+      tl.add(one('.ab-moon', el), { opacity: [0.25, 1], transform: ['translate(-4%, 17%)', 'none'] }, { at: 0, dur: 2000, ease: 'soft' });
     });
   }
 
-  function init() {
-    living(document.querySelector('.ab-arch'));
-    living(document.querySelector('.ab-sky'));
-    // a reading that is switched off: its planet on the ring stays faint, so the ring never points at a missing row
-    var F = window.SITE_FEATURES || {};
-    Array.prototype.forEach.call(document.querySelectorAll('.ab-sky__p[data-for]'), function (p) {
-      if (F.readings && F.readings[p.getAttribute('data-for')] === false) p.classList.add('is-off');
-    });
+  var hosts = all('main [data-loop]', document), seen = new Map();
+  function sync() { hosts.forEach(function (h) { h.classList.toggle('is-live', !!seen.get(h) && !mqReduce.matches && document.visibilityState === 'visible'); }); }
+  if ('IntersectionObserver' in window) {
+    var io = new IntersectionObserver(function (es) { es.forEach(function (e) { seen.set(e.target, e.isIntersecting); }); sync(); }, { rootMargin: '80px 0px' });
+    hosts.forEach(function (h) { io.observe(h); });
   }
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+  document.addEventListener('visibilitychange', sync);
+  if (mqReduce.addEventListener) mqReduce.addEventListener('change', sync);
+  sync();
 })();

@@ -1,14 +1,14 @@
 ---
-/* About Vinay (/about/) — was pages/about/ (page.json + 10-top … 50-close). Switched off ('about'): 302 to /. */
+/* About Vinay (/about/): a day with him, in four pictures and his own words: morning at his table, his letter, the
+   evening shelf, the moon. Switched off ('about'): 302 to /. */
 import Base from '../../layouts/Base.astro';
 import AboutTop from '../../components/about/AboutTop.astro';
-import AboutWay from '../../components/about/AboutWay.astro';
-import AboutPromise from '../../components/about/AboutPromise.astro';
-import AboutReadings from '../../components/about/AboutReadings.astro';
+import AboutLetter from '../../components/about/AboutLetter.astro';
+import AboutShelf from '../../components/about/AboutShelf.astro';
 import AboutClose from '../../components/about/AboutClose.astro';
 import { getSiteState } from '../../lib/site-state.ts';
 import { offForward } from '../../lib/nav.ts';
-import { ABOUT_SIZES, facts, portraitSet, roomSet } from '../../lib/facts.ts';
+import { ABOUT_SIZES, facts, MORNING_SIZES, morningSet, portraitSet, roomSet } from '../../lib/facts.ts';
 
 const site = await getSiteState(Astro);
 const off = offForward(site.on, { page: 'about' });
@@ -32,16 +32,19 @@ const jsonld = {
   },
 };
 // the first screen's picture is asked for at once (AboutTop.astro, same sizes)
-const preloads = `<link rel="preload" as="image" type="image/avif" imagesrcset="${facts.portrait ? portraitSet(facts.portrait, 'avif') : roomSet('avif')}" imagesizes="${ABOUT_SIZES}">`;
+const ask = (set: string, sizes: string, media = '') => `<link rel="preload" as="image" type="image/avif"${media && ` media="${media}"`} imagesrcset="${set}" imagesizes="${sizes}">`;
+const morning = facts.portrait?.morning;
+const preloads = morning
+  ? ask(morningSet(morning, 'avif'), MORNING_SIZES, '(min-width: 900px)') + ask(morningSet(morning, 'avif', true), '100vw', '(max-width: 899.98px)')
+  : ask(facts.portrait ? portraitSet(facts.portrait, 'avif') : roomSet('avif'), ABOUT_SIZES);
 ---
 <Base site={site} id="about" title="About Vinay, Vedic astrologer · Genuine Astrologer" description={description} path="/about/"
   nav="about" navCurrent="page" pageFeature="about" pageOff="/" preloads={preloads}
-  css={['/css/page-about.css']} js={['/js/night-window.js', '/js/page-about.js']} jsonld={jsonld}>
+  css={['/css/sheet.css', '/css/page-about.css']} js={['/js/page-about.js']} jsonld={jsonld}>
 <main id="main" class="page" tabindex="-1">
 <AboutTop site={site} />
-<AboutWay site={site} />
-<AboutPromise site={site} />
-<AboutReadings site={site} />
+<AboutLetter />
+<AboutShelf />
 <AboutClose site={site} />
 </main>
 </Base>
