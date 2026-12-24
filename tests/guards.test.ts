@@ -1,4 +1,4 @@
-/* The private-file guards (scripts/copy-board.mjs and scripts/check-output.mjs), run on small made-up folders in the
+/* The private-file guards (scripts/copy-board.mjs, scripts/check-output.mjs and scripts/check-loads.mjs), run on small made-up folders in the
    system's temporary folder, which each test removes again. */
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
@@ -8,6 +8,7 @@ import { dirname, join, relative } from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { copyBoard, EXCLUDED, guardCopy, isCopied, main as copyBoardMain } from '../scripts/copy-board.mjs';
+import { checkLoads } from '../scripts/check-loads.mjs';
 import { checkOutput } from '../scripts/check-output.mjs';
 
 const source = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -195,4 +196,22 @@ test('check-output, run as a script: exits 1 with its findings, 0 when clean', (
     assert.equal(good.status, 0);
     assert.match(good.stdout, /clean/);
   });
+});
+
+test('check-loads: a page that the live server could not open is found before it is published', async () => {
+  const root = scratch({
+    'chunks/good.mjs': "import { join } from 'node:path';\nexport const p = join('a', 'b');\n",
+    'chunks/bad.mjs': "import { Body } from './library.cjs';\nexport const b = Body;\n",
+    'chunks/library.cjs': "module.exports = Object.fromEntries([['Body', 1]]);\n",
+    'chunks/notes.json': '{}',
+  });
+  try {
+    const { count, failed } = await checkLoads(join(root, 'chunks'));
+    assert.equal(count, 2);
+    assert.equal(failed.length, 1);
+    assert.match(failed[0], /^bad\.mjs: .*Body/);
+    assert.deepEqual(await checkLoads(join(root, 'nothing-here')), { count: 0, failed: ['no finished build found (.vercel/output/functions/_render.func)'] });
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
 });
