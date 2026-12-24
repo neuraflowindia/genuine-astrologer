@@ -3,11 +3,11 @@
     "id": "q-which",
     "group": "before",
     "question": "Which reading should I choose?",
-    "answer": "If you’re not sure, start with the birth chart reading: it looks at your whole chart and the year ahead. For one clear question, or if you don’t know your birth time, choose One question. You can also ask Vinay on WhatsApp first.",
+    "answer": "The birth chart, if you’re not sure. It looks at your whole chart and the year ahead. For one clear question, or if you don’t know your birth time, choose the One question reading. You can also ask Vinay on WhatsApp first.",
     "variants": {
-      "whatsapp_off": "If you’re not sure, start with the birth chart reading: it looks at your whole chart and the year ahead. For one clear question, or if you don’t know your birth time, choose One question. You can also contact Vinay first.",
-      "one_question_off": "If you’re not sure, start with the birth chart reading: it looks at your whole chart and the year ahead. You can also ask Vinay on WhatsApp first.",
-      "whatsapp_one_question_off": "If you’re not sure, start with the birth chart reading: it looks at your whole chart and the year ahead. You can also contact Vinay first."
+      "whatsapp_off": "The birth chart, if you’re not sure. It looks at your whole chart and the year ahead. For one clear question, or if you don’t know your birth time, choose the One question reading. You can also contact Vinay first.",
+      "one_question_off": "The birth chart, if you’re not sure. It looks at your whole chart and the year ahead. You can also ask Vinay on WhatsApp first.",
+      "whatsapp_one_question_off": "The birth chart, if you’re not sure. It looks at your whole chart and the year ahead. You can also contact Vinay first."
     },
     "shown_on": [
       "birth-chart",
@@ -63,7 +63,7 @@
     "id": "q-languages",
     "group": "before",
     "question": "Which languages does Vinay speak?",
-    "answer": "{languages_and}.",
+    "answer": "{languages_and}. Talk to him in whichever comes&nbsp;easier.",
     "variants": {},
     "shown_on": [
       "home",
@@ -74,7 +74,7 @@
     "id": "q-someone-else",
     "group": "before",
     "question": "Can I book a reading for my parent or my child?",
-    "answer": "Yes. When you book, choose “Someone else’s in my family” under “Whose chart should Vinay read?” (on Children and family: “My child’s”), and share their details with their agreement. For a child, a parent or legal guardian aged 18 or over books and joins the&nbsp;reading.",
+    "answer": "Yes. When you book, say whose chart it is and share their details with their agreement. For a child, a parent or legal guardian aged 18 or over books and joins the&nbsp;reading.",
     "variants": {
       "booking_for_someone_else_off": null
     },
@@ -144,8 +144,8 @@
   {
     "id": "q-health",
     "group": "reading",
-    "question": "Can a reading tell me about health, or about having children?",
-    "answer": "Vinay doesn’t make predictions about illness, cures or pregnancy, and a reading never takes the place of a doctor, lawyer or financial adviser. He can talk about a child’s nature and the family’s good&nbsp;times.",
+    "question": "Can a reading tell me about health or having children?",
+    "answer": "No, not illness, cures or pregnancy. A reading never takes the place of a doctor, lawyer or financial adviser. Vinay can talk about a child’s nature and the family’s good&nbsp;times.",
     "variants": {},
     "shown_on": [
       "children-and-family",
@@ -167,7 +167,7 @@
     "id": "q-muhurat",
     "group": "reading",
     "question": "What does a muhurat reading give me?",
-    "answer": "One or two good dates and times for your occasion, such as a wedding, moving into a new home or opening a business, with a short note on why each one suits&nbsp;you.",
+    "answer": "One or two good dates and times. They are for your occasion, such as a wedding, moving into a new home or opening a business, each with a short note on why it suits&nbsp;you.",
     "variants": {
       "muhurat_off": null
     },
@@ -192,8 +192,8 @@
   {
     "id": "q-prashna",
     "group": "reading",
-    "question": "How does One question work without my birth time?",
-    "answer": "Vinay draws a chart for the moment you ask (this is called Prashna) and reads your answer from it. Keep it to one clear&nbsp;question.",
+    "question": "How does a One question reading work?",
+    "answer": "Vinay reads the moment you ask. He draws a chart for it (this is called Prashna) and finds your answer there, so you need no birth time. Keep it to one clear&nbsp;question.",
     "variants": {
       "one_question_off": null
     },
@@ -206,7 +206,7 @@
     "id": "q-what-to-ask",
     "group": "reading",
     "question": "What kind of question can I ask?",
-    "answer": "Any clear question about your own life: a job offer, a move, a decision you’re weighing. Questions about health or about someone else’s private life are better left&nbsp;out.",
+    "answer": "Any clear question about your own life. A job offer, a move, a decision you’re weighing. Questions about health or about someone else’s private life are better left&nbsp;out.",
     "variants": {
       "one_question_off": null
     },
@@ -218,7 +218,7 @@
   {
     "id": "q-both-join",
     "group": "reading",
-    "question": "Do both people need to join a marriage matching reading?",
+    "question": "Do both people need to join for marriage matching?",
     "answer": "No. Often a parent books it. Anyone can talk to Vinay, as long as they have both people’s birth details and permission to share&nbsp;them.",
     "variants": {
       "marriage_matching_off": null
@@ -258,9 +258,9 @@
     "id": "q-change",
     "group": "after",
     "question": "Can I change or cancel my booking?",
-    "answer": "Please {reach} as early as you can. The Booking and cancellations page has the&nbsp;details.",
+    "answer": "Please {reach} as early as you can. The details are in <a class=\"link\" href=\"/booking-policy/\">Booking and&nbsp;cancellations</a>.",
     "variants": {
-      "self_cancel_on": "Yes. Cancel or move it in <a class=\"link\" href=\"/my-booking/\">My booking</a>. The Booking and cancellations page has the&nbsp;details."
+      "self_cancel_on": "Yes. Cancel or move it in <a class=\"link\" href=\"/my-booking/\">My booking</a>. The details are in <a class=\"link\" href=\"/booking-policy/\">Booking and&nbsp;cancellations</a>."
     },
     "shown_on": [
       "questions"

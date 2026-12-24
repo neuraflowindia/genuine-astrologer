@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { fillLinks } from '../src/components/questions/fill-links.ts';
 import { faqJsonLd, plain } from '../src/components/questions/faq.ts';
+import { shortFirst } from '../src/components/questions/short-first.ts';
 import { officeLine, placeLine, wayLines } from '../src/components/legal/legal.ts';
 import questionFile from '../src/content/questions.json' with { type: 'json' };
 import readingFile from '../src/content/readings.json' with { type: 'json' };
@@ -54,6 +55,24 @@ test('plain() and the FAQ structured data', () => {
     inLanguage: 'en-IN',
     mainEntity: [{ '@type': 'Question', name: 'Why?', acceptedAnswer: { '@type': 'Answer', text: 'Because so.' } }],
   });
+});
+
+test('shortFirst sets an answer’s first sentence apart when it is short and plain', () => {
+  assert.deepEqual(shortFirst('No. He never sells remedies.'), { lead: 'No.', rest: 'He never sells remedies.', size: 'word' });
+  assert.deepEqual(shortFirst('24 hours, every day. Book ahead.'), { lead: '24 hours, every day.', rest: 'Book ahead.', size: 'brief' });
+  assert.deepEqual(shortFirst('Vinay prepares your chart before you talk.&nbsp;Then he explains.'), { lead: 'Vinay prepares your chart before you talk.', rest: 'Then he explains.', size: 'line' });
+  assert.deepEqual(shortFirst('English and&nbsp;Hindi.'), { lead: 'English and&nbsp;Hindi.', rest: '', size: 'brief' });
+  // left whole: a long first sentence, one that holds a link, and words without an end
+  const long = 'The companies that help run our bookings handle them only to do that job. Never sold.';
+  for (const html of [long, 'See <a href="/booking-policy/">Booking and cancellations</a>. Then book.', 'no full stop']) assert.deepEqual(shortFirst(html), { lead: '', rest: html, size: 'line' });
+});
+
+test('every answer on the site opens with a short sentence or the way to do it, whatever is switched off', () => {
+  for (const q of questionFile as unknown as { id: string; answer: string; variants?: Record<string, string | null> }[]) {
+    for (const html of [q.answer, ...Object.values(q.variants ?? {})]) {
+      if (html) assert.ok(shortFirst(html).lead || html.split('. ')[0]!.includes('<a '), `${q.id}: ${html.slice(0, 70)}`);      // or with the way to do it
+    }
+  }
 });
 
 test('one line for each way to talk that is on', () => {

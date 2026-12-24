@@ -42,7 +42,7 @@ test('today’s settings and prose: every reading draws the reviews listed for i
   assert.equal(site.reading('muhurat').fee, '₹1,100');
   assert.ok(site.questions('home').length > 0);
   assert.equal(site.questionGroups.length, 4);
-  assert.ok(site.questionGroups.every((g) => g.countLabel === `${g.questions.length} ${g.questions.length === 1 ? 'question' : 'questions'}`));
+  assert.ok(site.questionGroups.every((g) => g.questions.length > 0 && g.anchor));
   assert.throws(() => site.reading('tarot'), /Unknown reading "tarot"/);
 });
 
@@ -193,10 +193,10 @@ test('“Can I change or cancel?”: in My booking, or by a message to Vinay on 
   };
   assert.equal(
     answer(),
-    'Please message Vinay on <a class="link" data-wa href="https://wa.me/918950575678?text=Namaste%20Vinay%20ji%2C%20I%20have%20a%20question." rel="noopener" target="_blank">WhatsApp</a> as early as you can. The Booking and cancellations page has the&nbsp;details.',
+    'Please message Vinay on <a class="link" data-wa href="https://wa.me/918950575678?text=Namaste%20Vinay%20ji%2C%20I%20have%20a%20question." rel="noopener" target="_blank">WhatsApp</a> as early as you can. The details are in <a class="link" href="/booking-policy/">Booking and&nbsp;cancellations</a>.',
     'while customers cannot cancel by themselves',
   );
-  assert.equal(answer('self'), 'Yes. Cancel or move it in <a class="link" href="/my-booking/">My booking</a>. The Booking and cancellations page has the&nbsp;details.');
+  assert.equal(answer('self'), 'Yes. Cancel or move it in <a class="link" href="/my-booking/">My booking</a>. The details are in <a class="link" href="/booking-policy/">Booking and&nbsp;cancellations</a>.');
   for (const off of [[], ['whatsapp'], ['email'], ['whatsapp', 'email'], ['call'], ['call', 'email'], ['call', 'whatsapp']]) {
     const a = answer(...off);
     assert.doesNotMatch(a, /\{reach\}/);
@@ -225,7 +225,6 @@ test('details, links and wording helpers', () => {
   assert.equal(typeof site.phrase('how.send'), 'string');
   assert.equal(typeof site.contactLede(), 'string');
   assert.equal(typeof site.contactFormLine(), 'string');
-  assert.equal(typeof site.questionsCloseLine(), 'string');
   assert.equal(typeof site.legalPhoneLabel('contact'), 'string');
   assert.equal(typeof site.policyReach(), 'string');
   assert.equal(site.legalPhoneShown(), true);

@@ -65,7 +65,6 @@ import {
   reachPhrase,
   reachWords,
   remotePhrase,
-  questionsCloseLine,
   telHref,
   timingsMeta,
   waHref,
@@ -152,10 +151,7 @@ export interface QuestionGroupView {
   id: QuestionData['group'];
   name: string;
   anchor: string;
-  line: string;
   questions: QuestionView[];
-  /** "6 questions" */
-  countLabel: string;
 }
 
 export interface SiteState {
@@ -210,7 +206,6 @@ export interface SiteState {
   phrase: (key: PhraseKey) => string;
   contactLede: () => string | null;
   contactFormLine: () => string | null;
-  questionsCloseLine: () => string | null;
   legalPhoneLabel: (kind: 'contact' | 'grievance') => string | null;
   policyReach: () => string | null;
   legalPhoneShown: () => boolean;
@@ -235,10 +230,6 @@ export const DEFAULT_ORIGIN = 'https://genuine-astrologer.vercel.app';
 /** The site's address from Astro's `site` (astro.config.mjs), without a slash at the end. */
 export function originOf(site: URL | undefined): string {
   return (site?.toString() ?? DEFAULT_ORIGIN).replace(/\/+$/, '');
-}
-
-function countLabel(n: number): string {
-  return `${n} ${n === 1 ? 'question' : 'questions'}`;
 }
 
 const placesOf = (slug: ReadingSlug): string[] => places.readings[slug];
@@ -365,7 +356,7 @@ export function joinSite(input: JoinInput): SiteState {
 
   const questionGroups: QuestionGroupView[] = groups.map((g) => {
     const list = questions('questions').filter((q) => q.group === g.id);
-    return { id: g.id as QuestionData['group'], name: g.name, anchor: g.anchor, line: g.line, questions: list, countLabel: countLabel(list.length) };
+    return { id: g.id as QuestionData['group'], name: g.name, anchor: g.anchor, questions: list };
   });
 
   const phoneDisplay = keepTogether(d.phone_display);
@@ -484,7 +475,6 @@ export function joinSite(input: JoinInput): SiteState {
     phrase: (key) => phrase(board, key),
     contactLede: () => contactLede(board),
     contactFormLine: () => contactFormLine(board),
-    questionsCloseLine: () => questionsCloseLine(board),
     legalPhoneLabel: (kind) => legalPhoneLabel(oneNumber, kind),
     policyReach: () => policyReach(board),
     legalPhoneShown: () => legalPhoneShown(board),

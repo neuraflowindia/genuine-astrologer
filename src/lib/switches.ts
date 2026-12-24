@@ -261,12 +261,6 @@ export function writtenWays(board: Board): string[] {
   return [board.whatsapp ? 'on WhatsApp' : '', board.email ? 'by email' : ''].filter(Boolean);
 }
 
-/** Questions' closing line: "Ask Vinay on WhatsApp or by email. He replies himself." */
-export function questionsCloseLine(board: Board): string | null {
-  const ways = [board.whatsapp ? 'on WhatsApp' : '', board.email ? 'by email' : ''].filter(Boolean);
-  return ways.length ? `Ask Vinay ${orList(ways)}. He replies himself.` : null;
-}
-
 /** The legal pages' label before the phone number: "Call or WhatsApp" (contact block), "Phone and WhatsApp"
     (grievance officer). null: the line goes (calls and WhatsApp both off). */
 export function legalPhoneLabel(board: Board, kind: 'contact' | 'grievance'): string | null {

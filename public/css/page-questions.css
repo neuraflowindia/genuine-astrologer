@@ -1,190 +1,241 @@
-/* Genuine Astrologer — Questions: "a folded question, and points down the margin".
-   Markup src/components/questions/; script js/page-questions.js.
-   Laptop (one 12-column grid for the whole section): the words (1–5), the photograph of a folded question and cowrie
-   shells (7–12); the companion (1–4: the group index and, under it, the invitation to ask Vinay) stays pinned beside the
-   questions while they scroll, marks the group being read, and a framed still life for that group joins it once pinned. The four groups
-   (6–12) each have their heading, line and rows right of one brass margin line that runs unbroken through them all, with
-   a point on it for each question. Then "Still have a question?" in the site's night panel. Tablets and phones: one
-   column; the photograph between the words and the index; nothing pinned.
-   Type (rule 10.6; laptop / phone, in px at the normal size): h1 .t-title (52 at 1440 / 32–38) · Hindi 24 / 21 · lede
-   20 / 17.5 · group h2 36 / 28 · closing h2 .t-h2 · questions 20 / 19 Vesper Libre 500 (Home's rows) · index names
-   20 / 19 · answers 18 / 17 · group lines 17 / 16.5 · ask link 17 / 16.5 · counts 15.5 / 15. --ink 15.6:1, --ink-2
-   7.9:1 on paper. */
+/* Genuine Astrologer — Questions: "the shells are cast and the paper opens".
+   Markup src/components/questions/QuestionsAsk.astro; script js/page-questions.js; pictures
+   0003-generated-assets/00019-questions-shells/. Loaded after css/sheet.css.
+   Laptops (from 1024 px): one scene, a little less than the screen high. Cream stone with the words, the groups and the
+   questions (left), indigo cloth with the folded paper (right). The answer of the open question is laid on that paper:
+   .qq__body stands exactly on .qp-paper through the shared lengths --paper-x, -y, -w and -h of .qp-grid.
+   The widths are in em on purpose: with the browser's text enlarged the page changes to the phone's order in time.
+   Below 1024 px: the cloth lies behind the title and behind the closing lines; the paper opens under its question.
+   Type (px at the normal size, laptop / phone): h1 .t-title · Hindi 24 / 21 · groups 16 / 16 · questions 19 / 18.5 Vesper
+   500 · short answer 48 or 29 / 34 or 24 · the rest 17.5 / 17 · closing h2 26. */
 
-/* 1. The section and its first screen ----------------------------------------------------------------------------- */
-.qp { padding-block: clamp(3rem, 8vh, 5rem) clamp(7rem, 14vh, 9.5rem); }
-.qp-layout { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); grid-template-rows: auto auto 1fr; column-gap: var(--s-5); }
-.qp-intro { grid-column: 1 / span 5; grid-row: 1; padding-top: 0.625rem; }
-/* The companion (the group index and the invitation to ask) has a grid area that runs to the end of the groups, so it
-   stays pinned beside them (sticky inside its area). */
-.qp-side { grid-column: 1 / span 4; grid-row: 2 / span 2; align-self: start; position: sticky; top: calc(var(--header-h) + 2rem); margin-top: 2.5rem; isolation: isolate; }
-.qp-art { grid-column: 7 / span 6; grid-row: 1 / span 2; align-self: center; position: relative; isolation: isolate; display: grid; justify-items: center; padding-block: 0.5rem; }
-.qp-groups { grid-column: 6 / span 7; grid-row: 3; margin-top: clamp(3rem, 7vh, 5.5rem); }
+/* 1. The stone, the cloth and the light ------------------------------------------------------------------------------- */
+.qp {
+  position: relative; isolation: isolate; overflow: clip;
+  background: linear-gradient(112deg, rgba(255, 238, 208, 0.55), rgba(240, 218, 186, 0.5)), url("/img/textures/texture-limestone-1600w.avif") 0 0 / 50rem auto, #EFE4D0;
+}
+.qp-cloth { position: absolute; z-index: -2; pointer-events: none; }
+.qp-cloth__weave, .qp-cloth__fringe { position: absolute; inset: 0; }
+.qp-cloth__weave {        /* About's woven linen, cut to the ragged edge, with the folds it lies in */
+  background: linear-gradient(rgba(22, 32, 74, 0.26) 0 0), url("/img/about/linen-indigo-v1.avif") 0 0 / 44rem auto;
+  -webkit-mask: url("/img/questions/cloth-edge-v1.webp") 0 0 / 10rem auto repeat-y, linear-gradient(#000 0 0) 9.95rem 0 / calc(100% - 9.95rem) 100% no-repeat;
+  mask: url("/img/questions/cloth-edge-v1.webp") 0 0 / 10rem auto repeat-y, linear-gradient(#000 0 0) 9.95rem 0 / calc(100% - 9.95rem) 100% no-repeat;
+}
+.qp-cloth__weave::after { content: ""; position: absolute; inset: 0; background: url("/img/questions/cloth-folds-v1.webp") 0 0 / 100% 100%; mix-blend-mode: overlay; }
+.qp-cloth__fringe { right: auto; width: 10rem; background: url("/img/questions/cloth-fringe-v1.avif") 0 0 / 10rem auto repeat-y; }
+.qp-sun {                 /* late light over stone and cloth alike, moving slowly */
+  position: absolute; z-index: -1; inset: -12% -20%; pointer-events: none; mix-blend-mode: soft-light;
+  background: linear-gradient(116deg, rgba(60, 40, 22, 0.34) 18%, rgba(60, 40, 22, 0) 30%, rgba(255, 236, 200, 0.42) 37%, rgba(255, 236, 200, 0.34) 45%, rgba(60, 40, 22, 0.02) 52%, rgba(255, 236, 200, 0.26) 57%, rgba(255, 236, 200, 0.2) 63%, rgba(60, 40, 22, 0.06) 71%, rgba(60, 40, 22, 0.3) 92%);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .qp-sun.is-live { animation: qp-sun 24s var(--ease-in-out) infinite alternate; }
+  @keyframes qp-sun { to { transform: translate3d(3.5%, 0, 0); } }
+}
 
-.qp-hindi { display: flex; align-items: center; gap: 0.75rem; margin-top: 0.75rem; font-family: var(--font-display); font-size: 1.5rem; font-weight: 500; line-height: 1.35; color: var(--primary); }
+/* 2. A cowrie: two pictures back to back in one strip (cowries-v1, eleven cells of 144 x 176) ------------------------------- */
+.cw { --long: 1.95rem; position: relative; display: block; width: calc(var(--long) * 0.818); height: var(--long); rotate: var(--turn); }
+.cw::before {              /* its shade: always to the lower right, whichever way the shell lies */
+  content: ""; position: absolute; inset: 0; border-radius: 50%; rotate: calc(-1 * var(--turn)); transform: translate(0.075em, 0.115em) scale(1.06);
+  background: radial-gradient(closest-side, rgba(48, 30, 14, 0.78), rgba(48, 30, 14, 0.5) 66%, rgba(48, 30, 14, 0)); font-size: var(--long);
+}
+.cw__in { position: absolute; inset: 0; transform-style: preserve-3d; transition: transform 520ms var(--ease-in-out); }
+.cw__in > i { position: absolute; inset: 0; backface-visibility: hidden; background: url("/img/questions/cowries-v1.avif") calc(var(--back) * 10%) 0 / 1100% 100%; }
+.cw__in > i + i { background-position-x: calc(var(--mouth) * 10%); transform: rotateY(180deg); }
+.cw.is-up .cw__in, .qq[open] .cw__in { transform: rotateY(180deg); }
+
+/* 3. The words, the groups, the questions --------------------------------------------------------------------------------- */
+.qp-h1 { font-size: clamp(2.5rem, 2vw + 1.125rem, 3.125rem); }
+.qp-hindi { display: flex; align-items: center; gap: 0.75rem; margin-top: 0.5rem; font-family: var(--font-display); font-size: 1.5rem; font-weight: 500; line-height: 1.35; color: var(--primary); }
 .qp-hindi .star4 { width: 0.9375rem; height: 0.9375rem; fill: var(--secondary); }
-.qp-lede { margin-top: 1.125rem; max-width: 26rem; font-size: 1.25rem; line-height: 1.5; color: var(--ink-2); }
-.qp-ask { display: grid; justify-items: start; gap: 2px; margin-top: 1.75rem; font-size: 1.0625rem; line-height: 1.5; }
-.qp-ask__line { color: var(--ink-2); }
-.qp-ask .link { display: inline-flex; align-items: center; gap: 0.5rem; min-height: 2.75rem; padding-bottom: 0; background-position: 0 calc(100% - 0.5rem), 0 calc(100% - 0.5rem); }
-.qp-ask .icon { width: 1.25rem; height: 1.25rem; color: var(--primary); }
-
-/* The group index: four rows with a point that lights, the group's name, its count and an arrow */
-.qp-index__list { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--hairline); }
-.qp-index__row { border-bottom: 1px solid var(--hairline); }
-.qp-index__row a {
-  display: grid; grid-template-columns: 0.4375rem minmax(0, 1fr) auto 1.125rem; align-items: center; column-gap: 1rem;
-  min-height: 3.5rem; padding: 0.375rem 0.25rem 0.375rem 2px; color: var(--ink); text-decoration: none;
+.qp-tabs { display: flex; flex-wrap: wrap; gap: 0.375rem; }
+.qp-tab {
+  display: inline-flex; align-items: center; min-height: 2.75rem; padding: 0.25rem 0.875rem; border-radius: var(--r-btn);
+  font-size: 1rem; font-weight: 500; line-height: 1.3; color: var(--ink); text-decoration: none; cursor: pointer;
+  background: rgba(252, 250, 247, 0.5); box-shadow: inset 0 0 0 1px rgba(107, 84, 52, 0.42);
+  transition: background-color var(--dur-hover) var(--ease-out), color var(--dur-hover) var(--ease-out), box-shadow var(--dur-hover) var(--ease-out);
 }
-.qp-index__name { font-family: var(--font-display); font-size: 1.25rem; font-weight: 500; line-height: 1.3; transition: color var(--dur-hover) var(--ease-out); }
-.qp-index__count { font-size: 0.96875rem; font-weight: 500; line-height: 1.4; color: var(--ink-2); font-variant-numeric: lining-nums tabular-nums; }
-.qp-index__row .icon { width: 1.125rem; height: 1.125rem; color: var(--primary); transition: translate var(--dur-hover) var(--ease-out); }
-.qp-index__row a:hover .qp-index__name { color: var(--primary); }
-.qp-index__row a:hover .icon { translate: 0.1875rem 0; }
-.qp-index__row a:focus-visible { outline-offset: 2px; border-radius: var(--r-xs); }
-.qp-index__row a.is-current .qp-index__name { color: var(--primary); }
-.qp-index__row a.is-current .qq-pt__ring { opacity: 1; scale: 1; }
-/* Once pinned beside the questions, a framed still life for the group being read joins the companion (base.css §21b);
-   not on short screens, where it would crowd the list */
-.qp-side > .qp-side__still { width: calc(100% - 1rem); aspect-ratio: 4 / 3; margin: 2.75rem 0 0 0.5rem; opacity: 0; translate: 0 0.75rem; transition: opacity 600ms var(--ease-out), translate 900ms var(--ease-out); }
-.qp-side.is-stuck > .qp-side__still { opacity: 1; translate: none; }
-@media (max-height: 819.98px) { .qp-side > .qp-side__still { display: none; } }
-@media (prefers-reduced-motion: reduce) { .qp-side > .qp-side__still { translate: none; transition: none; } }
-
-/* The points: --stone before they light, saffron after (the lit layer is what the scenes bring in) */
-.qq-pt { position: relative; display: block; width: 0.4375rem; height: 0.4375rem; border-radius: 50%; background: var(--stone); }
-.qq-pt__lit { position: absolute; inset: 0; border-radius: 50%; background: var(--secondary); }
-.qq-pt__ring { position: absolute; inset: -0.3125rem; border-radius: 50%; background: rgba(227, 145, 58, 0.25); opacity: 0; scale: 0.6; }
-
-/* The art: a photograph in the site's rounded frame with a brass hairline outside it, and leaf-light drifting over it */
-.qp-photo { position: relative; width: 100%; aspect-ratio: 1024 / 770; border-radius: 1.5rem; }
-.qp-photo::after { content: ''; position: absolute; inset: -0.5rem; border-radius: 2rem; box-shadow: inset 0 0 0 1px rgba(168, 135, 78, 0.55); pointer-events: none; }
-.qp-photo__media, .qp-photo__media img { display: block; width: 100%; height: 100%; }
-.qp-photo__media { overflow: hidden; border-radius: inherit; background: #D9CBB8; box-shadow: var(--shadow-rest); }
-.qp-photo__media img { object-fit: cover; }
-.qp-photo__light {
-  position: absolute; inset: 0; border-radius: inherit; overflow: hidden; pointer-events: none;
-  background: linear-gradient(118deg, transparent 22%, rgba(255, 240, 210, 0.34) 34%, rgba(255, 240, 210, 0.1) 44%, rgba(255, 240, 210, 0.26) 54%, transparent 68%) 0 0 / 160% 100% no-repeat;
-  mix-blend-mode: soft-light;
+.qp-tab:hover { background: var(--paper-white); }
+@media (scripting: enabled) {
+  .qp-tab.is-on { background: var(--primary); color: var(--on-night); box-shadow: inset 0 0 0 1px var(--primary), 0 0.375rem 0.875rem -0.5rem rgba(var(--tint-shadow), 0.7); }
+  .qg:not(.is-on) { display: none; }
+  .qg[hidden="until-found"] { display: block !important; position: absolute; left: 0; top: 0; width: 100%; content-visibility: hidden; }     /* the browser's own search still finds it */
+  .qg__h { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }   /* the lit button names the group */
 }
-@media (prefers-reduced-motion: no-preference) {
-  .qp-photo.is-live .qp-photo__light { animation: qp-light 26s var(--ease-in-out) infinite alternate; }
-  @keyframes qp-light { to { background-position: 100% 0; } }
-}
-
-/* 2. The groups: heading and line beside the rows; one margin line through all of them --------------------------------- */
-.qg { position: relative; padding-left: 1.25rem; }
-.qg:not(:last-child) { padding-bottom: 6rem; }                 /* the gap to the next group; the margin runs through it */
 .qg:focus { outline: none; }
-.qg__head { padding: 2px 0 1.75rem; }
-.qg__h { font-size: 2.25rem; line-height: 1.15; letter-spacing: -0.006em; color: var(--ink); }
-.qg__line { margin-top: 0.625rem; max-width: 30rem; font-size: 1.0625rem; line-height: 1.5; color: var(--ink-2); }
-.qg__list { border-top: 1px solid var(--hairline); }
-.qg__rail {
-  position: absolute; left: 0.25rem; top: 0; bottom: 0; width: 1px; transform-origin: 50% 0; pointer-events: none;
-  background: var(--brass-hairline);
+.qg__h { margin: 2rem 0 0.5rem; font-size: 1.75rem; line-height: 1.2; }
+.qq summary {
+  display: grid; grid-template-columns: 2.125rem minmax(0, 1fr) auto; align-items: center; column-gap: 0.875rem; min-height: 3.125rem; padding: 0.3125rem 0;
+  cursor: pointer; list-style: none; font-family: var(--font-display); font-size: 1.1875rem; font-weight: 500; line-height: 1.3; color: var(--ink);
+  transition: color var(--dur-hover) var(--ease-out);
 }
-.qg:first-child .qg__rail { background: linear-gradient(180deg, rgba(168, 135, 78, 0), var(--brass-hairline) 1.5rem); }
-.qg:last-child .qg__rail { background: linear-gradient(180deg, var(--brass-hairline) calc(100% - 1.5rem), rgba(168, 135, 78, 0)); }
+.qq summary::-webkit-details-marker { display: none; }
+.qq summary > .cw { justify-self: center; z-index: 0; }
+.qq__q { position: relative; z-index: 1; }                   /* a shell rolls in behind the words */
+.qq summary:hover, .qq[open] summary { color: var(--primary); }
+.qq summary:focus-visible { outline-offset: 0; border-radius: var(--r-xs); }
+.qq summary .cw { transition: translate 260ms var(--ease-out), scale 260ms var(--ease-out); }
+.qq summary:hover .cw { translate: 0 -0.1875rem; scale: 1.16; }
+.qq .qa__icon { width: 1.125rem; height: 1.125rem; }
+.qq .qa__icon::before, .qq .qa__icon::after { height: 2px; margin-top: -1px; border-radius: 1px; }
+.qq[open] .qa__icon::after { transform: rotate(0deg) scaleX(0); }
+.qq__lead { font-family: var(--font-display); font-weight: 500; font-size: 1.8125rem; line-height: 1.22; letter-spacing: -0.004em; color: var(--primary); text-wrap: balance; }
+.qq__lead.is-brief { font-size: 2.625rem; line-height: 1.1; letter-spacing: -0.01em; }
+.qq__lead.is-word { font-size: 4.625rem; line-height: 1; letter-spacing: -0.015em; }
+.qq__rest { font-size: 1.09375rem; line-height: 1.6; color: var(--ink); text-wrap: pretty; }
 
-/* The rows: Home's question row (base.css §12) with a point on the margin */
-.qq summary { position: relative; }
-.qq summary > .qq-pt { position: absolute; left: -1.1875rem; top: 50%; margin-top: -0.21875rem; }
-.qq__q { flex: 1 1 auto; min-width: 0; }
-.qq .qa__body { max-width: 31em; padding-right: 0; font-size: 1.125rem; line-height: 1.6; }
-.qq .qa__body p + p { margin-top: 0.75rem; }
-@media (prefers-reduced-motion: no-preference) {
-  .qq-pt__ring { transition: opacity 300ms var(--ease-out), scale 300ms var(--ease-out); }
-}
-@media (prefers-reduced-motion: reduce) {
-  .qq::details-content { transition: none; }
-}
-.qq[open] .qq-pt__ring { opacity: 1; scale: 1; }
+/* 4. The closing lines ------------------------------------------------------------------------------------------------------ */
+.qp-ask__h { font-size: 1.625rem; line-height: 1.2; color: var(--on-night); }
+.qp-ask__line { margin-top: 0.25rem; font-size: 1.0625rem; line-height: 1.5; color: #DDE1EC; }
+.qp-ask__ways { display: flex; flex-wrap: wrap; gap: 0.75rem; }
 
-/* 3. "Still have a question?": the inset night panel, a ring of moon phases in pearl beside the words ------------------ */
-.qp-close__panel {
-  --frame-r: var(--r-xl); border-radius: var(--r-xl);
-  box-shadow: 0 2px 0.25rem rgba(30, 26, 23, 0.06), 0 2.5rem 5rem -3rem rgba(var(--tint-shadow), 0.6);
-}
-.qp-close__panel .brass-edge {
-  --brass-edge-inset: 0.625rem; opacity: 1;
-  background: linear-gradient(135deg, rgba(244, 243, 241, 0.16), rgba(244, 243, 241, 0.3) 30%, rgba(230, 210, 164, 0.42) 50%, rgba(244, 243, 241, 0.3) 70%, rgba(244, 243, 241, 0.16));
-}
-.qp-close__panel > .nw-stars circle, .qp-close__panel > .nw-stars .sparkle { fill: #FFFDF9; }
-.qp-close__in {
-  display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); align-items: center; column-gap: var(--s-6);
-  min-height: 26rem; padding: clamp(3.5rem, 8vh, 5rem) clamp(2.5rem, 6vw, 6rem);
-}
-.qp-close__copy { display: grid; gap: var(--s-4); justify-items: start; }
-.qp-close__h { color: var(--on-night); }
-.qp-close__line { font-size: 1.25rem; line-height: 1.5; color: var(--on-night-2); }
-.qp-close__ways { align-items: center; margin-top: var(--s-4); }
-.qp-close__mail { display: inline-flex; align-items: center; gap: 0.5rem; min-height: 2.75rem; font-size: 1.0625rem; padding-bottom: 0; background-position: 0 calc(100% - 0.5rem), 0 calc(100% - 0.5rem); }
-.qp-close__mail .icon { width: 1.25rem; height: 1.25rem; }
-.qp-close__motif { position: relative; z-index: 1; justify-self: center; width: 100%; aspect-ratio: 1; max-width: 18rem; }
-.qp-close__motif > svg { position: absolute; left: 50%; top: 50%; width: 300%; height: auto; translate: -50% -50%; }   /* the kit draws the ring in the middle third of a wide box */
-.qp-close__motif .fk-mo__dark { fill: rgba(244, 243, 241, 0.13); }
-.qp-close__motif .fk-mo__lit { fill: #F6F2EA; }
-.qp-close__motif :is(.fk-mo__rim, .fk-mo__arc) { stroke: rgba(244, 243, 241, 0.5); stroke-width: 0.6; }
-.qp-close__motif :is(.fk-mo__dust, .fk-or__core) { fill: rgba(244, 243, 241, 0.7); stroke: none; }
+/* 5. Laptops: one scene ------------------------------------------------------------------------------------------------------- */
+@media (min-width: 64em) {
+  .qp { min-height: max(42rem, calc(100svh - var(--header-h))); display: grid; }
+  .qp-cloth { left: calc(50% - 6.875rem); right: -5rem; top: -4rem; bottom: -4rem; rotate: 0.9deg; }
+  .qp-cloth--foot { display: none; }
+  .qp-grid {
+    --paper-w: min(33.5rem, 44.5%); --paper-h: min(20rem, 27vw); --paper-x: calc(100% - var(--paper-w));
+    --paper-y: max(3.25rem, calc((100svh - var(--header-h) - var(--paper-h) - 10rem) / 2));
+    position: relative; display: grid; grid-template-columns: minmax(0, 47%) 1fr; grid-template-rows: auto auto 1fr;
+    padding-block: clamp(2rem, 5.5vh, 4.25rem) 2.5rem;
+  }
+  .qp-intro { grid-area: 1 / 1; }
+  .qp-tabs { grid-area: 2 / 1; width: max-content; max-width: calc(100% + 1rem); margin: clamp(1.25rem, 2.6vh, 2rem) 0 clamp(0.5rem, 1.4vh, 1rem); }
+  .qp-groups { grid-area: 3 / 1; display: grid; }
+  .qg.is-on { display: flex; flex-direction: column; }
+  .qg__loose { flex: 1; min-height: 0; position: relative; container-type: size; }
+  .qg__loose > .cw { --long: 3rem; position: absolute; display: none; }
+  .qg__loose > .cw::before { transform: translate(0.05em, 0.085em) scale(1.04); background: radial-gradient(closest-side, rgba(48, 30, 14, 0.62), rgba(48, 30, 14, 0.4) 66%, rgba(48, 30, 14, 0)); }
+  @container (min-height: 5.5rem) { .qg__loose > .cw { display: block; } }
+  .qp-tab { padding-inline: 0.6875rem; font-size: 0.96875rem; }
+  .qq .qa__icon { display: none; }
+  .qq summary { grid-template-columns: 2.125rem minmax(0, 1fr); }
 
-/* 4. Tablets and phones ------------------------------------------------------------------------------------------- */
-@media (max-width: 1199.98px) {
-  .qp-side { grid-column: 1 / span 5; }
-  .qp-index__row a { grid-template-columns: 0.4375rem minmax(0, 1fr) 1.125rem; grid-template-areas: "pt name arrow" ". count arrow"; row-gap: 0; padding-block: 0.5rem; }
-  .qp-index__row .qq-pt { grid-area: pt; } .qp-index__name { grid-area: name; } .qp-index__count { grid-area: count; font-size: 0.90625rem; } .qp-index__row .icon { grid-area: arrow; }
+  .qq, .qg { scroll-margin-top: 100vh; }                 /* a link to one answer keeps the whole scene in sight */
+  .qp-paper, .qq__body { position: absolute; left: var(--paper-x); top: var(--paper-y); width: var(--paper-w); height: var(--paper-h); rotate: -1.4deg; }
+  .qp-paper { z-index: 0; perspective: 90rem; perspective-origin: 50% 30%; }
+  .qp-paper__shade { position: absolute; inset: 1.25rem 0.625rem 0.5rem; border-radius: 0.5rem; background: rgba(7, 11, 32, 0.66); box-shadow: 0 0.125rem 0.375rem rgba(7, 11, 32, 0.7), 0.5rem 1.5rem 2.25rem 0.25rem rgba(7, 11, 32, 0.62); transform-origin: 50% 0; }
+  .qp-paper__top, .qp-paper__foot { position: absolute; left: 0; right: 0; height: 50%; background: 0 0 / 100% 100% no-repeat; }
+  .qp-paper__top { top: 0; height: calc(50% + 1px); background-image: url("/img/questions/answer-top-v1.avif"); }
+  .qp-paper__top > i {                                    /* the hole the thread goes through */
+    position: absolute; left: 1.125rem; bottom: 0.75rem; width: 0.625rem; height: 0.5625rem; translate: -50% 50%; border-radius: 50%;
+    background: radial-gradient(circle at 40% 30%, #2A2438, #4A4460 70%); box-shadow: inset 0 0.125rem 0.125rem rgba(20, 14, 30, 0.7), 0 0 0 0.0625rem rgba(120, 96, 60, 0.35), 0 0.0625rem 0 0.0625rem rgba(255, 255, 255, 0.85);
+  }
+  .qp-paper__foot { top: 50%; background-image: url("/img/questions/answer-foot-v1.avif"); transform-origin: 50% 0; }
+  .qp-paper__foot > i { position: absolute; inset: 0.75rem; background: #6B563A; opacity: 0; filter: blur(0.5rem); }        /* it darkens as it turns from the light */
+  .qq__body { z-index: 1; pointer-events: none; }
+  .qq__body a { pointer-events: auto; }
+  .qq__sheet { filter: none; height: 100%; display: grid; grid-template-rows: 50% 50%; padding-inline: clamp(1.75rem, 3vw, 3.25rem); }
+  .qq__sheet::before { content: none; }
+  .qq__lead { align-self: end; padding-bottom: 1.375rem; }
+  .qq__rest { align-self: start; padding-top: 1.375rem; }
+  .qq__rest:only-child { grid-row: 1 / -1; align-self: center; padding: 0; font-size: 1.25rem; }
+
+  .qp-thread { position: absolute; z-index: -1; left: 0; top: 0; width: 100%; height: 100%; overflow: visible; }
+  .qp-thread path { fill: none; stroke-linecap: round; }
+  .qp-thread--over { z-index: 1; pointer-events: none; }                  /* its last inch lies on the paper */
+  .qp-thread__shade { stroke: rgba(40, 24, 10, 0.5); stroke-width: 0.1875rem; transform: translate(0.0625rem, 0.15625rem); filter: blur(0.09375rem); }
+  .qp-thread__cord { stroke: #C06C1E; stroke-width: 0.21875rem; }
+  .qp-thread__ply { stroke: rgba(118, 56, 10, 0.72); stroke-width: 0.05625rem; }
+  .qp-thread__shine { stroke: rgba(255, 206, 140, 0.9); stroke-width: 0.0625rem; }
+
+  .qp-ask { position: absolute; left: calc(var(--paper-x) + 1.25rem); top: calc(var(--paper-y) + var(--paper-h) + 1.875rem); }
+  .qp-ask__ways { margin-top: 1rem; }
+  .qp-ask__book { display: none; }                       /* the header's button is in sight all the time */
+
+  .qp-cast > .cw { --long: 4.25rem; position: absolute; }
+  .cw--1 { right: -0.5rem; top: calc(var(--paper-y) + var(--paper-h) + 1.25rem); }
+  .cw--2 { right: 4.75rem; top: calc(var(--paper-y) + var(--paper-h) + 2.75rem); }
+  .cw--3 { right: 1.375rem; top: calc(var(--paper-y) + var(--paper-h) + 5.75rem); }
+  .cw--4 { right: 9.25rem; top: calc(var(--paper-y) + var(--paper-h) + 5.5rem); }
+  .qp-cast > .cw::before { background: radial-gradient(closest-side, rgba(5, 8, 26, 0.95), rgba(5, 8, 26, 0.62) 66%, rgba(6, 10, 30, 0)); }
 }
-@media (max-width: 1023.98px) {
-  .qp-layout { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; row-gap: 3rem; }
-  .qp-intro, .qp-side, .qp-art, .qp-groups { grid-column: 1 / -1; grid-row: auto; }
-  .qp-side { position: static; }
-  .qp-side > .qp-side__still { display: none; }
-  .qp-index__row a { grid-template-columns: 0.4375rem minmax(0, 1fr) auto 1.125rem; grid-template-areas: none; padding-block: 0.375rem; }
-  .qp-index__row .qq-pt, .qp-index__name, .qp-index__count, .qp-index__row .icon { grid-area: auto; }
-  .qp-index__count { font-size: 0.96875rem; }
-  .qp-groups { order: 3; margin-top: 2.5rem; }
-  .qp-art { order: 1; }                 /* the art sits between the words and the index (it holds nothing to focus) */
-  .qp-side { order: 2; margin-top: 0; max-width: 36rem; }
-  .qp-art { justify-items: start; padding-block: 0; }
-  .qp-photo { max-width: 36rem; }
-  .qg { max-width: 44rem; }
-  .qg:not(:last-child) { padding-bottom: 4.5rem; }
-  .qg__head { padding: 0 0 1.5rem; }
+@media (min-width: 64em) and (max-width: 79.99em) {
+  .qp-grid { --paper-h: min(22rem, 33vw); }
+  .qp-tabs { display: grid; grid-template-columns: repeat(2, max-content); }
+  .qp-tab { justify-content: center; }
+  .qq summary { font-size: 1.125rem; }
+  .qq__lead { font-size: 1.5rem; } .qq__lead.is-brief { font-size: 2rem; } .qq__lead.is-word { font-size: 3.25rem; } .qq__rest { font-size: 1.03125rem; line-height: 1.55; }
+  .cw--4 { display: none; }
+}
+@media (min-width: 64em) and (max-height: 799.98px) {   /* a short laptop: ten rows still fit */
+  .qp-h1 { font-size: 2.5rem; } .qp-hindi { font-size: 1.3125rem; margin-top: 0.125rem; }
+  .qq summary { min-height: 2.75rem; font-size: 1.125rem; }
+  .qp-grid { padding-block: 1.75rem 1.5rem; }
+}
+
+/* 6. Tablets and phones ---------------------------------------------------------------------------------------------------- */
+@media (max-width: 63.99em) {
+  .qp { --band: 10.75rem; }
+  /* turned a quarter: its ragged side (6.7rem into the piece) lies along the foot of the title's band, or along the top of the last lines */
+  .qp-cloth { --deep: 40rem; width: var(--deep); height: calc(100vw + 8rem); left: calc(50% - var(--deep) / 2); top: calc(var(--band) - var(--deep) / 2 + 6.7rem - 50vw - 4rem); rotate: -88.8deg; }
+  .qp-paper, .qp-thread, .qg__loose { display: none; }
+  .qp-intro { min-height: var(--band); padding-top: 2.25rem; }
+  .qp-h1 { color: var(--on-night); }
+  .qp-hindi { color: #F1D9B4; }
+  .qp-hindi .star4 { fill: #EFA551; }
+  .qp-grid { position: relative; padding-bottom: 0; }
+  .qp-cast > .cw { --long: 3rem; position: absolute; }
+  .cw--1 { right: 0.25rem; top: 2rem; } .cw--2 { right: 3.625rem; top: 2.875rem; } .cw--3 { right: 1.5rem; top: 5.25rem; } .cw--4 { display: none; }
+  .qp-cast > .cw::before { background: radial-gradient(closest-side, rgba(5, 8, 26, 0.95), rgba(5, 8, 26, 0.62) 66%, rgba(6, 10, 30, 0)); }
+  .qp-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; margin-top: 2.625rem; }
+  .qp-tab { background: #F8F1E4; justify-content: center; min-height: 3rem; padding-inline: 0.5rem; text-align: center; }
+  .qp-groups { margin-top: 0.875rem; max-width: 44rem; }
+  .qq + .qq { border-top: 1px solid rgba(107, 84, 52, 0.2); }
+  .qq summary { min-height: 3.75rem; padding-block: 0.625rem; font-size: 1.15625rem; }
+  .qq__body { perspective: 60rem; padding: 0.125rem 0 1.375rem; }
+  .qq__sheet { rotate: -0.5deg; margin-inline: -0.375rem; filter: drop-shadow(0 1px 1px rgba(44, 30, 16, 0.25)) drop-shadow(0 0.75rem 0.75rem rgba(60, 40, 22, 0.26)); }
+  .qq__sheet::before { content: none; }
+  .qq__sheet > p { padding: 1.25rem 1.625rem 1.625rem; background: url("/img/questions/answer-foot-v1.avif") 0 0 / 100% 100% no-repeat; }     /* the same sheet as on a laptop: its fold lies between the two */
+  .qq__sheet > .qq__lead { padding: 1.875rem 1.625rem 1rem; margin-bottom: -1px; background-image: url("/img/questions/answer-top-v1.avif"); }
+  .qq__sheet > p:only-child { padding-block: 1.75rem; background-image: url("/img/questions/answer-top-v1.avif"), url("/img/questions/answer-foot-v1.avif"); background-position: 0 0, 0 100%; background-size: 100% calc(50% + 1px), 100% 50%; }
+  .qq__lead { font-size: 1.5rem; } .qq__lead.is-brief { font-size: 1.875rem; } .qq__lead.is-word { font-size: 2.5rem; }
+  .qq__rest { font-size: 1.0625rem; }
+  .qp-ask { position: relative; margin-top: 3.25rem; padding: 3.5rem 0 3.25rem; isolation: isolate; }
+  .qp-cloth--foot { top: calc(var(--deep) / 2 - 6.7rem - 50vw - 4rem); rotate: 91.2deg; }
+  .qp-ask__line { font-size: 1.09375rem; }
+  .qp-ask__ways { margin-top: 1.25rem; }
 }
 @media (max-width: 599.98px) {
-  .qp { padding-block: 2.25rem 6rem; }
-  .qp-layout { row-gap: 2.75rem; }
   .qp-hindi { font-size: 1.3125rem; }
-  .qp-lede { margin-top: 0.875rem; font-size: 1.09375rem; }
-  .qp-ask { font-size: 1.03125rem; }
-  .qp-index__name { font-size: 1.1875rem; }
-  .qp-index__count { font-size: 0.9375rem; }
-  .qp-groups { margin-top: 2.75rem; }
-  .qg { padding-left: 1rem; }
-  .qg:not(:last-child) { padding-bottom: 4rem; }
-  .qg__h { font-size: 1.75rem; }
-  .qg__line { font-size: 1.03125rem; }
-  .qg__rail { left: 0.1875rem; }
-  .qq summary > .qq-pt { left: -1rem; }
-  .qq .qa__body { font-size: 1.0625rem; padding-bottom: 1.25rem; }
-  .qp-close__panel { --frame-r: 1.375rem; border-radius: 1.375rem; }
-  .qp-close__panel .brass-edge { --brass-edge-inset: 0.5rem; }
-  .qp-close__in { grid-template-columns: minmax(0, 1fr); min-height: 0; row-gap: var(--s-6); padding: 3rem clamp(1.375rem, 6vw, 2.5rem) 2.25rem; }
-  .qp-close__copy { grid-template-columns: minmax(0, 1fr); }
-  .qp-close__line { font-size: 1.125rem; }
-  .qp-close__ways { flex-direction: column; align-self: stretch; justify-self: stretch; width: 100%; gap: 0.625rem; }
-  .qp-close__ways .btn { width: 100%; --btn-h: 3.5rem; }
-  .qp-close__motif { max-width: 11rem; }
+  .qp-ask__ways { flex-direction: column; }
+  .qp-ask__ways .btn { width: 100%; --btn-h: 3.5rem; }
+}
+@media (max-width: 359.98px) {
+  .qp-cast > .cw { --long: 2.375rem; }
+  .cw--1 { right: 0; top: 1.25rem; } .cw--2 { right: 2.5rem; top: 1rem; } .cw--3 { right: 0.25rem; top: 4.25rem; }
 }
 
-/* 5. Other media ------------------------------------------------------------------------------------------------------ */
-@media (forced-colors: active) {
-  .qq-pt, .qq-pt__lit { forced-color-adjust: none; background: CanvasText; }
-  .qg__rail { forced-color-adjust: none; background: CanvasText; }
+/* 7. Opening and closing: a phone's paper unfolds from its upper edge; on laptops js/page-questions.js turns the lower half ---- */
+@media (max-width: 63.99em) and (prefers-reduced-motion: no-preference) {
+  .qq::details-content { block-size: 0; overflow: clip; overflow-clip-margin: 1.5rem; transition: block-size 420ms var(--ease-out), content-visibility 420ms allow-discrete; }
+  .qq[open]::details-content { block-size: auto; }
+  .qq[open] .qq__sheet { animation: qq-unfold 520ms var(--ease-out); transform-origin: 50% 0; }
+  @keyframes qq-unfold { from { transform: rotateX(-82deg); } }
 }
-@media print {
-  .qp-art, .qg__rail, .qq-pt, .qp-side__still, .qp-ask, .qp-close { display: none; }
-  .qp-layout { display: block; }
-  .qp-side { position: static; }
+@media (prefers-reduced-motion: reduce) { .cw__in, .qq summary .cw { transition: none; } }
+
+@media (scripting: none) and (min-width: 64em) {        /* no script: every answer opens on a sheet under its own question */
+  .qp-paper, .qp-thread, .qg__loose { display: none; }
+  .qq__body { position: static; width: auto; height: auto; rotate: none; padding: 0.25rem 1rem 1.5rem 3rem; }
+  .qq__sheet { display: block; height: auto; padding: 1.5rem 1.75rem; background: #FBF5E8; box-shadow: 0 0.75rem 1.5rem -0.75rem rgba(var(--tint-shadow), 0.5); }
+  .qq__lead { padding: 0; } .qq__lead + .qq__rest { padding-top: 0.75rem; }
+  .qp-ask { top: calc(var(--paper-y) + 2rem); }
+  .cw--1, .cw--2, .cw--3, .cw--4 { translate: 0 -14rem; }
+}
+
+/* 8. Other media ------------------------------------------------------------------------------------------------------------- */
+@media (forced-colors: active) { .qp-cloth, .qp-paper, .qp-sun { display: none; } .qp-tab.is-on { outline: 2px solid Highlight; } }
+@media print {               /* every question with its answer, plain */
+  .qp-cloth, .qp-paper, .qp-sun, .qp-thread, .cw, .qp-ask, .qp-tabs { display: none !important; }
+  .qp-grid { display: block; } .qp-h1, .qp-hindi { color: #000; }
+  .qg, .qg[hidden] { display: block !important; position: static !important; content-visibility: visible !important; }
+  .qg__h { position: static !important; width: auto !important; height: auto !important; clip-path: none !important; }
+  .qq { break-inside: avoid; } .qq summary { display: block; min-height: 0; padding-top: 0.75rem; }
+  .qq::details-content { content-visibility: visible; block-size: auto; }
+  .qq__body { position: static !important; width: auto !important; height: auto !important; rotate: none !important; padding: 0 !important; }
+  .qq__sheet { display: block !important; height: auto !important; padding: 0 !important; rotate: none !important; filter: none; }
+  .qq__sheet::before { content: none !important; }
+  .qq__lead, .qq__lead.is-word, .qq__lead.is-brief { font-size: 1.125rem; padding: 0 !important; } .qq__rest { padding: 0 !important; }
 }
 /* end of page-questions.css */

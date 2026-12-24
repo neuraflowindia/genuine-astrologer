@@ -1,0 +1,84 @@
+---
+/* QuestionsAsk — the Questions page, one scene: "the shells are cast and the paper opens".
+   In Prashna an astrologer casts cowrie shells for a single question. Every question here has a real cowrie. Choose one and
+   it turns over, a saffron thread runs from the question to a folded handmade paper on indigo cloth, and the paper opens
+   with the answer, its short answer first (short-first.ts).
+
+   Laptops: cream stone with the questions at the left, the cloth with the paper at the right; one group shows at a time
+   (the buttons above the list). Phones and tablets: the cloth lies behind the title and again behind the closing lines,
+   and the paper opens under its question. Without scripts all groups show as lists that open.
+
+   The questions, their switch variants and the hidden ones come from site.questionGroups. Each is a native <details>
+   (its answer follows it for screen readers and for the browser's own search). Script js/page-questions.js; styles
+   css/page-questions.css, css/sheet.css; pictures 0003-generated-assets/00019-questions-shells/. */
+import BookButton from '../site/BookButton.astro';
+import { fillLinks } from './fill-links.ts';
+import { shortFirst } from './short-first.ts';
+import type { SiteState } from '../../lib/site-state.ts';
+
+export interface Props {
+  site: SiteState;
+}
+const { site } = Astro.props;
+const d = site.details;
+const groups = site.questionGroups.filter((g) => g.questions.length > 0);
+const asks = site.on('whatsapp') || site.on('email');
+
+/* how each shell fell: which back, which mouth, how far it is turned */
+const FALL = [[3, 9, -58], [0, 7, 34], [4, 8, 77], [1, 10, -24], [6, 7, 61], [2, 9, -81], [5, 10, 18], [3, 8, -40], [1, 7, 88], [4, 9, -12]] as const;
+/* the shells no question of the group has taken lie where they fell on the free stone: left, top (%), back, mouth (0: it lies on it), turn */
+const LOOSE = [[33, 30, 5, 0, 28], [44, 47, 6, 10, -47], [22, 58, 0, 0, 71]] as const;
+let n = -1;
+const fall = () => {
+  const f = FALL[++n % FALL.length]!;
+  return `--back:${f[0]};--mouth:${f[1]};--turn:${f[2] + Math.floor(n / FALL.length) * 9}deg`;
+};
+---
+<section class="qp" id="questions-page" data-scene="questions" data-scene-trigger="load" data-scene-once="visit" data-ground="paper" aria-labelledby="qp-title">
+  <div class="qp-cloth" aria-hidden="true"><span class="qp-cloth__weave"></span><span class="qp-cloth__fringe"></span></div>
+  <span class="qp-sun" data-loop aria-hidden="true"></span>
+  <div class="wrap qp-grid">
+    <div class="qp-intro">
+      <h1 class="t-title qp-h1" id="qp-title">Questions</h1>
+      <p class="qp-hindi"><svg class="star4" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 0c.6 3.7 1.6 5.6 3 6.4C12.2 7.1 14 7.6 16 8c-2 .4-3.8.9-5 1.6-1.4.8-2.4 2.7-3 6.4-.6-3.7-1.6-5.6-3-6.4C3.8 8.9 2 8.4 0 8c2-.4 3.8-.9 5-1.6C6.4 5.6 7.4 3.7 8 0z"/></svg><span lang="hi">आपके प्रश्न, सीधे उत्तर</span></p>
+    </div>
+    <span class="qp-cast" aria-hidden="true">
+      {[[6, 10, 24], [0, 7, -52], [3, 9, 70], [5, 8, -14]].map(([b, m, t], i) => <span class={`cw cw--${i + 1}${i % 2 ? ' is-up' : ''}`} style={`--back:${b};--mouth:${m};--turn:${t}deg`} data-sc-hide><span class="cw__in"><i></i><i></i></span></span>)}
+    </span>
+    <nav class="qp-tabs" aria-label="Question groups">
+      {groups.map((g, i) => <><a class:list={['qp-tab', i === 0 && 'is-on']} href={`#${g.anchor}`} id={`${g.anchor}-tab`}>{g.name}</a>{'\n'}</>)}
+    </nav>
+    <div class="qp-paper" aria-hidden="true" data-sc-hide><span class="qp-paper__shade"></span><span class="qp-paper__top"><i></i></span><span class="qp-paper__foot"><i></i></span></div>
+    <svg class="qp-thread" aria-hidden="true" focusable="false"><g id="qp-cord"><path class="qp-thread__shade"/><path class="qp-thread__cord"/><path class="qp-thread__ply"/><path class="qp-thread__shine"/></g></svg>
+    <svg class="qp-thread qp-thread--over" aria-hidden="true" focusable="false"><use href="#qp-cord"/></svg>
+    <div class="qp-groups">
+{groups.map((g, i) => (
+      <div class:list={['qg', i === 0 && 'is-on']} id={g.anchor} tabindex="-1">
+        <h2 class="qg__h">{g.name}</h2>
+{g.questions.map((q) => {
+  const a = shortFirst(fillLinks(q.answer, d));
+  return (
+        <details class="qq" id={q.anchor} name="question">
+          <summary><span class="cw" style={fall()} aria-hidden="true" data-sc-hide><span class="cw__in"><i></i><i></i></span></span><span class="qq__q"><span set:html={q.question}></span></span><span class="qa__icon" aria-hidden="true"></span></summary>
+          <div class="qq__body"><div class="paper-sheet qq__sheet">{a.lead && <p class={`qq__lead is-${a.size}`} set:html={a.lead}></p>}{a.rest && <p class="qq__rest" set:html={a.rest}></p>}</div></div>
+        </details>
+  );
+})}
+        <span class="qg__loose" aria-hidden="true">{LOOSE.slice(0, Math.max(0, FALL.length - g.questions.length)).map(([x, y, b, m, t]) => <span class={`cw${m ? ' is-up' : ''}`} style={`left:${x}%;top:${y}%;--back:${b};--mouth:${m || 7};--turn:${t}deg`} data-sc-hide><span class="cw__in"><i></i><i></i></span></span>)}</span>
+      </div>
+))}
+    </div>
+    {asks && (
+    <div class="qp-ask" data-hide-action-bar="over">
+      <div class="qp-cloth qp-cloth--foot" aria-hidden="true"><span class="qp-cloth__weave"></span><span class="qp-cloth__fringe"></span></div>
+      <h2 class="qp-ask__h">Still have a question?</h2>
+      <p class="qp-ask__line">Vinay replies himself.</p>
+      <div class="qp-ask__ways">
+        {site.on('whatsapp') && <a class="btn btn--shine btn--shine-pearl" data-wa data-feature="whatsapp" href={d.waHref({ contact: true })} rel="noopener" target="_blank"><svg class="icon" aria-hidden="true"><use href="#i-whatsapp-logo"/></svg><span class="btn__label">Ask on WhatsApp</span></a>}
+        {!site.on('whatsapp') && <a class="btn btn--shine btn--shine-pearl" data-mail href={d.mailHref}><svg class="icon" aria-hidden="true"><use href="#i-envelope-simple"/></svg><span class="btn__label">Email Vinay</span></a>}
+        <BookButton site={site} class="btn btn--ghost-pearl qp-ask__book" label="Book a reading" />
+      </div>
+    </div>
+    )}
+  </div>
+</section>

@@ -5,7 +5,7 @@ import readingsJson from '../src/content/readings.json' with { type: 'json' };
 import { SITE_CATALOGUE, SWITCH_KEYS, KEY_PATTERN } from '../src/data/site-catalogue.ts';
 import {
   activeVariants, answerFor, applyOff, bookAction, contactFormLine, contactLede, deriveBoard, fallbackAction,
-  legalPhoneLabel, legalPhoneShown, mailHref, makeOn, OFF_WORDING, phrase, PHRASES, pick, policyReach, questionsCloseLine, reachPhrase, reachWords,
+  legalPhoneLabel, legalPhoneShown, mailHref, makeOn, OFF_WORDING, phrase, PHRASES, pick, policyReach, reachPhrase, reachWords,
   settleGrounds, telHref, timingsMeta, waHref, waysOn, type PhraseKey,
 } from '../src/lib/switches.ts';
 import { changed, everythingOn, today } from './helpers.ts';
@@ -136,9 +136,6 @@ test('Contact’s and the legal pages’ channel wording', () => {
   assert.equal(contactFormLine(board('whatsapp')), 'Your message opens in email, ready to send.');
   assert.equal(contactFormLine(board('email')), 'Your message opens in WhatsApp, ready to send.');
   assert.equal(contactFormLine(board('email', 'whatsapp')), null);
-  assert.equal(questionsCloseLine(board()), 'Ask Vinay on WhatsApp or by email. He replies himself.');
-  assert.equal(questionsCloseLine(board('whatsapp')), 'Ask Vinay by email. He replies himself.');
-  assert.equal(questionsCloseLine(board('whatsapp', 'email')), null);
   assert.equal(legalPhoneLabel(board(), 'contact'), 'Call or WhatsApp');
   assert.equal(legalPhoneLabel(board(), 'grievance'), 'Phone and WhatsApp');
   assert.equal(legalPhoneLabel(board('whatsapp'), 'contact'), 'Call');
