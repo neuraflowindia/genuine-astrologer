@@ -608,6 +608,17 @@
     if (optional) { g.setAttribute('data-optional', ''); $$('[required]', g).forEach(function (i) { i.removeAttribute('required'); }); $$('.bk-req', g).forEach(function (x) { x.remove(); }); }
     return g;
   }
+  /* The birth date entered under Home's sky wheel (src/scripts/home-sky.ts keeps it for this tab) is already in the
+     visitor's own birth details, there to be changed like anything else; a booking for someone else starts empty. */
+  function fillFromSky(own) {
+    var kept = null;
+    try { kept = /^(\d{4})-(\d\d)-(\d\d)$/.exec(sessionStorage.getItem('ga:birth-date') || ''); } catch (e) { /* no storage */ }
+    if (!kept) return;
+    var boxes = [byId('bk-main-dd'), byId('bk-main-mm'), byId('bk-main-yy')], date = [kept[3], kept[2], kept[1]];
+    var holds = boxes.map(function (b) { return b.value; }).join('-');
+    if (own ? holds === '--' && !st.fromSky : holds === date.join('-')) boxes.forEach(function (b, i) { b.value = own ? date[i] : ''; });
+    st.fromSky = own;       // once: a visitor who clears it is not given it back
+  }
   function setBday(prefix, own) {
     ['dd', 'mm', 'yy'].forEach(function (k, i) {
       var el = byId(prefix + '-' + k);
@@ -637,6 +648,7 @@
     legend.classList.toggle('visually-hidden', !st.members);
     legend.parentNode.classList.toggle('is-alone', !st.members);
     setBday('bk-main', whose() === 'self');
+    fillFromSky(whose() === 'self');
     $$('[data-oq-link]').forEach(function (el) { el.hidden = !offers(find('one-question'), st.way) || (st.r && st.r.slug === 'one-question'); });
     var h = birthHead();
     $('[data-head="4"]').textContent = h;

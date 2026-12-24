@@ -4,7 +4,7 @@ import { existsSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import content from '../src/data/site-content.json' with { type: 'json' };
-import { facts, factsFrom, fillFacts, portraitSet, roomSet, PORTRAIT_WIDTHS, type FactsFile } from '../src/lib/facts.ts';
+import { facts, factsFrom, fillFacts, portraitSet, roomSet, wallPaint, PORTRAIT_WIDTHS, type FactsFile } from '../src/lib/facts.ts';
 import { readingJsonLd } from '../src/lib/jsonld.ts';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -53,4 +53,5 @@ test('the texts’ facts come from the same file', () => {
   assert.equal(fillFacts('{languages_and}: {languages_or}', f), 'Marathi and Hindi: Marathi or Hindi');
   assert.equal(fillFacts(null), null);
   assert.equal(portraitSet({ base: 'x', alt: '' }, 'webp'), '/img/about/x-480w.webp 480w, /img/about/x-800w.webp 800w, /img/about/x-1200w.webp 1200w');
+  assert.equal(wallPaint(['#111111', '#222222']), 'linear-gradient(180deg, #111111 2%, #222222 14%)', 'the colours sit where the picture has them');
 });

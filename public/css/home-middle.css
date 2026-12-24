@@ -67,16 +67,11 @@
 /* The words */
 .about__text { grid-column: 6 / span 7; display: grid; justify-items: start; padding-left: clamp(1rem, 2.5vw, 2.5rem); }
 .about__title { margin-bottom: 2rem; }
-.about__note { margin: 0; }
 .about__quote { margin: 0; }
 .about__quote p {
   font-family: var(--font-display); font-weight: 500; font-size: 1.75rem; line-height: 1.44; color: var(--ink);
   max-width: 20em; text-indent: -0.4em; text-wrap: pretty;
 }
-.about__name { margin-top: 1.125rem; }
-/* whose words they are: his name after a short brass line, set plainly */
-.about__by { display: inline-flex; align-items: center; gap: 0.75rem; font-family: var(--font-display); font-weight: 600; font-size: 1.25rem; line-height: 1.2; color: var(--ink); }
-.about__by::before { content: ""; width: 2rem; height: 1px; background: var(--brass-2); }
 /* The facts: three quiet items with small marks, divided by brass hairlines */
 /* every fact has a line before it; the ones that start a row fall on the list's clipped left edge */
 .about__facts { display: flex; flex-wrap: wrap; row-gap: 0.625rem; margin: 2.375rem 0 0 -1.25rem; padding: 0; list-style: none; clip-path: inset(0 0 0 2px); }
@@ -87,6 +82,7 @@
 .about__facts li::before { content: ""; position: absolute; left: 0; top: 50%; width: 1px; height: 1.125rem; margin-top: -0.5625rem; background: var(--brass-hairline); }
 .about__fi { width: 1.1875rem; height: 1.1875rem; flex: none; color: var(--primary); }
 .about__fi--star { width: 0.8125rem; height: 0.8125rem; color: var(--secondary); }
+@media (max-width: 599.98px) { .about__fi--star { margin-inline: 0.1875rem; } }      /* one under the other, the three signs share a middle line */
 .about__actions { margin-top: 2.375rem; align-items: center; column-gap: 1.75rem; row-gap: 1rem; }
 .about__actions:not(:has(> :not([hidden]))) { display: none; }
 
@@ -115,85 +111,133 @@
   .about__more { align-self: flex-start; min-height: 2.75rem; display: inline-flex; align-items: center; }
 }
 
+/* 1b. Meet Vinay on his own wall (a photograph in front of a plain wall): the picture stands at the left edge of the
+   screen, cut at his folded arms by the section's foot, and the wall behind him runs on to the right edge, painted in
+   the colours read off the picture (facts.portrait.wall). The words are on the wall, in the window's light. */
+.about--wall { --pw: min(48vw, 90svh); --ph: calc(var(--pw) * 1.25); isolation: isolate; overflow: clip; }
+.about--wall .about__portrait { position: absolute; inset: 0; z-index: -1; width: auto; justify-self: stretch; }
+.about--wall .about__portrait::before { content: none; }
+.about__paint { position: absolute; left: 0; right: 0; bottom: calc(var(--ph) * -0.19); height: var(--ph); background: var(--wall-paint); }
+.about__paint::before { content: ""; position: absolute; inset: auto 0 100%; height: 40rem; background: inherit; background-size: 100% 200000%; }   /* the same wall above the picture, on tall screens */
+.about__paint::after { content: ""; position: absolute; inset: -40rem 0 0; background-image: var(--grain); opacity: 0.55; mix-blend-mode: multiply; }
+.about--wall .portrait {
+  position: absolute; left: 0; bottom: calc(var(--ph) * -0.19); width: var(--pw); border-radius: 0; background: none; box-shadow: none;
+  -webkit-mask: linear-gradient(90deg, #000 95.5%, transparent), linear-gradient(#000 0 0); -webkit-mask-composite: source-in;
+  mask: linear-gradient(90deg, #000 95.5%, transparent) intersect, linear-gradient(180deg, transparent, #000 7%);
+}
+.about--wall .portrait::after { content: none; }
+/* the light of the same window, further along the wall: two soft columns of panes, and the wall brighter around them */
+.about__window { position: absolute; inset: 0 0 0 44%; pointer-events: none; background: radial-gradient(60% 78% at 58% 44%, rgba(247, 243, 246, 0.36), rgba(243, 240, 248, 0.16) 55%, rgba(240, 238, 250, 0) 100%); }
+.about__window::before {
+  content: ""; position: absolute; inset: -14% -10% -62% 7%; transform: skewY(24deg); opacity: 0.52; --pane: rgba(244, 240, 247, 0.62);
+  background: repeating-linear-gradient(180deg, transparent 0, var(--pane) 1.8%, var(--pane) 15%, transparent 17%, transparent 18.8%);
+  -webkit-mask: linear-gradient(90deg, transparent, #000 5%, #000 44%, transparent 49%, transparent 51%, #000 56%); mask: linear-gradient(90deg, transparent, #000 5%, #000 44%, transparent 49%, transparent 51%, #000 56%);
+}
+/* with a table in the picture: the whole picture stands on the section's foot, and the table runs on under the words */
+@media (min-width: 900px) {
+  .about--desk { --pw: min(40vw, 76svh); }
+  .about--desk :is(.about__paint, .portrait) { bottom: 0; }
+  .about--desk .portrait {
+    -webkit-mask: linear-gradient(90deg, #000 97%, transparent) top / 100% 62% no-repeat, linear-gradient(#000 0 0) bottom / 100% 38.1% no-repeat; -webkit-mask-composite: source-over;
+    mask: linear-gradient(90deg, #000 97%, transparent) top / 100% 62% no-repeat, linear-gradient(#000 0 0) bottom / 100% 38.1% no-repeat;
+  }
+  .about--desk.about--wall .about__grid { min-height: var(--ph); padding-bottom: calc(5rem + var(--ph) * var(--desk)); }
+}
+.about__desk { position: absolute; inset: auto 0 0; height: calc(var(--ph) * var(--desk)); background: var(--desk-paint) calc(var(--pw) - 1px) 0 / auto 100% repeat-x; }      /* under the picture too, so the table is whole while he loads */
+.about__desk::before { content: ""; position: absolute; inset: auto 0 100%; height: 1.75rem; background: linear-gradient(0deg, rgba(38, 44, 74, 0.2), transparent); }      /* the wall's own shade where it meets the table */
+/* the light crossing the wall once as the section arrives (rests invisible) */
+.about__beam {
+  position: absolute; inset: -20% auto -20% 0; width: 34%; opacity: 0; transform: translateX(320%) skewX(-16deg); pointer-events: none;
+  background: linear-gradient(90deg, rgba(255, 248, 236, 0), rgba(255, 248, 236, 0.5) 50%, rgba(255, 248, 236, 0));
+}
+.about--wall { --ink-2: var(--ink); }
+.about--wall .q-open { color: var(--primary); }
+.about--wall .about__facts li::before { background: rgba(30, 26, 23, 0.4); }
+.about--wall .about__fi, .about--wall .about__fi--star { color: var(--ink); }
+@media (min-width: 900px) {
+  .about--wall.section { padding-block: 0; background: var(--wall); }
+  .about--wall .about__grid { display: flex; min-height: calc(var(--ph) * 0.78); padding-block: 5rem; }
+  .about--wall .about__text { width: min(36rem, 100vw - var(--pw) - 3.5vw - var(--gutter)); margin-left: auto; padding: 0; }
+}
+@media (max-width: 899.98px) {      /* his picture from edge to edge, down to the table; the words on the wall's colour under it */
+  .about--wall { --pw: 100vw; background:
+      linear-gradient(208deg, transparent 46%, rgba(255, 253, 250, 0.34) 50%, rgba(255, 253, 250, 0.34) 61%, transparent 65%, transparent 68%, rgba(255, 253, 250, 0.34) 72%, rgba(255, 253, 250, 0.34) 83%, transparent 87%),
+      var(--grain), color-mix(in srgb, var(--wall) 58%, #F1F1F4); }
+  .about--wall.section { padding-top: 0; }
+  .about--wall .about__portrait { position: relative; inset: auto; z-index: 0; margin-inline: calc(var(--gutter) * -1); overflow: clip; }
+  .about--wall .portrait { position: relative; bottom: auto; -webkit-mask: none; mask: none; }
+  .about__paint, .about__window, .about__desk { display: none; }
+  .about--wall .about__text { margin-top: 2.5rem; }
+}
+
 /* 2. Kind words ----------------------------------------------------------------------------------------------- */
 .kind {
   --fibre: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='320'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.035 0.16' numOctaves='2' seed='11' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.46 0 0 0 0 0.38 0 0 0 0 0.27 0 0 0 1.6 -1.02'/%3E%3C/filter%3E%3Crect width='320' height='320' filter='url(%23f)'/%3E%3C/svg%3E");
   --fibre-soft: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='480' height='480'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.02 0.09' numOctaves='2' seed='5' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.5 0 0 0 0 0.42 0 0 0 0 0.3 0 0 0 0.9 -0.6'/%3E%3C/filter%3E%3Crect width='480' height='480' filter='url(%23f)'/%3E%3C/svg%3E");
-  --l1: translate(1.25rem, 0.875rem) rotate(2deg);
-  --l2: translate(-1rem, 1.625rem) rotate(-2deg);
   overflow-x: clip;
 }
 /* The band's ground: handmade paper (the photograph), over a drawn paper of fibres and grain */
 .kind.section--mist {
-  padding-bottom: 5.5rem;
   background-color: var(--mist);
-  background-image: var(--kind-ground), var(--fibre-soft), var(--grain);
-  background-size: cover, 30rem 30rem, auto;
-  background-position: center, 0 0, 0 0;
+  background-image: linear-gradient(rgba(206, 190, 164, 0.3) 0 0), var(--kind-ground), var(--fibre-soft), var(--grain);   /* a shade deeper than the letters on it */
+  background-size: auto, cover, 30rem 30rem, auto;
+  background-position: 0 0, center, 0 0, 0 0;
 }
-.kind__grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--s-5); align-items: center; }
-.kind__head { grid-column: 1 / span 4; align-self: center; }
-.kind__titles { position: relative; padding-right: 7rem; }
-.kind__line { margin-top: 0.875rem; font-size: 1.0625rem; line-height: 1.5; color: color-mix(in srgb, var(--ink-2) 72%, var(--ink)); max-width: 22em; }   /* ≥ 7:1 on the fibred paper */
-.kind__mark { display: none; }   /* the moons motif carries the pattern */
-
-/* The letters photograph, in a rounded frame with a pale-brass hairline 8 px outside it */
-.kind__photo { position: relative; margin-top: 2.5rem; }
-.kind__photo::before {
-  content: ""; position: absolute; inset: -0.5rem; border-radius: 2rem; padding: 1px; pointer-events: none;
-  background: var(--brass-line); opacity: 0.6;
-  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
-  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+.kind__head { display: flex; align-items: baseline; justify-content: space-between; gap: 2rem; }
+.kind__line { margin-top: 0.875rem; font-size: 1.0625rem; line-height: 1.5; color: color-mix(in srgb, var(--ink-2) 72%, var(--ink)); }   /* ≥ 7:1 on the fibred paper */
+.kind__controls { display: flex; align-items: center; gap: 1.75rem; }
+.kind__all { font-size: 1.0625rem; font-weight: 600; white-space: nowrap; }
+.kind__arrows { display: flex; align-items: center; gap: 0.75rem; }
+.kind__count { display: none; margin: 0; font-size: 1.0625rem; font-weight: 500; font-variant-numeric: tabular-nums lining-nums; }
+.kind__arrow {
+  display: inline-grid; place-items: center; width: 3rem; height: 3rem; border: 0; border-radius: 50%; color: var(--ink);
+  background: rgba(252, 250, 247, 0.78); box-shadow: inset 0 0 0 1.5px var(--control-edge);
+  transition: background-color var(--dur-hover) var(--ease-out), box-shadow var(--dur-hover) var(--ease-out), transform var(--dur-hover) var(--ease-out);
 }
-.kind__frame {
-  position: relative; width: 100%; aspect-ratio: 4 / 5; max-height: min(31.25rem, 55svh); border-radius: 1.5rem; overflow: hidden; isolation: isolate;
-  background: #E7DED1;
-  box-shadow: 0 2px 0.25rem rgba(30, 26, 23, 0.06), 0 1.5rem 3rem -1.625rem rgba(var(--tint-shadow), 0.4), inset 0 0 0 1px rgba(30, 26, 23, 0.05);
-}
-.kind__frame > * { position: absolute; inset: 0; width: 100%; height: 100%; }
-.kind__drawn { z-index: 0; }
-.kind__pic { z-index: 1; display: block; }
-.kind__pic img { width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity 900ms var(--ease-out); }
-.kind__pic.is-loaded img, html:not(.sc-js) .kind__pic img { opacity: 1; }
-.kind__pic.is-missing { display: none; }
-.kind__frame::after { content: ""; position: absolute; inset: 0; z-index: 2; pointer-events: none; background-image: var(--grain); opacity: 0.5; mix-blend-mode: multiply; }
+.kind__arrow .icon { width: 1.25rem; height: 1.25rem; }
+.kind__arrow:hover { background: var(--paper-white); box-shadow: inset 0 0 0 1.5px var(--ink), 0 0.375rem 1rem -0.625rem rgba(30, 26, 23, 0.35); }
+.kind__arrow:active { transform: scale(0.96); transition-duration: var(--dur-press); }
+.kind__arrow:focus-visible { outline-offset: 0.1875rem; }
 
-.kind__body { grid-column: 5 / span 8; position: relative; padding-left: 2.25rem; padding-right: 1.375rem; }
-.kind__wisp { position: absolute; z-index: 0; right: 5%; bottom: calc(100% - 4rem); width: 6.75rem; height: auto; pointer-events: none; }
-
-/* The stack: three letters in one grid cell; the two behind are offset and turned */
-.kind__stack { position: relative; z-index: 1; display: grid; touch-action: pan-y; }
+/* The letters: sheets of handmade paper with a torn top and foot, folded once. All stand in one row, so the row is as
+   tall as the longest and nothing moves when they change; the ones out of sight hold no place of their own. */
+.kind__letters { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 3.75rem 0.5rem 0; touch-action: pan-y; }
 .letter {
-  grid-area: 1 / 1; position: relative; display: flex; flex-direction: column; justify-content: center;
-  min-height: clamp(22.5rem, 52svh, 28.75rem); padding: 4rem 4.75rem 3.5rem; border-radius: 1.25rem;
-  background-color: var(--paper-white);
-  box-shadow: 0 1px 2px rgba(30, 26, 23, 0.06), 0 1.125rem 2.375rem -1.25rem rgba(var(--tint-shadow), 0.34);
-  transform-origin: 30% 92%;
-  outline-offset: 0.375rem;
+  --turn: 0deg; --sheet: #FCFAF5;
+  grid-row: 1; position: relative; display: flex; flex-direction: column; justify-content: space-between; gap: 2.25rem; margin: 0 -0.75rem;
+  min-height: 23rem; padding: 3.25rem 3rem 2.75rem; rotate: var(--turn);
+  filter: drop-shadow(0 1px 1px rgba(30, 26, 23, 0.12)) drop-shadow(0 1rem 1.125rem rgba(var(--tint-shadow), 0.2));
 }
-.letter::before {          /* handmade-paper fibres and grain */
-  content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
-  background-image: var(--fibre), var(--grain); opacity: 0.4;
+.letter::before {          /* the sheet: its fibres, the fold across it, and the torn edges cut out of it */
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background:
+    linear-gradient(180deg, transparent calc(50% - 4rem), rgba(92, 72, 46, 0.045) calc(50% - 1px), rgba(255, 255, 255, 0.5) 50%, rgba(255, 255, 255, 0) calc(50% + 5rem)),
+    linear-gradient(color-mix(in srgb, var(--sheet) 72%, transparent) 0 0), var(--fibre), var(--grain), var(--sheet);
+  --tear: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='360' height='16' preserveAspectRatio='none'%3E%3Cpath d='M0 0H360V10.4l-4 0-4-2.4-4-0.5-4 0.1-4-0.8-4 1-4-1.8-4 0.7-4-0.8-4-1.1-4 0.1-4 0.5-4 1.2-4 0.1-4 1.1-4-0.6-4 0.7-4-0.8-4-0.5-4 0.2-4 0.4-4 0.2-4 0.3-4-1-4 0.4-4-1.5-4 0.9-4 0.5-4 0.7-4 1.2-4 0.7-4 0.3-4 0.3-4-0.4-4 0.6-4 1-4-0.2-4-0.4-4-0.2-4-1.1-4 0.6-4-2.2-4-0.2-4 0-4 0.3-4-0.2-4-0.1-4 1.6-4-0.5-4-0.7-4 0.5-4-1.2-4 0.5-4-0.1-4-0.3-4-0.2-4 0.1-4-1.9-4-0.7-4 0.5-4 0.1-4-0.2-4 0.5-4 0.5-4 0.6-4-0.7-4-0.4-4 1.8-4 1-4 0.1-4 1.2-4-0.8-4 1-4-0.4-4-1.1-4-0.6-4 1.1-4-0.1-4 0.4-4 0-4 0.4-4-0.2-4-0.9-4 0.5-4 0.9-4-0.2-4 0.7-4 1.5-4-1.9-4 0.3Z'/%3E%3C/svg%3E");
+  --torn: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='360' height='16' preserveAspectRatio='none'%3E%3Cpath transform='matrix(-1 0 0 -1 360 16)' d='M0 0H360V10.4l-4 0-4-2.4-4-0.5-4 0.1-4-0.8-4 1-4-1.8-4 0.7-4-0.8-4-1.1-4 0.1-4 0.5-4 1.2-4 0.1-4 1.1-4-0.6-4 0.7-4-0.8-4-0.5-4 0.2-4 0.4-4 0.2-4 0.3-4-1-4 0.4-4-1.5-4 0.9-4 0.5-4 0.7-4 1.2-4 0.7-4 0.3-4 0.3-4-0.4-4 0.6-4 1-4-0.2-4-0.4-4-0.2-4-1.1-4 0.6-4-2.2-4-0.2-4 0-4 0.3-4-0.2-4-0.1-4 1.6-4-0.5-4-0.7-4 0.5-4-1.2-4 0.5-4-0.1-4-0.3-4-0.2-4 0.1-4-1.9-4-0.7-4 0.5-4 0.1-4-0.2-4 0.5-4 0.5-4 0.6-4-0.7-4-0.4-4 1.8-4 1-4 0.1-4 1.2-4-0.8-4 1-4-0.4-4-1.1-4-0.6-4 1.1-4-0.1-4 0.4-4 0-4 0.4-4-0.2-4-0.9-4 0.5-4 0.9-4-0.2-4 0.7-4 1.5-4-1.9-4 0.3Z'/%3E%3C/svg%3E");
+  clip-path: inset(0.125rem 0);      /* the picture of the tear can leave a stray line of itself on the sheet's very edge */
+  -webkit-mask: var(--torn) var(--shift, 0) 0 / 22.5rem 1rem repeat-x, linear-gradient(#000 0 0) 0 0.9375rem / 100% calc(100% - 1.875rem) no-repeat, var(--tear) var(--shift, 0) 100% / 22.5rem 1rem repeat-x;
+  mask: var(--torn) var(--shift, 0) 0 / 22.5rem 1rem repeat-x, linear-gradient(#000 0 0) 0 0.9375rem / 100% calc(100% - 1.875rem) no-repeat, var(--tear) var(--shift, 0) 100% / 22.5rem 1rem repeat-x;
 }
-.letter__edge {            /* a fine brass stationery line, inset */
-  position: absolute; inset: 0.75rem; border-radius: 0.75rem; border: 1px solid rgba(168, 135, 78, 0.34); pointer-events: none;
+.letter:not([data-slot]) { grid-column: 1; visibility: hidden; }
+.letter[data-slot="0"] { grid-column: 1; --turn: -1.6deg; }
+.letter[data-slot="1"] { grid-column: 2; --turn: 0.6deg; --sheet: #FDFBF8; --shift: -7rem; z-index: 1; translate: 0 0.75rem; }
+.letter[data-slot="2"] { grid-column: 3; --turn: 1.8deg; --sheet: #FAF6EE; --shift: -13rem; z-index: 2; translate: 0 -0.375rem; }
+/* until the section's scene lets them down, the letters are held just over the table (js/home-middle.js) */
+@media (prefers-reduced-motion: no-preference) {
+  html.sc-js .kind:not(.sc-done):not(.sc-playing) .letter[data-slot] { transform: translateY(-1.25rem) rotate(-1.6deg); }
+  html.sc-js .kind:not(.sc-done):not(.sc-playing) .letter[data-slot="1"] { transform: translateY(-1.25rem) rotate(1.6deg); }
 }
-.letter[data-pos="0"] { z-index: 3; }
-.letter[data-pos="1"] { z-index: 2; transform: var(--l1); background-color: #F9F6F1; box-shadow: 0 1px 2px rgba(30, 26, 23, 0.05), 0 0.75rem 1.625rem -1rem rgba(var(--tint-shadow), 0.26); }
-.letter[data-pos="2"] { z-index: 1; transform: var(--l2); background-color: #F5F1EA; box-shadow: 0 1px 2px rgba(30, 26, 23, 0.05), 0 0.625rem 1.375rem -1rem rgba(var(--tint-shadow), 0.22); }
-.letter:not([data-pos="0"], [data-pos="1"], [data-pos="2"]) { z-index: 0; transform: var(--l2); opacity: 0; }   /* three show at a time */
-.letter > :is(.letter__quote, .letter__by) { position: relative; transition: opacity 320ms var(--ease-out); }
-.letter:not([data-pos="0"]) > :is(.letter__quote, .letter__by) { opacity: 0; transition-duration: 200ms; }
+.kind__letters[data-count="1"], .kind__letters[data-count="2"] { grid-template-columns: repeat(2, minmax(0, 32rem)); justify-content: center; }
+.kind__letters[data-count="1"] { grid-template-columns: minmax(0, 32rem); }
 .letter__quote { margin: 0; }
 .letter__quote p {
-  font-family: 'Vesper Libre Hindi', var(--font-display); font-weight: 500; font-size: 1.75rem; line-height: 1.42; color: var(--ink);
-  text-indent: -0.42em; max-width: 19em; text-wrap: pretty;
+  font-family: 'Vesper Libre Hindi', var(--font-display); font-weight: 500; font-size: 1.1875rem; line-height: 1.5; color: var(--ink);
+  text-indent: -0.42em; text-wrap: pretty;
 }
-.letter__by { display: flex; align-items: center; gap: 0.875rem; margin-top: 2rem; font-size: 1rem; line-height: 1.45; }
-.letter__who { display: block; }
-.letter__name { font-weight: 600; color: var(--ink); }
-.letter__sep { color: var(--ink-3); }
-.letter__reading { color: var(--ink-2); }
+.letter__by { display: flex; align-items: center; gap: 0.875rem; font-size: 1rem; line-height: 1.4; }
+.letter__name { display: block; font-weight: 600; color: var(--ink); }
+.letter__reading { display: block; color: var(--ink-2); }
 
 /* The initials discs: small ceramic planets in the logo's colours */
 .letter__disc {
@@ -208,74 +252,26 @@
 .letter__disc--sand { --c: var(--planet-sand); }
 .letter__disc--tan { --c: var(--planet-tan); }
 .letter__disc--saffron { --c: var(--planet-saffron); }
+@media (min-width: 900px) { .kind__arrows--phone { display: none; } }
 
-/* Controls under the stack: the tab list of discs, then Previous / Next */
-.kind__controls { display: flex; align-items: center; justify-content: space-between; gap: 1.5rem; margin-top: 3.25rem; padding-left: 0.25rem; }
-.kind__tabs { display: flex; align-items: center; gap: 1rem; }
-.kind__tab {
-  border: 0; padding: 0; cursor: pointer; --size: 2.75rem;
-  transition: transform var(--dur-hover) var(--ease-out), box-shadow var(--dur-hover) var(--ease-out);
-  box-shadow: 0 0.3125rem 0.625rem -0.3125rem rgba(42, 30, 18, 0.45), inset 0 0 0 0.5px rgba(42, 30, 18, 0.14), 0 0 0 0.1875rem var(--mist), 0 0 0 0.25rem rgba(30, 26, 23, 0.16);
+@media (min-width: 900px) and (max-width: 1199.98px) {
+  .letter { padding: 2.5rem 2rem 2.25rem; }
+  .letter__quote p { font-size: 1.125rem; line-height: 1.45; }
 }
-.kind__tab:hover { transform: translateY(-2px); }
-.kind__tab[aria-selected="true"] {
-  box-shadow: 0 0.3125rem 0.625rem -0.3125rem rgba(42, 30, 18, 0.45), inset 0 0 0 0.5px rgba(42, 30, 18, 0.14), 0 0 0 0.21875rem var(--mist), 0 0 0 0.3125rem var(--brass-2);
-}
-.kind__tab:focus-visible { outline: 2px solid var(--primary); outline-offset: 0.5rem; }
-.kind__count { display: none; margin: 0; font-size: 1.0625rem; font-weight: 500; font-variant-numeric: tabular-nums lining-nums; }
-.kind__all { margin-left: auto; font-size: 1.0625rem; font-weight: 600; white-space: nowrap; }
-.kind__arrows { display: flex; gap: 0.75rem; }
-.kind__arrow {
-  display: inline-grid; place-items: center; width: 3rem; height: 3rem; border: 0; border-radius: 50%; color: var(--ink);
-  background: rgba(252, 250, 247, 0.78); box-shadow: inset 0 0 0 1.5px var(--control-edge);
-  transition: background-color var(--dur-hover) var(--ease-out), box-shadow var(--dur-hover) var(--ease-out), transform var(--dur-hover) var(--ease-out);
-}
-.kind__arrow .icon { width: 1.25rem; height: 1.25rem; }
-.kind__arrow:hover { background: var(--paper-white); box-shadow: inset 0 0 0 1.5px var(--ink), 0 0.375rem 1rem -0.625rem rgba(30, 26, 23, 0.35); }
-.kind__arrow:active { transform: scale(0.96); transition-duration: var(--dur-press); }
-.kind__arrow:focus-visible { outline-offset: 0.1875rem; }
-
-@media (max-width: 799.98px), (min-width: 900px) and (max-width: 1299.98px) {   /* no room for all three in one row: the link goes under the discs and the arrows */
-  .kind__controls { flex-wrap: wrap; }
-  .kind__all { order: 3; margin: 0; }
-}
-@media (max-width: 1199.98px) {
-  .kind__titles { padding-right: 0; }
-  .kind__mark { display: none; }
-  .kind__body { padding-left: 1.75rem; padding-right: 1.125rem; }
-  .letter { padding: 3rem 3.25rem 2.625rem; }
-  .letter__quote p { font-size: 1.5rem; }
-}
+/* Phones: one letter at a time, unturned; the count, the arrows and a swipe under it */
 @media (max-width: 899.98px) {
-  .kind { --l1: translate(0.375rem, 0.75rem) rotate(1.2deg); --l2: translate(-0.3125rem, 1.25rem) rotate(-1.2deg); }
-  .kind.section--mist { padding-bottom: 3.75rem; }
-  .kind__grid { grid-template-columns: minmax(0, 1fr); }
-  .kind__head { grid-column: 1; }
-  .kind__photo { margin-top: 3.5rem; margin-inline: 0.5rem; }
-  .kind__frame { aspect-ratio: 3 / 2; max-height: 44svh; }
-  .kind__body { grid-column: 1; margin-top: 3.5rem; padding-inline: 0.75rem; }
-  .kind__wisp { width: 5.25rem; right: 6%; bottom: calc(100% - 2.5rem); }
-  .letter { min-height: 0; padding: 2.25rem 1.875rem 2rem; border-radius: 1.125rem; }
-  .letter__edge { inset: 0.5625rem; border-radius: 0.625rem; }
-  .letter__quote p { font-size: 1.375rem; }
-  .letter__by { margin-top: 1.375rem; font-size: 0.96875rem; gap: 0.75rem; }
-  .kind__controls { margin-top: 2.75rem; gap: 0.75rem; }
-  .kind__tabs { gap: 0.875rem; }
+  .kind .wrap { display: grid; }
+  .kind__head { display: contents; }
+  .kind__titles { order: 1; }
+  .kind__letters, .kind__letters[data-count] { order: 2; grid-template-columns: minmax(0, 1fr); margin: 2rem -0.375rem 0; }
+  .kind__controls { order: 3; margin-top: 1.75rem; justify-content: space-between; gap: 1rem; }
+  .letter { margin: 0; min-height: 0; padding: 2.5rem 1.625rem 2.125rem; gap: 1.5rem; --turn: 0deg !important; translate: none !important; }
+  .letter[data-slot] { grid-column: 1; }
+  .letter:not([data-slot="0"]) { visibility: hidden; }
+  .letter__quote p { font-size: 1.25rem; line-height: 1.5; text-indent: 0; }
+  .kind__count { display: block; margin-right: 0.25rem; }
 }
-@media (max-width: 599.98px) {
-  .kind__photo { display: none; }      /* phones: the words come at once */
-  .kind__body { margin-top: 2.5rem; }
-  .kind__wisp { display: none; }
-  .letter__quote p { text-indent: 0; }
-  .letter__name, .letter__reading { display: block; }
-  .letter__sep { display: none; }
-  .kind__tabs { display: none; }        /* phones: a count, the arrows and a swipe */
-  .kind__count { display: block; }
-}
-@media (max-width: 399.98px) {
-  .letter { padding: 2rem 1.5rem 1.75rem; }
-  .kind__arrows { gap: 0.5rem; }
-}
+@media (max-width: 349.98px) { .kind__controls { flex-wrap: wrap; } }
 
 /* 3. How a reading works: the page's one deep indigo band ------------------- */
 /* The planet's journey through the night: a night ground with a very soft smoke and a few still pearl stars; the steps
@@ -416,6 +412,8 @@
     50% { translate: -4% 2.5%; scale: 1.03; }
     100% { translate: 3% -2%; scale: 0.985; }
   }
+  .about__window::before { animation: about-window 40s var(--ease-in-out) infinite alternate; }   /* the light moves on along his wall */
+  @keyframes about-window { from { translate: 0 0; } to { translate: 3.5% 1.5%; } }
   /* How a reading works: the smoke drifts a little with the scroll only */
   @supports ((animation-timeline: view()) and (animation-range: entry)) {
     .how.section::before { animation: how-smoke linear both; animation-timeline: view(); }
@@ -423,11 +421,10 @@
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .letter > :is(.letter__quote, .letter__by) { transition: none; }
-  .kind__tab, .kind__arrow { transition: none; }
+  .kind__arrow { transition: none; }
 }
 @media (forced-colors: active) {
-  .about__portrait::before, .kind__photo::before, .portrait__light, .portrait__glow { display: none; }
-  .letter__edge { border-color: CanvasText; }
+  .about__portrait::before, .portrait__light, .portrait__glow, .about__window, .about__beam { display: none; }
+  .letter { border: 1px solid CanvasText; }
 }
 /* end of home-middle.css */

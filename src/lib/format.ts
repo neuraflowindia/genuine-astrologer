@@ -22,6 +22,13 @@ export function keepTogether(s: string): string {
   return s.replace(/ /g, NBSP);
 }
 
+/** A review as a letter holds it: whole up to `words` words, otherwise cut after a word, its loose comma or full stop
+    taken off, with an ellipsis. */
+export function shortQuote(quote: string, words = 45): string {
+  const all = quote.trim().split(/\s+/);
+  return all.length > words ? `${all.slice(0, words).join(' ').replace(/[\s,;:.\-–—]+$/, '')}…` : quote;
+}
+
 /** A booking number as it is read out: "1068 1800". Any other text stays as it is. */
 export function bookingNumber(n: string): string {
   return n.replace(/^(\d{4})(\d{4})$/, '$1 $2');

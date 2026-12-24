@@ -1,12 +1,12 @@
 /* Genuine Astrologer — Home, middle sections: Meet Vinay (#about), Kind words (#reviews), How a reading works (#how).
-   - Scenes (js/scene.js): 'about' (morning light crosses his desk),
-     'reviews' (the letters arrive as a stack and settle), 'how' (the night band: a pale-brass thread is
+   - Scenes (js/scene.js): 'about' (the window's light crosses his wall, or his picture in its frame),
+     'reviews' (three letters are laid down one after another), 'how' (the night band: a pale-brass thread is
      drawn out between four pins, the travelling planet glides along it and rests on each pin as its step comes
      forward, then becomes the letter's seal; on phones each step comes forward as it scrolls into view and the planet
      makes only the last leg). The How band's star-thread edges draw in from the centre as each comes into view.
-   - Kind words: one letter at a time, chosen with the initials tabs (arrow keys, Home, End), Previous / Next or a
-     swipe; hidden letters are inert; nothing turns by itself; instant under reduced motion.
-   - Living layer: Meet Vinay's window glow drifts only after its scene, while on screen and while the tab is visible.
+   - Kind words: three letters side by side (one on phones); the arrows, or a swipe, lay the next ones; letters out of
+     sight are inert; nothing turns by itself; instant under reduced motion.
+   - Living layer: Meet Vinay's light drifts only after its scene, while on screen and while the tab is visible.
    Every keyframe list ends at the element's natural CSS state (the page rests on plain CSS).
    Classic script, loaded with <script defer> after js/scene.js; no globals. */
 (function () {
@@ -43,8 +43,21 @@
   if (about && S) {
     S.define('about', function (el, tl, ctx) {
       var rise = 'translateY(' + ctx.px(12) + 'px)';
+      var beam = $('.about__beam', el);
       tl.add([$('.about__title', el), $('.about__quote', el)], { opacity: [0, 1], transform: [rise, 'none'] }, { at: 0, dur: 550, ease: 'out', stagger: 70 });
-      // the panel settles back a breath while the light arrives on it
+      if (beam) {           // his own wall: the window's light crosses it once, then rests on it around the words
+        tl.add($('.about__facts', el), { opacity: [0, 1], transform: ['translateY(' + ctx.px(8) + 'px)', 'none'] }, { at: 450, dur: 400, ease: 'out' });
+        tl.add($('.about__actions', el), { opacity: [0, 1], transform: ['translateY(' + ctx.px(8) + 'px)', 'none'] }, { at: 500, dur: 400, ease: 'out' });
+        tl.add(beam, [
+          { transform: 'translateX(-60%) skewX(-16deg)', opacity: 0 },
+          { opacity: 0.9, offset: 0.25 },
+          { opacity: 0.7, offset: 0.7 },
+          { transform: 'translateX(200%) skewX(-16deg)', opacity: 0 }
+        ], { at: 100, dur: 1700, ease: 'inout' });
+        tl.add($('.about__window', el), { opacity: [0, 1], transform: ['translateX(-' + ctx.px(60) + 'px)', 'none'] }, { at: 500, dur: 1300, ease: 'soft' });
+        return;
+      }
+      // framed: the panel settles back a breath while the light arrives on it
       tl.add($('.about__portrait', el), { opacity: [0, 1], transform: ['scale(1.025)', 'none'] }, { at: 100, dur: 900, ease: 'soft' });
       tl.add([$('.about__facts', el), $('.about__actions', el)], { opacity: [0, 1], transform: ['translateY(' + ctx.px(8) + 'px)', 'none'] }, { at: 550, dur: 400, ease: 'out', stagger: 40 });
       // morning light crosses the portrait from left to right …
@@ -56,19 +69,9 @@
       ], { at: 300, dur: 1700, ease: 'inout' });
       // … and settles as a gentle glow on its upper right
       tl.add($('.portrait__glow', el), { opacity: [0, 1], transform: ['scale(1.06)', 'none'] }, { at: 1250, dur: 1000, ease: 'soft' });
-      tl.add($('.about__by', el), { opacity: [0, 1] }, { at: 420, dur: 450, ease: 'out' });
     });
-    // The living layer: the glow drifts only once the scene has played, while on screen and the tab is visible.
-    loop(about, $('.portrait__glow', about));
-  }
-
-  /* A photograph over a finished drawn ground: it fades in once loaded; a missing file leaves the drawn ground. */
-  function photoOverGround(pic) {
-    var img = pic && $('img', pic);
-    if (!img) return;
-    var ok = function () { pic.classList.add('is-loaded'); }, bad = function () { pic.classList.add('is-missing'); };
-    img.addEventListener('load', ok); img.addEventListener('error', bad);
-    if (img.complete) { if (img.naturalWidth > 0) ok(); else if (img.currentSrc) bad(); }
+    // The living layer: the light drifts only once the scene has played, while on screen and the tab is visible.
+    loop(about, $('.portrait__glow, .about__window', about));
   }
 
   function loop(section, host) {
@@ -88,117 +91,72 @@
   /* ---------------------------------------------------------------------------------------------------------- */
   var kind = document.getElementById('reviews');
   if (kind) {
-    var stack = $('.kind__stack', kind);
-    var letters = $$('.letter', stack);
-    var tabs = $$('[role="tab"]', kind);
+    var table = $('.kind__letters', kind);
+    var letters = $$('.letter', table);
     var live = $('[data-kind-live]', kind);
     var now = $('[data-kind-now]', kind);
-    var current = 0, running = [];
-    var n = letters.length;
-    photoOverGround($('.kind__pic', kind));
+    var mqOne = window.matchMedia('(max-width: 899.98px)');
+    var n = letters.length, first = 0, running = [];
+    var LAY = 'cubic-bezier(0.16, 1, 0.3, 1)';
 
-    if (S) S.define('reviews', function (el, tl, ctx) {
-      var rise = 'translateY(' + ctx.px(12) + 'px)';
-      tl.add([$('h2', el), $('.kind__line', el)], { opacity: [0, 1], transform: [rise, 'none'] }, { at: 0, dur: 550, ease: 'out', stagger: 70 });
-      tl.add($('.kind__mark', el), { opacity: [0, 1] }, { at: 150, dur: 750, ease: 'soft' });
-      // the letters photograph settles back a breath under the heading (a quiet first stage) …
-      tl.add($('.kind__photo', el), { opacity: [0, 1], transform: ['scale(1.025)', 'none'] }, { at: 80, dur: 900, ease: 'soft' });
-      tl.add(stack, { opacity: [0, 1] }, { at: 200, dur: 500, ease: 'out' });
-      // the letters arrive from the right as a stack, the back ones a breath earlier …
-      var byPos = letters.filter(function (l) { return +l.getAttribute('data-pos') < 3; }).sort(function (a, b) { return +b.getAttribute('data-pos') - +a.getAttribute('data-pos'); });
-      byPos.forEach(function (l, i) {
-        var dx = ctx.phone ? 16 + (2 - i) * 4 : 48 + (2 - i) * 10;      // phones: short enough to stay inside the gutter
-        tl.add(l, { translate: [dx + 'px 0', '0 0'] }, { at: 200 + i * 60, dur: 900 - i * 60, ease: 'soft' });
-      });
-      // … and the top letter straightens as it settles
-      tl.add(letters[current], { rotate: ['4deg', '0deg'] }, { at: 200, dur: 1300, ease: 'cubic-bezier(0.5, 0, 0.3, 1)' });
-      tl.add($('.kind__wisp', el), { opacity: [0, 1] }, { at: 600, dur: 900, ease: 'soft' });
-      tl.add($('.kind__controls', el), { opacity: [0, 1], transform: ['translateY(' + ctx.px(8) + 'px)', 'none'] }, { at: 550, dur: 450, ease: 'out' });
-    });
-
-    function pos(i, k) { return (i - k + n) % n; }
-    function setState(k) {
+    function room() { return Math.min(mqOne.matches ? 1 : 3, n); }      // how many letters lie side by side
+    function shown() { return letters.filter(function (l) { return l.hasAttribute('data-slot') && !l.hasAttribute('inert'); }); }
+    function lay() {
       letters.forEach(function (l, i) {
-        var p = pos(i, k);
-        l.setAttribute('data-pos', String(p));
-        l.classList.toggle('is-top', p === 0);
-        if (p === 0) l.removeAttribute('inert'); else l.setAttribute('inert', '');
+        var slot = i - first, on = slot >= 0 && slot < room();
+        if (on) { l.setAttribute('data-slot', String(slot)); l.removeAttribute('inert'); }
+        else { l.removeAttribute('data-slot'); l.setAttribute('inert', ''); }
       });
-      tabs.forEach(function (t, i) {
-        t.setAttribute('aria-selected', i === k ? 'true' : 'false');
-        t.tabIndex = i === k ? 0 : -1;
-      });
-      current = k;
-      if (now) now.textContent = String(k + 1);
+      if (now) now.textContent = String(first + 1);
     }
-    function finishRunning() { running.forEach(function (a) { try { a.finish(); } catch (e) {} }); running = []; }
-
-    function go(k, opts) {
-      opts = opts || {};
-      finishRunning();
-      k = ((k % n) + n) % n;
-      if (k === current) return;
-      var dir = pos(k, current) === 1 ? 1 : -1;          // 1: the next letter comes up; -1: the back letter comes out
-      if (reduced() || typeof stack.animate !== 'function') { setState(k); announce(k, opts); return; }
-      // where each letter stands now (the CSS positions), before the change
-      var from = letters.map(function (l) { return getComputedStyle(l).transform; });
-      var byPosNow = []; letters.forEach(function (l, i) { byPosNow[pos(i, current)] = i; });
-      var T = []; byPosNow.forEach(function (i, p) { T[p] = from[i]; });
-      var lift = window.innerWidth < 900 ? 8 : 12;
-      var ease = 'cubic-bezier(0.22, 1, 0.36, 1)';
-      var DUR = 600;
-      letters.forEach(function (l, i) {
-        var p0 = pos(i, current), p1 = pos(i, k), kf;
-        // only the first three show: a letter further back is out of sight (o0, o1), and fades as it joins or leaves them
-        var o0 = p0 < 3 ? 1 : 0, o1 = p1 < 3 ? 1 : 0;
-        if (o0 + o1 === 0) return;
-        if (dir === 1 && p0 === 0) {          // the top letter lifts up and away, then settles at the back
-          kf = [{ transform: T[0], opacity: 1, easing: 'cubic-bezier(0.3, 0, 0.4, 1)' }, { transform: 'translate(10px, ' + -lift + 'px) rotate(3deg)', opacity: 1, offset: 0.42, easing: ease }, { transform: T[n - 1], opacity: o1 }];
-        } else if (dir === -1 && i === k) {   // the chosen letter rises out from behind and settles on top
-          kf = [{ transform: T[p0], opacity: 1, easing: 'cubic-bezier(0.3, 0, 0.4, 1)' }, { transform: 'translate(-12px, ' + -lift + 'px) rotate(-3deg)', opacity: 1, offset: 0.42, easing: ease }, { transform: T[0], opacity: 1 }];
-        } else {
-          kf = [{ transform: T[p0], opacity: o0 }, { transform: T[p1], opacity: o1 }];
-        }
-        var a = l.animate(kf, { duration: DUR, easing: kf.length === 2 ? ease : 'linear' });
-        running.push(a);
-      });
-      // the letters change places in depth halfway, while the lifted one is clear of the stack
-      var swap = setTimeout(function () { setState(k); }, DUR * 0.42);
-      running.push({ finish: function () { clearTimeout(swap); setState(k); } });
-      announce(k, opts);
+    /* The next letters (or the ones before): the ones on the table are taken up, the new ones are laid down one after
+       another from a little above. The last page is always a full one. */
+    function go(dir) {
+      var size = room(), last = n - size;
+      if (last <= 0) return;
+      first = dir > 0 ? (first >= last ? 0 : Math.min(first + size, last)) : (first <= 0 ? last : Math.max(first - size, 0));
+      running.forEach(function (a) { try { a.cancel(); } catch (e) { /* already done */ } });
+      running = [];
+      if (reduced() || typeof table.animate !== 'function') { lay(); announce(); return; }
+      var up = table.animate({ opacity: [1, 0], transform: ['none', 'translateY(-14px)'] }, { duration: 180, easing: 'cubic-bezier(0.4, 0, 1, 1)', fill: 'forwards' });
+      running.push(up);
+      up.onfinish = function () {
+        lay();
+        up.cancel();
+        shown().forEach(function (l, i) {
+          running.push(l.animate({ opacity: [0, 1], transform: ['translateY(-40px) rotate(' + (i % 2 ? 2.4 : -2.4) + 'deg)', 'none'] }, { duration: 520, delay: i * 90, easing: LAY, fill: 'backwards' }));
+        });
+        announce();
+      };
     }
-    function by(delta, opts) { finishRunning(); go(current + delta, opts); }   // counted from where the stack really is
-    function announce(k, opts) {
-      if (!opts.announce || !live) return;
-      var who = $('.letter__name', letters[k]);
-      live.textContent = 'Review ' + (k + 1) + ' of ' + n + (who ? ', ' + who.textContent.replace(/^—\s*/, '') : '');
+    function announce() {
+      if (!live) return;
+      var to = first + room();
+      live.textContent = room() > 1 ? 'Reviews ' + (first + 1) + ' to ' + to + ' of ' + n : 'Review ' + to + ' of ' + n;
     }
-
-    tabs.forEach(function (t, i) {
-      t.addEventListener('click', function () { go(i); });
-      t.addEventListener('keydown', function (e) {
-        var k = null;
-        if (e.key === 'ArrowRight' || e.key === 'ArrowDown') k = (i + 1) % n;
-        else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') k = (i - 1 + n) % n;
-        else if (e.key === 'Home') k = 0;
-        else if (e.key === 'End') k = n - 1;
-        if (k === null) return;
-        e.preventDefault(); go(k); tabs[k].focus();
-      });
-    });
     $$('[data-kind]', kind).forEach(function (b) {
-      b.addEventListener('click', function () { by(b.getAttribute('data-kind') === 'next' ? 1 : -1, { announce: true }); });
+      b.addEventListener('click', function () { go(b.getAttribute('data-kind') === 'next' ? 1 : -1); });
     });
-    // a sideways swipe on the stack (phones and pens; vertical scrolling stays free)
+    // a sideways swipe on the letters (phones and pens; vertical scrolling stays free)
     var sx = null, sy = 0, sid = null;
-    stack.addEventListener('pointerdown', function (e) { if (e.pointerType === 'mouse') return; sx = e.clientX; sy = e.clientY; sid = e.pointerId; });
-    stack.addEventListener('pointerup', function (e) {
+    table.addEventListener('pointerdown', function (e) { if (e.pointerType === 'mouse') return; sx = e.clientX; sy = e.clientY; sid = e.pointerId; });
+    table.addEventListener('pointerup', function (e) {
       if (sx === null || e.pointerId !== sid) return;
       var dx = e.clientX - sx, dy = e.clientY - sy; sx = null;
-      if (Math.abs(dx) > 44 && Math.abs(dx) > Math.abs(dy) * 1.4) by(dx < 0 ? 1 : -1, { announce: true });
+      if (Math.abs(dx) > 44 && Math.abs(dx) > Math.abs(dy) * 1.4) go(dx < 0 ? 1 : -1);
     });
-    stack.addEventListener('pointercancel', function () { sx = null; });
-    setState(0);
+    table.addEventListener('pointercancel', function () { sx = null; });
+    function fit() { first = Math.min(first, n - room()); lay(); }      // the screen turned or resized
+    if (mqOne.addEventListener) mqOne.addEventListener('change', fit);
+    lay();
+
+    if (S) S.define('reviews', function (el, tl, ctx) {
+      // The words are never hidden: the heading stands, and the letters, held just over the table until now (home-middle.css),
+      // are let down onto it one after another.
+      shown().forEach(function (l, i) {
+        tl.add(l, { transform: ['translateY(-1.25rem) rotate(' + (i % 2 ? 1.6 : -1.6) + 'deg)', 'none'] }, { at: i * 110, dur: 720, ease: 'out' });
+      });
+    });
   }
 
   /* ---------------------------------------------------------------------------------------------------------- */

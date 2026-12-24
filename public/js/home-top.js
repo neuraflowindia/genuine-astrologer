@@ -4,8 +4,8 @@
       layer (the niche's stars and sparkles, an occasional shooting star, a planet moving to the kundli's
       next house now and then, motes in the beam; the CSS breeze), and on phones the measured end of the words.
    2. The readings chooser (scene "readings", §3): a real tab list on laptops (click, tap, arrow keys, Home, End;
-      hover only highlights), rows that open their card in place on phones (one at a time); the card folds up and
-      unfolds again from the chosen row; the pictures fade in when they have loaded.
+      hover only highlights: a pointer on its way from the list to the card would otherwise change it), rows that open
+      their card in place on phones (one at a time); the new picture opens from the chosen row's height.
    Classic script, loaded with defer after js/scene.js; exposes nothing. */
 (function () {
   'use strict';
@@ -419,25 +419,26 @@
       return;
     }
     var from = panels[prev], to = panels[i];
-    // the picture crossfades (450 ms) while the card folds up (260 ms) and unfolds again from the new row (260 ms)
+    // the new picture opens from the height of its row to the whole of its place, over the old one, which steps back
+    // the other way; the card's words change as it opens
     panels.forEach(function (p, k) { if (p && k !== prev && k !== i) { p.hidden = true; p.classList.remove('is-leaving'); } });
+    to.hidden = false;
+    var box = stage.getBoundingClientRect(), row = rows[i].getBoundingClientRect(), down = i > prev;
+    var top = Math.max(0, Math.min(88, (row.top - box.top) / box.height * 100)), foot = 100 - top - 12;
+    var out = 'cubic-bezier(0.16, 1, 0.3, 1)';
     if (from) {
       from.classList.add('is-leaving');
-      var fp = from.querySelector('.rd-frame'), fc = from.querySelector('.rd-card__body'), fs = from.querySelector('.rd-card__shadow');
-      if (fp) fp.animate({ opacity: [1, 0] }, { duration: 450, easing: 'cubic-bezier(0.65, 0, 0.35, 1)', fill: 'forwards' });
-      if (fc) fc.animate({ clipPath: ['inset(0 0 0 0 round 20px)', 'inset(0 0 100% 0 round 20px)'], transform: ['none', 'translateY(-6px)'] },
-                         { duration: 260, easing: 'cubic-bezier(0.4, 0, 1, 1)', fill: 'forwards' });
-      if (fs) fs.animate({ opacity: [1, 0] }, { duration: 220, easing: 'linear', fill: 'forwards' });
+      var fp = from.querySelector('.rd-frame'), fc = from.querySelector('.rd-card');
+      if (fp) fp.animate({ transform: ['none', 'translateY(' + (down ? -24 : 24) + 'px)'] }, { duration: 520, easing: out, fill: 'forwards' });
+      if (fc) fc.animate({ opacity: [1, 0] }, { duration: 160, easing: 'linear', fill: 'forwards' });
     }
-    to.hidden = false;
-    var tp = to.querySelector('.rd-frame'), tc = to.querySelector('.rd-card__body'), ts = to.querySelector('.rd-card__shadow');
-    if (tp) tp.animate({ opacity: [0, 1], transform: ['scale(1.015)', 'none'] }, { duration: 450, easing: 'cubic-bezier(0.65, 0, 0.35, 1)', fill: 'backwards' });
-    if (tc) tc.animate({ clipPath: ['inset(0 0 100% 0 round 20px)', 'inset(0 0 0 0 round 20px)'], transform: ['translateY(16px)', 'none'] },
-                       { duration: 300, delay: 240, easing: 'cubic-bezier(0.16, 1, 0.3, 1)', fill: 'backwards' });
-    if (ts) ts.animate({ opacity: [0, 1] }, { duration: 300, delay: 300, easing: 'linear', fill: 'backwards' });
+    var tp = to.querySelector('.rd-frame'), tc = to.querySelector('.rd-card'), tw = all('.rd-card__body > *', to);
+    if (tp) tp.animate({ clipPath: ['inset(' + top.toFixed(1) + '% 0 ' + foot.toFixed(1) + '% 0)', 'inset(0 0 0 0)'] }, { duration: 560, easing: out, fill: 'backwards' });
+    if (tc) tc.animate({ opacity: [0, 1] }, { duration: 160, easing: 'linear', fill: 'backwards' });
+    tw.forEach(function (w, n) { w.animate({ opacity: [0, 1], transform: ['translateY(10px)', 'none'] }, { duration: 320, delay: 140 + n * 40, easing: out, fill: 'backwards' }); });
     swapTimer = setTimeout(function () {
       if (from && from !== panels[current]) { from.hidden = true; from.classList.remove('is-leaving'); from.getAnimations({ subtree: true }).forEach(function (a) { a.cancel(); }); }
-    }, 470);
+    }, 580);
   }
 
   /* Phone: open or close a row's card in place (one at a time) */
@@ -470,8 +471,13 @@
       if (mode === 'tabs') choose(i, { focus: false });
       else {
         var willOpen = r.getAttribute('aria-expanded') !== 'true';
-        rows.forEach(function (o, k) { if (k !== i && o.getAttribute('aria-expanded') === 'true') setOpen(k, false); });
+        // an open card further up closes at once and the page makes up for its height: the row stays under the finger
+        var root = document.documentElement, was = r.getBoundingClientRect().top;
+        root.style.overflowAnchor = 'none';
+        rows.forEach(function (o, k) { if (k !== i && o.getAttribute('aria-expanded') === 'true') setOpen(k, false, k < i); });
+        window.scrollBy({ top: r.getBoundingClientRect().top - was, behavior: 'instant' });
         setOpen(i, willOpen);
+        requestAnimationFrame(function () { root.style.overflowAnchor = ''; });
       }
     });
     r.addEventListener('keydown', function (e) {
@@ -517,8 +523,8 @@
     tl.add(head, { opacity: [0, 1], transform: rise(ctx.px(14)) }, { at: 0, dur: 550, ease: 'out', stagger: 90 });
     tl.add(shownRows, { opacity: [0, 1] }, { at: 160, dur: 400, ease: 'out', stagger: 60 });
     if (p && !phone) {
-      tl.add(p.querySelector('.rd-frame'), { opacity: [0, 1], transform: ['scale(1.03)', 'none'] }, { at: 60, dur: 720, ease: 'soft' });
-      tl.add(p.querySelector('.rd-card__body'), { clipPath: ['inset(0 0 100% 0 round 20px)', 'inset(0 0 0 0 round 20px)'], transform: rise(ctx.px(16)) }, { at: 420, dur: 580, ease: 'out' });
+      tl.add(p.querySelector('.rd-frame'), { clipPath: ['inset(0 0 0 100%)', 'inset(0 0 0 0)'] }, { at: 60, dur: 900, ease: 'soft' });
+      tl.add(p.querySelector('.rd-card__body'), { opacity: [0, 1], transform: rise(ctx.px(16)) }, { at: 420, dur: 580, ease: 'out' });
       tl.add(p.querySelector('.rd-card__shadow'), { opacity: [0, 1] }, { at: 460, dur: 380, ease: 'out' });
     } else if (p && phone) {
       tl.add(p.querySelector('.rd-card-in'), { clipPath: ['inset(0 0 100% 0)', 'inset(0 0 0 0)'], transform: rise(ctx.px(16)) }, { at: 420, dur: 580, ease: 'out' });

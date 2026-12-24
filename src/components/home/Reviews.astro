@@ -1,129 +1,58 @@
 ---
-/* 05 Kind words. Handmade paper on mist, full width. Lead move: the letters arrive as a stack and
-   settle (the quotation mark stays still). One letter at a time, chosen with the initials discs or Previous / Next
-   (or a swipe on phones); nothing turns by itself. Hidden letters are inert. Living layer: none (a still wisp of
-   incense smoke).
+/* 05 Kind words. Handmade paper on mist, full width: three letters lie side by side on it, a little turned and just
+   over each other (one at a time on phones); the arrows, or a swipe on phones, lay the next ones. Lead move: the
+   letters are let down onto it one after another; none of the words is ever hidden. Nothing turns by itself. Letters out of sight are inert.
 
    The letters are the reviews of the settings document listed for Home in src/data/review-places.json, shown ones
    only (site.reviewsFor('home')); the section is drawn only while the `reviews` switch is on and at least one is
-   shown (index.astro). A review that is listed for no reading ends with its name and place (no "· reading"). Three
-   letters show at a time, however many there are; phones count them ("1 of 6") in place of the discs. "Read all 22"
-   leads to the Reviews page while it holds more than Home does. Home's own
-   touches: the discs' colours go sand, tan, saffron by position, and the last word of each quote is kept with the one
-   before it (a no-break space, as today). */
-import { NBSP } from '../../lib/format.ts';
+   shown (index.astro). A review that is listed for no reading ends with its name and place. A review longer than a
+   letter holds is cut at a word; "Read all 22 reviews" leads to the Reviews page while it holds more than Home does.
+   The last word of each quote is kept with the one before it (a no-break space). */
+import { NBSP, shortQuote } from '../../lib/format.ts';
 import type { SiteState } from '../../lib/site-state.ts';
 
 export interface Props {
   site: SiteState;
 }
 const { site } = Astro.props;
+const SHOWN = 3;
 const DISCS = ['sand', 'tan', 'saffron'];
 const total = site.reviews.length;
 const letters = site.reviewsFor('home').map((r, i) => ({
   r,
-  n: i + 1,
   disc: DISCS[i % DISCS.length],
-  quote: r.quote.replace(/ (\S+)$/, `${NBSP}$1`),
+  quote: shortQuote(r.quote).replace(/ (\S+)$/, `${NBSP}$1`),
 }));
+const all = site.on('reviews-page') && total > letters.length;
 ---
 <section class="section section--mist kind" id="reviews" data-scene="reviews" data-ground="mist" data-feature="reviews" aria-labelledby="reviews-title">
-  {/* Finish kit (css/finish.css, js/finish.js): deckled edge with a brass thread and a rosette; the arc of moons */}
+  {/* Finish kit (css/finish.css, js/finish.js): deckled edge with a brass thread and a rosette */}
   <div class="fk-seam fk-seam--deckle" data-fk-draw aria-hidden="true"><span class="fk-deckle"></span><div class="fk-seam__thread"><span class="fk-line"></span><svg class="fk-orn" viewBox="-15 -11 30 22" width="30" height="22" focusable="false"><path class="fk-o-curl" d="M15 0H9.8M-15 0H-9.8"/><g class="fk-o-core"><circle class="fk-o-ring fk-o-medal" r="7.6"/><circle class="fk-o-dot" cx="4.4" cy="0" r=".95"/><circle class="fk-o-dot" cx="3.11" cy="3.11" r=".95"/><circle class="fk-o-dot" cx="0" cy="4.4" r=".95"/><circle class="fk-o-dot" cx="-3.11" cy="3.11" r=".95"/><circle class="fk-o-dot" cx="-4.4" cy="0" r=".95"/><circle class="fk-o-dot" cx="-3.11" cy="-3.11" r=".95"/><circle class="fk-o-dot" cx="0" cy="-4.4" r=".95"/><circle class="fk-o-dot" cx="3.11" cy="-3.11" r=".95"/><circle class="fk-o-sun" r="1.45"/></g></svg><span class="fk-line fk-line--r"></span></div></div>
-  <div class="fk-motif fk-place--moons" data-fk-motif="moons" aria-hidden="true"></div>
-  <div class="wrap kind__grid">
+  <div class="wrap">
     <div class="kind__head">
       <div class="kind__titles">
-        <h2 class="t-h2" id="reviews-title" data-sc-hide>Kind words</h2>
-        <p class="kind__line" data-sc-hide>What people say after a&nbsp;reading.</p>
-        <span class="art kind__mark" data-art="reviews-quote" data-art-play="none" aria-hidden="true" data-sc-hide></span>
+        <h2 class="t-h2" id="reviews-title">Kind words</h2>
+        <p class="kind__line">What people say after a&nbsp;reading.</p>
       </div>
-      {/* The letters photograph (a bundle of letters tied with indigo thread) in a rounded frame; until its file
-           exists the frame shows the same still life, drawn. */}
-      <div class="kind__photo" aria-hidden="true" data-sc-hide>
-        <div class="kind__frame">
-          <svg class="kind__drawn" viewBox="0 0 400 500" preserveAspectRatio="xMidYMid slice" focusable="false">
-            <defs>
-              <linearGradient id="kl-ground" x1="0" y1="0" x2="0.4" y2="1">
-                <stop offset="0" stop-color="#EEE7DC"/><stop offset="0.6" stop-color="#E7DED1"/><stop offset="1" stop-color="#DDD2C2"/>
-              </linearGradient>
-              <linearGradient id="kl-ray" x1="0" y1="0" x2="1" y2="0">
-                <stop offset="0" stop-color="#FFF6E6" stop-opacity="0"/><stop offset="0.5" stop-color="#FFF6E6" stop-opacity="0.7"/><stop offset="1" stop-color="#FFF6E6" stop-opacity="0"/>
-              </linearGradient>
-              <filter id="kl-soft" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="12"/></filter>
-              <filter id="kl-shadow" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="7"/></filter>
-            </defs>
-            <rect width="400" height="500" fill="url(#kl-ground)"/>
-            <rect x="150" y="-60" width="150" height="640" fill="url(#kl-ray)" transform="rotate(28 200 250)" filter="url(#kl-soft)"/>
-            <ellipse cx="210" cy="300" rx="150" ry="104" fill="#6E5A44" opacity="0.26" filter="url(#kl-soft)"/>
-            <g transform="translate(200 262)">
-              <g transform="rotate(-9)">
-                <rect x="-122" y="-84" width="244" height="168" rx="4" fill="#F3ECDF" stroke="#C9BBA5" stroke-width="1"/>
-              </g>
-              <g transform="rotate(6) translate(4 -4)">
-                <rect x="-120" y="-82" width="240" height="164" rx="4" fill="#F8F3EA" stroke="#C9BBA5" stroke-width="1"/>
-                <path d="M-112 -74L0 6L112 -74" fill="none" stroke="#C4B59E" stroke-width="1"/>
-              </g>
-              <g transform="rotate(-2) translate(-2 2)">
-                <rect x="-118" y="-80" width="236" height="160" rx="4" fill="#FCF9F3" stroke="#BFB09A" stroke-width="1"/>
-                <path d="M-110 -72L0 4L110 -72" fill="none" stroke="#BCAD96" stroke-width="1"/>
-                <path d="M-86 24C-70 20 -56 26 -40 22S-14 18 2 22M-86 40C-68 36 -48 42 -30 38" fill="none" stroke="#26386B" stroke-opacity="0.34" stroke-width="1.4" stroke-linecap="round"/>
-                {/* the indigo thread, once round each way, and its knot */}
-                <path d="M-130 2C-60 -4 60 -4 130 2" fill="none" stroke="#2C3E73" stroke-width="2.4" stroke-linecap="round"/>
-                <path d="M-4 -92C-2 -30 -2 30 -6 92" fill="none" stroke="#2C3E73" stroke-width="2.4" stroke-linecap="round"/>
-                <path d="M-4 0C-26 -22 -40 -10 -30 -2C-22 6 -10 4 -4 0ZM-4 0C18 -22 34 -12 26 -2C18 6 6 4 -4 0Z" fill="none" stroke="#2C3E73" stroke-width="2.2" stroke-linejoin="round"/>
-                <path d="M-4 0C-12 12 -20 26 -30 34M-4 0C4 14 12 26 22 36" fill="none" stroke="#2C3E73" stroke-width="2.2" stroke-linecap="round"/>
-                <circle cx="-4" cy="0" r="3.4" fill="#22325F"/>
-              </g>
-            </g>
-          </svg>
-          <picture class="kind__pic">
-            <source type="image/avif" srcset="/img/art-photo/art-letters-v2-480w.avif 480w, /img/art-photo/art-letters-v2-960w.avif 960w" sizes="(max-width: 899.98px) 90vw, 400px">
-            <img src="/img/art-photo/art-letters-v2-480w.webp" srcset="/img/art-photo/art-letters-v2-480w.webp 480w, /img/art-photo/art-letters-v2-960w.webp 960w" sizes="(max-width: 899.98px) 90vw, 400px" width="960" height="1200" alt="" loading="lazy" decoding="async">
-          </picture>
+      <div class="kind__controls">
+        {all && <a class="link kind__all" href="/reviews/">Read all {total} reviews</a>}
+        {letters.length > 1 && (
+        <div class:list={['kind__arrows', letters.length <= SHOWN && 'kind__arrows--phone']}>
+          <p class="kind__count" aria-hidden="true"><span data-kind-now>1</span> of {letters.length}</p>
+          <button class="kind__arrow" type="button" data-kind="prev" aria-label="Previous reviews"><svg class="icon" aria-hidden="true"><use href="#i-caret-left"/></svg></button>
+          <button class="kind__arrow" type="button" data-kind="next" aria-label="Next reviews"><svg class="icon" aria-hidden="true"><use href="#i-caret-right"/></svg></button>
         </div>
+        )}
       </div>
     </div>
-
-    <div class="kind__body">
-      <svg class="kind__wisp" viewBox="0 0 160 260" aria-hidden="true" focusable="false" data-sc-hide>
-        <defs>
-          <linearGradient id="kw-fade" x1="0" y1="1" x2="0" y2="0">
-            <stop offset="0" stop-color="#1E1A17" stop-opacity="0"/>
-            <stop offset="0.22" stop-color="#1E1A17" stop-opacity="0.2"/>
-            <stop offset="0.7" stop-color="#1E1A17" stop-opacity="0.12"/>
-            <stop offset="1" stop-color="#1E1A17" stop-opacity="0"/>
-          </linearGradient>
-        </defs>
-        <path d="M70 258C64 226 88 208 84 178C80 150 52 140 58 110C64 82 98 76 96 48C95 30 82 16 88 2" fill="none" stroke="url(#kw-fade)" stroke-width="1.15" stroke-linecap="round"/>
-        <path d="M76 240C78 214 100 198 98 172C96 150 76 136 82 112C87 92 110 84 112 64C113 50 106 40 110 28" fill="none" stroke="url(#kw-fade)" stroke-width="0.8" stroke-linecap="round" opacity="0.8"/>
-        <path d="M66 214C58 196 70 180 66 160C62 144 44 134 46 116C48 102 62 94 60 80" fill="none" stroke="url(#kw-fade)" stroke-width="0.7" stroke-linecap="round" opacity="0.65"/>
-      </svg>
-
-      <div class="kind__stack" data-sc-hide>
-        {letters.map(({ r, n, disc, quote }, i) => (
-          <>{i > 0 && '\n        '}<div class={i === 0 ? 'letter is-top' : 'letter'} id={`review-${n}`} role="tabpanel" aria-labelledby={`review-tab-${n}`} tabindex="0" data-pos={String(i)} inert={i > 0} lang={r.lang}>
-          <span class="letter__edge" aria-hidden="true"></span>
+    <div class="kind__letters" data-count={String(Math.min(letters.length, SHOWN))}>
+      {letters.map(({ r, disc, quote }, i) => (
+        <figure class="letter" data-slot={i < SHOWN ? String(i) : undefined} lang={r.lang}>
           <blockquote class="letter__quote"><p><span class="q-open">&ldquo;</span>{quote}&rdquo;</p></blockquote>
-          <p class="letter__by"><span class={`letter__disc letter__disc--${disc}`} aria-hidden="true">{r.initials}</span><span class="letter__who"><span class="letter__name">&mdash;&nbsp;{r.name}{r.place ? `, ${r.place}` : ''}</span>{r.readingName && <><span class="letter__sep">&nbsp;· </span><span class="letter__reading">{r.readingName}</span></>}</span></p>
-        </div></>
-        ))}
-      </div>
-
-      <div class="kind__controls" data-sc-hide>
-        <div class="kind__tabs" role="tablist" aria-label="Reviews">
-          {letters.map(({ r, n, disc }, i) => (
-            <>{i > 0 && '\n          '}<button class={`kind__tab letter__disc letter__disc--${disc}`} type="button" role="tab" id={`review-tab-${n}`} aria-controls={`review-${n}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? '0' : '-1'}><span aria-hidden="true">{r.initials}</span><span class="visually-hidden">Review from {r.name}</span></button></>
-          ))}
-        </div>
-        {letters.length > 1 && <p class="kind__count" aria-hidden="true"><span data-kind-now>1</span> of {letters.length}</p>}
-        {site.on('reviews-page') && total > letters.length && <a class="link kind__all" href="/reviews/">Read all {total} reviews</a>}
-        <div class="kind__arrows">
-          <button class="kind__arrow" type="button" data-kind="prev" aria-label="Previous review"><svg class="icon" aria-hidden="true"><use href="#i-caret-left"/></svg></button>
-          <button class="kind__arrow" type="button" data-kind="next" aria-label="Next review"><svg class="icon" aria-hidden="true"><use href="#i-caret-right"/></svg></button>
-        </div>
-      </div>
-      <p class="visually-hidden" aria-live="polite" data-kind-live></p>
+          <figcaption class="letter__by"><span class={`letter__disc letter__disc--${disc}`} aria-hidden="true">{r.initials}</span><span class="letter__who"><span class="letter__name">{r.name}{r.place ? `, ${r.place}` : ''}</span>{r.readingName && <span class="letter__reading">{r.readingName}</span>}</span></figcaption>
+        </figure>
+      ))}
     </div>
+    <p class="visually-hidden" aria-live="polite" data-kind-live></p>
   </div>
 </section>

@@ -72,15 +72,16 @@
 .sheet--menu .brand__by, .sheet--menu .sheet__note { color: var(--fk-strip-ink-2); }
 .sheet--menu .menu-btn { background: rgba(252,250,247,0.62); }
 
-/* 2. Meet Vinay's warmer ground (H8), fading in around the rule above it */
-:is(body:not(.pg), .pg--home) #about { isolation: isolate; --ink-2: #4A433E; }   /* --ink-2 a shade deeper here: 7.7:1 on the grained sand */
-:is(body:not(.pg), .pg--home) #about::before {
+/* 2. Meet Vinay's warmer ground (H8), fading in around the rule above it; his own wall (.about--wall) needs none */
+:is(body:not(.pg), .pg--home) #about:not(.about--wall) { isolation: isolate; --ink-2: #4A433E; }   /* --ink-2 a shade deeper here: 7.7:1 on the grained sand */
+:is(body:not(.pg), .pg--home) #about:not(.about--wall)::before {
   content: ""; position: absolute; inset: -7rem 0 0; z-index: -1; pointer-events: none;
   background-color: var(--fk-sand); background-image: var(--grain);
   -webkit-mask: linear-gradient(180deg, transparent, #000 14rem); mask: linear-gradient(180deg, transparent, #000 14rem);
 }
 :is(body:not(.pg), .pg--home) #reviews { --fk-prev: var(--fk-sand); }
 :is(body:not(.pg), .pg--home) #about[hidden] + #reviews { --fk-prev: var(--paper); }
+:is(body:not(.pg), .pg--home) .about--wall + #reviews > .fk-seam { display: none; }     /* the photograph ends on a clean edge */
 
 /* 3. Dividers: the "brass thread" family (H2) ------------------------------------------------------------------- */
 .fk-seam { position: absolute; z-index: 2; pointer-events: none; }
@@ -216,25 +217,17 @@
 
 /* 5. Home placements (each page adds its own) -------------------------------------------------------------- */
 :is(body:not(.pg), .pg--home) #readings > .fk-ledge .fk-seam--thread { translate: -50% calc(-50% - 0.5px); }
-:is(body:not(.pg), .pg--home) #readings > .fk-place--orbits {   /* the flat orbit ('long') in the air above the picture, clear of its frame */
-  --w: clamp(13.75rem, 24vw, 21.25rem); width: var(--w); top: calc(var(--section-pad) / 2 + 2px - 0.244 * var(--w)); right: max(var(--gutter), (100% - var(--container)) / 2); left: auto;
-}
 :is(body:not(.pg), .pg--home) #about > .fk-place--saptarishi {   /* larger, in the band above "Meet Vinay" (with the breeze on the left and the rule between) */
   --fk-grow-max: 1; top: clamp(0.875rem, 2.4vh, 1.625rem); right: max(var(--gutter), (100% - var(--container)) / 2); width: clamp(16.875rem, 25vw, 22.5rem);
 }
 :is(body:not(.pg), .pg--home) #about > .fk-place--breeze { --fk-grow-max: 1; top: clamp(2.125rem, 5vh, 3.25rem); left: max(var(--gutter), (100% - var(--container)) / 2); width: clamp(13.75rem, 19vw, 18.125rem); }
-:is(body:not(.pg), .pg--home) #reviews > .fk-place--moons { top: clamp(1.25rem, 2.4vw - 0.1875rem, 2rem); left: calc(50% - 1.875rem); width: clamp(12.5rem, 21.6vw - 0.6875rem, 18.75rem); }
 :is(body:not(.pg), .pg--home) #questions { --fk-prev: var(--paper); --fk-next: var(--paper); }
-:is(body:not(.pg), .pg--home) #sky[hidden] + #questions > .fk-seam--deckle:not(.fk-seam--bottom) { display: none; }
-:is(body:not(.pg), .pg--home) #questions > .fk-place--breeze { top: 1.625rem; left: max(var(--gutter), (100% - var(--container)) / 2); width: clamp(15rem, 23vw, 20.625rem); }
+:is(body:not(.pg), .pg--home) #how + #questions { --fk-prev: #1F2B5F; }      /* the foot of the night band */
 @media (max-width: 899.98px) {
-  :is(body:not(.pg), .pg--home) #readings > .fk-place--orbits { top: 0.25rem; left: auto; right: var(--gutter); width: min(9rem, 36vw); }
   /* beside the heading, under the portrait (min(80%, 360px) wide, 4:5) */
   :is(body:not(.pg), .pg--home) #about > .fk-place--saptarishi { top: calc(3.75rem + min(88vw, 28.125rem) + 2.125rem); right: var(--gutter); width: min(6.25rem, 26vw); }
-  :is(body:not(.pg), .pg--home) #reviews > .fk-place--moons { top: 2.75rem; left: auto; right: var(--gutter); width: min(10rem, 40vw); }
-  :is(body:not(.pg), .pg--home) #questions > .fk-place--breeze, :is(body:not(.pg), .pg--home) #about > .fk-place--breeze { display: none; }   /* no 40 px of air beside the words here */
+  :is(body:not(.pg), .pg--home) #questions > .fk-place--orbits, :is(body:not(.pg), .pg--home) #about > .fk-place--breeze { display: none; }   /* no 40 px of air beside the words here */
 }
-@media (max-width: 599.98px) { :is(body:not(.pg), .pg--home) #reviews > .fk-place--moons { display: none; } }   /* the quotation mark fills that corner */
 
 /* 6. Motion (none under reduced motion) --------------------------------------------------------------------- */
 @media (prefers-reduced-motion: no-preference) {

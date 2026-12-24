@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import {
   bookAheadLine, byMeetings, capital, clockText, daysPhrase, feeText, groupIndian, initials, joinWords, keepTogether, meetingItems,
-  meetingsLine, meetingWords, minutesShort, minutesText, NBSP, noticeText, orderMeetings, roundTheClock, rupees, timingsLine,
+  meetingsLine, meetingWords, minutesShort, minutesText, NBSP, noticeText, orderMeetings, roundTheClock, rupees, shortQuote, timingsLine,
 } from '../src/lib/format.ts';
 
 const nb = (s: string) => s.replace(/&nbsp;/g, NBSP);
@@ -20,6 +20,14 @@ test('fees and lengths as today’s pages write them', () => {
   assert.equal(minutesShort(30), nb('30&nbsp;min'));
   assert.equal(feeText(1500, false), '₹1,500');
   assert.equal(feeText(1100, true), nb('from&nbsp;₹1,100'), 'its ways to talk cost different amounts');
+});
+
+test('a review as a letter holds it', () => {
+  assert.equal(shortQuote('Very patient with my 100 questions 🙏'), 'Very patient with my 100 questions 🙏', 'short: as it was written');
+  const long = Array.from({ length: 60 }, (_, i) => `w${i + 1},`).join(' ');
+  assert.equal(shortQuote(long).split(' ').length, 45);
+  assert.ok(shortQuote(long).endsWith('w45…'), 'cut after a word, without its comma');
+  assert.equal(shortQuote('one two three', 2), 'one two…');
 });
 
 test('ways to talk', () => {

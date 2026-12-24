@@ -1,39 +1,62 @@
 ---
-/* 07 The sky on the day you were born. Paper. A round sky wheel as a
-   real object: a disc in the first screen's deep indigo inside a porcelain rim (like the logo's plate) with one fine pale-brass hairline; inside, a quiet starfield, the
-   twelve signs as a ring, and the planets (glossy spheres from the logo's family) on an inner ring round the logo's tan
-   centre. Its three points are a quiet list beside it, each with a small mark that matches the wheel: the planets on
-   their ring, the saffron arc of the period you are in, the dotted arc of the months ahead. Each planet can be focused
-   or tapped for its bilingual name. Opening: the rim draws, the wheel turns about 20 degrees into place as the stars
-   come up, the planets settle one after another, then the list arrives. Living layer: the starfield turns very
-   slowly; now and then a planet's highlight glints. Switch: data-feature="chart". Scene, tooltips and the loop guard:
-   js/home-lower.js; styles: css/home-lower.css. The stars, ticks, glyphs, planets and the buttons'
-   places are worked out together: they stay in step.
+/* 03 The sky on the day you were born. Night, under a painted sky. Right under the heading the birth date; below it a
+   large sky wheel, the porcelain-rimmed disc of the first design: the twelve rashis as a ring, and inside it, round the
+   Earth, the nine grahas, each on its own orbit in the old order (Moon, Mercury, Venus, Sun, Mars, Jupiter, Saturn, then
+   Rahu and Ketu, always opposite each other). They stand where they really are: the server draws the sky of the moment
+   (lib/sky-places.ts). A visitor enters a birth date and they travel to where they stood that day
+   (src/scripts/home-sky.ts); the line under the wheel names the visitor's rashi, the one the Moon stood in, with Book
+   beside it, and the nine places are written at both sides. It never says what a place means: that is Vinay's work.
 
-   Drawn only while the `chart` switch is on (index.astro). `mist`: see About.astro. */
+   The list holds the places in words; until there is a date only screen readers get it. The wheel itself is a picture of
+   the same and is hidden from them. Without scripts the date field is not shown and the wheel keeps the sky of the moment.
+   Opening scene and loop guard: js/home-lower.js; styles: css/home-lower.css.
+   Drawn only while the `chart` switch is on (index.astro). */
 import BookButton from '../site/BookButton.astro';
 import type { SiteState } from '../../lib/site-state.ts';
+import { skyAt } from '../../lib/sky-places.ts';
+import type { Graha } from '../../lib/sky-places.ts';
+import { FIRST_BIRTH_DATE, GRAHA_NAMES, placeWords, RASHIS, todayInIndia } from '../../lib/sky-words.ts';
 
 export interface Props {
   site: SiteState;
-  mist?: boolean;
 }
-const { site, mist = false } = Astro.props;
+const { site } = Astro.props;
+
+/* The orbits, in the wheel's 1000 units from its centre. */
+const ORBIT: Record<Graha, number> = { moon: 84, mercury: 121, venus: 158, sun: 197, mars: 236, jupiter: 275, saturn: 314, rahu: 351, ketu: 351 };
+const places = skyAt(new Date());
+const globe = (graha: Graha) => (graha === 'rahu' || graha === 'ketu' ? null : { src: `/img/planets/${graha}-small.webp`, width: graha === 'saturn' ? 329 : 144 });
+
+/* The ring: each rashi's 30 degrees run anticlockwise from the left, as on a drawn chart. */
+const at = (degrees: number, radius: number) => {
+  const a = (degrees * Math.PI) / 180;
+  return `${(500 - radius * Math.cos(a)).toFixed(2)} ${(500 + radius * Math.sin(a)).toFixed(2)}`;
+};
+const RING = { inner: 380, outer: 478 };
+const rashis = RASHIS.map((rashi, i) => {
+  const [from, to] = [i * 30, i * 30 + 30];
+  const middle = from + 15;
+  const upright = -middle + (middle > 0 && middle < 180 ? 90 : -90);     // the name follows the ring and never stands on its head
+  return {
+    ...rashi,
+    segment: `M${at(from, RING.outer)}A${RING.outer} ${RING.outer} 0 0 0 ${at(to, RING.outer)}L${at(to, RING.inner)}A${RING.inner} ${RING.inner} 0 0 1 ${at(from, RING.inner)}Z`,
+    place: `translate(${at(middle, (RING.inner + RING.outer) / 2)}) rotate(${upright})`,
+  };
+});
+const spokes = RASHIS.map((_, i) => `M${at(i * 30, RING.inner)}L${at(i * 30, RING.outer)}`).join('');
+/* A still field of stars, the same on every visit. */
+let seed = 7;
+const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+const stars = Array.from({ length: 96 }, () => {
+  const [a, r] = [random() * 360, Math.sqrt(random()) * 368];
+  const [x, y] = at(a, r).split(' ');
+  return { x, y, r: (0.8 + random() ** 3 * 2).toFixed(2), o: (0.35 + random() * 0.55).toFixed(2) };
+});
 ---
-<section class={mist ? 'section sky section--mist' : 'section sky'} id="sky" data-scene="sky" data-ground="paper" data-ground-now={mist ? 'mist' : undefined} data-feature="chart" aria-labelledby="sky-title">
+<section class="section sky" id="sky" data-scene="sky" data-ground="night" data-feature="chart" aria-labelledby="sky-title">
+  <div class="sky__paint" aria-hidden="true"></div>
   <svg class="sky__defs" width="0" height="0" aria-hidden="true" focusable="false">
     <defs>
-      <radialGradient id="sk-body-ink" cx="0.42" cy="0.39" r="0.68" fx="0.31" fy="0.28"><stop offset="0" stop-color="#463E39"/><stop offset="0.14" stop-color="#342E2A"/><stop offset="0.34" stop-color="#241F1C"/><stop offset="0.52" stop-color="#1E1A17"/><stop offset="0.7" stop-color="#13100E"/><stop offset="0.84" stop-color="#0A0807"/><stop offset="0.93" stop-color="#26201E"/><stop offset="1" stop-color="#3C3430"/></radialGradient>
-      <radialGradient id="sk-body-char" cx="0.42" cy="0.39" r="0.68" fx="0.31" fy="0.28"><stop offset="0" stop-color="#8F817A"/><stop offset="0.14" stop-color="#776A64"/><stop offset="0.34" stop-color="#615550"/><stop offset="0.52" stop-color="#594E49"/><stop offset="0.7" stop-color="#403734"/><stop offset="0.84" stop-color="#2C2522"/><stop offset="0.93" stop-color="#4F4540"/><stop offset="1" stop-color="#6C5F58"/></radialGradient>
-      <radialGradient id="sk-body-saff" cx="0.42" cy="0.39" r="0.68" fx="0.31" fy="0.28"><stop offset="0" stop-color="#F7BE88"/><stop offset="0.14" stop-color="#EEAC74"/><stop offset="0.34" stop-color="#E59C61"/><stop offset="0.52" stop-color="#E2965B"/><stop offset="0.7" stop-color="#C07340"/><stop offset="0.84" stop-color="#A4572A"/><stop offset="0.93" stop-color="#C17441"/><stop offset="1" stop-color="#D98B53"/></radialGradient>
-      <radialGradient id="sk-body-sand" cx="0.42" cy="0.39" r="0.68" fx="0.31" fy="0.28"><stop offset="0" stop-color="#F8EDDC"/><stop offset="0.14" stop-color="#F2E1C9"/><stop offset="0.34" stop-color="#ECD6B8"/><stop offset="0.52" stop-color="#EAD2B2"/><stop offset="0.7" stop-color="#D0B38F"/><stop offset="0.84" stop-color="#BA9A73"/><stop offset="0.93" stop-color="#CDB18D"/><stop offset="1" stop-color="#DCC4A2"/></radialGradient>
-      <radialGradient id="sk-body-tan" cx="0.42" cy="0.39" r="0.68" fx="0.31" fy="0.28"><stop offset="0" stop-color="#DDC4A1"/><stop offset="0.14" stop-color="#CDB28E"/><stop offset="0.34" stop-color="#BFA27C"/><stop offset="0.52" stop-color="#BA9C76"/><stop offset="0.7" stop-color="#967958"/><stop offset="0.84" stop-color="#785D40"/><stop offset="0.93" stop-color="#977B59"/><stop offset="1" stop-color="#B0936E"/></radialGradient>
-      <radialGradient id="sk-cast"><stop offset="0" stop-color="#060A22" stop-opacity="0.55"/><stop offset="0.7" stop-color="#060A22" stop-opacity="0.42"/><stop offset="0.86" stop-color="#060A22" stop-opacity="0.14"/><stop offset="1" stop-color="#060A22" stop-opacity="0"/></radialGradient>
-      <radialGradient id="sk-spec-soft"><stop offset="0" stop-color="#FFFFFF" stop-opacity="0.5"/><stop offset="0.55" stop-color="#FFFFFF" stop-opacity="0.16"/><stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/></radialGradient>
-      <radialGradient id="sk-spec-core"><stop offset="0" stop-color="#FFFFFF" stop-opacity="0.96"/><stop offset="0.5" stop-color="#FFFFFF" stop-opacity="0.82"/><stop offset="0.78" stop-color="#FFFFFF" stop-opacity="0.3"/><stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/></radialGradient>
-      {/* moonlight on the night side of the dark planets, so they stand off the indigo */}
-      <linearGradient id="sk-rimlight" x1="0" y1="0" x2="1" y2="1"><stop offset="0.5" stop-color="#C9D3F0" stop-opacity="0"/><stop offset="0.8" stop-color="#C9D3F0" stop-opacity="0.32"/><stop offset="1" stop-color="#DCE3F6" stop-opacity="0.6"/></linearGradient>
-      <radialGradient id="sk-halo"><stop offset="0" stop-color="#FBF7EF" stop-opacity="0.32"/><stop offset="1" stop-color="#FBF7EF" stop-opacity="0"/></radialGradient>
       {/* the rim: a porcelain ring like the logo's plate, lit from the upper left */}
       <linearGradient id="sk-plate" x1="0.15" y1="0" x2="0.85" y2="1">
         <stop offset="0" stop-color="#F7F4EE"/><stop offset="0.3" stop-color="#ECE7DF"/><stop offset="0.55" stop-color="#DED7CC"/>
@@ -42,68 +65,76 @@ const { site, mist = false } = Astro.props;
       <linearGradient id="sk-spec-rim" gradientUnits="userSpaceOnUse" x1="69.12" y1="270.9" x2="317.19" y2="47.53">
         <stop offset="0" stop-color="#FFFDF6" stop-opacity="0"/><stop offset="0.5" stop-color="#FFFDF6" stop-opacity="0.95"/><stop offset="1" stop-color="#FFFDF6" stop-opacity="0"/>
       </linearGradient>
+      {/* the light on a visitor's own rashi: warm at the rim, gone towards the middle */}
+      <radialGradient id="sk-lit" gradientUnits="userSpaceOnUse" cx="500" cy="500" r="478"><stop offset="0.79" stop-color="#FFD9A0" stop-opacity="0.04"/><stop offset="0.93" stop-color="#F9BE78" stop-opacity="0.26"/><stop offset="0.985" stop-color="#F6B062" stop-opacity="0.5"/><stop offset="1" stop-color="#FFD9A0" stop-opacity="0.95"/></radialGradient>
     </defs>
   </svg>
-  <div class="wrap sky__grid">
+  <div class="wrap sky__in">
     <div class="sky__head">
-      <h2 class="t-h2 sky__title" id="sky-title" data-sc-hide>The sky on the&nbsp;day you were&nbsp;born</h2>
+      <h2 class="t-h2" id="sky-title" data-sc-hide>The sky on the day you were&nbsp;born</h2>
       <p class="section-line sky__line" data-sc-hide>Your birth chart is a map of that sky. Vinay reads it for&nbsp;you.</p>
+      <form class="sky__form" data-sky-form novalidate data-sc-hide>
+        <label class="sky__label" for="sky-date">Your birth date</label>
+        <input class="sky__date" id="sky-date" type="date" min={FIRST_BIRTH_DATE} max={todayInIndia()} autocomplete="bday" aria-describedby="sky-date-err" />
+        <p class="sky__err" id="sky-date-err" role="alert" hidden></p>
+      </form>
     </div>
-    <div class="sky__stage">
-      <div class="sky__orb" data-loop>
-        <div class="wheel" aria-hidden="true">
-          <div class="wheel__shadow" data-sc-hide></div>
-          <div class="wheel__ground" data-sc-hide></div>
-          <div class="wheel__turn" data-sc-hide>
-            <svg class="wheel__stars" viewBox="0 0 1000 1000" focusable="false"><g fill="#FBF7EF"><circle cx="318" cy="262" r="16" fill="url(#sk-halo)"/><circle cx="684" cy="352" r="16" fill="url(#sk-halo)"/><circle cx="614.48" cy="492.24" r="2.85" opacity="0.72"/><circle cx="593.42" cy="680.05" r="1.01" opacity="0.49"/><circle cx="509.82" cy="595.43" r="1.1" opacity="0.62"/><circle cx="687.43" cy="565.41" r="2.04" opacity="0.70"/><circle cx="598.99" cy="207.97" r="0.93" opacity="0.90"/><circle cx="392.79" cy="648.21" r="1.05" opacity="0.43"/><circle cx="673.92" cy="618.57" r="1.19" opacity="0.85"/><circle cx="430.4" cy="704.84" r="1.43" fill="#D6DDF2" opacity="0.82"/><circle cx="532.41" cy="158.12" r="1.41" opacity="0.66"/><circle cx="762.1" cy="604.08" r="2.02" opacity="0.74"/><circle cx="399.62" cy="472.08" r="1.34" opacity="0.51"/><circle cx="415.33" cy="378.48" r="0.94" opacity="0.51"/><circle cx="571.02" cy="153.53" r="1.47" fill="#D6DDF2" opacity="0.56"/><circle cx="365.41" cy="509.55" r="1.02" opacity="0.87"/><circle cx="473.83" cy="633.9" r="2.88" opacity="0.61"/><circle cx="274.92" cy="522.92" r="2.16" opacity="0.78"/><circle cx="716.11" cy="654.62" r="1.07" opacity="0.76"/><circle cx="651.85" cy="578.96" r="0.92" opacity="0.60"/><circle cx="284.98" cy="587.13" r="2.82" fill="#D6DDF2" opacity="0.52"/><circle cx="594.47" cy="338.29" r="1.46" opacity="0.44"/><circle cx="349.89" cy="650.89" r="1.46" opacity="0.92"/><circle cx="330.55" cy="520.36" r="1.5" opacity="0.57"/><circle cx="510.58" cy="387.91" r="1.81" opacity="0.70"/><circle cx="581.21" cy="312.94" r="1.5" opacity="0.42"/><circle cx="344.19" cy="718.81" r="2.32" opacity="0.62"/><circle cx="436.34" cy="502.96" r="1.37" fill="#D6DDF2" opacity="0.41"/><circle cx="808.92" cy="485.02" r="2.07" opacity="0.66"/><circle cx="676.82" cy="354" r="1.69" opacity="0.89"/><circle cx="449.3" cy="329.35" r="1" fill="#D6DDF2" opacity="0.55"/><circle cx="732.58" cy="392.31" r="1.36" opacity="0.53"/><circle cx="421.54" cy="793.27" r="1.33" opacity="0.50"/><circle cx="414.43" cy="336.02" r="0.91" opacity="0.70"/><circle cx="568.59" cy="259.87" r="1.86" opacity="0.39"/><circle cx="630.05" cy="332.22" r="1.07" fill="#D6DDF2" opacity="0.54"/><circle cx="243.56" cy="429.15" r="1.84" opacity="0.59"/><circle cx="326.79" cy="359.38" r="1.5" fill="#D6DDF2" opacity="0.54"/><circle cx="415.97" cy="209.77" r="1.23" fill="#D6DDF2" opacity="0.47"/><circle cx="573.62" cy="837.5" r="2.09" opacity="0.52"/><circle cx="199.83" cy="609.68" r="2.62" opacity="0.52"/><circle cx="831.35" cy="485.66" r="1.42" opacity="0.91"/><circle cx="310.85" cy="410.99" r="1.19" opacity="0.54"/><circle cx="714.63" cy="716.55" r="1.28" opacity="0.44"/><circle cx="301.09" cy="366.23" r="1.37" opacity="0.65"/><circle cx="135.93" cy="499.37" r="2.75" fill="#D6DDF2" opacity="0.72"/><circle cx="376.84" cy="590.82" r="1.97" opacity="0.40"/><circle cx="643.34" cy="539.07" r="1.18" opacity="0.87"/><circle cx="775.48" cy="450.27" r="1.22" opacity="0.39"/><circle cx="522.03" cy="788.1" r="0.95" opacity="0.52"/><circle cx="474" cy="446.26" r="1.03" fill="#D6DDF2" opacity="0.71"/><circle cx="799.64" cy="613.15" r="1.27" fill="#D6DDF2" opacity="0.40"/><circle cx="366.73" cy="662.5" r="1.57" opacity="0.60"/><circle cx="507.43" cy="451.85" r="1.12" opacity="0.76"/><circle cx="493.64" cy="629.01" r="1.56" fill="#D6DDF2" opacity="0.55"/><circle cx="775.17" cy="263.18" r="1.49" opacity="0.64"/><circle cx="377.87" cy="802.1" r="1.9" opacity="0.87"/><circle cx="196.79" cy="437" r="1.66" opacity="0.49"/><circle cx="410.67" cy="201.76" r="2.83" fill="#D6DDF2" opacity="0.87"/><circle cx="371.97" cy="691.89" r="1.58" fill="#D6DDF2" opacity="0.71"/><circle cx="348.41" cy="726.25" r="1.44" opacity="0.62"/><circle cx="467.32" cy="181.47" r="2.25" opacity="0.82"/><circle cx="136.22" cy="438.44" r="1.64" opacity="0.68"/><circle cx="427.34" cy="343.82" r="1.28" fill="#D6DDF2" opacity="0.81"/><circle cx="402.32" cy="746.18" r="1.34" opacity="0.60"/><circle cx="406.66" cy="651.05" r="1.15" opacity="0.68"/><circle cx="205.37" cy="715.55" r="1.01" opacity="0.88"/><circle cx="222.74" cy="514.71" r="1.92" opacity="0.45"/><circle cx="377.37" cy="499.6" r="1.84" opacity="0.85"/><circle cx="387.14" cy="675.72" r="1.52" opacity="0.44"/><circle cx="241.53" cy="325.28" r="2.87" opacity="0.88"/><circle cx="177.99" cy="527.22" r="2.23" opacity="0.44"/><circle cx="769.34" cy="289.89" r="0.94" opacity="0.89"/><circle cx="460.27" cy="680.06" r="1.64" opacity="0.69"/><circle cx="847.36" cy="556.71" r="1.01" opacity="0.39"/><circle cx="149.2" cy="543.05" r="1.26" opacity="0.57"/><circle cx="332.35" cy="775.82" r="0.91" fill="#D6DDF2" opacity="0.38"/><circle cx="444.29" cy="159.03" r="1.9" opacity="0.41"/><circle cx="619.7" cy="281.95" r="1.7" fill="#D6DDF2" opacity="0.44"/><circle cx="539.15" cy="445.85" r="1.42" fill="#D6DDF2" opacity="0.52"/><circle cx="667.85" cy="586.63" r="1.03" opacity="0.80"/><circle cx="428.85" cy="713.52" r="1.44" opacity="0.89"/><circle cx="559.74" cy="549.42" r="0.98" opacity="0.59"/><circle cx="213.68" cy="339.86" r="1.04" opacity="0.82"/><circle cx="239.33" cy="491.05" r="1.16" opacity="0.38"/><circle cx="624.04" cy="261.08" r="1.44" opacity="0.60"/><circle cx="156.22" cy="598.87" r="1.25" opacity="0.53"/><circle cx="676.1" cy="206.56" r="1.78" opacity="0.52"/><path d="M8 0c.6 3.7 1.6 5.6 3 6.4C12.2 7.1 14 7.6 16 8c-2 .4-3.8.9-5 1.6-1.4.8-2.4 2.7-3 6.4-.6-3.7-1.6-5.6-3-6.4C3.8 8.9 2 8.4 0 8c2-.4 3.8-.9 5-1.6C6.4 5.6 7.4 3.7 8 0z" transform="translate(308.8 252.8) scale(1.15)" opacity="0.85"/><path d="M8 0c.6 3.7 1.6 5.6 3 6.4C12.2 7.1 14 7.6 16 8c-2 .4-3.8.9-5 1.6-1.4.8-2.4 2.7-3 6.4-.6-3.7-1.6-5.6-3-6.4C3.8 8.9 2 8.4 0 8c2-.4 3.8-.9 5-1.6C6.4 5.6 7.4 3.7 8 0z" transform="translate(676.8 344.8) scale(0.9)" opacity="0.7"/><path d="M8 0c.6 3.7 1.6 5.6 3 6.4C12.2 7.1 14 7.6 16 8c-2 .4-3.8.9-5 1.6-1.4.8-2.4 2.7-3 6.4-.6-3.7-1.6-5.6-3-6.4C3.8 8.9 2 8.4 0 8c2-.4 3.8-.9 5-1.6C6.4 5.6 7.4 3.7 8 0z" transform="translate(394 660) scale(1)" opacity="0.75"/><path d="M8 0c.6 3.7 1.6 5.6 3 6.4C12.2 7.1 14 7.6 16 8c-2 .4-3.8.9-5 1.6-1.4.8-2.4 2.7-3 6.4-.6-3.7-1.6-5.6-3-6.4C3.8 8.9 2 8.4 0 8c2-.4 3.8-.9 5-1.6C6.4 5.6 7.4 3.7 8 0z" transform="translate(606.4 714.4) scale(0.7)" opacity="0.55"/></g></svg>
-            <svg class="wheel__signs" viewBox="0 0 1000 1000" focusable="false">
-              <g fill="none" stroke="#F4F3F1" stroke-width="1" vector-effect="non-scaling-stroke"><circle cx="500" cy="500" r="462" stroke-opacity="0.44"/><circle cx="500" cy="500" r="392" stroke-opacity="0.34"/><path d="M540.27 39.76L539.74 45.74M580.23 45.02L579.18 50.93M619.57 53.74L616.99 63.4M658.01 65.86L655.96 71.5M695.25 81.29L692.71 86.72M764.99 121.55L761.55 126.47M796.97 146.09L793.11 150.68M826.68 173.32L819.61 180.39M853.91 203.03L849.32 206.89M878.45 235.01L873.53 238.45M918.71 304.75L913.28 307.29M934.14 341.99L928.5 344.04M946.26 380.43L936.6 383.01M954.98 419.77L949.07 420.82M960.24 459.73L954.26 460.26M960.24 540.27L954.26 539.74M954.98 580.23L949.07 579.18M946.26 619.57L936.6 616.99M934.14 658.01L928.5 655.96M918.71 695.25L913.28 692.71M878.45 764.99L873.53 761.55M853.91 796.97L849.32 793.11M826.68 826.68L819.61 819.61M796.97 853.91L793.11 849.32M764.99 878.45L761.55 873.53M695.25 918.71L692.71 913.28M658.01 934.14L655.96 928.5M619.57 946.26L616.99 936.6M580.23 954.98L579.18 949.07M540.27 960.24L539.74 954.26M459.73 960.24L460.26 954.26M419.77 954.98L420.82 949.07M380.43 946.26L383.01 936.6M341.99 934.14L344.04 928.5M304.75 918.71L307.29 913.28M235.01 878.45L238.45 873.53M203.03 853.91L206.89 849.32M173.32 826.68L180.39 819.61M146.09 796.97L150.68 793.11M121.55 764.99L126.47 761.55M81.29 695.25L86.72 692.71M65.86 658.01L71.5 655.96M53.74 619.57L63.4 616.99M45.02 580.23L50.93 579.18M39.76 540.27L45.74 539.74M39.76 459.73L45.74 460.26M45.02 419.77L50.93 420.82M53.74 380.43L63.4 383.01M65.86 341.99L71.5 344.04M81.29 304.75L86.72 307.29M121.55 235.01L126.47 238.45M146.09 203.03L150.68 206.89M173.32 173.32L180.39 180.39M203.03 146.09L206.89 150.68M235.01 121.55L238.45 126.47M304.75 81.29L307.29 86.72M341.99 65.86L344.04 71.5M380.43 53.74L383.01 63.4M419.77 45.02L420.82 50.93M459.73 39.76L460.26 45.74" stroke-opacity="0.3" vector-effect="non-scaling-stroke"/><path d="M500 108L500 38M696 160.52L731 99.9M839.48 304L900.1 269M892 500L962 500M839.48 696L900.1 731M696 839.48L731 900.1M500 892L500 962M304 839.48L269 900.1M160.52 696L99.9 731M108 500L38 500M160.52 304L99.9 269M304 160.52L269 99.9" stroke-opacity="0.34" vector-effect="non-scaling-stroke"/></g>
-              <g class="sk-glyphs" fill="none" stroke="#F4F3F1" stroke-opacity="0.78" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21V9.6M12 9.6C12 5.6 10.2 3.6 7.6 3.6C5 3.6 3.6 5.4 3.6 7.6C3.6 9.4 5 10.8 6.8 10.6M12 9.6C12 5.6 13.8 3.6 16.4 3.6C19 3.6 20.4 5.4 20.4 7.6C20.4 9.4 19 10.8 17.2 10.6" transform="translate(71.71 594.68) scale(1.32)"/><path d="M4 3.6C5 7.6 8 9.6 12 9.6C16 9.6 19 7.6 20 3.6M17.6 15A5.6 5.6 0 1 1 6.4 15A5.6 5.6 0 1 1 17.6 15Z" transform="translate(182.23 786.09) scale(1.32)"/><path d="M5 4.6C9 6 15 6 19 4.6M5 19.4C9 18 15 18 19 19.4M9.3 5.6V18.4M14.7 5.6V18.4" transform="translate(373.64 896.61) scale(1.32)"/><path d="M10.2 9.6A2.6 2.6 0 1 1 5 9.6A2.6 2.6 0 1 1 10.2 9.6ZM7.6 7C11 4.4 16.8 4.6 20.2 8.2M19 14.4A2.6 2.6 0 1 1 13.8 14.4A2.6 2.6 0 1 1 19 14.4ZM16.4 17C13 19.6 7.2 19.4 3.8 15.8" transform="translate(594.68 896.61) scale(1.32)"/><path d="M10.4 15.8A3.2 3.2 0 1 1 4 15.8A3.2 3.2 0 1 1 10.4 15.8ZM9.9 14.1C8.2 10.6 8.8 4.2 13.6 4C18.2 3.8 19.2 8.6 16.6 12C14.8 14.4 14.4 17.2 16 19.2C17.2 20.6 19.4 20.6 20.6 19" transform="translate(786.09 786.09) scale(1.32)"/><path d="M3.8 7.4C4.6 6.6 6 6.6 6 8.4V18.6M6 9.6C6 7.4 9.6 6.2 9.6 9V18.6M9.6 9.6C9.6 7.4 13.2 6.2 13.2 9V15C13.2 18.6 15.6 19.8 17.4 18.2C19.4 16.4 18.8 13 16.6 13C14.8 13 14 15.2 13.4 17C12.8 18.8 12 20.4 10.6 21.2" transform="translate(896.61 594.68) scale(1.32)"/><path d="M4 20H20M4 16.4H8.6C7.6 15 7.2 13.6 7.2 12.2A4.8 4.8 0 0 1 16.8 12.2C16.8 13.6 16.4 15 15.4 16.4H20" transform="translate(896.61 373.64) scale(1.32)"/><path d="M3.8 7.4C4.6 6.6 6 6.6 6 8.4V18.6M6 9.6C6 7.4 9.6 6.2 9.6 9V18.6M9.6 9.6C9.6 7.4 13.2 6.2 13.2 9V16.6C13.2 18.8 14.6 19.8 16.6 19.8H20.2M18.2 17.6L20.4 19.8L18.2 22" transform="translate(786.09 182.23) scale(1.32)"/><path d="M4.6 19.4L19.4 4.6M12.6 4.6H19.4V11.4M7.6 11.2L12.8 16.4" transform="translate(594.68 71.71) scale(1.32)"/><path d="M3.6 6.4C4.8 5.4 6.2 6.2 6.8 8L9.6 16.8L12.6 7.6C13.4 5.4 15.2 5.8 15.2 8.6V15.2C15.2 17.6 16.6 19.2 18.4 19C20.2 18.8 20.8 16.6 19.8 15.4C18.6 14 16.6 14.6 15.6 16.4C14.4 18.6 13.2 20.4 11 20.8" transform="translate(373.64 71.71) scale(1.32)"/><path d="M3.6 10.4L7.1 7.6L10.6 10.4L14.1 7.6L17.6 10.4L20.4 8.1M3.6 16.4L7.1 13.6L10.6 16.4L14.1 13.6L17.6 16.4L20.4 14.1" transform="translate(182.23 182.23) scale(1.32)"/><path d="M6.4 4C10.2 7.6 10.2 16.4 6.4 20M17.6 4C13.8 7.6 13.8 16.4 17.6 20M5 12H19" transform="translate(71.71 373.64) scale(1.32)"/></g>
-              <path class="sk-ahead" d="M108.24 486.32A392 392 0 0 1 208.69 237.7" fill="none" stroke="#F4F3F1" stroke-opacity="0.72" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="0.1 9" vector-effect="non-scaling-stroke"/>
-              <path class="sk-period" d="M208.69 762.3A392 392 0 0 1 108.24 513.68" pathLength="1" fill="none" stroke="#E3913A" stroke-width="2.6" stroke-linecap="round" vector-effect="non-scaling-stroke"/>
-              <circle class="sk-now" cx="108.24" cy="513.68" r="5.5" fill="#E3913A"/>
+    <div class="sky__middle">
+      <div class="sky__stage" aria-hidden="true">
+        <div class="sky__orb" data-loop>
+          <div class="wheel">
+            <div class="wheel__glow" data-sc-hide></div>
+            <div class="wheel__ground" data-sc-hide></div>
+            <svg class="wheel__stars" viewBox="0 0 1000 1000" focusable="false" data-sc-hide><g fill="#FBF7EF">{stars.map((s) => <circle cx={s.x} cy={s.y} r={s.r} opacity={s.o}/>)}</g></svg>
+            <svg class="wheel__orbits" viewBox="0 0 1000 1000" focusable="false" data-sc-hide>
+              {[...new Set(Object.values(ORBIT))].map((r) => <circle cx="500" cy="500" r={r}/>)}
+            </svg>
+            <svg class="wheel__signs" viewBox="0 0 1000 1000" focusable="false" data-sc-hide>
+              {rashis.map((r) => <path class="wheel__segment" d={r.segment} fill="url(#sk-lit)"/>)}
+              <g class="wheel__lines"><circle cx="500" cy="500" r={RING.outer}/><circle cx="500" cy="500" r={RING.inner}/><path d={spokes}/></g>
+              {rashis.map((r) => (
+                <g class="wheel__name" transform={r.place}><text class="wheel__hindi" lang="hi">{r.hindi}</text><text class="wheel__latin">{r.name}</text></g>
+              ))}
+            </svg>
+            <svg class="wheel__rim" viewBox="0 0 1000 1000" focusable="false" data-sc-hide>
+              <g fill="none" transform="rotate(-90 500 500)">
+                <circle class="rim-band" cx="500" cy="500" r="487.6" pathLength="1" stroke="url(#sk-plate)" stroke-width="9.6"/>
+                <circle class="rim-edge" cx="500" cy="500" r="483.1" pathLength="1" stroke="#141D44" stroke-opacity="0.55" stroke-width="1.2"/>
+                <circle class="rim-edge" cx="500" cy="500" r="496.2" pathLength="1" stroke="#A8874E" stroke-opacity="0.5" stroke-width="1" vector-effect="non-scaling-stroke"/>
+              </g>
+              <path class="rim-shine" d="M61.75 286.25A487.6 487.6 0 0 1 333.23 41.81" fill="none" stroke="url(#sk-spec-rim)" stroke-width="3.4" stroke-linecap="round" opacity="0.8"/>
             </svg>
           </div>
-          <svg class="wheel__planets" viewBox="0 0 1000 1000" focusable="false" data-sc-hide>
-            <circle class="sk-ring" cx="500" cy="500" r="268" fill="none" stroke="#F4F3F1" stroke-opacity="0.42" stroke-width="1.6" stroke-linecap="round" stroke-dasharray="0.1 8" vector-effect="non-scaling-stroke"/>
-            <g class="sk-centre" transform="translate(500 500)"><circle class="sk-centre-ring" r="58" fill="none" stroke="#F4F3F1" stroke-opacity="0.5" stroke-width="1"/><g class="sk-pin"><circle cx="5.61" cy="7.26" r="39.6" fill="url(#sk-cast)"/><circle r="33" fill="url(#sk-body-tan)"/><circle r="32.9" fill="none" stroke="#0B1230" stroke-opacity="0.32" stroke-width="0.6"/><ellipse cx="-10.89" cy="-12.21" rx="13.86" ry="8.91" transform="rotate(-42 -10.89 -12.21)" fill="url(#sk-spec-soft)"/><ellipse cx="-12.21" cy="-13.86" rx="5.94" ry="3.47" transform="rotate(-42 -12.21 -13.86)" fill="url(#sk-spec-core)"/><circle cx="0.66" cy="-14.19" r="1.49" fill="#FBF7EF" opacity="0.85"/><circle cx="1.65" cy="20.79" r="1.06" fill="#E2D9CD" opacity="0.6"/></g></g>
-            <g class="sk-planet" data-i="0" transform="translate(609.01 255.17)"><g class="sk-pin"><circle cx="3.91" cy="5.06" r="27.6" fill="url(#sk-cast)"/><circle r="23" fill="url(#sk-body-ink)"/><circle r="22.2" fill="none" stroke="url(#sk-rimlight)" stroke-width="1.8"/><circle r="22.9" fill="none" stroke="#0B1230" stroke-opacity="0.32" stroke-width="0.6"/><ellipse cx="-7.59" cy="-8.51" rx="9.66" ry="6.21" transform="rotate(-42 -7.59 -8.51)" fill="url(#sk-spec-soft)"/><ellipse cx="-8.51" cy="-9.66" rx="4.14" ry="2.42" transform="rotate(-42 -8.51 -9.66)" fill="url(#sk-spec-core)"/><circle cx="0.46" cy="-9.89" r="1.03" fill="#FBF7EF" opacity="0.85"/><circle cx="1.15" cy="14.49" r="0.74" fill="#E2D9CD" opacity="0.6"/></g></g><g class="sk-planet" data-i="1" transform="translate(767.35 481.31)"><g class="sk-pin"><circle cx="4.25" cy="5.5" r="30" fill="url(#sk-cast)"/><circle r="25" fill="url(#sk-body-tan)"/><circle r="24.2" fill="none" stroke="url(#sk-rimlight)" stroke-width="1.8"/><circle r="24.9" fill="none" stroke="#0B1230" stroke-opacity="0.32" stroke-width="0.6"/><ellipse cx="-8.25" cy="-9.25" rx="10.5" ry="6.75" transform="rotate(-42 -8.25 -9.25)" fill="url(#sk-spec-soft)"/><ellipse cx="-9.25" cy="-10.5" rx="4.5" ry="2.63" transform="rotate(-42 -9.25 -10.5)" fill="url(#sk-spec-core)"/><circle cx="0.5" cy="-10.75" r="1.13" fill="#FBF7EF" opacity="0.85"/><circle cx="1.25" cy="15.75" r="0.8" fill="#E2D9CD" opacity="0.6"/></g></g><g class="sk-planet" data-i="2" transform="translate(649.86 722.18)"><g class="sk-pin"><circle cx="4.42" cy="5.72" r="31.2" fill="url(#sk-cast)"/><circle r="26" fill="url(#sk-body-saff)"/><circle r="25.9" fill="none" stroke="#0B1230" stroke-opacity="0.32" stroke-width="0.6"/><ellipse cx="-8.58" cy="-9.62" rx="10.92" ry="7.02" transform="rotate(-42 -8.58 -9.62)" fill="url(#sk-spec-soft)"/><ellipse cx="-9.62" cy="-10.92" rx="4.68" ry="2.73" transform="rotate(-42 -9.62 -10.92)" fill="url(#sk-spec-core)"/><circle cx="0.52" cy="-11.18" r="1.17" fill="#FBF7EF" opacity="0.85"/><circle cx="1.3" cy="16.38" r="0.83" fill="#E2D9CD" opacity="0.6"/></g></g><g class="sk-planet" data-i="3" transform="translate(408.34 751.84)"><g class="sk-pin"><circle cx="3.57" cy="4.62" r="25.2" fill="url(#sk-cast)"/><circle r="21" fill="url(#sk-body-char)"/><circle r="20.2" fill="none" stroke="url(#sk-rimlight)" stroke-width="1.8"/><circle r="20.9" fill="none" stroke="#0B1230" stroke-opacity="0.32" stroke-width="0.6"/><ellipse cx="-6.93" cy="-7.77" rx="8.82" ry="5.67" transform="rotate(-42 -6.93 -7.77)" fill="url(#sk-spec-soft)"/><ellipse cx="-7.77" cy="-8.82" rx="3.78" ry="2.21" transform="rotate(-42 -7.77 -8.82)" fill="url(#sk-spec-core)"/><circle cx="0.42" cy="-9.03" r="0.95" fill="#FBF7EF" opacity="0.85"/><circle cx="1.05" cy="13.23" r="0.7" fill="#E2D9CD" opacity="0.6"/></g></g><g class="sk-planet" data-i="4" transform="translate(255.17 609.01)"><g class="sk-pin"><circle cx="3.74" cy="4.84" r="26.4" fill="url(#sk-cast)"/><circle r="22" fill="url(#sk-body-sand)"/><circle r="21.2" fill="none" stroke="url(#sk-rimlight)" stroke-width="1.8"/><circle r="21.9" fill="none" stroke="#0B1230" stroke-opacity="0.32" stroke-width="0.6"/><ellipse cx="-7.26" cy="-8.14" rx="9.24" ry="5.94" transform="rotate(-42 -7.26 -8.14)" fill="url(#sk-spec-soft)"/><ellipse cx="-8.14" cy="-9.24" rx="3.96" ry="2.31" transform="rotate(-42 -8.14 -9.24)" fill="url(#sk-spec-core)"/><circle cx="0.44" cy="-9.46" r="0.99" fill="#FBF7EF" opacity="0.85"/><circle cx="1.1" cy="13.86" r="0.7" fill="#E2D9CD" opacity="0.6"/></g></g><g class="sk-planet" data-i="5" transform="translate(320.67 300.84)"><g class="sk-pin"><circle cx="4.08" cy="5.28" r="28.8" fill="url(#sk-cast)"/><circle r="24" fill="url(#sk-body-sand)"/><circle r="23.9" fill="none" stroke="#0B1230" stroke-opacity="0.32" stroke-width="0.6"/><ellipse cx="-7.92" cy="-8.88" rx="10.08" ry="6.48" transform="rotate(-42 -7.92 -8.88)" fill="url(#sk-spec-soft)"/><ellipse cx="-8.88" cy="-10.08" rx="4.32" ry="2.52" transform="rotate(-42 -8.88 -10.08)" fill="url(#sk-spec-core)"/><circle cx="0.48" cy="-10.32" r="1.08" fill="#FBF7EF" opacity="0.85"/><circle cx="1.2" cy="15.12" r="0.77" fill="#E2D9CD" opacity="0.6"/></g></g>
-          </svg>
-          <svg class="wheel__rim" viewBox="0 0 1000 1000" focusable="false" data-sc-hide>
-            <g fill="none" transform="rotate(-90 500 500)">
-              <circle class="rim-band" cx="500" cy="500" r="487.6" pathLength="1" stroke="url(#sk-plate)" stroke-width="9.6"/>
-              <circle class="rim-edge" cx="500" cy="500" r="483.1" pathLength="1" stroke="#141D44" stroke-opacity="0.55" stroke-width="1.2"/>
-              <circle class="rim-edge" cx="500" cy="500" r="491.9" pathLength="1" stroke="#2A1E12" stroke-opacity="0.16" stroke-width="1"/>
-              <circle class="rim-edge" cx="500" cy="500" r="496.2" pathLength="1" stroke="#A8874E" stroke-opacity="0.5" stroke-width="1" vector-effect="non-scaling-stroke"/>
-            </g>
-            <path class="rim-shine" d="M61.75 286.25A487.6 487.6 0 0 1 333.23 41.81" fill="none" stroke="url(#sk-spec-rim)" stroke-width="3.4" stroke-linecap="round" opacity="0.8"/>
-          </svg>
-        </div>
-        <div class="sky__planets" role="toolbar" aria-labelledby="sky-title">
-          <button class="sky__planet sky__planet--centre" type="button" data-planet="centre" aria-describedby="sky-tip-chart" style="left:50%;top:50%"><span class="visually-hidden">Your chart</span></button>
-          <button class="sky__planet" type="button" data-planet="5" aria-describedby="sky-tip-moon" tabindex="-1" style="left:32.07%;top:30.08%;--pr:24"><span class="sky__glint" aria-hidden="true"></span><span class="visually-hidden">Moon</span></button>
-          <button class="sky__planet" type="button" data-planet="0" aria-describedby="sky-tip-saturn" tabindex="-1" style="left:60.9%;top:25.52%;--pr:23"><span class="sky__glint" aria-hidden="true"></span><span class="visually-hidden">Saturn</span></button>
-          <button class="sky__planet" type="button" data-planet="1" aria-describedby="sky-tip-jupiter" tabindex="-1" style="left:76.73%;top:48.13%;--pr:25"><span class="sky__glint" aria-hidden="true"></span><span class="visually-hidden">Jupiter</span></button>
-          <button class="sky__planet" type="button" data-planet="2" aria-describedby="sky-tip-sun" tabindex="-1" style="left:64.99%;top:72.22%;--pr:26"><span class="sky__glint" aria-hidden="true"></span><span class="visually-hidden">Sun</span></button>
-          <button class="sky__planet" type="button" data-planet="3" aria-describedby="sky-tip-mercury" tabindex="-1" style="left:40.83%;top:75.18%;--pr:21"><span class="sky__glint" aria-hidden="true"></span><span class="visually-hidden">Mercury</span></button>
-          <button class="sky__planet" type="button" data-planet="4" aria-describedby="sky-tip-venus" tabindex="-1" style="left:25.52%;top:60.9%;--pr:22"><span class="sky__glint" aria-hidden="true"></span><span class="visually-hidden">Venus</span></button>
+          <span class="sky__earth" data-sc-hide><img src="/img/planets/earth-small.webp" width="168" height="168" alt="" loading="lazy" decoding="async"/></span>
+          {places.map((p) => {
+            const g = globe(p.graha);
+            return (
+              <div class={`graha graha--${p.graha}`} data-graha={p.graha} style={`--orbit:${ORBIT[p.graha]};--turn:${(-p.longitude).toFixed(2)}deg`}>
+                <div class="graha__at"><div class="graha__up"><span class="graha__ball" data-sc-hide>{g && <img src={g.src} width={g.width} height="144" alt="" loading="lazy" decoding="async"/>}</span><span class="graha__name">{GRAHA_NAMES[p.graha]}</span></div></div>
+              </div>
+            );
+          })}
         </div>
       </div>
-      <p class="sky__tip" id="sky-tip-chart" role="tooltip" hidden><span class="sky__tip-name"><span class="planet planet--tan" aria-hidden="true"></span><span>Your chart&nbsp;· <span lang="hi">कुंडली</span></span></span></p>
-      <p class="sky__tip" id="sky-tip-moon" role="tooltip" hidden><span class="sky__tip-name"><span class="planet planet--sand" aria-hidden="true"></span><span>Moon&nbsp;· <span lang="hi">चंद्र</span></span></span><span class="visually-hidden">&nbsp;– </span><span class="sky__tip-line">mind and feelings</span></p>
-      <p class="sky__tip" id="sky-tip-saturn" role="tooltip" hidden><span class="sky__tip-name"><span class="planet planet--ink" aria-hidden="true"></span><span>Saturn&nbsp;· <span lang="hi">शनि</span></span></span><span class="visually-hidden">&nbsp;– </span><span class="sky__tip-line">work and patience</span></p>
-      <p class="sky__tip" id="sky-tip-jupiter" role="tooltip" hidden><span class="sky__tip-name"><span class="planet planet--tan" aria-hidden="true"></span><span>Jupiter&nbsp;· <span lang="hi">गुरु</span></span></span><span class="visually-hidden">&nbsp;– </span><span class="sky__tip-line">wisdom and growth</span></p>
-      <p class="sky__tip" id="sky-tip-sun" role="tooltip" hidden><span class="sky__tip-name"><span class="planet planet--saffron" aria-hidden="true"></span><span>Sun&nbsp;· <span lang="hi">सूर्य</span></span></span><span class="visually-hidden">&nbsp;– </span><span class="sky__tip-line">your core self</span></p>
-      <p class="sky__tip" id="sky-tip-mercury" role="tooltip" hidden><span class="sky__tip-name"><span class="planet planet--charcoal" aria-hidden="true"></span><span>Mercury&nbsp;· <span lang="hi">बुध</span></span></span><span class="visually-hidden">&nbsp;– </span><span class="sky__tip-line">thought and speech</span></p>
-      <p class="sky__tip" id="sky-tip-venus" role="tooltip" hidden><span class="sky__tip-name"><span class="planet planet--sand" aria-hidden="true"></span><span>Venus&nbsp;· <span lang="hi">शुक्र</span></span></span><span class="visually-hidden">&nbsp;– </span><span class="sky__tip-line">love and partnership</span></p>
-    </div>
-    <ul class="sky__list" role="list">
-      <li class="sky__item" data-sc-hide><svg class="sky__mark" viewBox="0 0 28 28" aria-hidden="true" focusable="false"><g transform="translate(0 -2.6)"><path class="sky__mark-ring" d="M1.3 20A15 15 0 0 1 26.7 20"/><g transform="translate(5.6 15.6)"><circle cx="0.8" cy="1.03" r="5.64" fill="url(#sk-cast)"/><circle r="4.7" fill="url(#sk-body-sand)"/><circle r="4.6" fill="none" stroke="#0B1230" stroke-opacity="0.32" stroke-width="0.6"/><ellipse cx="-1.55" cy="-1.74" rx="1.97" ry="1.27" transform="rotate(-42 -1.55 -1.74)" fill="url(#sk-spec-soft)"/><ellipse cx="-1.74" cy="-1.97" rx="0.85" ry="0.49" transform="rotate(-42 -1.74 -1.97)" fill="url(#sk-spec-core)"/><circle cx="0.09" cy="-2.02" r="0.9" fill="#FBF7EF" opacity="0.85"/><circle cx="0.24" cy="2.96" r="0.7" fill="#E2D9CD" opacity="0.6"/></g><g transform="translate(20.8 14.9)"><circle cx="0.7" cy="0.9" r="4.92" fill="url(#sk-cast)"/><circle r="4.1" fill="url(#sk-body-char)"/><circle r="4" fill="none" stroke="#0B1230" stroke-opacity="0.32" stroke-width="0.6"/><ellipse cx="-1.35" cy="-1.52" rx="1.72" ry="1.11" transform="rotate(-42 -1.35 -1.52)" fill="url(#sk-spec-soft)"/><ellipse cx="-1.52" cy="-1.72" rx="0.74" ry="0.43" transform="rotate(-42 -1.52 -1.72)" fill="url(#sk-spec-core)"/><circle cx="0.08" cy="-1.76" r="0.9" fill="#FBF7EF" opacity="0.85"/><circle cx="0.21" cy="2.58" r="0.7" fill="#E2D9CD" opacity="0.6"/></g></g></svg><span>Your planets at&nbsp;birth</span></li>
-      <li class="sky__item" data-sc-hide><svg class="sky__mark" viewBox="0 0 28 28" aria-hidden="true" focusable="false"><g transform="translate(0 -1.4)"><path class="sky__mark-track" d="M1.3 20A15 15 0 0 1 26.7 20"/><path class="sky__mark-period" d="M1.3 20A15 15 0 0 1 14 13"/><circle class="sky__mark-now" cx="14" cy="13" r="2.4"/></g></svg><span>The period you are&nbsp;in</span></li>
-      <li class="sky__item" data-sc-hide><svg class="sky__mark" viewBox="0 0 28 28" aria-hidden="true" focusable="false"><g transform="translate(0 -1.4)"><path class="sky__mark-track" d="M1.3 20A15 15 0 0 1 26.7 20"/><path class="sky__mark-ahead" d="M14 13A15 15 0 0 1 26.7 20"/><circle class="sky__mark-now" cx="14" cy="13" r="2.4"/></g></svg><span>The months&nbsp;ahead</span></li>
-    </ul>
-    <div class="actions sky__actions" data-sc-hide>
-      <BookButton site={site} class="btn btn--primary btn--laptop" label="Book a reading" />
+      <div class="sky__answer" data-sc-hide>
+        <div class="sky__said" aria-live="polite">
+          <p class="sky__title" data-sky-title>The sky right now</p>
+          <p class="sky__note" data-sky-note hidden></p>
+        </div>
+        <BookButton site={site} class="btn btn--shine btn--shine-pearl btn--laptop sky__book" label="Book a reading" />
+      </div>
+      <ul class="sky__places" role="list">
+        {places.map((p, i) => {
+          const [g, words] = [globe(p.graha), placeWords(p)];
+          return (
+            <li class={`sky__place graha-of--${p.graha}`} data-graha={p.graha} style={`--n:${i}`}>
+              <span class="sky__globe" aria-hidden="true">{g && <img src={g.src} width={g.width} height="144" alt="" loading="lazy" decoding="async"/>}</span>
+              <span class="sky__text"><span class="sky__name">{GRAHA_NAMES[p.graha]}</span> <span class="sky__rashi"><span data-sky-rashi>{words.rashi}</span> <span class="sky__english" data-sky-english>{words.english}</span></span></span>
+            </li>
+          );
+        })}
+      </ul>
     </div>
   </div>
 </section>
+<script>import '../../scripts/home-sky.ts';</script>

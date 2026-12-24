@@ -15,8 +15,17 @@
     "maps_query": ""
   },
   "portrait": {
-    "base": "vinay-portrait-001",
-    "alt": "An astrologer at his desk, in an ivory kurta and an indigo stole"
+    "base": "vinay-portrait-002",
+    "alt": "An astrologer at his desk, in an ivory kurta and an indigo stole",
+    "wall": [
+      "#758395",
+      "#7C8CA6",
+      "#8191B0",
+      "#8392B3",
+      "#8393B7",
+      "#7F90B1"
+    ],
+    "desk": 0.0961
   },
   "wa_text": {
     "book": "Namaste Vinay ji, I would like to book a reading.",

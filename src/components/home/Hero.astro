@@ -196,7 +196,7 @@ const waysLine = oneWay ? capital(site.ways) : meetingsLine(site.meetings);
         <BookButton site={site} class="btn btn--shine" label="Book a reading" />
         {site.on('wa-twin') && <a class="btn btn--ghost hero__wa" href={wa} data-wa data-wa-twin data-feature="whatsapp" rel="noopener" target="_blank"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-whatsapp-logo"/></svg><span class="hero__wa-long">Ask on WhatsApp</span><span class="hero__wa-short">Ask Vinay</span></a>}
       </div>
-      <p class="hero__meta" data-sc-hide>{oneWay ? <span>{waysLine}, in {facts.languagesOr.replace(/ (\S+)$/, '\u00a0$1')}</span> : <>{waysLine && <><span class="nowrap">{waysLine}</span><span class="hero__sep">&nbsp;· </span></>}<span class="nowrap">{facts.languagesOr}</span></>}</p>
+      <p class="hero__meta" data-sc-hide>{facts.experienceShort && <span class="hero__years"><span class="nowrap">{facts.experienceShort}</span><span class="hero__sep">&nbsp;· </span></span>}{oneWay ? <span>{waysLine}, in {facts.languagesOr.replace(/ (\S+)$/, '\u00a0$1')}</span> : <>{waysLine && <><span class="nowrap">{waysLine}</span><span class="hero__sep">&nbsp;· </span></>}<span class="nowrap">{facts.languagesOr}</span></>}</p>
       {site.on('no-actions') && <p class="hero__meta hero__meta--quiet" data-show-when-no-actions>Consultation timings: <span data-setting="timings">{d.timings}</span>{site.on('email') && <>&nbsp;· <a class="link" data-mail href={d.mailHref}><span data-setting="email">{d.email}</span></a></>}</p>}
     </div>
   </div>

@@ -116,6 +116,11 @@
 .hero__plant { position: absolute; left: calc(var(--bx) * 100%); top: calc(var(--by) * 100%); width: calc(var(--bw) * 100%); height: calc(var(--bh) * 100%); transform-origin: 65% 92%; }
 .hero__plant picture, .hero__plant img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; max-width: none; }
 .hero__plant-leaves { transform-origin: 65.03% 65.73%; }
+/* the pot's own shadow on the ledge, falling to the left like the card's beside it */
+.hero__plant::before {
+  content: ""; position: absolute; left: 2%; top: 80.5%; width: 74%; height: 17%; transform: rotate(-2deg); mix-blend-mode: multiply;
+  background: radial-gradient(closest-side at 62% 52%, rgba(92, 68, 46, 0.5), rgba(92, 68, 46, 0.3) 42%, rgba(92, 68, 46, 0.1) 72%, rgba(92, 68, 46, 0));
+}
 
 /* The jharokha's shadow: the window light falls through a lattice onto the wall around and above the
    niche (never under the words: landscape x ≥ 0.6 of the picture, portrait below the words), very soft (multiply,
@@ -359,6 +364,8 @@ html.sc-js:not(.hero-settled) .hero.sc-playing .hero__light { display: block; }
   .hero__actions .btn { --btn-h: 3rem; flex: 1 1 0; min-width: 0; padding: 0 0.875rem; font-size: 1rem; }
   .hero__actions .btn--shine { flex-grow: 1.35; }
   .hero__meta { margin-top: 1rem; font-size: 0.96875rem; }
+  .hero__years { display: block; }          /* on a line of its own */
+  .hero__years .hero__sep { display: none; }
 }
 @media (max-width: 1099.98px) {
   .hero__wa-long { display: none; }
@@ -451,45 +458,37 @@ html.sc-js:not(.sc-ready):not(.hero-settled) body:has(.hero[data-scene]:not(.sc-
 html.sc-js .readings :is(.rd-frame__pic, .rd-thumb) img:not(.is-loaded) { opacity: 0; }
 .readings :is(.rd-frame__pic, .rd-thumb) img { transition: opacity 600ms var(--ease-out); }
 
-/* The stage: the chosen reading's picture (4:5, at most 52 % of the screen's height) and its card, which sits low
-   (--drop below the frame) and overlaps only the frame's lower-left corner (at most 45 % of its width), so it covers
-   no more than about a fifth of the picture; the pair is centred in its column so no dead gap opens beside the list */
-.rd-panel {
-  position: relative; container-type: inline-size;
-  --fw: min(100cqw - 7rem, 41.6vh, 28.75rem); --cw: min(20rem, var(--fw) + 1.5rem);
-  --hang: min(var(--cw) - 0.45 * var(--fw), 100cqw - var(--fw));
-  --drop: clamp(6rem, 18vh, 10.625rem);
-}
+/* The picture and its card. Laptops: the chosen reading's picture fills the right of the screen, from the section's top
+   to its foot and out to the edge, and the card stands on its lower left corner, a little over its side. */
+.rd-panel { position: relative; }
 .rd-card-in { display: contents; }
-.rd-frame { position: relative; width: var(--fw); margin: 0 0 0 calc((100cqw - var(--fw) + var(--hang)) / 2); }
-.rd-frame__pic { position: relative; display: block; aspect-ratio: 4 / 5; border-radius: 1.5rem; overflow: hidden; isolation: isolate; }
-.rd-frame::after { content: ""; position: absolute; inset: -0.5rem; border: 1px solid var(--brass-hairline); border-radius: 2rem; pointer-events: none; }
-.rd-card { position: absolute; z-index: 2; bottom: 0; left: calc((100cqw - var(--fw) - var(--hang)) / 2); width: var(--cw); }
-.rd-card__shadow { position: absolute; inset: 0; border-radius: 1.25rem; box-shadow: var(--shadow-raised); pointer-events: none; }
-.rd-card__body { position: relative; padding: 1.625rem 1.625rem 1.625rem; border-radius: 1.25rem; background: var(--paper-white); box-shadow: inset 0 0 0 1px var(--hairline); }
-.rd-card__title { display: flex; align-items: center; gap: 0.625rem; font-size: 1.375rem; }
-.rd-card__title .star4 { width: 0.8125rem; height: 0.8125rem; fill: var(--secondary); flex: none; }
-.rd-card__text { margin-top: 0.5rem; font-size: 1.0625rem; line-height: 1.5; color: var(--ink-2); }
-.rd-ways { margin-top: 0.875rem; font-size: 1rem; line-height: 1.45; color: var(--ink-2); }
+.rd-frame { position: relative; margin: 0; }
+.rd-frame__pic { position: relative; display: block; aspect-ratio: 4 / 5; overflow: hidden; isolation: isolate; }
+.rd-card { position: relative; z-index: 2; }
+.rd-card__shadow { position: absolute; inset: 0; border-radius: var(--r-lg); box-shadow: var(--shadow-float); pointer-events: none; }
+.rd-card__body { position: relative; padding: 1.625rem; border-radius: var(--r-lg); background: var(--paper-white); box-shadow: inset 0 0 0 1px var(--hairline); }
+.rd-card__text { font-size: 1.125rem; line-height: 1.5; color: var(--ink); }
+.rd-ways { margin-top: 0.75rem; font-size: 1rem; line-height: 1.45; color: var(--ink-2); }
 .rd-ways__label { font-weight: 600; color: var(--ink); }
 .rd-ways__list > span:not([hidden]) ~ span:not([hidden])::before { content: "\00A0· "; }
 .rd-book { margin-top: 1.25rem; }
 .rd-book .icon { width: 1.25rem; height: 1.25rem; opacity: 0.9; }
 
 @media (min-width: 900px) {
-  .readings__grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: 1.5rem; align-items: start; }
-  .readings__left { grid-column: 1 / 7; }
-  .rd-stage { grid-column: 7 / 13; display: grid; gap: 3rem; }
-  .readings[data-mode="tabs"] .rd-stage { gap: 0; }
-  .readings[data-mode="tabs"] .rd-panel { grid-area: 1 / 1; padding-bottom: var(--drop); }
-  .rd-card { bottom: 0; }
-  .readings[data-mode="tabs"] .rd-panel.is-leaving { z-index: 1; pointer-events: none; }
-  /* Children and family: its anklets lie low on the left, where the card overlaps; the card sits a little lower */
-  .rd-panel[data-reading="children-and-family"] .rd-card { translate: 0 4rem; }
-}
-@media (min-width: 900px) and (max-width: 1179.98px) {
-  .rd-panel { --fw: min(100cqw - 4.5rem, 41.6vh, 28.75rem); --cw: min(18.75rem, var(--fw) + 1rem); }
-  .rd-card__body { padding: 1.375rem; }
+  .readings { --rd-pic: 46vw; --rd-over: 2.125rem; }
+  .readings__left { width: calc(100vw - max(var(--gutter), (100vw - var(--container)) / 2) - var(--rd-pic) - var(--rd-over) - 1.75rem); }
+  .rd-stage { display: grid; gap: 3rem; }
+  .readings[data-mode="tabs"] .rd-stage { position: absolute; z-index: 1; inset: 0 0 0 auto; width: var(--rd-pic); display: block; }
+  .readings[data-mode="tabs"] .rd-panel { position: absolute; inset: 0; }
+  .readings[data-mode="tabs"] .rd-panel.is-leaving { pointer-events: none; }
+  .readings[data-mode="tabs"] .rd-panel:not(.is-leaving) { z-index: 1; }
+  .readings[data-mode="tabs"] .rd-frame { position: absolute; inset: 0; }
+  .readings[data-mode="tabs"] .rd-frame__pic { height: 100%; aspect-ratio: auto; }
+  .readings[data-mode="tabs"] .rd-card { position: absolute; left: calc(var(--rd-over) * -1); bottom: 2.75rem; width: min(21.875rem, 86%); }
+  /* the 4:5 pictures cut a little shorter: each keeps its own subject clear of the card */
+  .rd-panel[data-reading="birth-chart"] .rd-frame__pic img { object-position: 50% 0; }
+  .rd-panel[data-reading="marriage-matching"] .rd-frame__pic img { object-position: 50% 45%; }
+  .rd-panel[data-reading="children-and-family"] .rd-frame__pic img { object-position: 50% 20%; }
 }
 /* Narrower laptops: the fee goes under the line, so the rows never wrap */
 @media (min-width: 900px) and (max-width: 1365.98px) {
@@ -502,7 +501,7 @@ html.sc-js .readings :is(.rd-frame__pic, .rd-thumb) img:not(.is-loaded) { opacit
 
 /* Phones: six rows with their pictures; tapping a row opens its card in place, one at a time */
 @media (max-width: 899.98px) {
-  .readings__head { margin-bottom: 3.5rem; }
+  .readings__head { margin-bottom: 1.75rem; }
   .rd-list { gap: 0; }
   .rd-item + .rd-item { border-top: 1px solid var(--hairline); }
   .rd-row {
@@ -519,24 +518,21 @@ html.sc-js .readings :is(.rd-frame__pic, .rd-thumb) img:not(.is-loaded) { opacit
   .rd-fee { grid-area: fee; align-self: start; font-size: 0.9375rem; }
   .rd-caret { grid-area: caret; display: block; width: 1.25rem; height: 1.25rem; color: var(--ink-2); transition: rotate var(--dur-ui) var(--ease-out); }
   .rd-row[aria-expanded="true"] .rd-caret { rotate: 180deg; color: var(--primary); }
-  .readings[data-mode="rows"] .rd-panel { overflow: clip; height: 0; transition: height 420ms var(--ease-out); }
+  .readings[data-mode="rows"] .rd-panel { overflow: clip; overflow-clip-margin: 0; margin-inline: calc(var(--gutter) * -1); padding-inline: var(--gutter); height: 0; transition: height 420ms var(--ease-out); }
   .readings[data-mode="rows"] .rd-panel.is-open { height: auto; }
-  .rd-panel { --fw: 100%; }
-  .rd-card-in { display: block; padding: 0.5rem 0.5rem 1.75rem; --pw: min(100%, 32.5rem, 74.6svh); }   /* the picture at most 520 px wide and 56 svh tall */
-  .rd-frame { width: var(--pw); margin-inline: auto; }
-  .rd-frame__pic { aspect-ratio: 4 / 3; border-radius: 1.25rem; }
+  .rd-card-in { display: block; padding: 0.25rem 0 1.75rem; }
+  .rd-frame { margin-inline: calc(var(--gutter) * -1); }        /* from edge to edge of the screen, at most 56 svh tall */
+  .rd-frame__pic { aspect-ratio: 4 / 3; max-height: 56svh; width: 100%; }
   /* the 4:5 pictures cropped to 4:3: keep each one's subject (muhurat keeps its half moon above the ledge) */
-  .rd-panel[data-reading="birth-chart"] .rd-frame__pic img { object-position: 50% 60%; }   /* the lines, the inkpot and the nib */
+  .rd-panel[data-reading="birth-chart"] .rd-frame__pic img { object-position: 50% 48.5%; }   /* the chart, the lines, the inkpot and the pen */
   .rd-panel[data-reading="marriage-matching"] .rd-frame__pic img { object-position: 50% 66%; }
   .rd-panel[data-reading="career-and-money"] .rd-frame__pic img { object-position: 50% 60%; }
   .rd-panel[data-reading="children-and-family"] .rd-frame__pic img { object-position: 50% 66%; }
   .rd-panel[data-reading="muhurat"] .rd-frame__pic img { object-position: 50% 41%; }   /* the half moon and the whole group */
   .rd-panel[data-reading="one-question"] .rd-frame__pic img { object-position: 50% 55%; }
-  .rd-frame::after { inset: -0.375rem; border-radius: 1.625rem; }
-  .rd-card { position: relative; left: auto; bottom: auto; width: auto; max-width: var(--pw); margin: 1.125rem auto 0; }
+  .rd-card { margin-top: 1.125rem; }
   .rd-card__shadow { display: none; }
   .rd-card__body { padding: 0; background: none; box-shadow: none; }
-  .rd-card__title { display: none; }
   .rd-card__text { font-size: 1.0625rem; }
   /* outlined on phones, where the bar's own navy button is on the same screen */
   .btn.rd-book { width: 100%; --btn-h: 3.25rem; margin-top: 1.125rem; background: rgba(251, 250, 248, 0.7); color: var(--primary); box-shadow: inset 0 0 0 1.5px var(--primary); }

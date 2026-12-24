@@ -8,16 +8,16 @@
                                                                 Questions also need something left to show)
      never three paper grounds in a row   the sections actually drawn (and the footer after them) are walked in order;
                                           the middle one of three papers is drawn on mist (switches.ts → settleGrounds),
-                                          as today's switches.js did in the browser. Only About and the sky can be that
-                                          middle one: Readings comes first and Closing is followed by the footer's mist.
+                                          as today's switches.js did in the browser. Only About can be that middle one:
+                                          Readings comes first and Closing is followed by the footer's mist.
    Everything else (Book buttons, WhatsApp, fees, the readings, the moon, the action bar) is drawn by the components. */
 import Base from '../layouts/Base.astro';
 import Hero from '../components/home/Hero.astro';
 import Readings from '../components/home/Readings.astro';
+import Sky from '../components/home/Sky.astro';
 import About from '../components/home/About.astro';
 import Reviews from '../components/home/Reviews.astro';
 import How from '../components/home/How.astro';
-import Sky from '../components/home/Sky.astro';
 import Questions from '../components/home/Questions.astro';
 import Closing from '../components/home/Closing.astro';
 import { getSiteState } from '../lib/site-state.ts';
@@ -35,10 +35,10 @@ const show = {
 };
 const walk: { id: string; ground: string; drawn: boolean }[] = [
   { id: 'readings', ground: 'paper', drawn: true },
-  { id: 'about', ground: 'paper', drawn: show.about },
+  { id: 'sky', ground: 'night', drawn: show.sky },
+  { id: 'about', ground: facts.portrait?.wall ? 'wall' : 'paper', drawn: show.about },
   { id: 'reviews', ground: 'mist', drawn: show.reviews },
   { id: 'how', ground: 'night', drawn: show.how },
-  { id: 'sky', ground: 'paper', drawn: show.sky },
   { id: 'questions', ground: 'mist', drawn: show.questions },
   { id: 'closing', ground: 'paper', drawn: true },
   { id: 'footer', ground: 'mist', drawn: true },
@@ -67,10 +67,10 @@ const jsonld = `{"@context":"https://schema.org","@graph":[
 <main id="main" class="page" tabindex="-1">
 <Hero site={site} />
 <Readings site={site} />
+{show.sky && <Sky site={site} />}
 {show.about && <About site={site} mist={mist('about')} />}
 {show.reviews && <Reviews site={site} />}
 {show.how && <How site={site} />}
-{show.sky && <Sky site={site} mist={mist('sky')} />}
 {show.questions && <Questions site={site} />}
 <Closing site={site} />
 </main>

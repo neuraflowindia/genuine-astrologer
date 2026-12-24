@@ -1,45 +1,51 @@
 /* Genuine Astrologer — Home, lower sections:
    1. The sky on the day you were born (#sky) · 2. Before you book (#questions) · 3. The closing invitation (#closing).
-   Tokens and base.css classes only; brass only as lines up to 1.5 px, rims and small rings. Scenes and the planet
-   tooltips: js/home-lower.js. Type scale used here (laptop / phone):
-     h2 .t-h2 32–46 px (base) · section lines 20 / 17.5 px · the sky's list 20 / 18 px · tooltip name 18 px, line 16 px ·
+   Tokens and base.css classes only; brass only as lines up to 1.5 px, rims and small rings. Scenes: js/home-lower.js;
+   the birth date: src/scripts/home-sky.ts. Type scale used here (laptop / phone):
+     h2 .t-h2 32–46 px (base) · section lines 20 / 17.5 px · the rashi under the wheel 28 / 24 px · the places 17 and 20 / 15 and 17 px ·
      questions 18 px (base .qa) · closing Hindi 24 / 20 px · timings 16 / 15.5 px · buttons 17 px (base). */
 
 /* ==========================================================================================================
-   1. The sky on the day you were born: a round sky wheel (a real object on the paper) with its three points as a
-      quiet list beside it. Laptop: the words on the left (columns 1–5), the wheel on the right, the whole section one
-      screen tall at most. Phones: heading, wheel, list, Book.
+   1. The sky on the day you were born: the page's first night, under a painted sky. The words on top, a large sky wheel
+      in the middle with the nine places written on both sides of it, the visitor's rashi and the date field under it.
+      Phones: words, wheel, rashi, date, places. The wheel's box is 1000 units: 1cqi = 10 units.
    ========================================================================================================== */
-.sky { --sky-pad: clamp(4rem, 9vh, 6.5rem); }
-.sky.section { padding-block: var(--sky-pad); overflow-x: clip; }   /* the turning star layer's square corners never widen the page */
+.sky { --sky-paint: none; }
+.sky.is-near { --sky-paint: url("../img/nw-still-panel-b.webp"); }
+.sky.section {
+  position: relative; isolation: isolate; overflow: clip; padding-block: clamp(3.5rem, 7.4vh, 4.5rem) clamp(4rem, 8vh, 5rem);
+  color: var(--on-night); background: linear-gradient(180deg, #17214A 0%, #1B2754 38%, #23306A 100%);
+}
+.sky :focus-visible { outline-color: var(--on-night); }
 .sky__defs { position: absolute; width: 0; height: 0; overflow: hidden; }
-.sky__grid {
-  display: grid;
-  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-  grid-template-rows: 1fr auto auto auto 1fr;
-  grid-template-areas: ". stage" "head stage" "list stage" "act stage" ". stage";
-  column-gap: clamp(2.5rem, 5vw, 6rem);
+/* the painted sky: the night window's own clouds, from both lower corners, fading out behind the words */
+.sky__paint { position: absolute; inset: 0; z-index: -1; pointer-events: none; }
+.sky__paint::before, .sky__paint::after {
+  content: ""; position: absolute; inset: 8% 0 -30% 34%; background: var(--sky-paint) right bottom / cover no-repeat; opacity: 0.6;
+  -webkit-mask-image: radial-gradient(90% 100% at 100% 100%, #000 18%, transparent 82%);
+  mask-image: radial-gradient(90% 100% at 100% 100%, #000 18%, transparent 82%);
 }
-.sky__head { grid-area: head; display: grid; gap: var(--s-4); }
-.sky__title { max-width: 11em; }
-.sky__line { max-width: 24em; }
+.sky__paint::after { inset: 24% 42% -34% 0; transform: scaleX(-1); opacity: 0.44; }
 
-/* The wheel: one screen at most (the view below the header, less the section's padding) */
-.sky__stage {
-  --orb: min(calc(100svh - var(--header-h) - 2 * var(--sky-pad)), 36.25rem, 44vw);
-  grid-area: stage; position: relative; align-self: center; justify-self: end;
+.sky__head { display: grid; gap: 0.625rem; justify-items: center; text-align: center; }
+.sky__head h2 { max-width: none; color: var(--on-night); }
+.sky__line { color: var(--on-night); max-width: none; }
+
+/* the heading, the date, the whole wheel and the answer share one laptop screen */
+.sky__middle {
+  --wheel: min(max(calc(100svh - var(--header-h) - 18.25rem), 27rem), 36rem, 54vw);
+  display: grid; margin-top: 1.5rem;
+  grid-template-columns: minmax(0, 1fr) var(--wheel) minmax(0, 1fr); column-gap: clamp(1.5rem, 3.2vw, 3.25rem);
+  grid-template-rows: 1fr repeat(5, auto) 1fr auto;
 }
-.sky__orb { position: relative; width: var(--orb); aspect-ratio: 1; container-type: inline-size; }
+.sky__stage { grid-area: 1 / 2 / 8 / 3; }
+.sky__orb { position: relative; width: 100%; aspect-ratio: 1; container-type: inline-size; }
 .wheel { position: absolute; inset: 0; }
-.wheel > *, .wheel__turn > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.wheel > * { position: absolute; inset: 0; width: 100%; height: 100%; }
 .wheel svg { overflow: visible; }
-/* it rests on the paper: a soft shadow, offset down */
-.wheel__shadow {
-  inset: 2.6%; width: auto; height: auto; border-radius: 50%;
-  box-shadow: 0 2rem 4rem -1.625rem rgba(20, 26, 58, 0.46), 0 0.75rem 1.625rem -0.875rem rgba(20, 26, 58, 0.32);
-}
-/* the disc: the first screen's deep indigo, lit from the upper left, with a faint cloud and grain */
-.wheel__ground {
+/* moonlight round the rim, so the disc stands in the night */
+.wheel__glow { inset: 1% !important; width: auto !important; height: auto !important; border-radius: 50%; box-shadow: 0 0 5rem 0.75rem rgba(140, 158, 220, 0.3), 0 1.5rem 3.5rem -0.75rem rgba(6, 10, 32, 0.75); }
+.wheel > .wheel__ground {
   inset: 1.7%; width: auto; height: auto; border-radius: 50%;
   background:
     radial-gradient(56% 50% at 35% 29%, rgba(88, 108, 178, 0.36), rgba(88, 108, 178, 0) 72%),
@@ -49,109 +55,139 @@
     radial-gradient(closest-side, #283C77 0%, #213265 44%, #1B2754 74%, #141D44 100%);
   box-shadow: inset 0 1rem 1.875rem -0.75rem rgba(5, 9, 30, 0.7), inset 0 -0.625rem 1.5rem -0.875rem rgba(127, 142, 198, 0.28);
 }
-.wheel__stars { transform-origin: 50% 50%; }
-.wheel__signs .sk-period { stroke-dasharray: 1 1; }
-.wheel__rim :is(.rim-band, .rim-edge) { stroke-dasharray: 1 1; }
 .wheel__ground { clip-path: circle(50% at 50% 50%); }
-.wheel__planets :is(.sk-pin, .sk-centre-ring) { transform-box: fill-box; transform-origin: center; }
-.wheel__signs .sk-now { transform-box: fill-box; transform-origin: center; }
+.wheel__stars { transform-origin: 50% 50%; }
+.wheel__orbits circle { fill: none; stroke: #F4F3F1; stroke-opacity: 0.42; stroke-width: 1.2px; vector-effect: non-scaling-stroke; stroke-linecap: round; stroke-dasharray: 0.1 7; }
+.wheel__lines { fill: none; stroke: #F4F3F1; stroke-opacity: 0.4; stroke-width: 1px; }
+.wheel__lines > * { vector-effect: non-scaling-stroke; }
+.wheel__segment { opacity: 0; transition: opacity 700ms var(--ease-out); }
+.wheel__segment.is-moon { opacity: 1; filter: drop-shadow(0 0 14px rgba(255, 190, 110, 0.6)); }
+.wheel__name { fill: var(--on-night); text-anchor: middle; }
+.wheel__hindi { font-family: 'Vesper Libre', serif; font-weight: 500; font-size: 34px; transform: translateY(-6px); }
+.wheel__latin { font-family: var(--font-text); font-weight: 500; font-size: 25px; transform: translateY(27px); fill: var(--on-night-2); }
+.wheel__name text { transition: fill 600ms var(--ease-out); }
+.wheel__name.is-moon text { fill: #FFF8EA; }
+.wheel__rim :is(.rim-band, .rim-edge) { stroke-dasharray: 1 1; }
 
-/* Planets: focusable, tappable; a pearl ring circles the planet that is shown. --pr is the planet's radius in the
-   wheel's 1000-unit box (1cqi = 10 units). */
-.sky__planets { position: absolute; inset: 0; z-index: 3; }
-.sky__planet {
-  --pr: 24;
-  --hit: min(2.75rem, 11.5cqi);
-  --ring: calc(var(--pr) * 0.2cqi + 0.75rem);
-  position: absolute; left: 50%; top: 50%; translate: -50% -50%;
-  width: var(--hit); height: var(--hit); padding: 0; border: 0; border-radius: 50%;
-  background: transparent; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent;
-}
-.sky__planet--centre { --pr: 33; --hit: min(3.75rem, 13.5cqi); --ring: calc(11.6cqi + 0.5rem); }
-.sky__planet::before {
-  content: ""; position: absolute; left: 50%; top: 50%; width: var(--ring); height: var(--ring); translate: -50% -50%;
-  border-radius: 50%; box-shadow: 0 0 0 1px rgba(251, 247, 239, 0.8);
-  opacity: 0; scale: 0.82; transition: opacity 240ms var(--ease-out), scale 360ms var(--ease-out), box-shadow 200ms var(--ease-out);
-  pointer-events: none;
-}
-.sky__planet:hover::before, .sky__planet.is-tipped::before { opacity: 1; scale: 1; }
-.sky__planet:focus-visible { outline: none; }
-.sky__planet:focus-visible::before { opacity: 1; scale: 1; box-shadow: 0 0 0 2px var(--star), 0 0 0 0.25rem rgba(27, 39, 84, 0.6); }
-@media (forced-colors: active) { .sky__planet:focus-visible { outline: 2px solid CanvasText; } }
-/* the rare glint on a planet's highlight (the living layer) */
-.sky__glint {
-  position: absolute; left: 50%; top: 50%; width: calc(var(--pr) * 0.12cqi); height: calc(var(--pr) * 0.12cqi);
-  margin: calc(var(--pr) * -0.06cqi) 0 0 calc(var(--pr) * -0.06cqi);
-  translate: calc(var(--pr) * -0.037cqi) calc(var(--pr) * -0.042cqi);
-  border-radius: 50%; opacity: 0; pointer-events: none;
-  background:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='%23FFFDF6' d='M8 0c.6 3.7 1.6 5.6 3 6.4C12.2 7.1 14 7.6 16 8c-2 .4-3.8.9-5 1.6-1.4.8-2.4 2.7-3 6.4-.6-3.7-1.6-5.6-3-6.4C3.8 8.9 2 8.4 0 8c2-.4 3.8-.9 5-1.6C6.4 5.6 7.4 3.7 8 0z'/%3E%3C/svg%3E") center / 100% no-repeat,
-    radial-gradient(closest-side, rgba(255, 255, 255, 0.9), rgba(255, 253, 246, 0.35) 45%, rgba(255, 253, 246, 0));
-}
+/* the Earth, where the sky is seen from */
+.sky__earth { position: absolute; left: 50%; top: 50%; width: 7.2cqi; height: 7.2cqi; margin: -3.6cqi; border-radius: 50%; box-shadow: 0 0 1.6cqi 0.2cqi rgba(126, 170, 232, 0.42); }
+.sky__earth img { display: block; width: 100%; height: 100%; }
 
-/* Tooltips: a small paper-white card above the planet (below it when there is no room) */
-.sky__tip {
-  position: absolute; left: 0; top: 0; z-index: 4; display: grid; gap: 0.1875rem;
-  width: max-content; max-width: min(15.625rem, calc(100vw - 2rem)); padding: 0.6875rem 1rem 0.75rem;
-  background: var(--paper-white); border: 1px solid var(--hairline); border-radius: var(--r-md);
-  box-shadow: var(--shadow-raised); color: var(--ink);
-  animation: sky-tip-in 220ms var(--ease-out);
+/* The nine grahas. Each hangs on an arm from the centre: the arm turns, the ball turns back and stays upright. */
+.graha { position: absolute; left: 50%; top: 50%; width: 0; height: 0; transform: rotate(var(--turn)); transition: transform var(--time, 1200ms) var(--ease-in-out) var(--wait, 0ms); pointer-events: none; }
+.graha__at { transform: translateX(calc(var(--orbit) * -0.1cqi)); }
+.graha__up { position: absolute; display: grid; place-items: center; width: 2.75rem; height: 2.75rem; margin: -1.375rem; transform: rotate(calc(var(--turn) * -1)); transition: inherit; transition-duration: var(--time, 1200ms); transition-timing-function: var(--ease-in-out); transition-delay: var(--wait, 0ms); transition-property: transform; pointer-events: auto; }
+.graha__ball { --ball: 4.3cqi; display: grid; grid-template-columns: var(--ball); place-items: center; width: var(--ball); height: var(--ball); border-radius: 50%; transition: scale 220ms var(--ease-out); }
+.graha__ball img, .sky__globe img { display: block; width: auto; height: var(--ball); max-width: none; }
+.graha--sun .graha__ball { --ball: 6.2cqi; }
+.graha--moon .graha__ball { --ball: 4.9cqi; }
+.graha--saturn .graha__ball { --ball: 4.7cqi; }
+.graha--mercury .graha__ball { --ball: 3.4cqi; }
+.graha--sun { z-index: 1; }
+.graha:is(.graha--mercury, .graha--venus, .graha--moon) { z-index: 2; }
+.graha.is-pointed { z-index: 4; }
+/* Rahu and Ketu have no body: the Moon's two shadows. A dark disc, Rahu lit along its upper edge, Ketu along its lower. */
+:is(.graha--rahu, .graha--ketu) .graha__ball, :is(.graha-of--rahu, .graha-of--ketu) .sky__globe {
+  background: radial-gradient(circle at 50% 50%, #0B1030 0 58%, #1A2250 82%, #3A4785 100%);
+  box-shadow: inset 0 0.09em 0.05em -0.02em #F6E3BC, 0 0 0.45em 0.02em rgba(230, 210, 164, 0.5);
 }
-.sky__tip-name { display: flex; align-items: center; gap: 0.5625rem; font-family: var(--font-display); font-weight: 500; font-size: 1.125rem; line-height: 1.3; }
-.sky__tip-name .planet { --size: 0.875rem; }
-.sky__tip-line { padding-left: 1.4375rem; font-size: 1rem; line-height: 1.4; color: var(--ink-2); }
-@keyframes sky-tip-in { from { opacity: 0; translate: 0 4px; } }
-
-/* The three points: a quiet list, each with a small mark that matches the wheel */
-.sky__list { grid-area: list; margin: clamp(1.75rem, 4.6vh, 2.75rem) 0 0; padding: 0; list-style: none; max-width: 24rem; }
-.sky__item {
-  display: grid; grid-template-columns: 2rem minmax(0, 1fr); align-items: center; column-gap: 1rem;
-  padding: 0.9375rem 2px; border-top: 1px solid var(--hairline);
-  font-family: var(--font-display); font-weight: 500; font-size: 1.25rem; line-height: 1.35; color: var(--ink);
+.graha--ketu .graha__ball, .graha-of--ketu .sky__globe { transform: rotate(180deg); }
+:is(.graha--rahu, .graha--ketu) .graha__ball { --ball: 3.7cqi; font-size: var(--ball); }
+.is-travelling .graha__ball, .graha.is-pointed .graha__ball { scale: 1.12; }
+/* the name beside a graha that is pointed at or tapped */
+.graha__name {
+  position: absolute; left: 50%; bottom: calc(100% - 0.375rem); translate: -50% 0; padding: 0.1875rem 0.625rem 0.25rem; border-radius: var(--r-pill);
+  background: var(--paper-white); color: var(--ink); font-size: 0.9375rem; font-weight: 500; line-height: 1.3; white-space: nowrap;
+  opacity: 0; transition: opacity 160ms var(--ease-out); pointer-events: none;
 }
-.sky__item:last-child { border-bottom: 1px solid var(--hairline); }
-.sky__mark { width: 2rem; height: 2rem; overflow: visible; }
-.sky__mark-ring { fill: none; stroke: var(--ink); stroke-opacity: 0.55; stroke-width: 1.3; stroke-linecap: round; stroke-dasharray: 0.1 3.1; }
-.sky__mark-track { fill: none; stroke: var(--ink); stroke-opacity: 0.2; stroke-width: 1; }
-.sky__mark-period { fill: none; stroke: var(--secondary); stroke-width: 2; stroke-linecap: round; }
-.sky__mark-ahead { fill: none; stroke: var(--brass-1); stroke-opacity: 0.85; stroke-width: 1.9; stroke-linecap: round; stroke-dasharray: 0.1 4.2; }
-.sky__mark-now { fill: var(--secondary); }
+.graha.is-pointed .graha__name { opacity: 1; }
 
-.sky__actions { grid-area: act; margin-top: clamp(1.75rem, 4.6vh, 2.75rem); }
+/* The places in words, five at the left of the wheel and four at its right, once there is a date */
+.sky__places { display: contents; list-style: none; }
+.sky:not(.has-date) .sky__place { position: absolute; width: 1px; height: 1px; min-height: 0; padding: 0; border: 0; overflow: hidden; clip-path: inset(50%); }
+.sky__place { display: grid; align-items: center; column-gap: 1rem; padding: 0.625rem 0; min-height: 4.75rem; border-top: 1px solid rgba(244, 243, 241, 0.16); }
+.sky__place:nth-child(-n + 5) { grid-column: 1; grid-template-columns: minmax(0, 1fr) 2.75rem; text-align: right; }
+.sky__place:nth-child(-n + 5) .sky__globe { order: 2; }
+.sky__place:nth-child(n + 6) { grid-column: 3; grid-template-columns: 2.75rem minmax(0, 1fr); }
+.sky__place:nth-child(1), .sky__place:nth-child(6) { grid-row: 2; border-top-color: transparent; }
+.sky__place:nth-child(2), .sky__place:nth-child(7) { grid-row: 3; }
+.sky__place:nth-child(3), .sky__place:nth-child(8) { grid-row: 4; }
+.sky__place:nth-child(4), .sky__place:nth-child(9) { grid-row: 5; }
+.sky__place:nth-child(5) { grid-row: 6; }
+.sky__globe { --ball: 1.75rem; display: grid; grid-template-columns: var(--ball); place-items: center; justify-self: center; width: var(--ball); height: var(--ball); border-radius: 50%; font-size: var(--ball); transition: scale 220ms var(--ease-out); }
+.graha-of--sun .sky__globe { --ball: 2.25rem; }
+.graha-of--saturn .sky__globe { --ball: 1.625rem; }
+.is-pointed .sky__globe { scale: 1.15; }
+.sky__text { display: grid; gap: 0.0625rem; }
+.sky__name { font-size: 1.0625rem; line-height: 1.4; color: var(--on-night-2); }
+.sky__rashi { font-family: var(--font-display); font-weight: 500; font-size: 1.25rem; line-height: 1.3; color: var(--on-night); }
+.sky__english { font: 400 1.0625rem/1.3 var(--font-text); color: var(--on-night-2); }
 
-/* Short laptops: a touch less air round the list */
-@media (min-width: 900px) and (max-height: 760px) {
-  .sky__item { padding-block: 0.75rem; }
+/* The date, right under the heading */
+.sky__form { display: grid; grid-template-columns: auto 13rem; column-gap: 1.125rem; row-gap: 0.5rem; align-items: center; margin-top: 0.875rem; text-align: left; }
+html:not(.sc-js) .sky__form { display: none; }
+.sky__label { font-size: 1.125rem; font-weight: 500; line-height: 1.4; }
+.sky__date {
+  width: 100%; min-height: 3.25rem; padding: 0.625rem 1rem; border: 0; border-radius: var(--r-btn); background: #FFFFFF; color: var(--ink); color-scheme: light;
+  font: 400 1.125rem/1.4 var(--font-text); font-variant-numeric: tabular-nums; box-shadow: inset 0 0 0 1.5px var(--field-edge);
 }
-/* Phones and narrow tablets: heading, the wheel centred, the list, Book */
+.sky__date:focus { outline: 3px solid var(--secondary); outline-offset: 2px; }
+.sky__date[aria-invalid="true"] { box-shadow: inset 0 0 0 2px var(--error); background: #FDF6F4; }
+/* Under the wheel: whose sky it is; with a date, the visitor's rashi and Book beside it */
+.sky__answer { position: relative; z-index: 1; grid-area: 8 / 1 / 9 / 4; display: flex; justify-content: center; align-items: center; column-gap: 2.75rem; min-height: 4.25rem; margin-top: 1.125rem; scroll-margin-bottom: 1.5rem; }
+.sky__said { display: grid; gap: 0.125rem; }
+.sky__title { font-family: var(--font-display); font-weight: 500; font-size: 1.75rem; line-height: 1.25; color: var(--on-night); }
+.sky__note { font-size: 1.125rem; line-height: 1.5; color: var(--on-night); }
+.sky:not(.has-date) .sky__said { align-self: start; }
+.sky:not(.has-date) .sky__title { font-size: 1.375rem; color: var(--on-night-2); }
+.sky__book { --btn-h: 3.25rem; }
+.sky:not(.has-date) .sky__book { display: none; }
+.sky__err { grid-column: 1 / -1; font-size: 1.0625rem; font-weight: 500; line-height: 1.4; color: #FFD9C2; }
+
+@media (max-width: 1199.98px) and (min-width: 900px) { .wheel__hindi { font-size: 28px; } .wheel__latin { display: none; } .wheel__hindi { transform: translateY(9px); } }
 @media (max-width: 899.98px) {
-  .sky__grid { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; grid-template-areas: "head" "stage" "list" "act"; }
-  .sky__title { max-width: none; }
-  .sky__stage { --orb: min(86vw, 23.75rem); justify-self: center; margin-top: 3rem; }
-  .sky__list { justify-self: center; width: min(100%, 25rem); max-width: none; margin-top: 2.5rem; }
-  .sky__item { font-size: 1.125rem; padding-block: 0.8125rem; }
-  .sky__actions { display: none; }      /* its button is the bar's (base.css, .btn--laptop) */
+  .sky.section { background: linear-gradient(180deg, #17214A 0%, #1B2754 38%, #1F2B5F 100%); }
+  .sky.is-near { --sky-paint: url("../img/nw-still-panel-phone-b.webp"); }
+  .sky__paint::before { inset: 0; background-position: center bottom; background-size: 100% auto; opacity: 0.34; -webkit-mask-image: none; mask-image: none; }
+  .sky__paint::after { display: none; }
+  .sky__middle { --wheel: min(92vw, 23.75rem); grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: none; column-gap: 0.5rem; margin-top: 1.5rem; }
+  .sky__stage { grid-area: 1 / 1 / 2 / 4; justify-self: center; width: var(--wheel); }
+  .sky__answer { grid-area: 2 / 1 / 3 / 4; min-height: 4.75rem; margin-top: 1rem; text-align: center; scroll-margin-bottom: 6rem; }   /* clear of the bar at the bottom */
+  .sky__title { font-size: 1.5rem; }
+  .sky__note { font-size: 1.0625rem; }
+  .sky__form { grid-template-columns: auto minmax(0, 1fr); column-gap: 1rem; width: 100%; max-width: 26rem; margin-top: 1rem; }
+  .sky__label { font-size: 1.0625rem; }
+  .sky__date { min-height: 3.5rem; font-size: 1.0625rem; }
+  /* the planet beside its name, its rashi under both; every first line is as tall as the Sun, so the rows stand level */
+  .sky__place:nth-child(n) { grid-column: auto; grid-row: auto; grid-template-columns: 1fr auto auto 1fr; grid-template-rows: 1.5rem; align-content: start; align-items: center; column-gap: 0.4375rem; row-gap: 0.1875rem; text-align: center; border-top: 0; padding: 0; margin-top: 1.375rem; min-height: 0; }
+  .sky__place:nth-child(n) .sky__globe { order: 0; grid-column: 2; --ball: 1.25rem; }
+  .sky__place.graha-of--sun .sky__globe { --ball: 1.5rem; }
+  .sky__place.graha-of--saturn .sky__globe { --ball: 1rem; margin-inline: 0.375rem 0.25rem; }
+  .sky__text { display: contents; }
+  .sky__rashi { grid-column: 1 / -1; justify-self: center; line-height: 1.2; }
+  .sky__name { grid-column: 3; font-size: 0.9375rem; }
+  .sky__rashi { font-size: 1.125rem; }
+  .sky__english { display: block; font-size: 0.9375rem; color: var(--on-night); opacity: 0.86; }
+  .wheel__hindi { display: none; }
+  .sky__earth { width: 8cqi; height: 8cqi; margin: -4cqi; }
+  .wheel__latin { font-size: 44px; transform: translateY(15px); fill: var(--on-night); }
+  .graha__ball { --ball: 6.2cqi; }
+  .graha--sun .graha__ball { --ball: 8.6cqi; }
+  .graha--moon .graha__ball { --ball: 6.8cqi; }
+  .graha--saturn .graha__ball { --ball: 6.2cqi; }
+  .graha--mercury .graha__ball { --ball: 5cqi; }
+  :is(.graha--rahu, .graha--ketu) .graha__ball { --ball: 5.4cqi; }
 }
 
-/* The living layer: the starfield turns very slowly (six minutes a turn); now and then one planet's highlight glints
-   (one every eight seconds, in turn). Paused off-screen and on a hidden tab (css/base.css [data-loop] guard); still
-   under reduced motion. */
+/* The living layer: the starfield turns very slowly (six minutes a turn). Paused off-screen and on a hidden tab
+   (css/base.css [data-loop] guard); still under reduced motion, where the grahas also stand at once where they belong. */
 @media (prefers-reduced-motion: no-preference) {
+  .sky.has-date .sky__place { animation: sky-place-in 520ms var(--ease-out) calc(300ms + var(--n) * 60ms) both; }
+  @keyframes sky-place-in { from { opacity: 0; } }
   .wheel__stars { animation: sky-stars-turn 360s linear infinite; }
   @keyframes sky-stars-turn { to { rotate: 360deg; } }
-  .sky__glint { animation: sky-glint 48s var(--ease-in-out) var(--gd, 0s) infinite both; }
-  .sky__planet[data-planet="0"] .sky__glint { --gd: -39s; }
-  .sky__planet[data-planet="2"] .sky__glint { --gd: -31s; }
-  .sky__planet[data-planet="5"] .sky__glint { --gd: -23s; }
-  .sky__planet[data-planet="1"] .sky__glint { --gd: -15s; }
-  .sky__planet[data-planet="4"] .sky__glint { --gd: -7s; }
-  .sky__planet[data-planet="3"] .sky__glint { --gd: 1s; }
-  @keyframes sky-glint {
-    0%, 93% { opacity: 0; scale: 0.5; }
-    95% { opacity: 0.95; scale: 1; }
-    97.5%, 100% { opacity: 0; scale: 1.2; }
-  }
 }
+@media (prefers-reduced-motion: reduce) { .graha, .graha__up, .graha__ball, .wheel__segment { transition: none; } }
 
 
 /* ==========================================================================================================
@@ -176,57 +212,36 @@
   .questions.is-near { --q-texture: image-set(url("../img/textures/texture-limestone-800w.avif") type("image/avif"), url("../img/textures/texture-limestone-800w.webp") type("image/webp")); }
 }
 
-@media (min-width: 900px) { .questions.section { padding-block: clamp(4.5rem, 10vh, 7.5rem); } }   /* about one screen at 1440×900 and 1366×768 */
-.questions__grid {
-  display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.88fr); column-gap: clamp(2.5rem, 4.4vw, 4rem);
-  align-items: center;
+/* the branch of the first screen, its shadow here on the stone from the lower left, clear of the words */
+.questions__shade {
+  position: absolute; z-index: -1; left: 0; bottom: 0; width: min(50%, 64rem); aspect-ratio: 1.5; transform: scaleY(-1); opacity: 0.42; mix-blend-mode: multiply; pointer-events: none;
+  -webkit-mask-image: linear-gradient(180deg, #000 34%, transparent 82%); mask-image: linear-gradient(180deg, #000 34%, transparent 82%);
 }
-.questions__aside { grid-column: 1; grid-row: 1; display: grid; gap: var(--s-5); justify-items: start; }
-.questions__text { grid-column: 2; grid-row: 1; display: grid; gap: var(--s-6); }
-.questions__head { display: grid; gap: var(--s-4); }
-.questions__line { font-size: 1.125rem; line-height: 1.5; color: var(--ink-2-on-grey); max-width: 24em; }   /* on limestone --ink-2 falls to 6.9:1 */
-.questions__more { margin-top: calc(var(--s-6) * -1 + var(--s-5)); font-size: 1.0625rem; line-height: 1.5; color: var(--ink-2-on-grey); }
+.questions__shade > span { position: absolute; inset: -4% 0 0 -4%; transform-origin: 0 0; }      /* a little over the edges, so none shows as it stirs */
+.questions.is-near .questions__shade > span { background: image-set(url("../img/hero/hero-leaf-shadow-1024w.avif") type("image/avif"), url("../img/hero/hero-leaf-shadow-1024w.webp") type("image/webp")) 0 0 / 100% 100% no-repeat; }
+@media (max-width: 899.98px) { .questions__shade { display: none; } }
+@media (prefers-reduced-motion: no-preference) { .questions__shade > span { animation: hero-branch 9.6s ease-in-out infinite; } }
+
+.questions__grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); grid-template-rows: auto 1fr; column-gap: var(--s-5); }
+.questions__head { grid-column: 1 / span 4; display: grid; gap: var(--s-4); align-content: start; }
+.questions__line { font-size: 1.125rem; line-height: 1.5; color: var(--ink-2-on-grey); max-width: 16em; }   /* on limestone --ink-2 falls to 6.9:1 */
+.questions__more { grid-column: 1 / span 4; grid-row: 2; display: grid; gap: 0.75rem; justify-items: start; margin-top: 2.25rem; align-self: start; font-size: 1.0625rem; line-height: 1.5; color: var(--ink-2-on-grey); }
 .questions__more .link { color: var(--ink); }
+.questions__list { grid-column: 6 / span 7; grid-row: 1 / span 2; }
 
 /* Rows: 72 px, the question in Vesper Libre 500 at 20 px (the page's other titles' voice) */
 .questions .qa__body { font-size: 1.125rem; color: var(--ink-2-on-grey); }
 .questions .qa-list, .questions .qa { border-color: rgba(30, 26, 23, 0.16); }
 
-/* The photograph's frame: 24 px corners, a pale-brass hairline 8 px outside it, a soft resting shadow */
-.questions__frame { position: relative; width: 100%; height: min(66svh, 37.5rem); border-radius: 1.5rem; }   /* at most about 60–70 % of the view */
-.questions__media {
-  position: absolute; inset: 0; overflow: hidden; border-radius: inherit; isolation: isolate;
-  background:
-    var(--grain), linear-gradient(180deg, #8CA3C4 34%, #CAC4C0 58%, #CBBBA9);      /* the photograph's own wall and ledge, until it has loaded */
-}
-.questions__shade { position: absolute; inset: 0; border-radius: inherit; box-shadow: var(--shadow-raised); pointer-events: none; }
-.questions__drawn { position: absolute; inset: 0; width: 100%; height: 100%; }
-.questions__flour path { fill: none; stroke: #FBF8F1; stroke-opacity: 0.92; stroke-width: 3.6; stroke-linecap: round; stroke-linejoin: round; }
-.questions__flour circle { fill: #FBF8F1; fill-opacity: 0.96; }
-.questions__flour { filter: url(#q-flour) drop-shadow(0 1px 0 rgba(80, 70, 60, 0.18)); }
-.questions__photo, .questions__photo img { position: absolute; inset: 0; width: 100%; height: 100%; }
-.questions__photo img { object-fit: cover; object-position: 50% 52%; }   /* the notebook sits at the picture's centre */
-html.sc-js .questions__frame:not(.has-photo) .questions__photo { visibility: hidden; }
-.questions__edge {
-  position: absolute; inset: -0.5rem; border-radius: 2rem; pointer-events: none;
-  box-shadow: inset 0 0 0 1px rgba(168, 135, 78, 0.55);
-}
-
-@media (max-width: 1099.98px) { .questions__grid { column-gap: 2.5rem; } }
-@media (min-width: 900px) and (max-height: 820px) {   /* shorter laptops: the WhatsApp line stays well inside the first view */
-  .questions .qa summary { min-height: 4.125rem; }
-  .questions__text { gap: var(--s-5); }
-}
+@media (max-width: 1099.98px) { .questions__list { grid-column: 5 / span 8; } }
 @media (max-width: 899.98px) {
-  .questions__grid { grid-template-columns: minmax(0, 1fr); row-gap: 3.5rem; }
-  .questions__text, .questions__aside { grid-column: 1; grid-row: auto; }
-  .questions__text { gap: 3.5rem; }
-  .questions__aside { justify-items: center; gap: var(--s-5); }
-  .questions__frame { width: min(100% - 1rem, 26.25rem); height: auto; aspect-ratio: 4 / 5; max-height: 62svh; }
+  .questions__grid { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; }
+  .questions__head, .questions__list, .questions__more { grid-column: 1; grid-row: auto; }
+  .questions__line { max-width: none; }
+  .questions__list { margin-top: 2.25rem; }
+  .questions__more { margin-top: 1.75rem; }
   .questions .qa__body { font-size: 1.0625rem; padding-right: 0.5rem; }
-  .questions__more { margin-top: -2rem; }
 }
-@media (max-width: 599.98px) { .questions__aside { display: none; } }      /* phones: the answers lead straight to the lamp */
 
 /* ==========================================================================================================
    3. The closing invitation
@@ -281,12 +296,12 @@ html.sc-js .questions__frame:not(.has-photo) .questions__photo { visibility: hid
 @media (max-width: 899.98px) {
   .closing__panel { --frame-r: 1.375rem; border-radius: 1.375rem; }
   .closing__panel .brass-edge { --brass-edge-inset: 0.5rem; }
-  .closing__in { grid-template-columns: minmax(0, 1fr); min-height: 0; row-gap: var(--s-2); padding: 3rem clamp(1.375rem, 6vw, 2.5rem) min(90vw, 27.5rem); }
+  .closing__in { grid-template-columns: minmax(0, 1fr); min-height: 0; row-gap: var(--s-2); padding: 3rem clamp(1.375rem, 6vw, 2.5rem) calc(min(90vw, 27.5rem) + 1.375rem); }
   .closing__hindi { font-size: 1.25rem; }
   .closing__stage { --w: min(100cqw, 28rem); right: auto; left: calc((100cqw - var(--w)) / 2); height: calc(var(--w) * 1.0395); }
   .closing__pic { -webkit-mask-image: linear-gradient(180deg, transparent, #000 14%); mask-image: linear-gradient(180deg, transparent, #000 14%); }
   .closing__stage::before { content: none; }
-  .closing__flame { left: 48.159%; top: 61.266%; width: 5.807%; height: 10.506%; }
+  .closing__flame { left: 48.159%; top: 63.2%; width: 5.807%; height: 10.506%; }
   .closing__spark { left: 51.1%; top: 70.9%; }
   .closing__actions { flex-direction: column; align-self: stretch; justify-self: stretch; gap: 0.625rem; }
   .closing__actions .btn { width: 100%; --btn-h: 3.5rem; }

@@ -4,7 +4,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { dirname, extname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-/* The Hindi heading font (public/fonts/vesper-libre-500-hindi.woff2) holds only the joined letters of the Hindi words
+/* The Hindi heading font (public/fonts/vesper-libre-500-hindi-2.woff2) holds only the joined letters of the Hindi words
    written in the website, noted in src/data/hindi-lines.json. A new word could be drawn with broken joins, so adding or
    changing Hindi means running the project's 0003-generated-assets/00011-fonts/make-fonts.py again (the same search is
    in it). */

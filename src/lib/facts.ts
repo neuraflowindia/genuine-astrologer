@@ -6,7 +6,7 @@
      languages           the languages he reads in, the first one first
      office              an address: named only on the Terms page's last card, and to people who visit while in-person
                          readings are on; empty: no page names one
-     portrait            null, or his photograph as made by the project's make-portrait.py: { base, alt } */
+     portrait            null, or his photograph as made by the project's make-portrait.py: { base, alt, wall, desk } */
 import { joinWords } from './format.ts';
 import content from '../data/site-content.json' with { type: 'json' };
 
@@ -14,6 +14,12 @@ export interface Portrait {
   /** the picture's name in public/img/about/, without its size: <base>-<width>w.avif / .webp */
   base: string;
   alt: string;
+  /** the plain wall behind him, its colours down the picture's right edge every 12 % of its height; left out where the
+      background is anything else (Home then shows him in a frame) */
+  wall?: string[];
+  /** the table in front of him, where the picture has one: its share of the picture's height; <base>-desk is the same
+      wood drawn on to the right */
+  desk?: number;
 }
 export interface FactsFile {
   person: { full_name: string; experience: string; tradition: string };
@@ -27,6 +33,9 @@ export interface FactsFile {
 export const PORTRAIT_WIDTHS = [480, 800, 1200];
 export const ABOUT_SIZES = '(max-width: 899.98px) 78vw, 470px';
 export const portraitSet = (p: Portrait, kind: 'avif' | 'webp') => PORTRAIT_WIDTHS.map((w) => `/img/about/${p.base}-${w}w.${kind} ${w}w`).join(', ');
+
+/** The same wall, painted: a gradient whose colours sit where make-portrait.py read them on the picture. */
+export const wallPaint = (wall: string[]) => `linear-gradient(180deg, ${wall.map((c, i) => `${c} ${i * 12 + 2}%`).join(', ')})`;
 
 export const roomSet = (kind: 'avif' | 'webp') => [480, 760, 1024].map((w) => `/img/about/about-room-v1-${w}w.${kind} ${w}w`).join(', ');
 
