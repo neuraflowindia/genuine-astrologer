@@ -239,23 +239,6 @@ export function phrase(board: Board, key: PhraseKey): string {
 /** Joins "a", "a or b", "a, b or c". */
 export const orList = (words: readonly string[]): string => joinWords(words, 'or');
 
-/** Contact's lede. WhatsApp on: "The quickest way to reach Vinay is WhatsApp. You can also call or email him."
-    WhatsApp off: "You can call or email Vinay.". Calls and email drop out of the sentence when off. */
-export function contactLede(board: Board): string | null {
-  const verbs = [board.call ? 'call' : '', board.email ? 'email' : ''].filter(Boolean);
-  if (board.whatsapp) {
-    const first = 'The quickest way to reach Vinay is WhatsApp.';
-    return verbs.length ? `${first} You can also ${orList(verbs)} him.` : first;
-  }
-  return verbs.length ? `You can ${orList(verbs)} Vinay.` : null;
-}
-
-/** Contact's message-form line (drawn only while `contact-form-shown`). */
-export function contactFormLine(board: Board): string | null {
-  const ways = [board.whatsapp ? 'WhatsApp' : '', board.email ? 'email' : ''].filter(Boolean);
-  return ways.length ? `Your message opens in ${orList(ways)}, ready to send.` : null;
-}
-
 /** The written ways to reach Vinay that are on: "on WhatsApp", "by email" (the privacy page). */
 export function writtenWays(board: Board): string[] {
   return [board.whatsapp ? 'on WhatsApp' : '', board.email ? 'by email' : ''].filter(Boolean);

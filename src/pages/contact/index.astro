@@ -1,10 +1,9 @@
 ---
-/* Contact (/contact/) — was pages/contact/ (page.json, 10-top, 20-message, 30-visit). Never switched off; no phone
-   action bar. Its wording follows the WhatsApp, call, email and contact-form switches (switches.ts). */
+/* Contact (/contact/): the letter to Vinay in its envelope, then the business details. Never switched off; no phone
+   action bar. What it offers follows the WhatsApp, call, email and contact-form switches (switches.ts). */
 import Base from '../../layouts/Base.astro';
-import ContactTop from '../../components/contact/ContactTop.astro';
-import ContactMessage from '../../components/contact/ContactMessage.astro';
-import ContactVisit from '../../components/contact/ContactVisit.astro';
+import ContactLetter from '../../components/contact/ContactLetter.astro';
+import ContactBusiness from '../../components/contact/ContactBusiness.astro';
 import { getSiteState } from '../../lib/site-state.ts';
 import { facts } from '../../lib/facts.ts';
 
@@ -28,14 +27,13 @@ const jsonld = {
     jobTitle: 'Vedic astrologer',
   },
 };
-const preloads = '<link rel="preload" as="image" type="image/avif" media="(max-width: 899.98px)" imagesrcset="/img/contact/contact-envelope-portrait-640w.avif 640w, /img/contact/contact-envelope-portrait-1024w.avif 1024w" imagesizes="125vw"><link rel="preload" as="image" type="image/avif" media="(min-width: 900px)" imagesrcset="/img/contact/contact-envelope-landscape-960w.avif 960w, /img/contact/contact-envelope-landscape-1600w.avif 1600w" imagesizes="max(100vw, 150vh)">';
+const preloads = '<link rel="preload" as="image" type="image/avif" media="(max-width: 899.98px)" href="/img/contact/saffron-wall-tall-v1.avif"><link rel="preload" as="image" type="image/avif" media="(min-width: 900px)" href="/img/contact/saffron-wall-v1.avif"><link rel="preload" as="image" type="image/avif" href="/img/contact/envelope-front-v1.avif">';
 ---
 <Base site={site} id="contact" title="Contact Vinay · Genuine Astrologer" description={description} path="/contact/"
   nav="contact" navCurrent="page" actionBar="off" preloads={preloads}
-  css={['/css/page-contact.css']} js={['/js/page-contact.js']} jsonld={jsonld}>
+  css={['/css/sheet.css', '/css/page-contact.css']} js={['/js/page-contact.js']} jsonld={jsonld}>
 <main id="main" class="page" tabindex="-1">
-<ContactTop site={site} />
-<ContactMessage site={site} />
-<ContactVisit site={site} />
+<ContactLetter site={site} />
+<ContactBusiness site={site} />
 </main>
 </Base>

@@ -1,246 +1,128 @@
-/* Genuine Astrologer — Contact (/contact/), "the light finds the seal". Markup pages/contact/ (10-top, 20-message, 30-visit); script
-   js/page-contact.js. Loaded after the shared styles (tokens, base, home-frame, finish). No action bar, no devotional object.
-   Grounds: paper → textured sand → paper. Type scale in px (rule 10.6; laptop / phone): h1 .t-title (base.css: 54 at 1440 / 32–38) · h2 .t-h2 (capped on inner pages: 40 / 28) ·
-   Hindi line 24 / 21 · lede 20 / 17.5 · way values 20 / 19 · way labels 15.5 / 15 · field labels 17 / 16 · field text 18 / 17
-   (never under 16) · hints and errors 15.5 / 15 · address 20 / 19 · section lines 17–18 / 16.5–17 · legal lines and timings
-   16 / 15.5 · note 15.5 / 15. Colours: tokens only (sand scopes --ink-2 to #4A433E, 7.7:1). Brass only as hairlines and
-   rings. Breakpoints: 899.98 (one column, the ways become full-width links), 599.98 (phone type). */
+/* Genuine Astrologer — Contact: "you write, and the envelope is already addressed".
+   Markup src/components/contact/; script js/page-contact.js; pictures 0003-generated-assets/00020-contact-envelope/.
+   Loaded after css/sheet.css. One scene, a little less than the screen high: saffron plaster in window light, the words and
+   the number on the left, the opened envelope on the right; then a cream strip with the business details.
+   The envelope is drawn in its own unit --k, a 41st of its width: the pocket is 20 high, the flap 12.5, the sheet 33 wide.
+   The sheet stands out of the pocket by its own words and lines, so it grows with the text and never the other way round.
+   The width below which the page is one column is in em on purpose: with the browser's text enlarged it changes in time.
+   Type (px at the normal size, laptop / phone): h1 72 / 40 · Hindi 24 / 21 · number 46 / 31 · labels 17 · greeting
+   24 / 21 · message 20 / 18 on lines of 36 / 32 · name on the envelope 28 / 23. */
 
-/* 1. First screen: a wide photograph (css/base.css §21a), the words on its open wall, the night card of ways -------------- */
-.ct-top { position: relative; isolation: isolate; display: grid; align-items: center; min-height: calc(100svh - var(--header-h)); padding-block: clamp(2rem, 5vh, 3.5rem) calc(var(--inset) + clamp(2rem, 5vh, 3.5rem)); }
-.ct-top__head, .ct-top__body { position: relative; z-index: 1; max-width: 33rem; }
-.ct-top__twin { margin-top: 0.75rem; }
-.ct-top__twin .star4 { width: 0.9375rem; height: 0.9375rem; fill: var(--secondary); }
-.ct-top__lede { margin-top: 1.125rem; max-width: 27rem; font-size: 1.25rem; line-height: 1.5; color: #463F3A; }
-.ct-letter { --stage-zoom: 1.12; --stage-x: 0.86; --stage-y: 0.62; z-index: -1; margin: 0; }
-.ct-letter::after {             /* the wall a touch lighter behind the words */
-  content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(90deg, rgba(250, 246, 239, 0.5), rgba(250, 246, 239, 0.32) 34%, rgba(250, 246, 239, 0) 58%);
+/* 1. The plaster and its light ------------------------------------------------------------------------------------------ */
+.cl { position: relative; isolation: isolate; overflow: clip; padding-block: 0; background: #E9AE66; }
+.cl-wall { position: absolute; inset: 0; z-index: -2; }
+.cl-wall img { width: 100%; height: 100%; object-fit: cover; }
+.cl-leaf {                 /* the shade of leaves outside the window, moving a little */
+  position: absolute; z-index: -1; left: -8rem; top: -8rem; width: min(58rem, 62vw); aspect-ratio: 3 / 2; pointer-events: none; opacity: 0.42;
+  background: url("/img/contact/leaf-shade-v1.webp") 0 0 / 100% 100%; mix-blend-mode: multiply; transform-origin: 20% 0;
 }
-.ct-letter > .brass-edge { z-index: 1; opacity: 0.8; }
-.ct-letter__bloom {             /* a warm pool of morning light over the seal */
-  position: absolute; left: 70.3%; top: 60.5%; width: 15%; aspect-ratio: 1; translate: -50% -50%; border-radius: 50%;
-  pointer-events: none; opacity: 0.4;
-  background: radial-gradient(circle, rgba(255, 232, 192, 0.42) 0%, rgba(255, 236, 204, 0.2) 34%, rgba(255, 240, 214, 0.06) 58%, rgba(255, 240, 214, 0) 72%);
-}
-.ct-letter__glint {             /* the light catching the wax: a crisp highlight on the seal's sunlit upper right */
-  position: absolute; left: 71.05%; top: 59.4%; width: 0.85%; aspect-ratio: 1.9; translate: -50% -50%; rotate: -38deg;
-  border-radius: 50%; pointer-events: none; opacity: 0.45;
-  background: radial-gradient(closest-side, rgba(255, 252, 244, 0.95), rgba(255, 240, 214, 0.5) 55%, rgba(255, 236, 205, 0) 100%);
-}
-
-/* The night card: the ways to reach him, a ring with its mark, the label above the value, the action on the right */
-.ct-card {
-  --frame-r: var(--r-lg); position: relative; isolation: isolate; margin-top: 1.75rem; padding: 0.75rem 1.75rem 1.375rem; border-radius: var(--r-lg); color: var(--on-night);
-  background: radial-gradient(90% 120% at 100% 0%, rgba(127, 142, 198, 0.24), rgba(127, 142, 198, 0) 60%), linear-gradient(180deg, #1E2A5C, #18224B);
-  box-shadow: 0 2px 0.25rem rgba(24, 34, 75, 0.2), 0 2.25rem 3.5rem -1.5rem rgba(24, 34, 75, 0.62);
-}
-.ct-card > .brass-edge { --brass-edge-inset: 0.4375rem; z-index: -1; opacity: 0.55; }
-.ct-ways { margin: 0; padding: 0; list-style: none; }
-.ct-way {
-  position: relative; display: grid; grid-template-columns: 2.5rem minmax(0, 1fr) auto; align-items: center; column-gap: 1rem;
-  min-height: 5rem; padding: 0.625rem 0; border-bottom: 1px solid rgba(244, 243, 241, 0.16);
-}
-.ct-ring {
-  display: grid; place-items: center; width: 2.5rem; height: 2.5rem; border-radius: 50%; color: var(--on-night);
-  background: rgba(244, 243, 241, 0.07); box-shadow: inset 0 0 0 1px rgba(230, 210, 164, 0.6);
-}
-.ct-ring .icon { width: 1.25rem; height: 1.25rem; }
-.ct-ring__mobile { fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
-.ct-way__text { display: grid; gap: 1px; min-width: 0; }
-.ct-way__label { font-size: 0.96875rem; font-weight: 500; line-height: 1.35; color: var(--on-night-2); }
-.ct-way__value { font-family: var(--font-display); font-weight: 500; font-size: 1.25rem; line-height: 1.3; color: var(--on-night); overflow-wrap: anywhere; }
-.ct-way__act { --btn-h: 2.75rem; padding: 0 1.125rem; font-size: 1rem; }
-.ct-act__short, .ct-act__go { display: none; }
-.ct-timings { display: flex; align-items: flex-start; gap: 0.625rem; margin-top: 1.125rem; font-size: 1rem; line-height: 1.55; color: var(--on-night-2); }
-.ct-timings .icon { flex: none; width: 1.125rem; height: 1.125rem; margin-top: 0.1875rem; color: var(--on-night-2); }
-.ct-timings__sep { display: block; height: 0; overflow: hidden; }      /* the place on its own line, no dot at a line's end */
-
-/* 2. "Send a message": textured sand; the form straight on the sand -------------------------------------------------- */
-.ct-msg {
-  --ink-2: #4A433E; --fk-prev: var(--paper); --fk-next: var(--paper);
-  background-color: var(--fk-sand); background-image: var(--grain);
-}
-.ct-msg__grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--s-5); align-items: start; }
-.ct-msg__head { grid-column: 1 / span 4; position: relative; isolation: isolate; }
-.ct-msg__line { margin-top: 1.125rem; max-width: 22rem; font-size: 1.0625rem; line-height: 1.55; color: var(--ink-2); }
-.ct-msg__head > .ct-msg__still { margin: 3rem 0 0 0.5rem; width: calc(100% - 1rem); max-width: 26rem; aspect-ratio: 4 / 3; }
-
-.ct-form { grid-column: 6 / span 7; display: grid; gap: 1.75rem; max-width: 40rem; }
-.ct-field { display: grid; gap: 0.5rem; min-width: 0; margin: 0; padding: 0; border: 0; }
-.ct-label { padding: 0; font-size: 1.0625rem; font-weight: 600; line-height: 1.4; color: var(--ink); }
-.ct-label__opt { font-weight: 500; color: var(--ink-2); }
-.ct-hint { margin-top: -2px; font-size: 0.96875rem; line-height: 1.45; color: var(--ink-2); }
-.ct-input {
-  width: 100%; min-height: 3.25rem; padding: 0.75rem 1rem; border: 0; border-radius: var(--r-sm);
-  background: var(--paper-white); color: var(--ink); font-size: 1.125rem; line-height: 1.45;
-  box-shadow: inset 0 0 0 1.5px var(--field-edge), 0 1px 0 rgba(255, 255, 255, 0.6);
-  transition: box-shadow var(--dur-hover) var(--ease-out);
-  -webkit-appearance: none; appearance: none;
-}
-.ct-input:hover { box-shadow: inset 0 0 0 1.5px var(--ink), 0 1px 0 rgba(255, 255, 255, 0.6); }
-.ct-input:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; box-shadow: inset 0 0 0 1.5px var(--primary); }
-.ct-textarea { min-height: 9.75rem; resize: vertical; }
-.ct-select { position: relative; }
-.ct-select .ct-input { padding-right: 3rem; cursor: pointer; }
-.ct-select__caret { position: absolute; right: 1rem; top: 50%; width: 1.125rem; height: 1.125rem; translate: 0 -50%; color: var(--ink-2); pointer-events: none; }
-/* Errors only after the visitor has touched a field or tried to send (:user-invalid; aria-invalid kept in step by script) */
-.ct-input:user-invalid, .ct-input[aria-invalid="true"] { box-shadow: inset 0 0 0 2px var(--error); }
-.ct-err { display: flex; align-items: flex-start; gap: 0.5rem; font-size: 0.96875rem; font-weight: 500; line-height: 1.45; color: #85281F; }   /* --error deepened for text on sand: 7.3:1 */
-.ct-err .icon { width: 1.125rem; height: 1.125rem; margin-top: 2px; flex: none; }
-.ct-errors {
-  padding: 1rem 1.125rem; border-radius: var(--r-md); background: var(--paper-white);
-  box-shadow: inset 0 0 0 1.5px var(--error), var(--shadow-rest);
-}
-.ct-errors:focus { outline: none; }
-.ct-errors:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
-.ct-errors__h { display: flex; align-items: center; gap: 0.5rem; font-size: 1rem; font-weight: 600; color: #85281F; }
-.ct-errors__h .icon { width: 1.25rem; height: 1.25rem; }
-.ct-errors__list { display: grid; gap: 0.25rem; margin: 0.5rem 0 0 1.75rem; padding: 0; list-style: none; font-size: 1rem; }
-.ct-errors__list a { color: var(--ink); }
-/* "Send it by": two chips (base .chip), the radio kept for the keyboard and screen readers */
-.ct-by > legend { margin-bottom: 0.75rem; }
-.ct-by__choices { display: flex; flex-wrap: wrap; gap: 0.625rem; }
-.ct-by__opt { position: relative; display: inline-flex; cursor: pointer; }
-.ct-by__opt .chip { min-height: 3rem; padding: 0 1.25rem; font-size: 1.03125rem; }
-.ct-by__opt .chip .icon { width: 1.1875rem; height: 1.1875rem; }
-.ct-by__opt input:checked + .chip .icon { color: #FFFFFF; }
-.ct-by__opt input:not(:checked) + .chip .icon { color: var(--primary); }
-.ct-send { display: grid; justify-items: start; gap: 0.75rem; margin-top: 0.25rem; }
-.ct-send__btn { min-width: 13.75rem; }
-.ct-send__note { font-size: 0.96875rem; line-height: 1.45; color: var(--ink-2); }
-.ct-sent { display: grid; justify-items: start; gap: 0.75rem; }
-.ct-sent__status:empty { display: none; }
-.ct-sent__status {
-  display: flex; align-items: flex-start; gap: 0.625rem; padding: 0.875rem 1rem; border-radius: var(--r-md);
-  background: var(--paper-white); box-shadow: inset 0 0 0 1px var(--hairline), var(--shadow-rest);
-  font-size: 1.03125rem; line-height: 1.5; color: var(--ink);
-}
-.ct-sent__status::before {
-  content: ""; flex: none; width: 0.625rem; height: 0.625rem; margin-top: 0.4375rem; border-radius: 50%;
-  background: var(--success); box-shadow: 0 0 0 0.1875rem rgba(46, 106, 78, 0.16);
-}
-
-/* 3. Visiting, and who runs this website --------------------------------------------------------------------------------- */
-.ct-visit__rule { display: none; }
-#contact-message[hidden] + .ct-visit .ct-visit__rule { display: flex; }
-.ct-visit__grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); grid-template-rows: auto auto; column-gap: var(--s-5); align-items: start; }
-.ct-visit__in-person { grid-column: 1 / span 6; grid-row: 1; }
-.ct-visit__side { grid-column: 8 / span 5; grid-row: 1 / span 2; align-self: center; }
-.ct-visit__motif { grid-column: 1 / span 6; grid-row: 2; position: relative; isolation: isolate; }
-/* The colony's line map: fine ink lanes, brass roads, one saffron point; a soft vignette, no box */
-.ct-map { width: clamp(17.5rem, 26vw, 22.5rem); margin: 3.25rem 0 0 -0.375rem; }
-.ct-map__svg { display: block; width: 100%; height: auto; overflow: visible; }
-.ct-map__road { fill: none; stroke: var(--brass-2); stroke-width: 1.1; stroke-linecap: round; opacity: 0.75; }
-.ct-map__lane { fill: none; stroke: var(--ink); stroke-width: 0.9; stroke-linecap: round; opacity: 0.3; }
-.ct-map__lane--faint { opacity: 0.16; }
-.ct-map__park { fill: rgba(168, 135, 78, 0.08); stroke: var(--brass-2); stroke-width: 0.9; stroke-dasharray: 2 3; opacity: 0.8; }
-.ct-map__trees circle { fill: var(--primary); opacity: 0.4; }
-.ct-map__dot { fill: var(--secondary); stroke: var(--paper-white); stroke-width: 1.6; }
-.ct-map__ring { fill: none; stroke: var(--secondary); stroke-width: 1; opacity: 0.6; }
-.ct-map__pulse { fill: rgba(227, 145, 58, 0.12); stroke: none; transform-box: fill-box; transform-origin: center; }
-.ct-map__north path { fill: var(--brass-2); opacity: 0.8; }
-.ct-map__north circle { fill: var(--secondary); }
-.ct-map__here { transform-box: fill-box; transform-origin: center; }
 @media (prefers-reduced-motion: no-preference) {
-  .ct-map.is-live .ct-map__pulse { animation: ct-pulse 5.5s var(--ease-in-out) infinite; }
+  .cl.is-live .cl-leaf { animation: cl-leaf 9s var(--ease-in-out) infinite alternate; }
+  @keyframes cl-leaf { to { transform: translate3d(0.875rem, 0.25rem, 0) rotate(-1.3deg); } }
 }
-@keyframes ct-pulse { 0%, 100% { opacity: 0.35; scale: 0.8; } 50% { opacity: 1; scale: 1.25; } }
-/* In-person readings off: the business details become a compact strip, the heading on the left and the lines beside it */
-.ct-visit__grid:has(> .ct-visit__in-person[hidden]) > .ct-visit__side { grid-column: 1 / -1; grid-row: 1; }
-@media (min-width: 900px) {
-  .ct-visit:has(.ct-visit__in-person[hidden]) { padding-block: 5rem; }
-  .ct-visit__in-person[hidden] + .ct-visit__side > .ct-runs { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--s-5); }
-  .ct-visit__in-person[hidden] + .ct-visit__side > .ct-runs > * { grid-column: 6 / -1; }
-  .ct-visit__in-person[hidden] + .ct-visit__side > .ct-runs > .ct-runs__h { grid-column: 1 / span 4; grid-row: 1 / span 3; }
-  .ct-visit__in-person[hidden] + .ct-visit__side > .ct-runs > .ct-runs__h + .ct-runs__p { margin-top: 0.375rem; }
-}
-.ct-visit__line { margin-top: 1.125rem; max-width: 30rem; font-size: 1.125rem; line-height: 1.55; color: var(--ink-2); }
-.ct-address {
-  display: grid; gap: 2px; margin-top: 1.625rem; padding: 0.25rem 0 0.25rem 1.25rem; font-style: normal;
-  font-family: var(--font-display); font-weight: 500; font-size: 1.25rem; line-height: 1.4; color: var(--ink);
-  background: linear-gradient(180deg, var(--brass-2), var(--brass-3) 50%, var(--brass-2)) left / 1.5px 100% no-repeat;
-}
-.ct-address__l { display: block; }
-.ct-visit__map { margin-top: 1rem; }
-.ct-visit__map .link, .ct-runs__more .link { display: inline-flex; align-items: center; gap: 0.5rem; }
-.ct-visit__map .icon, .ct-runs__more .icon { width: 1.125rem; height: 1.125rem; color: var(--primary); }
-.ct-visit__book { margin-top: 1.125rem; font-size: 1rem; line-height: 1.5; color: var(--ink-2); }
-.ct-runs {
-  --frame-r: var(--r-lg); position: relative; isolation: isolate; padding: 1.875rem 2rem 1.875rem;
-  border: 1px solid var(--hairline); border-radius: var(--r-lg); background: var(--paper-white); box-shadow: var(--shadow-rest);
-}
-.ct-runs > .brass-edge { --brass-edge-inset: 0.4375rem; opacity: 0.5; }
-.ct-runs__h { font-size: 1.375rem; font-weight: 700; line-height: 1.25; color: var(--ink); }
-h2.ct-runs__h { font-weight: 500; }   /* with in-person off it becomes the section heading and takes .t-h2 (js) */
-.ct-visit__in-person[hidden] + .ct-visit__side > .ct-runs { padding: 0; border: 0; background: none; box-shadow: none; }
-.ct-visit__in-person[hidden] + .ct-visit__side > .ct-runs > .brass-edge { display: none; }
-.ct-runs__p { margin-top: 0.75rem; font-size: 1rem; line-height: 1.6; color: var(--ink-2); }
-.ct-runs__p .link { font-weight: 500; }
-.ct-runs__more { margin-top: 1.125rem; font-size: 1rem; }
 
-/* 4. Phones and small tablets ------------------------------------------------------------------------------------------- */
-@media (max-width: 1099.98px) {
-  .ct-way__act { padding: 0 0.875rem; }
+/* 2. The words and the number ---------------------------------------------------------------------------------------------- */
+.cl-grid { display: grid; }
+.cl-h1 { font-size: clamp(3rem, 5vw, 4.5rem); }
+.cl-hindi { display: flex; align-items: center; gap: 0.75rem; margin-top: 0.5rem; font-family: var(--font-display); font-size: 1.5rem; font-weight: 500; line-height: 1.35; color: var(--night); }
+.cl-hindi .star4 { flex: none; width: 0.9375rem; height: 0.9375rem; fill: var(--night); }
+.cl-call__way + .cl-call__way { margin-top: 1rem; }
+.cl-call__label { display: block; font-size: 1.0625rem; font-weight: 500; line-height: 1.4; color: var(--ink); }
+.cl-call__number, .cl-call__mail { display: inline-flex; align-items: center; min-height: 3rem; font-family: var(--font-display); font-weight: 500; color: var(--night); text-decoration: underline rgba(27, 39, 84, 0.42) 0.0625rem; text-underline-offset: 0.22em; transition: text-decoration-color var(--dur-hover) var(--ease-out); }
+.cl-call__number { gap: 0.875rem; font-size: clamp(2.125rem, 3.4vw, 2.875rem); line-height: 1.2; white-space: nowrap; }
+.cl-call__number .icon { flex: none; width: 0.72em; height: 0.72em; }
+.cl-call__mail { font-size: 1.375rem; line-height: 1.3; overflow-wrap: anywhere; }
+.cl-call__number:hover, .cl-call__mail:hover { text-decoration-color: currentColor; }
+.cl-call__when { display: block; font-size: 1.0625rem; line-height: 1.5; color: var(--ink); }
+.cl-call__ask { margin-top: 1.5rem; }
+
+/* 3. The envelope --------------------------------------------------------------------------------------------------------- */
+.cl-env { --k: calc(var(--ew) / 41); --pocket: calc(20 * var(--k)); --tuck: calc(0.4 * var(--pocket) + 0.75rem); --line: 2.25rem; position: relative; width: var(--ew); margin: 0; transition: transform 420ms var(--ease-out); }
+.cl-env.is-closed { padding-top: calc(4 * var(--k)); padding-bottom: calc(2 * var(--k)); }
+.cl-env__shade {           /* what the whole envelope throws on the plaster, to the lower right */
+  position: absolute; inset: auto calc(0.5 * var(--k)) calc(0.5 * var(--k)); height: calc(19 * var(--k)); border-radius: 0.375rem;
+  box-shadow: 0.125rem 0.1875rem 0.25rem rgba(86, 44, 12, 0.5), 0.625rem 0.875rem 1.25rem rgba(94, 48, 12, 0.42), 1.75rem 2.5rem 3.25rem rgba(94, 48, 12, 0.34);
 }
-@media (max-width: 899.98px) {
-  .ct-top { display: block; min-height: 0; padding-block: 2rem 0; }
-  .ct-msg__grid, .ct-visit__grid { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; }
-  .ct-msg__head, .ct-form, .ct-visit__in-person, .ct-visit__side, .ct-visit__motif { grid-column: 1 / -1; grid-row: auto; }
-  .ct-top__head, .ct-top__body { max-width: none; }
-  /* the photograph close on the envelope, the words above it on paper, the card laid over its foot */
-  .ct-letter { position: relative; inset: auto; z-index: 0; width: 100%; aspect-ratio: 1 / 0.86; margin-top: 1.625rem; border-radius: 1.5rem; }
-  .ct-letter::after { display: none; }
-  .ct-letter > .brass-edge { --frame-r: 1.5rem; --brass-edge-inset: 0.5rem; }
-  .ct-letter .scenery__stage { width: 128cqw; height: 192cqw; left: -14cqw; top: -80cqw; }
-  .ct-letter__bloom { left: 50%; top: 63.2%; width: 44%; }
-  .ct-letter__glint { left: 52.4%; top: 61.9%; width: 3%; }
-  .ct-top__body { margin-top: -3.25rem; }
-  .ct-card { margin-top: 0; padding: 0.5rem 1.25rem 1.125rem; }
-  .ct-top__lede { max-width: none; margin-top: 0.875rem; }
-  /* Each way is one full-width link: ring, label and value, then "Chat ›", "Call ›" or "Email ›" */
-  .ct-ways { max-width: none; }
-  .ct-way { min-height: 4.75rem; grid-template-columns: 2.5rem minmax(0, 1fr) auto; }
-  .ct-way:has(.ct-way__act:focus-visible) { outline: 2px solid var(--on-night); outline-offset: 2px; border-radius: var(--r-xs); }
-  .ct-way__act, .ct-way__act.btn--ghost-pearl, .ct-way__act.btn--shine-pearl {
-    position: static; --btn-h: 2.75rem; padding: 0 2px 0 0.5rem; gap: 2px; background: none; box-shadow: none; color: var(--on-night); font-size: 1rem;
+.cl-env__open, .cl-env__back { position: absolute; left: 0; width: 100%; background: url("/img/contact/envelope-inside-v1.avif") 0 0 / 100% calc(20.5 * var(--k)) no-repeat; }
+.cl-env__open { bottom: calc(var(--pocket) - 0.25 * var(--k)); height: calc(12.5 * var(--k)); transform-origin: 50% 100%; filter: drop-shadow(0.5rem 0.625rem 0.75rem rgba(94, 48, 12, 0.36)); }
+.cl-env__back { bottom: calc(var(--pocket) - 8.25 * var(--k)); height: calc(8 * var(--k)); background-position: 0 100%; }
+.cl-env__in { position: relative; width: calc(33 * var(--k)); margin-inline: auto; clip-path: inset(-60rem -20rem 0); margin-bottom: calc(0.25rem - var(--pocket)); padding-bottom: calc(var(--pocket) - var(--tuck)); }
+.cl-sheet { --sheet: #FFFAF0; --rule: rgba(38, 56, 107, 0.24); --side-l: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='720' viewBox='0 0 8 720' preserveAspectRatio='none'%3E%3Cpath d='M8 0L0.1 0L0.4 10L0.5 20L0.5 30L0.6 40L0.6 50L1.8 60L2.6 70L3.4 80L2.6 90L2.7 100L2.1 110L1.1 120L0.6 130L0.6 140L1.8 150L2.7 160L3.6 170L4.4 180L3.6 190L3.0 200L3.4 210L4.0 220L5.0 230L5.6 240L4.4 250L4.7 260L5.2 270L5.2 280L4.3 290L4.3 300L3.1 310L4.3 320L5.4 330L5.5 340L4.9 350L5.6 360L5.6 370L5.6 380L5.6 390L5.6 400L5.4 410L5.6 420L5.4 430L4.5 440L3.9 450L4.8 460L3.5 470L2.2 480L2.6 490L2.0 500L2.1 510L2.0 520L1.6 530L2.9 540L2.1 550L1.9 560L1.0 570L1.4 580L0.8 590L0.6 600L1.3 610L0.8 620L1.0 630L2.1 640L1.0 650L0.6 660L0.6 670L1.3 680L1.3 690L0.6 700L0.2 710L0.1 720L8 720Z'/%3E%3C/svg%3E"); --side-r: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='720' viewBox='0 0 8 720' preserveAspectRatio='none'%3E%3Cpath d='M0 0L7.9 0L7.5 10L6.8 20L5.5 30L3.5 40L2.8 50L2.4 60L3.7 70L4.3 80L3.0 90L2.4 100L2.7 110L2.4 120L2.4 130L2.4 140L3.0 150L3.8 160L4.0 170L5.0 180L5.3 190L4.1 200L4.5 210L5.9 220L7.2 230L7.4 240L6.6 250L7.0 260L7.4 270L7.4 280L6.1 290L6.3 300L7.1 310L7.4 320L7.4 330L7.4 340L6.9 350L7.4 360L7.4 370L7.4 380L7.4 390L6.0 400L7.1 410L7.0 420L6.2 430L6.5 440L5.1 450L5.2 460L5.9 470L6.1 480L7.4 490L7.4 500L7.4 510L6.3 520L5.4 530L5.4 540L6.7 550L7.4 560L7.4 570L7.4 580L7.4 590L6.4 600L7.4 610L7.4 620L6.2 630L6.0 640L4.6 650L4.9 660L3.8 670L3.4 680L3.8 690L5.1 700L6.5 710L7.9 720L0 720Z'/%3E%3C/svg%3E"); --head: 1.625rem; --side: 2.125rem; padding: var(--head) var(--side) var(--tuck); --fold: linear-gradient(180deg, rgba(140, 92, 38, 0) calc(100% - 15 * var(--k)), rgba(140, 92, 38, 0.17) calc(100% - 5 * var(--k))); transition: transform 420ms var(--ease-out); }
+.cl-env:hover .cl-sheet { transform: translateY(-0.25rem); }
+.cl-env:focus-within .cl-sheet { transform: translateY(-0.625rem); }
+.cl-sheet__hello, .cl-text { font-family: var(--font-display); font-size: 1.25rem; line-height: var(--line); color: var(--primary); }
+.cl-sheet__hello { border-bottom: 1px solid var(--rule); font-size: 1.5rem; font-weight: 500; }
+.cl-text {                 /* the message, written on ruled lines that move with it */
+  display: block; width: 100%; height: calc(var(--lines) * var(--line)); margin: 0; padding: 0; border: 0; border-radius: 0; resize: none; overflow: auto; field-sizing: content; min-height: calc(var(--lines) * var(--line)); max-height: calc(var(--lines) * var(--line));
+  background: repeating-linear-gradient(180deg, transparent 0 calc(var(--line) - 1px), var(--rule) calc(var(--line) - 1px) var(--line)) 0 0 / 100% var(--line) local; caret-color: var(--secondary-pressed); cursor: text;
+}
+.cl-text::placeholder { color: #6A7296; opacity: 1; }
+@media (prefers-reduced-motion: no-preference) {
+  .cl-sheet:has(.cl-text:placeholder-shown:not(:focus))::after {      /* the pen waits at the start of the first line */
+    content: ""; position: absolute; left: calc(var(--side) - 0.375rem); top: calc(var(--head) + var(--line) + 0.4375rem); width: 0.125rem; height: 1.375rem; background: #C96F16; opacity: 0;
   }
-  .ct-way__act:hover, .ct-way__act:active { background: none; transform: none; }
-  .ct-way__act::before { display: none; }
-  .ct-way__act::after, .ct-way__act.btn--shine::after { content: ""; position: absolute; inset: 0; background: none; animation: none; }
-  .ct-way__act:focus-visible { outline: none; }
-  .ct-act__long { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-  .ct-act__short { display: inline; }
-  .ct-act__go { display: block; width: 1.125rem; height: 1.125rem; }
-  .ct-msg__head > .ct-msg__still { display: none; }
-  .ct-form { margin-top: 2.25rem; max-width: none; }
-  .ct-send { justify-items: stretch; }
-  .ct-send__btn { width: 100%; --btn-h: 3.5rem; }
-  .ct-visit__side { margin-top: 3.5rem; }
-  .ct-map { width: min(88%, 20rem); margin: 2.5rem auto 0; }
-  .ct-top { padding-bottom: 3.5rem; }
-  .ct-msg { padding-block: 4.75rem 5rem; }
-  .ct-visit { padding-top: 4.5rem; }
-  .ct-runs { padding: 1.5rem 1.375rem; }
-  .ct-visit:has(.ct-visit__in-person[hidden]) .ct-visit__side { margin-top: 0; }
+  .cl.is-live .cl-sheet::after { animation: cl-pen 1.15s steps(1) infinite; }
+  @keyframes cl-pen { 0% { opacity: 1; } 52% { opacity: 0; } }
 }
-@media (max-width: 599.98px) {
-  .ct-top__lede { font-size: 1.09375rem; }
-  .ct-way__value:not(.ct-way__value--mail) { font-size: min(1.1875rem, 4.7vw); white-space: nowrap; }
-  .ct-way__value--mail { font-size: clamp(0.9375rem, 4.1vw, 1.1875rem); }      /* an address of about 24 letters keeps to one line */
-  .ct-way__label { font-size: 0.9375rem; }
-  .ct-timings { font-size: 0.96875rem; }
+.cl-text:focus { outline: none; }
+.cl-text:focus::placeholder { color: #8088A6; }
+.cl-env__front { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; box-sizing: border-box; height: var(--pocket); padding: calc(0.385 * var(--pocket)) 1rem calc(1 * var(--k)); background: url("/img/contact/envelope-front-v1.avif") 0 0 / 100% 100% no-repeat; }
+.cl-to { font-family: var(--font-display); font-size: 1.75rem; font-weight: 500; line-height: 1.2; color: var(--ink); }
+.cl-send { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.625rem; margin-top: 0.875rem; }
+.cl-btn.btn--shine { box-shadow: 0 0.0625rem 0.125rem rgba(58, 38, 16, 0.5), 0 0.25rem 0.5rem -0.0625rem rgba(58, 38, 16, 0.4), 0 0.875rem 1.25rem -0.625rem rgba(58, 38, 16, 0.42); }
+.cl-btn { max-width: 100%; white-space: normal; }
+.cl-env__flap { position: absolute; left: 0; bottom: calc(var(--pocket) - 15.1 * var(--k)); width: 100%; height: calc(15.1 * var(--k)); background: url("/img/contact/envelope-flap-v1.avif") 0 0 / 100% 100% no-repeat; transform-origin: 50% 0; pointer-events: none; visibility: hidden; }
+.is-closed .cl-env__flap { visibility: visible; bottom: calc(var(--pocket) - 13.1 * var(--k)); }
+.is-closed .cl-env__open, .is-closed .cl-env__back { display: none; }
+.is-closed .cl-env__shade { bottom: calc(2.5 * var(--k)); }
 
-  .ct-msg__line { font-size: 1.03125rem; }
-  .ct-label { font-size: 1rem; }
-  .ct-input { font-size: 1.0625rem; }
-  .ct-hint, .ct-err, .ct-send__note { font-size: 0.9375rem; }
-  .ct-visit__line { font-size: 1.0625rem; }
-  .ct-address { font-size: 1.1875rem; }
-  .ct-runs__p, .ct-runs__more, .ct-visit__book { font-size: 0.96875rem; }
-  .ct-runs__sep { display: block; height: 0.25rem; overflow: hidden; visibility: hidden; }   /* each on its own line: no dot left at a line's end */
+/* 4. Laptops: side by side ------------------------------------------------------------------------------------------------ */
+@media (min-width: 60em) {
+  .cl-grid {
+    --in: clamp(0rem, (100vw - 80rem) * 0.18, 3.75rem);
+    --ew: min(41rem, 48vw, 41 * (100svh - var(--header-h) - 22rem) / 20);
+    grid-template: "head env" 1fr "call env" 1fr / minmax(0, 1fr) var(--ew); column-gap: clamp(2rem, 6vw, 7rem); align-items: center;
+    min-height: max(38rem, 100svh - var(--header-h)); padding-block: 2.5rem 3rem;
+  }
+  .cl-head { grid-area: head; align-self: end; }
+  .cl-env { grid-area: env; --lines: 6; margin-right: 0; transform: translateX(calc(-1 * var(--in))) rotate(1.4deg); }
+  .cl-env:focus-within { transform: translateX(calc(-1 * var(--in))); }
+  .cl-call { grid-area: call; align-self: start; margin-top: 3rem; }
 }
-@media (forced-colors: active) { .ct-letter__bloom, .ct-letter__glint { display: none; } .ct-input { border: 1px solid CanvasText; } }
-/* end of page-contact.css */
+@media (min-width: 60em) and (max-height: 800px) { .cl-env { --lines: 5; } }
 
-/* Rule 10.11 (forms pass, 7 Dec 2026): the star after a required field's label, in the label's own colour */
-.ct-req { margin-left: 0.1875rem; font-weight: 600; }
+/* 5. One column: the title, the envelope, the number ---------------------------------------------------------------------- */
+@media (max-width: 59.99em) {
+  .cl-grid { --ew: min(100vw - 2.25rem, 34rem); justify-items: center; padding-block: 1.5rem 2.75rem; }
+  .cl-head, .cl-call { width: 100%; max-width: calc(34rem - 2 * var(--gutter)); }
+  .cl-h1 { font-size: 2.5rem; }
+  .cl-hindi { margin-top: 0.25rem; font-size: 1.3125rem; }
+  .cl-env { --line: 2rem; --lines: 5; margin-top: 1.25rem; margin-inline: calc((100% - var(--ew)) / 2); }
+  .cl-env__in { width: calc(34.5 * var(--k)); }
+  .cl-sheet { --head: 1.125rem; --side: 1.25rem; }
+  .cl-sheet__hello { font-size: 1.3125rem; }
+  .cl-text { font-size: 1.125rem; }
+  .cl-env__front { padding-top: calc(0.4 * var(--pocket)); }
+  .cl-to { font-size: 1.4375rem; }
+  .cl-send { margin-top: 0.5rem; }
+  .cl-call { margin-top: 2rem; }
+  .cl-call__number { font-size: min(1.9375rem, 8.4vw); }
+  .cl-leaf { left: auto; right: -9rem; top: -5.5rem; width: 36rem; scale: -1 1; transform-origin: 50% 0; opacity: 0.38; }
+}
+@media (max-width: 34em) { .cl-env { --pocket: max(20 * var(--k), 8 * var(--k) + 8.25rem); } .cl-to { font-size: 1.375rem; } .cl-env:has(.cl-btn + .cl-btn) { --pocket: calc(9 * var(--k) + 11.5rem); } }
+
+/* 6. Business details ------------------------------------------------------------------------------------------------------ */
+.cl-biz { background: var(--paper); padding-block: 2.75rem; }
+.cl-biz__row { display: grid; gap: 0.5rem 2.5rem; font-size: 1rem; line-height: 1.5; color: var(--ink-2); }
+.cl-biz__h { font-size: 1.375rem; line-height: 1.3; color: var(--ink); }
+.cl-visit { margin-bottom: 2rem; padding-bottom: 2rem; border-bottom: 1px solid var(--hairline); }
+.cl-visit__at { margin-top: 0.75rem; font-style: normal; font-size: 1.25rem; line-height: 1.5; }
+.cl-visit__how { margin-top: 0.5rem; color: var(--ink-2); }
+@media (min-width: 60em) { .cl-biz__row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; } }
+
+/* 7. Other ways of seeing it ------------------------------------------------------------------------------------------------- */
+@media print { .cl-wall, .cl-leaf, .cl-env { display: none; } .cl-grid { min-height: 0; display: block; } }
+@media (forced-colors: active) {
+  .cl-wall, .cl-leaf, .cl-env__open, .cl-env__back, .cl-env__flap { display: none; }
+  .cl-text { border: 1px solid FieldText; }
+}

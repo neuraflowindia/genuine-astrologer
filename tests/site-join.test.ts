@@ -223,8 +223,6 @@ test('details, links and wording helpers', () => {
   assert.equal(site.book({ label: 'Book a reading' })?.href, '/book/');
   assert.equal(site.fallback(), null);
   assert.equal(typeof site.phrase('how.send'), 'string');
-  assert.equal(typeof site.contactLede(), 'string');
-  assert.equal(typeof site.contactFormLine(), 'string');
   assert.equal(typeof site.legalPhoneLabel('contact'), 'string');
   assert.equal(typeof site.policyReach(), 'string');
   assert.equal(site.legalPhoneShown(), true);

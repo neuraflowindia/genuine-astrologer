@@ -50,8 +50,6 @@ import { phoneDisplay as plainNumber, type Review, type SiteSettings } from './s
 import {
   answerFor,
   bookAction,
-  contactFormLine,
-  contactLede,
   deriveBoard,
   fallbackAction,
   inPersonPhrase,
@@ -204,8 +202,6 @@ export interface SiteState {
   book: (opts: { label: string; reading?: string; slug?: ReadingSlug }) => Action | null;
   fallback: () => Action | null;
   phrase: (key: PhraseKey) => string;
-  contactLede: () => string | null;
-  contactFormLine: () => string | null;
   legalPhoneLabel: (kind: 'contact' | 'grievance') => string | null;
   policyReach: () => string | null;
   legalPhoneShown: () => boolean;
@@ -473,8 +469,6 @@ export function joinSite(input: JoinInput): SiteState {
     book: (opts) => bookAction(board, d, opts),
     fallback: () => fallbackAction(board, d),
     phrase: (key) => phrase(board, key),
-    contactLede: () => contactLede(board),
-    contactFormLine: () => contactFormLine(board),
     legalPhoneLabel: (kind) => legalPhoneLabel(oneNumber, kind),
     policyReach: () => policyReach(board),
     legalPhoneShown: () => legalPhoneShown(board),

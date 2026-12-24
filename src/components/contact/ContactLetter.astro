@@ -1,0 +1,70 @@
+---
+/* ContactLetter — the whole first screen of Contact: "you write, and the envelope is already addressed". On saffron
+   plaster in window light lies an opened envelope of handmade paper, lined with the night sky; the sheet standing out of it
+   is the message, and on the envelope are Vinay's name and the button that sends it. Beside it the number for a call.
+   The form stores and sends nothing: it opens WhatsApp, or the visitor's own email app, with the message ready. Without
+   scripts the sheet still goes to WhatsApp by an ordinary form (wa.me reads `text`). The sheet is there while the contact
+   form is on and there is WhatsApp or email to send by; without it the envelope lies closed under its seal, and the ways to
+   reach him stand beside it. Scene "cl" and the sending in js/page-contact.js; styles css/page-contact.css. */
+import type { SiteState } from '../../lib/site-state.ts';
+import { facts } from '../../lib/facts.ts';
+
+export interface Props {
+  site: SiteState;
+}
+const { site } = Astro.props;
+const d = site.details;
+const wa = site.on('whatsapp');
+const call = site.on('call');
+const mail = site.on('email');
+const writes = site.on('contact-form-shown');
+const oneNumber = d.whatsappDisplay === d.phoneDisplay;
+const greeting = 'Namaste Vinay ji,';
+const Tag = writes ? 'form' : 'div';
+const send = writes && wa ? { action: `https://wa.me/${d.whatsapp}`, method: 'get', target: '_blank', rel: 'noopener' } : {};
+---
+<section class="section cl" id="contact-top" data-scene="cl" data-scene-trigger="load" data-scene-once="visit" data-ground="sand" aria-labelledby="contact-title">
+  <picture class="cl-wall" aria-hidden="true">
+    <source media="(max-width: 899.98px)" type="image/avif" srcset="/img/contact/saffron-wall-tall-v1.avif">
+    <source media="(max-width: 899.98px)" srcset="/img/contact/saffron-wall-tall-v1.webp">
+    <source type="image/avif" srcset="/img/contact/saffron-wall-v1.avif">
+    <img src="/img/contact/saffron-wall-v1.webp" width="2560" height="1440" alt="" decoding="async">
+  </picture>
+  <span class="cl-leaf" aria-hidden="true"></span>
+  <div class="wrap cl-grid">
+    <div class="cl-head">
+      <h1 class="t-title cl-h1" id="contact-title">Contact</h1>
+      <p class="cl-hindi"><svg class="star4" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 0c.6 3.7 1.6 5.6 3 6.4C12.2 7.1 14 7.6 16 8c-2 .4-3.8.9-5 1.6-1.4.8-2.4 2.7-3 6.4-.6-3.7-1.6-5.6-3-6.4C3.8 8.9 2 8.4 0 8c2-.4 3.8-.9 5-1.6C6.4 5.6 7.4 3.7 8 0z"/></svg><span lang="hi">सीधे विनय जी से बात करें</span></p>
+    </div>
+
+    <Tag class:list={['cl-env', !writes && 'is-closed']} id="cl-form" {...send} data-sc-hide>
+      <span class="cl-env__shade" aria-hidden="true"></span>
+      <span class="cl-env__back" aria-hidden="true"></span>
+      <span class="cl-env__open" aria-hidden="true"></span>
+      {writes && (
+      <div class="cl-env__in">
+        <div class="paper-sheet cl-sheet">
+          <label class="visually-hidden" for="cl-text">Your message to Vinay</label>
+          <p class="cl-sheet__hello">{greeting}</p>
+          <textarea class="cl-text" id="cl-text" name="text" maxlength="1000" placeholder="Write your question here" autocapitalize="sentences"></textarea>
+        </div>
+      </div>
+      )}
+      <div class="cl-env__front">
+        {writes && <><p class="cl-to">{facts.fullName}</p>
+        <div class="cl-send">
+          {wa && <button class="btn btn--shine cl-btn" type="submit" data-send="whatsapp" data-number={d.whatsapp} data-empty={d.waHref({ contact: true })}><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-whatsapp-logo"/></svg><span class="btn__label">Send on WhatsApp</span></button>}
+          {mail && <a class:list={['btn', wa ? 'btn--ghost' : 'btn--shine', 'cl-btn']} data-mail data-send="email" href={d.mailHref}><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-envelope-simple"/></svg><span class="btn__label">{wa ? 'By email' : 'Send by email'}</span></a>}
+        </div></>}
+      </div>
+      <span class="cl-env__flap" aria-hidden="true"></span>
+    </Tag>
+
+    <div class="cl-call">
+      {call && <p class="cl-call__way"><span class="cl-call__label">Call</span><a class="cl-call__number tnum" data-tel href={d.telHref}><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-phone"/></svg>{d.phoneDisplay}</a><span class="cl-call__when">{d.timings}</span></p>}
+      {wa && !(call && oneNumber) && <p class="cl-call__way"><span class="cl-call__label">WhatsApp</span><a class="cl-call__number tnum" data-wa href={d.waHref({ contact: true })} rel="noopener" target="_blank"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-whatsapp-logo"/></svg>{d.whatsappDisplay}</a>{!call && <span class="cl-call__when">{d.timings}</span>}</p>}
+      {mail && <p class="cl-call__way"><span class="cl-call__label">Email</span><a class="cl-call__mail" data-mail href={d.mailHref}>{d.email}</a></p>}
+      {!writes && wa && <a class="btn btn--shine cl-call__ask" data-wa href={d.waHref({ contact: true })} rel="noopener" target="_blank"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-whatsapp-logo"/></svg><span class="btn__label">Ask on WhatsApp</span></a>}
+    </div>
+  </div>
+</section>

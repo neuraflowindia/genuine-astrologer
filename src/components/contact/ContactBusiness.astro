@@ -1,0 +1,33 @@
+---
+/* ContactBusiness — the quiet cream strip under Contact's envelope: who runs the website and the Grievance Officer (the
+   E-Commerce Rules, r. 4(2)), in the Privacy page's words; the phone only while calls or WhatsApp are on, as on the legal
+   pages. While a reading in person is on, "Visiting in person" stands above it, with the area from the facts file and a
+   map search of that area (never a pin on a building). Styles css/page-contact.css. */
+import type { SiteState } from '../../lib/site-state.ts';
+import { facts } from '../../lib/facts.ts';
+
+export interface Props {
+  site: SiteState;
+}
+const { site } = Astro.props;
+const d = site.details;
+const o = d.office;
+const mapsHref = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(o.mapsQuery)}`;
+---
+<section class="cl-biz" id="contact-business" data-ground="paper" aria-labelledby="contact-business-title">
+  <div class="wrap">
+    {site.on('format:in-person') && (
+    <div class="cl-visit" data-format="in-person">
+      <h2 class="t-h2" id="contact-visit-title">Visiting in person</h2>
+      <address class="cl-visit__at">{o.line1}<br>{o.line2}</address>
+      <p class="cl-visit__how">{site.phrase('contact.visit')} <a class="link" href={mapsHref} target="_blank" rel="noopener">Open in Google Maps</a></p>
+    </div>
+    )}
+    <div class="cl-biz__row">
+      <h2 class="cl-biz__h" id="contact-business-title">Business details</h2>
+      <p>Genuine Astrologer is run by its proprietor, {facts.fullName}.</p>
+      <p>Grievance Officer: {facts.fullName}{site.legalPhoneShown() && <>, <a class="link nowrap" data-tel href={d.telHref}>{d.phoneDisplay}</a></>}{site.on('email') && <>, <a class="link" data-mail href={d.mailHref}>{d.email}</a></>}</p>
+      <p><a class="link" href="/privacy/">How we handle your details</a></p>
+    </div>
+  </div>
+</section>

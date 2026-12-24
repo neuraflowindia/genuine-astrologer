@@ -4,7 +4,7 @@ import questionsJson from '../src/content/questions.json' with { type: 'json' };
 import readingsJson from '../src/content/readings.json' with { type: 'json' };
 import { SITE_CATALOGUE, SWITCH_KEYS, KEY_PATTERN } from '../src/data/site-catalogue.ts';
 import {
-  activeVariants, answerFor, applyOff, bookAction, contactFormLine, contactLede, deriveBoard, fallbackAction,
+  activeVariants, answerFor, applyOff, bookAction, deriveBoard, fallbackAction,
   legalPhoneLabel, legalPhoneShown, mailHref, makeOn, OFF_WORDING, phrase, PHRASES, pick, policyReach, reachPhrase, reachWords,
   settleGrounds, telHref, timingsMeta, waHref, waysOn, type PhraseKey,
 } from '../src/lib/switches.ts';
@@ -125,17 +125,7 @@ test('phrases follow today’s rule: both > booking > WhatsApp > on', () => {
   assert.equal(OFF_WORDING.readingUnavailable, 'That reading isn’t available at the moment. Choose another.');
 });
 
-test('Contact’s and the legal pages’ channel wording', () => {
-  assert.equal(contactLede(board()), 'The quickest way to reach Vinay is WhatsApp. You can also call or email him.');
-  assert.equal(contactLede(board('whatsapp')), 'You can call or email Vinay.');
-  assert.equal(contactLede(board('call')), 'The quickest way to reach Vinay is WhatsApp. You can also email him.');
-  assert.equal(contactLede(board('call', 'email')), 'The quickest way to reach Vinay is WhatsApp.');
-  assert.equal(contactLede(board('whatsapp', 'email')), 'You can call Vinay.');
-  assert.equal(contactLede(board('whatsapp', 'email', 'call')), null);
-  assert.equal(contactFormLine(board()), 'Your message opens in WhatsApp or email, ready to send.');
-  assert.equal(contactFormLine(board('whatsapp')), 'Your message opens in email, ready to send.');
-  assert.equal(contactFormLine(board('email')), 'Your message opens in WhatsApp, ready to send.');
-  assert.equal(contactFormLine(board('email', 'whatsapp')), null);
+test('the legal pages’ channel wording', () => {
   assert.equal(legalPhoneLabel(board(), 'contact'), 'Call or WhatsApp');
   assert.equal(legalPhoneLabel(board(), 'grievance'), 'Phone and WhatsApp');
   assert.equal(legalPhoneLabel(board('whatsapp'), 'contact'), 'Call');
