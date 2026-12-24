@@ -1,0 +1,52 @@
+---
+/* LegalScroll — one component for the three quiet pages (Booking and cancellations, Privacy, Terms): a long roll of paper on
+   Vinay's indigo cloth, as a horoscope used to be written. On the cloth the title and "On this page"; on the paper the
+   headpiece, "In short" and the text. The rest of the roll lies at the lower edge of the screen and gets thinner while the
+   reader goes down (css only); it comes to rest at the paper's end.
+   Slots: "short" (the points of "In short"), the text (its parts).
+   Styles css/page-legal.css; script js/page-legal.js; pictures 0003-generated-assets/00022-legal-scroll/. */
+export interface Part {
+  id: string;
+  label: string;
+}
+export interface Props {
+  title: string;
+  lede: string;
+  /** the headpiece: img/legal/<name>-v1.avif */
+  picture: 'sealed' | 'shelf' | 'hourglass';
+  parts: (Part | false)[];
+}
+const { title, lede, picture, parts } = Astro.props;
+const listed = parts.filter((p): p is Part => Boolean(p));
+---
+<section class="section lg on-night" id="policy" data-scene="legal" data-scene-trigger="load" data-scene-once="visit" data-ground="night" aria-labelledby="lg-title">
+  <div class="wrap lg-grid">
+    <div class="lg-side">
+      <h1 class="t-title lg-h1" id="lg-title" data-sc-hide>{title}</h1>
+      <p class="lg-lede" data-sc-hide>{lede}</p>
+      <p class="lg-date" data-sc-hide>Last updated: <time datetime="2026-12-24">24&nbsp;December 2026</time></p>
+      <nav class="lg-toc" aria-label="On this page" data-sc-hide>
+        <details class="lg-toc__details">
+          <summary class="lg-toc__summary"><span>On this page</span><svg class="icon" aria-hidden="true"><use href="#i-caret-down"/></svg></summary>
+          <p class="lg-toc__title" aria-hidden="true">On this page</p>
+          <ol class="lg-toc__list" role="list">
+            {listed.map((p) => <li><a href={`#${p.id}`}>{p.label}</a></li>)}
+          </ol>
+        </details>
+      </nav>
+    </div>
+
+    <div class="lg-scroll">
+      <div class="lg-roller lg-roller--top" aria-hidden="true"><i class="lg-knob"></i><i class="lg-knob lg-knob--r"></i><b class="lg-wound"></b><i class="lg-tassel" data-loop></i></div>
+      <div class="lg-paper">
+        <img class="lg-head" src={`/img/legal/${picture}-v1.avif`} width="1760" height="560" alt="" fetchpriority="high" decoding="async" />
+        <div class="lg-short" aria-labelledby="lg-short-title" role="group">
+          <h2 class="lg-short__h" id="lg-short-title">In short</h2>
+          <ul class="lg-short__list" role="list"><slot name="short" /></ul>
+        </div>
+        <div class="lg-text"><slot /></div>
+      </div>
+      <div class="lg-roller lg-roller--foot" aria-hidden="true"><i class="lg-knob"></i><i class="lg-knob lg-knob--r"></i><b class="lg-wound"></b></div>
+    </div>
+  </div>
+</section>

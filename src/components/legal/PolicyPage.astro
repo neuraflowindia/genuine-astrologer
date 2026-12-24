@@ -1,11 +1,9 @@
 ---
-/* PolicyPage — was pages/booking-policy/10-page.html.
-   Booking and cancellations. A quiet page: the first screen (words, the date, the almanac at dusk, framed; the "In short"
-   card), then the text with its sticky "On this page" list. How to book is not explained: Book explains itself.
-   The ways to talk, the rule for cancelling and what follows from paying online are the booking system's, read each time.
-   Styles css/page-legal.css; script js/page-legal.js (opening "legal", the list). */
-import RulePetal from './RulePetal.astro';
-import StillPhoto from '../site/StillPhoto.astro';
+/* PolicyPage — Booking and cancellations, on the long scroll (LegalScroll). How to book is not explained: Book explains itself.
+   The ways to talk, the rule for cancelling and what follows from paying online are the booking system's, read each time. */
+import Grievance from './Grievance.astro';
+import LegalContact from './LegalContact.astro';
+import LegalScroll from './LegalScroll.astro';
 import { placeLine, wayLines } from './legal.ts';
 import { REFUND_TIME } from '../../lib/cancellation.ts';
 import type { SiteState } from '../../lib/site-state.ts';
@@ -24,119 +22,101 @@ const byEmail = site.confirmationBy.includes('email');
 const refundsGo = `Refunds go back ${site.on('online-payment') ? 'to the account, card or UPI you paid with' : 'to you the way you paid'}, ${REFUND_TIME}. Your bank may take a little longer to show the money.`;
 const reachBy = site.policyReach();
 ---
-<section class="section lg" id="policy" data-scene="legal" data-scene-trigger="load" data-scene-once="visit" data-ground="paper" aria-labelledby="lg-title">
-  <div class="wrap lg-first">
-    <div class="lg-intro">
-      <h1 class="t-title lg-h1" id="lg-title" data-sc-hide>Booking and cancellations</h1>
-      <p class="lg-lede" data-sc-hide>What you pay, how readings are given, and what happens if a booking changes.</p>
-      <p class="lg-date" data-sc-hide><svg class="icon" aria-hidden="true"><use href="#i-calendar-blank"/></svg><span>Last updated: <time datetime="2026-12-24">24&nbsp;December 2026</time></span></p>
-      <StillPhoto class="lg-still" names={['dusk']} sizes="(min-width: 1680px) 690px, (min-width: 1024px) 570px, 92vw" data-sc-hide />
-    </div>
-    <aside class="lg-short" aria-labelledby="lg-short-title" data-sc-hide>
-      <span class="brass-edge" aria-hidden="true"></span>
-      <h2 class="lg-short__h" id="lg-short-title"><svg class="star4" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 0c.6 3.7 1.6 5.6 3 6.4C12.2 7.1 14 7.6 16 8c-2 .4-3.8.9-5 1.6-1.4.8-2.4 2.7-3 6.4-.6-3.7-1.6-5.6-3-6.4C3.8 8.9 2 8.4 0 8c2-.4 3.8-.9 5-1.6C6.4 5.6 7.4 3.7 8 0z"/></svg>In short</h2>
-      <ul class="lg-list lg-short__list" role="list">
-        <li>Vinay gives readings {site.waysFull}, <span data-setting="timings">{d.timings}</span>{d.timingsZone}.</li>
-        <li>Your written summary comes to you <span data-off-whatsapp="by email">{site.phrase('legal.on-whatsapp')}</span> within 48&nbsp;hours.</li>
-        <li>If Vinay has to cancel or move your reading, you choose a new time or the full fee back.</li>
-        {rule && <li>{rule.short}</li>}
-        {cancel
-          ? <li>Cancel or move your reading in <a class="link" href="/my-booking/">My booking</a>.</li>
-          : <li>To change or cancel, <Fragment set:html={site.reach} />.</li>}
-      </ul>
-    </aside>
-  </div>
+<LegalScroll title="Booking and cancellations" picture="hourglass"
+  lede="What you pay, how readings are given, and what happens if a booking changes."
+  parts={[
+    { id: 'fees-and-payment', label: 'Fees and payment' },
+    { id: 'how-your-reading-is-given', label: 'How your reading is given' },
+    { id: 'before-your-reading', label: 'Before your reading' },
+    { id: 'if-vinay-needs-to-change-or-cancel', label: 'If Vinay needs to change or cancel' },
+    { id: 'if-you-need-to-change-or-cancel', label: 'If you need to change or cancel' },
+    { id: 'if-you-miss-your-reading', label: 'If you miss your reading' },
+    site.on('online-payment') && { id: 'payment-problems', label: 'Payment problems' },
+    { id: 'questions-and-complaints', label: 'Questions and complaints' },
+    { id: 'contact-details', label: 'Contact' },
+  ]}>
+  <Fragment slot="short">
+    <li>Vinay gives readings {site.waysFull}, <span data-setting="timings">{d.timings}</span>{d.timingsZone}.</li>
+    <li>Your written summary comes to you <span data-off-whatsapp="by email">{site.phrase('legal.on-whatsapp')}</span> within 48&nbsp;hours.</li>
+    <li>If Vinay has to cancel or move your reading, you choose a new time or the full fee back.</li>
+    {rule && <li>{rule.short}</li>}
+    {cancel
+      ? <li>Cancel or move your reading in <a class="link" href="/my-booking/">My booking</a>.</li>
+      : <li>To change or cancel, <Fragment set:html={site.reach} />.</li>}
+  </Fragment>
 
-  <div class="wrap lg-body">
-    <RulePetal />
-    <nav class="lg-toc" aria-label="On this page">
-      <details class="lg-toc__details" open>
-        <summary class="lg-toc__summary"><span>On this page</span><svg class="icon" aria-hidden="true"><use href="#i-caret-down"/></svg></summary>
-        <p class="lg-toc__title" aria-hidden="true">On this page</p>
-        <div class="lg-toc__wrap">
-          <span class="lg-toc__line" aria-hidden="true" data-sc-hide></span>
-          <ol class="lg-toc__list" role="list">
-            <li><a href="#fees-and-payment">Fees and payment</a></li>
-            <li><a href="#how-your-reading-is-given">How your reading is given</a></li>
-            <li><a href="#before-your-reading">Before your reading</a></li>
-            <li><a href="#if-vinay-needs-to-change-or-cancel">If Vinay needs to change or cancel</a></li>
-            <li><a href="#if-you-need-to-change-or-cancel">If you need to change or cancel</a></li>
-            <li><a href="#if-you-miss-your-reading">If you miss your reading</a></li>
-            {site.on('online-payment') && <li data-feature="onlinePayment"><a href="#payment-problems">Payment problems</a></li>}
-            <li><a href="#questions-and-complaints">Questions and complaints</a></li>
-            <li><a href="#contact-details">Contact</a></li>
-          </ol>
-        </div>
-      </details>
-    </nav>
+  <section class="lg-sec" id="fees-and-payment" aria-labelledby="fees-and-payment-h" tabindex="-1">
+    <h2 id="fees-and-payment-h">Fees and payment</h2>
+    <ul class="lg-list" role="list">
+      <li>Each reading’s fee is shown in Indian rupees on its page and again before you pay. The fee shown is the full amount you pay, including any taxes. There are no extra charges later, and no charge for paying.</li>
+      {site.on('online-payment') && <li data-feature="onlinePayment">You pay by UPI or card, through our payment company, Razorpay. Your card, bank and UPI details go straight to them over a secure connection; we never see them.</li>}
+      {!site.on('online-payment') && <li data-legal-when-off="onlinePayment">You pay the fee shown when you book. Vinay sends you the payment details once you have booked.</li>}
+      <li>Each booking is one single payment. There are no subscriptions and no repeat payments.</li>
+      <li>If you have a question about a payment, please contact us first.{site.on('online-payment') && <span data-feature="onlinePayment"> You can also contact Razorpay at <a class="link" href="https://razorpay.com/support" target="_blank" rel="noopener">razorpay.com/support<span class="visually-hidden"> (opens in a new tab)</span></a>, or your bank if you believe a payment was taken wrongly.</span>}</li>
+    </ul>
+  </section>
 
-    <div class="lg-text">
-      <section class="lg-sec" id="fees-and-payment" aria-labelledby="fees-and-payment-h" tabindex="-1">
-        <h2 id="fees-and-payment-h">Fees and payment</h2>
-        <ul class="lg-list" role="list">
-          <li>Each reading’s fee is shown in Indian rupees on its page and again before you pay. The fee shown is the full amount you pay, including any taxes. There are no extra charges later, and no charge for paying.</li>
-          {site.on('online-payment') && <li data-feature="onlinePayment">You pay by UPI or card, through our payment company, Razorpay. Your card, bank and UPI details go straight to them over a secure connection; we never see them.</li>}
-          {!site.on('online-payment') && <li data-legal-when-off="onlinePayment">You pay the fee shown when you book. Vinay sends you the payment details once you have booked.</li>}
-          <li>Each booking is one single payment. There are no subscriptions and no repeat payments.</li>
-          <li>If you have a question about a payment, please contact us first.{site.on('online-payment') && <span data-feature="onlinePayment"> You can also contact Razorpay at <a class="link" href="https://razorpay.com/support" target="_blank" rel="noopener">razorpay.com/support<span class="visually-hidden"> (opens in a new tab)</span></a>, or your bank if you believe a payment was taken wrongly.</span>}</li>
-        </ul>
-      </section>
+  <section class="lg-sec" id="how-your-reading-is-given" aria-labelledby="how-your-reading-is-given-h" tabindex="-1">
+    <h2 id="how-your-reading-is-given-h">How your reading is given</h2>
+    <p>Readings are given at the time you booked, in Indian time. Consultation timings: <span data-setting="timings">{d.timings}</span>. {d.bookAhead} Each reading lasts the time shown on its page. Nothing is posted or shipped.</p>
+    {wayLines(site).map((w) => <p data-format={w.key}><strong>{w.label}.</strong> {w.text}</p>)}
+    <p><strong>Language.</strong> {facts.languagesOr}, as you prefer.</p>
+    <p><strong>Your written summary.</strong> A short written summary of your reading comes to you <span data-off-whatsapp="by email">{site.phrase('legal.on-whatsapp')}</span> within 48&nbsp;hours of your reading.</p>
+  </section>
 
-      <section class="lg-sec" id="how-your-reading-is-given" aria-labelledby="how-your-reading-is-given-h" tabindex="-1">
-        <h2 id="how-your-reading-is-given-h">How your reading is given</h2>
-        <p>Readings are given at the time you booked, in Indian time. Consultation timings: <span data-setting="timings">{d.timings}</span>. {d.bookAhead} Each reading lasts the time shown on its page. Nothing is posted or shipped.</p>
-        {wayLines(site).map((w) => <p data-format={w.key}><strong>{w.label}.</strong> {w.text}</p>)}
-        <p><strong>Language.</strong> {facts.languagesOr}, as you prefer.</p>
-        <p><strong>Your written summary.</strong> A short written summary of your reading comes to you <span data-off-whatsapp="by email">{site.phrase('legal.on-whatsapp')}</span> within 48&nbsp;hours of your reading.</p>
-      </section>
+  <section class="lg-sec" id="before-your-reading" aria-labelledby="before-your-reading-h" tabindex="-1">
+    <h2 id="before-your-reading-h">Before your reading</h2>
+    <ul class="lg-list" role="list">
+      <li>Check your birth details. If anything needs correcting, tell Vinay before your reading.</li>
+      {place && <li>{place}</li>}
+      <li>Vinay does not record readings.</li>
+    </ul>
+  </section>
 
-      <section class="lg-sec" id="before-your-reading" aria-labelledby="before-your-reading-h" tabindex="-1">
-        <h2 id="before-your-reading-h">Before your reading</h2>
-        <ul class="lg-list" role="list">
-          <li>Check your birth details. If anything needs correcting, tell Vinay before your reading.</li>
-          {place && <li>{place}</li>}
-          <li>Vinay does not record readings.</li>
-        </ul>
-      </section>
+  <section class="lg-sec" id="if-vinay-needs-to-change-or-cancel" aria-labelledby="if-vinay-needs-to-change-or-cancel-h" tabindex="-1">
+    <h2 id="if-vinay-needs-to-change-or-cancel-h">If Vinay needs to change or cancel</h2>
+    <p>Sometimes Vinay may need to move a reading, for example because of illness. If that happens, he tells you as soon as he can, and you choose:</p>
+    <ul class="lg-list" role="list">
+      <li>a new time that suits you, or</li>
+      <li>the full fee back.</li>
+    </ul>
+    <p>The same applies if Vinay cannot start your reading on time, or if a problem on our side stops a reading part-way: you choose to finish it at a new time, or to have the full fee back.</p>
+    <p>{refundsGo}</p>
+  </section>
 
-      <section class="lg-sec" id="if-vinay-needs-to-change-or-cancel" aria-labelledby="if-vinay-needs-to-change-or-cancel-h" tabindex="-1">
-        <h2 id="if-vinay-needs-to-change-or-cancel-h">If Vinay needs to change or cancel</h2>
-        <p>Sometimes Vinay may need to move a reading, for example because of illness. If that happens, he tells you as soon as he can, and you choose:</p>
-        <ul class="lg-list" role="list">
-          <li>a new time that suits you, or</li>
-          <li>the full fee back.</li>
-        </ul>
-        <p>The same applies if Vinay cannot start your reading on time, or if a problem on our side stops a reading part-way: you choose to finish it at a new time, or to have the full fee back.</p>
-        <p>{refundsGo}</p>
-      </section>
+  <section class="lg-sec" id="if-you-need-to-change-or-cancel" aria-labelledby="if-you-need-to-change-or-cancel-h" tabindex="-1">
+    <h2 id="if-you-need-to-change-or-cancel-h">If you need to change or cancel</h2>
+    {cancel
+      ? <p>Open <a class="link" href="/my-booking/">My booking</a>{byEmail && ' from the link in your booking email, or'} with the number you booked with and the code we send you. You can cancel there until your reading starts{rule && ', and see what you get back before you confirm'}. {site.on('whatsapp') ? '“Move my reading” opens WhatsApp, where Vinay agrees a new time with you.' : <>To move your reading, <Fragment set:html={site.reach} />.</>}</p>
+      : <p>To change or cancel, <Fragment set:html={site.reach} />.</p>}
+    {rule && (
+    <ul class="lg-list" role="list">
+      {rule.cases.map((c) => <li><strong>{c.when}</strong> {c.what}</li>)}
+    </ul>
+    )}
+    {rule && <p>{refundsGo}</p>}
+    {!site.on('online-payment') && <p data-legal-when-off="onlinePayment">If you have already paid, contact Vinay about your fee.</p>}
+  </section>
 
-      <section class="lg-sec" id="if-you-need-to-change-or-cancel" aria-labelledby="if-you-need-to-change-or-cancel-h" tabindex="-1">
-        <h2 id="if-you-need-to-change-or-cancel-h">If you need to change or cancel</h2>
-        {cancel
-          ? <p>Open <a class="link" href="/my-booking/">My booking</a>{byEmail && ' from the link in your booking email, or'} with the number you booked with and the code we send you. You can cancel there until your reading starts{rule && ', and see what you get back before you confirm'}. {site.on('whatsapp') ? '“Move my reading” opens WhatsApp, where Vinay agrees a new time with you.' : <>To move your reading, <Fragment set:html={site.reach} />.</>}</p>
-          : <p>To change or cancel, <Fragment set:html={site.reach} />.</p>}
-        {rule && (
-        <ul class="lg-list" role="list">
-          {rule.cases.map((c) => <li><strong>{c.when}</strong> {c.what}</li>)}
-        </ul>
-        )}
-        {rule && <p>{refundsGo}</p>}
-        {!site.on('online-payment') && <p data-legal-when-off="onlinePayment">If you have already paid, contact Vinay about your fee.</p>}
-      </section>
+  <section class="lg-sec" id="if-you-miss-your-reading" aria-labelledby="if-you-miss-your-reading-h" tabindex="-1">
+    <h2 id="if-you-miss-your-reading-h">If you miss your reading</h2>
+    <p>If Vinay cannot reach you at the booked time, he keeps trying {reachBy && <><span data-off-whatsapp="by phone">{reachBy}</span> </>}for 15&nbsp;minutes. {rule ? 'If you miss your reading, the fee is not returned.' : <>If you miss your reading, <Fragment set:html={site.reach} />.</>}</p>
+    {calls && <p>If the call drops during your reading, Vinay calls you back straight away.</p>}
+  </section>
 
-      <section class="lg-sec" id="if-you-miss-your-reading" aria-labelledby="if-you-miss-your-reading-h" tabindex="-1">
-        <h2 id="if-you-miss-your-reading-h">If you miss your reading</h2>
-        <p>If Vinay cannot reach you at the booked time, he keeps trying {reachBy && <><span data-off-whatsapp="by phone">{reachBy}</span> </>}for 15&nbsp;minutes. {rule ? 'If you miss your reading, the fee is not returned.' : <>If you miss your reading, <Fragment set:html={site.reach} />.</>}</p>
-        {calls && <p>If the call drops during your reading, Vinay calls you back straight away.</p>}
-      </section>
-
-      {site.on('online-payment') && (
+  {site.on('online-payment') && (
 <section class="lg-sec" id="payment-problems" aria-labelledby="payment-problems-h" tabindex="-1" data-feature="onlinePayment">
-        <h2 id="payment-problems-h">Payment problems</h2>
-        <p><strong>Money left your account, but you did not get a booking number.</strong> If the payment did not go through, your bank usually returns the money on its own within a few working days. If it has not come back, or the payment went through but no booking was made, please contact us with the date, the amount and the payment reference, and you choose the booking or the full fee back.</p>
-        <p><strong>You were charged twice for one booking.</strong> We refund the extra payment in full, {REFUND_TIME} of you telling us or of our noticing it.</p>
-      </section>
+    <h2 id="payment-problems-h">Payment problems</h2>
+    <p><strong>Money left your account, but you did not get a booking number.</strong> If the payment did not go through, your bank usually returns the money on its own within a few working days. If it has not come back, or the payment went through but no booking was made, please contact us with the date, the amount and the payment reference, and you choose the booking or the full fee back.</p>
+    <p><strong>You were charged twice for one booking.</strong> We refund the extra payment in full, {REFUND_TIME} of you telling us or of our noticing it.</p>
+  </section>
 )}
-    </div>
-  </div>
-</section>
+
+  <section class="lg-sec" id="questions-and-complaints" aria-labelledby="questions-and-complaints-h" tabindex="-1">
+    <h2 id="questions-and-complaints-h">Questions and complaints</h2>
+    <Grievance site={site} />
+    <p>We confirm your complaint within 48&nbsp;hours with a reference number, and send a full reply within one month. You can also contact the National Consumer Helpline: call <a class="link" href="tel:1915">1915</a>, or visit <a class="link" href="https://consumerhelpline.gov.in" target="_blank" rel="noopener">consumerhelpline.gov.in<span class="visually-hidden"> (opens in a new tab)</span></a>.</p>
+  </section>
+
+  <LegalContact site={site} />
+</LegalScroll>

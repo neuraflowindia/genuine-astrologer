@@ -1,54 +1,50 @@
-/* Genuine Astrologer — the quiet pages: Booking and cancellations, Privacy, Terms. Classic script, loaded last (defer), after js/switches.js has applied the switches; no globals.
-   1. Switch wording the shared switches do not cover (the shared ones — data-feature, data-format, data-off-whatsapp,
-      data-setting, data-tel, data-mail — are applied by js/switches.js):
-        data-legal-when-off="whatsapp|booking|onlinePayment|…"  shown only when that feature is switched off
-      A part (section) that is switched off also leaves the "On this page" list.
-   2. The quiet opening, scene "legal" (about 1 s; the first view of the address in a visit, js/scene.js):
-        words  h1 0 → 450 ms, lede 180 → 600 ms, date 300 → 700 ms (rise 12 px, ease-out; readable by 600 ms)
-        1      the "In short" card settles (rise 12 px, opacity), 150 → 650 ms, ease-out
-        2      the contents' brass hairline runs down, 300 → 1,000 ms, ease-in-out (laptop only; on phones it is folded);
-               the framed still life fades in and settles in its frame (scale 1.05 → 1), 100 → 1,400 ms (tablets, laptops)
-      Under reduced motion all of it is settled.
-   3. "On this page": open beside the text on laptops (sticky), a closed <details> on tablets and phones; the part being
-      read carries aria-current="true" and a saffron point (CSS :target-current where the browser has it, otherwise the
-      position of the parts against the header). */
+/* Genuine Astrologer — the quiet pages: Booking and cancellations, Privacy, Terms. Classic script, loaded last (defer); no globals.
+   1. Opening, scene "legal", first view of the address in a visit, about 1.1 s: the title 0 to 450 ms, line and date with it; the
+      roll runs down from the roller to the lower edge of the screen and the paper opens behind it, 60 to 1,060 ms. Not when the
+      page opens further down (a link to one of its parts); done at once when the reader scrolls.
+   2. The tassel swings only on screen, on a visible tab, never under reduced motion.
+   3. "On this page": beside the text on laptops, closed on tablets and phones; the part being read carries aria-current="true" and
+      the saffron stitch (from the parts' places against the header; at the paper's end the line it compares with moves down, so the last parts
+      get their turn). */
 (function () {
   'use strict';
-  var F = window.SITE_FEATURES || (window.SITE && window.SITE.features) || {};
-  var SITE = window.SITE || {};
-  function on(k) { return F[k] !== false; }
   function all(sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); }
 
-  /* 1. Switch wording ---------------------------------------------------------------------------------------- */
-  all('[data-legal-when-off]').forEach(function (el) { el.hidden = on(el.getAttribute('data-legal-when-off')); });
-
-  // A switched-off part leaves the list too.
-  all('.lg-toc__list a').forEach(function (a) {
-    var t = document.getElementById(a.getAttribute('href').slice(1));
-    if (!t || t.hidden) a.parentNode.hidden = true;
+  /* 1. Opening ------------------------------------------------------------------------------------------------ */
+  if (window.Scenes) window.Scenes.define('legal', function (el, tl, ctx) {
+    var y = ctx.px(12);
+    all('.lg-h1, .lg-lede, .lg-date, .lg-toc', el).forEach(function (t, i) {
+      tl.add(t, { opacity: [0, 1], transform: ['translateY(' + y + 'px)', 'none'] }, { at: i * 60, dur: 450, ease: 'out' });
+    });
+    var paper = el.querySelector('.lg-paper'), roll = el.querySelector('.lg-roller--foot');
+    var top = paper.getBoundingClientRect().top, rest = roll.getBoundingClientRect(), deep = rest.top + rest.height / 2 - top;
+    if (window.scrollY > 40 || deep < 160 || !(window.CSS && CSS.registerProperty)) return;
+    // one number, --lg-down (css §4), moves both on the same frame: how far the roll has run, so the paper never lags behind it
+    var how = { duration: 1000, delay: 60, easing: 'cubic-bezier(0.5, 0.1, 0.18, 1)', fill: 'backwards' };
+    var run = function (part, from, to) { return part.animate({ '--lg-down': [from + 'px', to + 'px'] }, how); };
+    el.classList.add('is-opening');
+    var both = [run(paper, rest.height / 2, deep), run(roll, top - rest.top, 0)];
+    var open = function () {                                   // whoever scrolls at once finds the paper open
+      window.removeEventListener('scroll', open);
+      el.classList.remove('is-opening');
+      both.forEach(function (a) { a.cancel(); });
+    };
+    window.addEventListener('scroll', open, { passive: true });
+    both[0].onfinish = open;
   });
 
-  /* 2. The quiet opening ------------------------------------------------------------------------------------- */
-  var mqLaptop = window.matchMedia('(min-width: 1024px)');
-  if (window.Scenes) {
-    window.Scenes.define('legal', function (el, tl, ctx) {
-      var y = ctx.px(12);
-      function rise(t, at, dur) { if (t) tl.add(t, { opacity: [0, 1], transform: ['translateY(' + y + 'px)', 'none'] }, { at: at, dur: dur, ease: 'out' }); }
-      rise(el.querySelector('.lg-h1'), 0, 450);
-      rise(el.querySelector('.lg-lede'), 180, 420);
-      tl.add(el.querySelector('.lg-date'), { opacity: [0, 1] }, { at: 300, dur: 400, ease: 'out' });
-      rise(el.querySelector('.lg-short'), 150, 500);
-      var line = el.querySelector('.lg-toc__line');
-      if (line && mqLaptop.matches) tl.add(line, { transform: ['scaleY(0)', 'none'] }, { at: 300, dur: 700, ease: 'inout' });
-      var still = el.querySelector('.lg-still');
-      if (still && still.offsetParent) {
-        tl.add(still, { opacity: [0, 1] }, { at: 100, dur: 500, ease: 'out' });
-        tl.add(still.querySelectorAll('.still__pic img'), { transform: ['scale(1.05)', 'none'] }, { at: 100, dur: 1300, ease: 'soft' });
-      }
-    });
+  /* 2. The tassel ----------------------------------------------------------------------------------------------- */
+  var tassel = document.querySelector('.lg-tassel');
+  if (tassel && 'IntersectionObserver' in window) {
+    var still = window.matchMedia('(prefers-reduced-motion: reduce)'), seen = false;
+    var set = function () { tassel.classList.toggle('is-live', seen && !still.matches && document.visibilityState === 'visible'); };
+    new IntersectionObserver(function (es) { es.forEach(function (e) { seen = e.isIntersecting; }); set(); }).observe(tassel);
+    document.addEventListener('visibilitychange', set);
+    if (still.addEventListener) still.addEventListener('change', set);
   }
 
   /* 3. On this page ---------------------------------------------------------------------------------------------- */
+  var mqLaptop = window.matchMedia('(min-width: 64em)');
   var det = document.querySelector('.lg-toc__details');
   if (det) {
     var fit = function () { det.open = mqLaptop.matches; };
@@ -56,26 +52,17 @@
     if (mqLaptop.addEventListener) mqLaptop.addEventListener('change', fit);
   }
 
-  var links = all('.lg-toc__list a').filter(function (a) { return !a.parentNode.hidden; });
+  var links = all('.lg-toc__list a');
+  links.forEach(function (a) { a.addEventListener('click', function () { if (det && !mqLaptop.matches) det.open = false; }); });
   if (!links.length) return;
   var targets = links.map(function (a) { return document.getElementById(a.getAttribute('href').slice(1)); });
-  var native = !!(window.CSS && CSS.supports && CSS.supports('scroll-target-group: auto'));
 
   function pick() {
-    if (native) {
-      try { return document.querySelector('.lg-toc__list a:target-current'); } catch (e) { native = false; }
-    }
-    var head = (document.querySelector('.site-header') || { offsetHeight: 84 }).offsetHeight;
-    var line = head + Math.min(window.innerHeight * 0.3, 260);
-    var cur = null;
-    for (var i = 0; i < targets.length; i++) {
-      if (targets[i] && targets[i].getBoundingClientRect().top <= line) cur = links[i];
-    }
-    var doc = document.documentElement;
-    if (window.innerHeight + window.scrollY >= doc.scrollHeight - 2) {   // the page's foot: the last part
-      var lastTarget = targets[targets.length - 1];
-      if (lastTarget && lastTarget.getBoundingClientRect().top < window.innerHeight) cur = links[links.length - 1];
-    }
+    var head = (document.querySelector('.site-header') || { offsetHeight: 84 }).offsetHeight, tall = window.innerHeight;
+    var left = document.querySelector('.lg-paper').getBoundingClientRect().bottom - tall;              // how much paper is still below the screen
+    var line = head + Math.min(tall * 0.3, 260) + Math.max(0, 1 - Math.max(0, left) / 240) * tall * 0.3;
+    var cur = links[0];
+    for (var i = 1; i < targets.length; i++) if (targets[i] && targets[i].getBoundingClientRect().top <= line) cur = links[i];
     return cur;
   }
   var shown = null;
@@ -85,11 +72,11 @@
     shown = cur;
     links.forEach(function (a) {
       var is = a === cur;
-      if (!native) a.classList.toggle('is-current', is);
+      a.classList.toggle('is-current', is);
       if (is) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current');
     });
     // a list that scrolls inside itself (short laptop screens) keeps the current part in view, without moving the page
-    var box = cur && cur.closest('.lg-toc__wrap');
+    var box = cur && cur.closest('.lg-toc__list');
     if (box && box.scrollHeight > box.clientHeight + 1) {
       var r = cur.getBoundingClientRect(), b = box.getBoundingClientRect();
       if (r.top < b.top + 8) box.scrollTop -= (b.top + 8 - r.top);
@@ -98,7 +85,7 @@
   }
   var rq = 0;
   function onScroll() { if (!rq) rq = requestAnimationFrame(function () { rq = 0; sync(); }); }
-  window.addEventListener(native && 'onscrollend' in window ? 'scrollend' : 'scroll', native && 'onscrollend' in window ? sync : onScroll, { passive: true });
+  window.addEventListener('scroll', onScroll, { passive: true });
   window.addEventListener('resize', onScroll, { passive: true });
   window.addEventListener('hashchange', function () { setTimeout(sync, 60); });
   if (document.readyState === 'complete') sync(); else window.addEventListener('load', sync);

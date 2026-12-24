@@ -1,6 +1,5 @@
 ---
-/* LegalContact — was pages/_legal-layout/contact.html.
-   Quiet pages: the drafts' closing "Contact" section, the same on all three pages. Its id is
+/* LegalContact — the quiet pages' last part, "Contact", the same on all three pages. Its id is
    contact-details (the footer already owns #contact). */
 import type { SiteState } from '../../lib/site-state.ts';
 
@@ -11,10 +10,10 @@ const { site } = Astro.props;
 const d = site.details;
 const phoneLabel = site.legalPhoneLabel('contact');
 ---
-<div class="lg-endcard__col lg-contact" id="contact-details" tabindex="-1" aria-labelledby="contact-details-h">
+<section class="lg-sec lg-contact" id="contact-details" tabindex="-1" aria-labelledby="contact-details-h">
   <h2 id="contact-details-h">Contact</h2>
   <ul class="lg-contact__list" role="list">
     <li><svg class="icon" aria-hidden="true"><use href="#i-phone"/></svg><span>{phoneLabel && <><span data-off-whatsapp="Call">{phoneLabel}</span> <a class="link" data-tel href={d.telHref}><span class="nowrap" data-setting="phoneDisplay">{d.phoneDisplay}</span></a></>}{phoneLabel && site.on('email') && <>&nbsp;· </>}{site.on('email') && <a class="link" data-mail href={d.mailHref}><span data-setting="email">{d.email}</span></a>}</span></li>
     <li><svg class="icon" aria-hidden="true"><use href="#i-clock"/></svg><span>Consultation timings: <span data-setting="timings">{d.timings}</span>{d.timingsZone}</span></li>
   </ul>
-</div>
+</section>

@@ -1,9 +1,9 @@
 ---
-/* TermsPage — was pages/terms/10-page.html.
-   Terms. A quiet page: the first screen (words, the date, the shelf of scrolls, framed; the "In short" card), then the
-   text with its sticky "On this page" list. Styles css/page-legal.css; script js/page-legal.js. */
-import RulePetal from './RulePetal.astro';
-import StillPhoto from '../site/StillPhoto.astro';
+/* TermsPage — Terms, on the long scroll (LegalScroll). */
+import Grievance from './Grievance.astro';
+import LegalContact from './LegalContact.astro';
+import LegalScroll from './LegalScroll.astro';
+import { officeLine } from './legal.ts';
 import type { SiteState } from '../../lib/site-state.ts';
 import { facts } from '../../lib/facts.ts';
 
@@ -15,141 +15,123 @@ const d = site.details;
 const phone = site.legalPhoneShown();
 const mail = site.on('email');
 ---
-<section class="section lg" id="policy" data-scene="legal" data-scene-trigger="load" data-scene-once="visit" data-ground="paper" aria-labelledby="lg-title">
-  <div class="wrap lg-first">
-    <div class="lg-intro">
-      <h1 class="t-title lg-h1" id="lg-title" data-sc-hide>Terms</h1>
-      <p class="lg-lede" data-sc-hide>The terms for using Genuine Astrologer and booking a reading with Vinay: what a reading is, booking and payment, and your rights.</p>
-      <p class="lg-date" data-sc-hide><svg class="icon" aria-hidden="true"><use href="#i-calendar-blank"/></svg><span>Last updated: <time datetime="2026-12-24">24&nbsp;December 2026</time></span></p>
-      <StillPhoto class="lg-still" names={['shelf']} sizes="(min-width: 1680px) 690px, (min-width: 1024px) 570px, 92vw" data-sc-hide />
-    </div>
-    <aside class="lg-short" aria-labelledby="lg-short-title" data-sc-hide>
-      <span class="brass-edge" aria-hidden="true"></span>
-      <h2 class="lg-short__h" id="lg-short-title"><svg class="star4" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 0c.6 3.7 1.6 5.6 3 6.4C12.2 7.1 14 7.6 16 8c-2 .4-3.8.9-5 1.6-1.4.8-2.4 2.7-3 6.4-.6-3.7-1.6-5.6-3-6.4C3.8 8.9 2 8.4 0 8c2-.4 3.8-.9 5-1.6C6.4 5.6 7.4 3.7 8 0z"/></svg>In short</h2>
-      <ul class="lg-list lg-short__list" role="list">
-        <li>A reading is Vinay’s guidance from Vedic astrology. It is not a guarantee, and it is not medical, legal or financial advice.</li>
-        <li>You pay the fee shown when you booked, with no extra charges.</li>
-        <li>Remedies are never required. Vinay will never pressure you to buy anything.</li>
-        <li>Changes and cancellations follow our <a class="link" href="/booking-policy/">Booking and cancellations</a> page.</li>
-        <li>These terms follow Indian law, and your rights as a consumer always stay with you.</li>
-      </ul>
-    </aside>
-  </div>
+<LegalScroll title="Terms" picture="shelf"
+  lede="The terms for using Genuine Astrologer and booking a reading with Vinay: what a reading is, booking and payment, and your rights."
+  parts={[
+    { id: 'about-these-terms', label: 'About these terms' },
+    { id: 'the-readings', label: 'The readings' },
+    { id: 'what-a-reading-is', label: 'What a reading is, and what it is not' },
+    { id: 'remedies', label: 'Remedies' },
+    { id: 'who-can-book', label: 'Who can book' },
+    { id: 'booking-and-payment', label: 'Booking and payment' },
+    { id: 'changes-and-cancellations', label: 'Changes and cancellations' },
+    { id: 'during-your-reading', label: 'During your reading' },
+    { id: 'using-this-website', label: 'Using this website' },
+    { id: 'our-content', label: 'Our content' },
+    { id: 'our-responsibility', label: 'Our responsibility' },
+    { id: 'outside-our-control', label: 'When something outside our control happens' },
+    { id: 'law-and-courts', label: 'Law and courts' },
+    { id: 'changes-to-these-terms', label: 'Changes to these terms' },
+    { id: 'questions-and-complaints', label: 'Questions and complaints' },
+    { id: 'contact-details', label: 'Contact' },
+  ]}>
+  <Fragment slot="short">
+    <li>A reading is Vinay’s guidance from Vedic astrology. It is not a guarantee, and it is not medical, legal or financial advice.</li>
+    <li>You pay the fee shown when you booked, with no extra charges.</li>
+    <li>Remedies are never required. Vinay will never pressure you to buy anything.</li>
+    <li>Changes and cancellations follow our <a class="link" href="/booking-policy/">Booking and cancellations</a> page.</li>
+    <li>These terms follow Indian law, and your rights as a consumer always stay with you.</li>
+  </Fragment>
 
-  <div class="wrap lg-body">
-    <RulePetal />
-    <nav class="lg-toc" aria-label="On this page">
-      <details class="lg-toc__details" open>
-        <summary class="lg-toc__summary"><span>On this page</span><svg class="icon" aria-hidden="true"><use href="#i-caret-down"/></svg></summary>
-        <p class="lg-toc__title" aria-hidden="true">On this page</p>
-        <div class="lg-toc__wrap">
-          <span class="lg-toc__line" aria-hidden="true" data-sc-hide></span>
-          <ol class="lg-toc__list" role="list">
-            <li><a href="#about-these-terms">About these terms</a></li>
-            <li><a href="#the-readings">The readings</a></li>
-            <li><a href="#what-a-reading-is">What a reading is, and what it is not</a></li>
-            <li><a href="#remedies">Remedies</a></li>
-            <li><a href="#who-can-book">Who can book</a></li>
-            <li><a href="#booking-and-payment">Booking and payment</a></li>
-            <li><a href="#changes-and-cancellations">Changes and cancellations</a></li>
-            <li><a href="#during-your-reading">During your reading</a></li>
-            <li><a href="#using-this-website">Using this website</a></li>
-            <li><a href="#our-content">Our content</a></li>
-            <li><a href="#our-responsibility">Our responsibility</a></li>
-            <li><a href="#outside-our-control">When something outside our control happens</a></li>
-            <li><a href="#law-and-courts">Law and courts</a></li>
-            <li><a href="#changes-to-these-terms">Changes to these terms</a></li>
-            <li><a href="#questions-and-complaints">Questions and complaints</a></li>
-            <li><a href="#contact-details">Contact</a></li>
-          </ol>
-        </div>
-      </details>
-    </nav>
+  <section class="lg-sec" id="about-these-terms" aria-labelledby="about-these-terms-h" tabindex="-1">
+    <h2 id="about-these-terms-h">About these terms</h2>
+    <p>These terms apply when you use this website or book a reading with Genuine Astrologer, run by Vinay (“we”, “us”). By booking a reading, you agree to them. Please read them together with our <a class="link" href="/privacy/">Privacy policy</a> and our <a class="link" href="/booking-policy/">Booking and cancellations</a> page.</p>
+  </section>
 
-    <div class="lg-text">
-      <section class="lg-sec" id="about-these-terms" aria-labelledby="about-these-terms-h" tabindex="-1">
-        <h2 id="about-these-terms-h">About these terms</h2>
-        <p>These terms apply when you use this website or book a reading with Genuine Astrologer, run by Vinay (“we”, “us”). By booking a reading, you agree to them. Please read them together with our <a class="link" href="/privacy/">Privacy policy</a> and our <a class="link" href="/booking-policy/">Booking and cancellations</a> page.</p>
-      </section>
+  <section class="lg-sec" id="the-readings" aria-labelledby="the-readings-h" tabindex="-1">
+    <h2 id="the-readings-h">The readings</h2>
+    <p>Vinay gives readings {site.waysFull}, in {facts.languagesOr}. Each reading’s page shows what it covers, how long it lasts, how you talk, and its fee.</p>
+  </section>
 
-      <section class="lg-sec" id="the-readings" aria-labelledby="the-readings-h" tabindex="-1">
-        <h2 id="the-readings-h">The readings</h2>
-        <p>Vinay gives readings {site.waysFull}, in {facts.languagesOr}. Each reading’s page shows what it covers, how long it lasts, how you talk, and its fee.</p>
-      </section>
+  <section class="lg-sec" id="what-a-reading-is" aria-labelledby="what-a-reading-is-h" tabindex="-1">
+    <h2 id="what-a-reading-is-h">What a reading is, and what it is not</h2>
+    <p>A reading is Vinay’s interpretation of your birth chart, or of the moment you ask your question, according to Vedic astrology. It is guidance to help you think about your life and your choices. The decisions always stay with you.</p>
+    <p>A reading is not a promise of any result. Astrology offers a way of looking at your situation; it cannot promise what will happen.</p>
+    <p>A reading is not medical, legal, financial or psychological advice, and it does not replace a doctor, lawyer, financial adviser or counsellor. Vinay does not diagnose or treat any illness, and makes no promises about health, pregnancy or having a child. For these matters, please see a qualified professional.</p>
+    <p>If you are going through a very hard time, please talk to a doctor, or call Tele-MANAS, the free government mental health helpline, on <a class="link" href="tel:14416">14416</a>, at any hour.</p>
+  </section>
 
-      <section class="lg-sec" id="what-a-reading-is" aria-labelledby="what-a-reading-is-h" tabindex="-1">
-        <h2 id="what-a-reading-is-h">What a reading is, and what it is not</h2>
-        <p>A reading is Vinay’s interpretation of your birth chart, or of the moment you ask your question, according to Vedic astrology. It is guidance to help you think about your life and your choices. The decisions always stay with you.</p>
-        <p>A reading is not a promise of any result. Astrology offers a way of looking at your situation; it cannot promise what will happen.</p>
-        <p>A reading is not medical, legal, financial or psychological advice, and it does not replace a doctor, lawyer, financial adviser or counsellor. Vinay does not diagnose or treat any illness, and makes no promises about health, pregnancy or having a child. For these matters, please see a qualified professional.</p>
-        <p>If you are going through a very hard time, please talk to a doctor, or call Tele-MANAS, the free government mental health helpline, on <a class="link" href="tel:14416">14416</a>, at any hour.</p>
-      </section>
+  <section class="lg-sec" id="remedies" aria-labelledby="remedies-h" tabindex="-1">
+    <h2 id="remedies-h">Remedies</h2>
+    <p>Vinay may suggest a simple practice, such as a daily prayer or a small change in routine. Following it is always your free choice. Vinay will never pressure you to buy gemstones, amulets or rituals, and nothing is sold through this website except readings.</p>
+  </section>
 
-      <section class="lg-sec" id="remedies" aria-labelledby="remedies-h" tabindex="-1">
-        <h2 id="remedies-h">Remedies</h2>
-        <p>Vinay may suggest a simple practice, such as a daily prayer or a small change in routine. Following it is always your free choice. Vinay will never pressure you to buy gemstones, amulets or rituals, and nothing is sold through this website except readings.</p>
-      </section>
+  <section class="lg-sec" id="who-can-book" aria-labelledby="who-can-book-h" tabindex="-1">
+    <h2 id="who-can-book-h">Who can book</h2>
+    <p>You must be 18 or older to book. A parent or legal guardian may book a Children and family reading for their child. If you book for another adult, or share someone’s details for marriage matching, that person (or their family) must have agreed.</p>
+    <p>Please give birth details as accurately as you can. If you are not sure of the birth time, tell Vinay; he will explain which parts of the reading depend on it.</p>
+  </section>
 
-      <section class="lg-sec" id="who-can-book" aria-labelledby="who-can-book-h" tabindex="-1">
-        <h2 id="who-can-book-h">Who can book</h2>
-        <p>You must be 18 or older to book. A parent or legal guardian may book a Children and family reading for their child. If you book for another adult, or share someone’s details for marriage matching, that person (or their family) must have agreed.</p>
-        <p>Please give birth details as accurately as you can. If you are not sure of the birth time, tell Vinay; he will explain which parts of the reading depend on it.</p>
-      </section>
+  <section class="lg-sec" id="booking-and-payment" aria-labelledby="booking-and-payment-h" tabindex="-1">
+    <h2 id="booking-and-payment-h">Booking and payment</h2>
+    <ul class="lg-list" role="list">
+      <li>Fees are in Indian rupees. They are shown on each reading’s page and again before you pay. The fee shown is the full amount you pay, including any taxes. There are no extra charges later.</li>
+      {site.on('online-payment') && <li data-feature="onlinePayment">You pay by UPI or card, through our payment company.</li>}
+      {!site.on('online-payment') && <li data-legal-when-off="onlinePayment">You pay the fee shown when you book. Vinay sends you the payment details once you have booked.</li>}
+      <li>Your booking is confirmed when {site.on('online-payment') && <span data-feature="onlinePayment">your payment succeeds and </span>}you see your booking number. That is when our agreement for that reading begins.</li>
+      <li>If you have a question before booking, {site.on('whatsapp') && <span data-feature="whatsapp">message Vinay on WhatsApp at <a class="link" data-wa href={d.waHref({ contact: true })} rel="noopener" target="_blank"><span class="nowrap">{d.whatsappDisplay}</span></a></span>}{!site.on('whatsapp') && phone && <span data-legal-when-off="whatsapp">call Vinay at <a class="link" data-tel href={d.telHref}><span class="nowrap" data-setting="phoneDisplay">{d.phoneDisplay}</span></a></span>}{!site.on('whatsapp') && mail && <span data-legal-when-off="whatsapp"> {phone ? 'or email' : 'email Vinay at'} <a class="link" data-mail href={d.mailHref}><span data-setting="email">{d.email}</span></a></span>}.</li>
+    </ul>
+  </section>
 
-      <section class="lg-sec" id="booking-and-payment" aria-labelledby="booking-and-payment-h" tabindex="-1">
-        <h2 id="booking-and-payment-h">Booking and payment</h2>
-        <ul class="lg-list" role="list">
-          <li>Fees are in Indian rupees. They are shown on each reading’s page and again before you pay. The fee shown is the full amount you pay, including any taxes. There are no extra charges later.</li>
-          {site.on('online-payment') && <li data-feature="onlinePayment">You pay by UPI or card, through our payment company.</li>}
-          {!site.on('online-payment') && <li data-legal-when-off="onlinePayment">You pay the fee shown when you book. Vinay sends you the payment details once you have booked.</li>}
-          <li>Your booking is confirmed when {site.on('online-payment') && <span data-feature="onlinePayment">your payment succeeds and </span>}you see your booking number. That is when our agreement for that reading begins.</li>
-          <li>If you have a question before booking, {site.on('whatsapp') && <span data-feature="whatsapp">message Vinay on WhatsApp at <a class="link" data-wa href={d.waHref({ contact: true })} rel="noopener" target="_blank"><span class="nowrap">{d.whatsappDisplay}</span></a></span>}{!site.on('whatsapp') && phone && <span data-legal-when-off="whatsapp">call Vinay at <a class="link" data-tel href={d.telHref}><span class="nowrap" data-setting="phoneDisplay">{d.phoneDisplay}</span></a></span>}{!site.on('whatsapp') && mail && <span data-legal-when-off="whatsapp"> {phone ? 'or email' : 'email Vinay at'} <a class="link" data-mail href={d.mailHref}><span data-setting="email">{d.email}</span></a></span>}.</li>
-        </ul>
-      </section>
+  <section class="lg-sec" id="changes-and-cancellations" aria-labelledby="changes-and-cancellations-h" tabindex="-1">
+    <h2 id="changes-and-cancellations-h">Changes and cancellations</h2>
+    <p>Our <a class="link" href="/booking-policy/">Booking and cancellations</a> page explains how readings are given, and what happens if a booking has to change. In short: if Vinay has to cancel or move your reading, you choose a new time or the full fee back. {site.cancelRule && `${site.cancelRule.short} `}{site.on('self-cancel')
+      ? <>You can cancel or move your reading in <a class="link" href="/my-booking/">My booking</a>.</>
+      : <>To change or cancel, <Fragment set:html={site.reach} />.</>}</p>
+  </section>
 
-      <section class="lg-sec" id="changes-and-cancellations" aria-labelledby="changes-and-cancellations-h" tabindex="-1">
-        <h2 id="changes-and-cancellations-h">Changes and cancellations</h2>
-        <p>Our <a class="link" href="/booking-policy/">Booking and cancellations</a> page explains how readings are given, and what happens if a booking has to change. In short: if Vinay has to cancel or move your reading, you choose a new time or the full fee back. {site.cancelRule && `${site.cancelRule.short} `}{site.on('self-cancel')
-          ? <>You can cancel or move your reading in <a class="link" href="/my-booking/">My booking</a>.</>
-          : <>To change or cancel, <Fragment set:html={site.reach} />.</>}</p>
-      </section>
+  <section class="lg-sec" id="during-your-reading" aria-labelledby="during-your-reading-h" tabindex="-1">
+    <h2 id="during-your-reading-h">During your reading</h2>
+    <p>Please be on time and in a quiet place, and treat Vinay with the same respect he gives you. Please do not record a reading without asking Vinay first. If a conversation becomes abusive, Vinay may end it.</p>
+  </section>
 
-      <section class="lg-sec" id="during-your-reading" aria-labelledby="during-your-reading-h" tabindex="-1">
-        <h2 id="during-your-reading-h">During your reading</h2>
-        <p>Please be on time and in a quiet place, and treat Vinay with the same respect he gives you. Please do not record a reading without asking Vinay first. If a conversation becomes abusive, Vinay may end it.</p>
-      </section>
+  <section class="lg-sec" id="using-this-website" aria-labelledby="using-this-website-h" tabindex="-1">
+    <h2 id="using-this-website-h">Using this website</h2>
+    <p>Please use this website only to learn about the readings and to book them. Do not try to break, overload or copy the site, or use it to send anything harmful.</p>
+  </section>
 
-      <section class="lg-sec" id="using-this-website" aria-labelledby="using-this-website-h" tabindex="-1">
-        <h2 id="using-this-website-h">Using this website</h2>
-        <p>Please use this website only to learn about the readings and to book them. Do not try to break, overload or copy the site, or use it to send anything harmful.</p>
-      </section>
+  <section class="lg-sec" id="our-content" aria-labelledby="our-content-h" tabindex="-1">
+    <h2 id="our-content-h">Our content</h2>
+    <p>The words, pictures and designs on this website, and the Genuine Astrologer name and logo, belong to Vinay or are used with permission. Your written summary is for your own use, and you may share it with your family. Please do not copy or sell the website’s content.</p>
+    <p>The photographs of the Earth, the Sun, the Moon and the planets are courtesy of NASA/NOAA/Suomi NPP, NASA/SDO, NASA/JPL-Caltech, NASA/JPL/Space Science Institute, NASA/JPL/USGS, NASA/GSFC/Arizona State University and NASA/JHUAPL/Carnegie Institution of Washington.</p>
+  </section>
 
-      <section class="lg-sec" id="our-content" aria-labelledby="our-content-h" tabindex="-1">
-        <h2 id="our-content-h">Our content</h2>
-        <p>The words, pictures and designs on this website, and the Genuine Astrologer name and logo, belong to Vinay or are used with permission. Your written summary is for your own use, and you may share it with your family. Please do not copy or sell the website’s content.</p>
-        <p>The photographs of the Earth, the Sun, the Moon and the planets are courtesy of NASA/NOAA/Suomi NPP, NASA/SDO, NASA/JPL-Caltech, NASA/JPL/Space Science Institute, NASA/JPL/USGS, NASA/GSFC/Arizona State University and NASA/JHUAPL/Carnegie Institution of Washington.</p>
-      </section>
+  <section class="lg-sec" id="our-responsibility" aria-labelledby="our-responsibility-h" tabindex="-1">
+    <h2 id="our-responsibility-h">Our responsibility</h2>
+    <p>Vinay prepares every reading with care. Because a reading is guidance, the decisions you make after it are your own. To the extent the law allows, our total responsibility for a reading is limited to the fee you paid for it.</p>
+    <p>Nothing in these terms takes away your rights under Indian consumer law, or limits any responsibility that the law does not allow us to limit.</p>
+  </section>
 
-      <section class="lg-sec" id="our-responsibility" aria-labelledby="our-responsibility-h" tabindex="-1">
-        <h2 id="our-responsibility-h">Our responsibility</h2>
-        <p>Vinay prepares every reading with care. Because a reading is guidance, the decisions you make after it are your own. To the extent the law allows, our total responsibility for a reading is limited to the fee you paid for it.</p>
-        <p>Nothing in these terms takes away your rights under Indian consumer law, or limits any responsibility that the law does not allow us to limit.</p>
-      </section>
+  <section class="lg-sec" id="outside-our-control" aria-labelledby="outside-our-control-h" tabindex="-1">
+    <h2 id="outside-our-control-h">When something outside our control happens</h2>
+    <p>If something beyond our control, such as a power or network failure on our side, illness or a natural event, stops Vinay from giving your reading at the booked time, you choose a new time or the full fee back.</p>
+  </section>
 
-      <section class="lg-sec" id="outside-our-control" aria-labelledby="outside-our-control-h" tabindex="-1">
-        <h2 id="outside-our-control-h">When something outside our control happens</h2>
-        <p>If something beyond our control, such as a power or network failure on our side, illness or a natural event, stops Vinay from giving your reading at the booked time, you choose a new time or the full fee back.</p>
-      </section>
+  <section class="lg-sec" id="law-and-courts" aria-labelledby="law-and-courts-h" tabindex="-1">
+    <h2 id="law-and-courts-h">Law and courts</h2>
+    <p>These terms are governed by the laws of India. Any dispute will be settled by the courts of India. This does not stop you from approaching a consumer commission where you live or work, as Indian consumer law allows. We would always rather solve a problem by talking first.</p>
+  </section>
 
-      <section class="lg-sec" id="law-and-courts" aria-labelledby="law-and-courts-h" tabindex="-1">
-        <h2 id="law-and-courts-h">Law and courts</h2>
-        <p>These terms are governed by the laws of India. Any dispute will be settled by the courts of India. This does not stop you from approaching a consumer commission where you live or work, as Indian consumer law allows. We would always rather solve a problem by talking first.</p>
-      </section>
+  <section class="lg-sec" id="changes-to-these-terms" aria-labelledby="changes-to-these-terms-h" tabindex="-1">
+    <h2 id="changes-to-these-terms-h">Changes to these terms</h2>
+    <p>We may update these terms from time to time; the date at the top shows the latest version. The terms that applied when you booked apply to that booking.</p>
+  </section>
 
-      <section class="lg-sec" id="changes-to-these-terms" aria-labelledby="changes-to-these-terms-h" tabindex="-1">
-        <h2 id="changes-to-these-terms-h">Changes to these terms</h2>
-        <p>We may update these terms from time to time; the date at the top shows the latest version. The terms that applied when you booked apply to that booking.</p>
-      </section>
-    </div>
-  </div>
-</section>
+  <section class="lg-sec" id="questions-and-complaints" aria-labelledby="questions-and-complaints-h" tabindex="-1">
+    <h2 id="questions-and-complaints-h">Questions and complaints</h2>
+    <Grievance site={site} address={officeLine(site.details)} />
+    <p>We confirm your complaint within 48&nbsp;hours with a reference number, and send a full reply within one month. You can also contact the National Consumer Helpline: call <a class="link" href="tel:1915">1915</a>, or visit <a class="link" href="https://consumerhelpline.gov.in" target="_blank" rel="noopener">consumerhelpline.gov.in<span class="visually-hidden"> (opens in a new tab)</span></a>.</p>
+  </section>
+
+  <LegalContact site={site} />
+</LegalScroll>

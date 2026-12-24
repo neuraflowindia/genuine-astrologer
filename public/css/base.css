@@ -581,27 +581,6 @@ html.nw-js .nw--panel[data-nw-gather]:not(.is-gathered) { background: transparen
   width: min(100% - 2 * var(--inset), var(--container) + 6rem); margin-inline: auto;
 }
 
-/* 21a. A wide photograph that fills a page's first screen on laptops (Contact, page not found): .scenery is the frame,
-   .scenery__stage the photograph's own box, always covering the frame, so anything placed on it by percentage stays on
-   the same spot of the photograph. The page sets --stage-x / --stage-y: which point of the photograph sits at which
-   share of the frame's spare room (as object-position does). */
-.scenery { position: absolute; inset: 0 var(--inset) var(--inset); container-type: size; overflow: hidden; border-radius: var(--r-xl); background: var(--scenery-ground, #E9E3DA); box-shadow: 0 2px 0.25rem rgba(30, 26, 23, 0.06), 0 1.875rem 3.75rem -1.875rem rgba(var(--tint-shadow), 0.42); }
-.scenery__stage {
-  --w: max(100cqw * var(--stage-zoom, 1), 150cqh * var(--stage-zoom, 1)); position: absolute; width: var(--w); height: calc(var(--w) / 1.5); max-width: none;
-  left: calc((100cqw - var(--w)) * var(--stage-x, 0.5)); top: calc((100cqh - var(--w) / 1.5) * var(--stage-y, 0.5));
-}
-.scenery__stage > picture, .scenery__stage > picture > img { display: block; width: 100%; height: 100%; object-fit: cover; }
-.scenery > .brass-edge { --frame-r: var(--r-xl); --brass-edge-inset: 0.625rem; }
-
-/* 21b. A framed still life (components/site/StillPhoto.astro): photographs from the reading room, one showing at a time */
-.still { position: relative; border-radius: 1.25rem; }
-.still::after { content: ""; position: absolute; inset: -0.5rem; border-radius: 1.75rem; box-shadow: inset 0 0 0 1px rgba(168, 135, 78, 0.55); pointer-events: none; }
-.still__pics { position: absolute; inset: 0; overflow: hidden; border-radius: inherit; background: #D9CBB8; box-shadow: var(--shadow-rest); }
-.still__pic { position: absolute; inset: 0; opacity: 0; transition: opacity 700ms var(--ease-out); }
-.still__pic.is-on { opacity: 1; z-index: 1; }
-.still__pic img { display: block; width: 100%; height: 100%; object-fit: cover; }
-@media (prefers-reduced-motion: reduce) { .still__pic { transition: none; } }
-
 /* 22. Header: fixed, transparent over paper, paper-white after 24 px --------------------------- */
 .site-header { position: fixed; inset: 0 0 auto 0; z-index: 30; transition: background-color 240ms var(--ease-out), box-shadow 240ms var(--ease-out); }
 .site-header__bar { height: var(--header-h); }

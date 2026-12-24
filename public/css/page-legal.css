@@ -1,216 +1,201 @@
-/* Genuine Astrologer — the quiet pages: Booking and cancellations, Privacy, Terms. Markup: pages/booking-policy/, pages/privacy/, pages/terms/ and the shared pieces in
-   pages/_legal-layout/; script js/page-legal.js. Loaded after the shared styles (tokens, base, home-frame, finish).
-   Layout (laptop, 12 columns of the content width): the first screen holds the words, the date and a framed still life
-   (columns 1–6) beside the "In short" card (8–12); then the finish kit's rule with the petal accent; then the sticky
-   "On this page" list (1–3) beside the text (4–12), where each part has its heading (4–6) beside its words (7–12); then a mist band with one paper-white card: "Questions and complaints" (the Grievance Officer)
-   beside "Contact".
-   Phones: one column; "On this page" is a closed <details>; the picture is left out (the summary stays close under the words).
-   Type scale in px (rule 10.6; laptop / phone): h1 .t-title (css/base.css: 52 at 1440 / 32–38) · section h2 28 / 24 · "In short" h2 22 / 21 · text 18 / 17
-   (line height 1.65 / 1.6, measure under 68ch) · "In short" points 17 / 16.5 · card values 17 / 16.5 · card labels and
-   the list 15.5 / 16 · date 15 / 14. Colours: tokens only; --ink-2 measures 7.9:1 on paper and 7.2:1 on mist. */
+/* Genuine Astrologer — the quiet pages (Booking and cancellations, Privacy, Terms): "the long scroll". A roll of paper on Vinay's
+   indigo cloth, as horoscopes used to be written, with the double saffron margin of such a roll.
+   Markup src/components/legal/LegalScroll.astro; script js/page-legal.js; pictures 0003-generated-assets/00022-legal-scroll/.
+   Laptop: on the cloth, at the left, the title and "On this page" (it stays in view); at the right the paper. Phones: one column.
+   The rest of the roll lies near the lower edge of the screen (.lg-roller--foot, sticky); under it the cloth lies over the paper
+   that is still to come (.lg::after). It gets thinner while the reader goes down, where the browser has scroll timelines. On very low screens it lies at the paper's end.
+   Type (px at the normal size, laptop / phone): h1 .t-title · line 19 / 17 · date and list 16 / 16 · "In short" 21 / 18.5 · parts' headings
+   28 / 24 · text 18 / 17. The change to two columns is in em, so enlarged text changes it in time. */
 
-/* 1. The section --------------------------------------------------------------------------------------------- */
-.lg { padding-block: clamp(3rem, 8vh, 5rem) clamp(6.5rem, 13vh, 9rem); }
-.lg-first {
-  display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--s-5); align-items: stretch;
-  padding-bottom: clamp(4.5rem, 9vh, 6rem);
+/* 1. The cloth ------------------------------------------------------------------------------------------------------------ */
+html { scroll-padding-bottom: 6.5rem; }                    /* the keyboard never stops behind the roll, nor behind the header */
+.lg a { scroll-margin-top: calc(var(--header-h) + 1rem); }
+.lg {
+  position: relative; isolation: isolate; overflow: clip; padding-block: 3.75rem 0;
+  --linen: image-set(url("/img/about/linen-indigo-v1.avif") type("image/avif"), url("/img/about/linen-indigo-v1.webp") type("image/webp")) 50% 0 / var(--weave, 44rem);
+  --dusk: linear-gradient(90deg, rgba(10, 14, 38, 0.34), rgba(10, 14, 38, 0) 22% 80%, rgba(10, 14, 38, 0.34));
+  --under: 1.25rem;                                          /* how much cloth shows under the roll */
+  --rest: calc(var(--under) + 2.625rem * 0.85);              /* from the screen's edge to the middle of the roll, at its thickest */
+  background: var(--linen) #273468;
 }
+.lg::after {                 /* the cloth under the roll: from the roll's middle down it covers the paper; its upper edge is soft */
+  content: ""; display: block; position: sticky; z-index: 1; bottom: 0; height: calc(var(--rest) + 0.9rem); margin-top: 3.25rem; pointer-events: none;
+  background: linear-gradient(180deg, rgba(8, 12, 34, 0.14), rgba(8, 12, 34, 0) 80%), var(--dusk), var(--linen) #273468;
+  mask-image: linear-gradient(180deg, transparent, #000 0.9rem);
+}
+.lg::before {                /* late light over the upper end of the cloth, dusk towards its sides */
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: radial-gradient(60rem 44rem at 26% 8rem, rgba(150, 168, 226, 0.26), rgba(150, 168, 226, 0)), var(--dusk);
+}
+.lg-grid { display: grid; grid-template-columns: minmax(0, 1fr); }
 
-/* 2. First screen: words, date, picture ----------------------------------------------------------------------- */
-.lg-intro { grid-column: 1 / span 6; display: flex; flex-direction: column; align-items: stretch; position: relative; isolation: isolate; padding-top: 0.625rem; }
-.lg-lede { margin-top: 1.125rem; max-width: 30rem; font-size: 1.25rem; line-height: 1.5; color: var(--ink-2); }
-.lg-date { display: flex; align-items: center; gap: 0.625rem; margin-top: 1.375rem; font-size: 0.9375rem; font-weight: 500; line-height: 1.4; color: var(--ink-2); }
-.lg-date .icon { width: 1.125rem; height: 1.125rem; color: var(--primary); }
+/* 2. On the cloth: the title, the line, the date, "On this page" -------------------------------------------------------------- */
+.lg-h1 { color: var(--on-night); }
+.lg-lede { margin-top: 1.125rem; max-width: 27rem; font-size: 1.1875rem; line-height: 1.5; color: #E4E7F1; }
+.lg-date { margin-top: 0.875rem; font-size: 1rem; line-height: 1.4; color: var(--on-night-2); }
 .lg-date time { font-variant-numeric: lining-nums; }
-/* Under the date, the page's own still life (base.css §21b): the almanac at dusk for Booking, a sealed letter for Privacy, the
-   scrolls and books on their shelf for Terms. It fills the column down to the foot of the "In short" card beside it. */
-.lg-still { flex: 1 1 auto; min-height: 16rem; margin: 2.5rem 0 0.5rem 0.5rem; }
-.lg-still .still__pic img { object-position: 50% 78%; }
-
-/* 3. The "In short" card ---------------------------------------------------------------------------------------- */
-.lg-short {
-  --frame-r: var(--r-lg);
-  grid-column: 8 / span 5; position: relative; isolation: isolate; display: flex; flex-direction: column;
-  padding: 1.875rem 2rem 2rem; border: 1px solid var(--hairline); border-radius: var(--r-lg);
-  background: var(--paper-white); box-shadow: var(--shadow-rest);
+.lg-toc__title { margin: 0 0 0.375rem; font-size: 1rem; font-weight: 600; line-height: 1.4; color: var(--on-night); }
+.lg-toc__list { margin: 0; padding: 0; list-style: none; }
+.lg-toc__list a {                                            /* 44 px rows */
+  position: relative; display: flex; align-items: center; min-height: 2.75rem; padding: 0.375rem 0 0.375rem 1.25rem;
+  font-size: 1rem; font-weight: 500; line-height: 1.3; color: #D3D8E8; text-decoration: none; transition: color var(--dur-hover) var(--ease-out);
 }
-.lg-short > .brass-edge { --brass-edge-inset: 0.4375rem; opacity: 0.5; }
-.lg-short__h { display: flex; align-items: center; gap: 0.625rem; font-size: 1.375rem; line-height: 1.25; color: var(--ink); }
-.lg-short__h .star4 { width: 0.8125rem; height: 0.8125rem; fill: var(--secondary); }
-.lg-short .lg-short__list { margin-top: 1.125rem; font-size: 1.0625rem; line-height: 1.55; gap: 0.75rem; flex: 1; align-content: space-between; }
-
-/* 4. Lists with the saffron four-petal marker; numbered steps ------------------------------------------------------ */
-.lg-list { display: grid; gap: 0.75rem; margin: 0; padding: 0; list-style: none; }
-.lg-list > li { position: relative; padding-left: 1.625rem; }
-.lg-list > li::before {
-  content: ""; position: absolute; left: 1px; top: calc(0.5lh - 0.34375rem); width: 0.6875rem; height: 0.6875rem;
-  background: var(--secondary);
-  -webkit-mask: var(--lg-petal) center / contain no-repeat; mask: var(--lg-petal) center / contain no-repeat;
+.lg-toc__list a::before {                                    /* a stitch of saffron thread beside the part being read */
+  content: ""; position: absolute; left: 0; top: 0.625rem; bottom: 0.625rem; width: 0.1875rem; border-radius: 1rem; background: #F2A44B;
+  scale: 1 0; transition: scale var(--dur-ui) var(--ease-out);
 }
-:root { --lg-petal: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M8 0c.6 3.7 1.6 5.6 3 6.4C12.2 7.1 14 7.6 16 8c-2 .4-3.8.9-5 1.6-1.4.8-2.4 2.7-3 6.4-.6-3.7-1.6-5.6-3-6.4C3.8 8.9 2 8.4 0 8c2-.4 3.8-.9 5-1.6C6.4 5.6 7.4 3.7 8 0z'/%3E%3C/svg%3E"); }
-
-.lg-steps { display: grid; gap: 0.875rem; margin: 0; padding: 0; list-style: none; counter-reset: lg-step; }
-.lg-steps > li { position: relative; min-height: 2rem; padding-left: 3.125rem; counter-increment: lg-step; }
-.lg-steps > li::before {
-  content: counter(lg-step); position: absolute; left: 0; top: calc(0.5lh - 1rem);
-  display: grid; place-items: center; width: 2rem; height: 2rem; border-radius: 50%;
-  background: var(--paper-white); box-shadow: inset 0 0 0 1px var(--brass-hairline), var(--shadow-rest);
-  font-family: var(--font-display); font-size: 1rem; font-weight: 700; line-height: 1; color: var(--primary);
-  font-variant-numeric: lining-nums tabular-nums;
-}
-
-/* 5. The body: the rule, "On this page", the text ---------------------------------------------------------------- */
-.lg-body {
-  position: relative; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--s-5);
-  align-items: start; padding-top: clamp(4.5rem, 9vh, 6rem);
-}
-.lg-toc { grid-column: 1 / span 3; position: sticky; top: calc(var(--header-h) + 1.5rem); }
-/* On short laptop screens the longest list (Terms, 16 parts) scrolls inside itself; js/page-legal.js keeps the part
-   being read in view. */
-@media (min-width: 1024px) {
-  .lg-toc__wrap { max-height: calc(100svh - var(--header-h) - 6rem); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; padding: 2px 0.25rem 2px 0.3125rem; }
-  .lg-toc__wrap > .lg-toc__line { left: 0.3125rem; }       /* the points and focus rings sit inside the scrolling box */
-  .lg-toc__title { padding-left: 1.5625rem; }
-}
-.lg-toc__summary { display: none; }
-.lg-toc__title { margin: 0 0 0.625rem; padding-left: 1.25rem; font-size: 0.96875rem; font-weight: 600; line-height: 1.4; color: var(--ink); }
-.lg-toc__wrap { position: relative; }
-.lg-toc__line {          /* the brass hairline the list hangs from; it runs down in the opening */
-  position: absolute; left: 0; top: 0; bottom: 0; width: 1px; transform-origin: 50% 0;
-  background: linear-gradient(180deg, rgba(168, 135, 78, 0), var(--brass-hairline) 6%, var(--brass-hairline) 94%, rgba(168, 135, 78, 0));
-}
-.lg-toc__list { margin: 0; padding: 0; list-style: none; scroll-target-group: auto; }
-.lg-toc__list a {                                   /* 44 px rows: the project's tap-target rule */
-  position: relative; display: flex; align-items: center; min-height: 2.75rem; padding: 0.5rem 0 0.5rem 1.25rem;
-  font-size: 0.96875rem; font-weight: 500; line-height: 1.35; color: var(--ink-2); text-decoration: none;
-  transition: color var(--dur-hover) var(--ease-out);
-}
-.lg-toc__list a::before {   /* the saffron point on the hairline: the part being read */
-  content: ""; position: absolute; left: -0.1875rem; top: 50%; width: 0.4375rem; height: 0.4375rem; margin-top: -0.21875rem; border-radius: 50%;
-  background: var(--secondary); box-shadow: 0 0 0 0.1875rem var(--paper);
-  scale: 0; transition: scale var(--dur-ui) var(--ease-out);
-}
-.lg-toc__list a:hover { color: var(--ink); }
-.lg-toc__list a:is(:target-current, .is-current) { color: var(--primary); }
-.lg-toc__list a:is(:target-current, .is-current)::before { scale: 1; }
+.lg-toc__list a:hover { color: #FFF; }
+.lg-toc__list a.is-current { color: #FFD9A3; }
+.lg-toc__list a.is-current::before { scale: 1 1; }
 .lg-toc__list a:focus-visible { outline-offset: 0; border-radius: var(--r-xs); }
 
-.lg-text { grid-column: 4 / span 9; font-size: 1.125rem; line-height: 1.65; color: var(--ink); }
-.lg-sec { position: relative; }
-.lg-sec + .lg-sec { margin-top: 2.75rem; }
-.lg-sec + .lg-sec::before {  /* a short brass line opens each part (never between paragraphs) */
-  content: ""; display: block; width: 2.75rem; height: 1.5px; margin-bottom: 1.375rem;
-  background: linear-gradient(90deg, var(--brass-1), var(--brass-2) 35%, var(--brass-3) 75%, rgba(230, 210, 164, 0));
+/* 3. The roller: a turned, lacquered rod with paper wound round it ------------------------------------------------------------- */
+.lg-scroll { --rod: 2.625rem; --edge: 1.25rem; --lines: rgba(196, 98, 20, 0.86); position: relative; min-width: 0; view-timeline: --lg-paper block; }
+.lg-roller { position: relative; z-index: 2; height: var(--rod); pointer-events: none; }
+.lg-wound {                  /* round in the light: bright above its middle, dark below; the margin's lines run round it */
+  position: absolute; inset: 0 -0.125rem; padding: 0; border-radius: 0.1875rem / 0.75rem;
+  background:
+    linear-gradient(180deg, rgba(74, 48, 20, 0.34), rgba(74, 48, 20, 0.06) 16%, rgba(255, 255, 255, 0.72) 32%, rgba(255, 255, 255, 0) 50%, rgba(74, 48, 20, 0.2) 74%, rgba(60, 38, 18, 0.62) 97%, rgba(60, 38, 18, 0.5)),
+    linear-gradient(90deg, rgba(74, 48, 20, 0.36), rgba(74, 48, 20, 0) 0.375rem calc(100% - 0.375rem), rgba(74, 48, 20, 0.36)),
+    var(--ruled-l) 0.125rem 0 no-repeat, var(--ruled-r) -0.125rem 0 no-repeat, #F8EFDC;
+  box-shadow: 0 0.875rem 1.125rem -0.25rem rgba(6, 9, 28, 0.62);
 }
+.lg-scroll {                 /* the double margin: a broad and a fine saffron line, down the left and the right edge */
+  --ruled-l: linear-gradient(90deg, transparent calc(var(--edge) - 0.0625rem), var(--lines) var(--edge) calc(var(--edge) + 0.1875rem), transparent calc(var(--edge) + 0.25rem) calc(var(--edge) + 0.4375rem), var(--lines) calc(var(--edge) + 0.4375rem) calc(var(--edge) + 0.5rem), transparent calc(var(--edge) + 0.5625rem));
+  --ruled-r: linear-gradient(270deg, transparent calc(var(--edge) - 0.0625rem), var(--lines) var(--edge) calc(var(--edge) + 0.1875rem), transparent calc(var(--edge) + 0.25rem) calc(var(--edge) + 0.4375rem), var(--lines) calc(var(--edge) + 0.4375rem) calc(var(--edge) + 0.5rem), transparent calc(var(--edge) + 0.5625rem));
+}
+.lg-knob { position: absolute; top: 50%; right: calc(100% - 0.0625rem); width: 5.5rem; height: 3.75rem; translate: 0 -50%; background: url("/img/legal/knobs-v1.webp") 0 0 / 200% 100%; filter: drop-shadow(0 0.75rem 0.5rem rgba(6, 9, 28, 0.55)); }
+.lg-knob--r { right: auto; left: calc(100% - 0.0625rem); background-position: 100% 0; }
+.lg-tassel { position: absolute; left: calc(100% + 0.75rem); top: 1.125rem; width: 2.5rem; height: 13.5rem; background: url("/img/legal/tassel-v1.webp") 0 0 / 100% 100%; transform-origin: 50% 0; rotate: 1.2deg; filter: drop-shadow(0.375rem 0.875rem 0.375rem rgba(6, 9, 28, 0.5)); }
+.lg-roller--foot { position: sticky; bottom: calc(var(--rest) - var(--rod) * 0.5); margin-bottom: calc(var(--rod) * -0.5); }
+.lg-roller--foot .lg-wound { box-shadow: 0 -0.375rem 0.75rem -0.125rem rgba(74, 48, 20, 0.34), 0 0.875rem 1.125rem -0.25rem rgba(6, 9, 28, 0.62); }
+
+/* 4. The paper ---------------------------------------------------------------------------------------------------------------- */
+.lg-paper {
+  position: relative; isolation: isolate; margin-top: calc(var(--rod) * -0.5); padding: calc(var(--rod) * 0.5 + 1.75rem) clamp(2.75rem, 4.6vw, 4.75rem) 5rem; color: var(--ink);
+  /* small pieces only: this sheet is thousands of px long, and a gradient over all of it makes slow phones stutter */
+  background:
+    linear-gradient(180deg, rgba(74, 48, 20, 0.3) calc(var(--rod) * 0.5), rgba(74, 48, 20, 0.08) calc(var(--rod) * 0.5 + 0.875rem), rgba(74, 48, 20, 0) calc(var(--rod) * 0.5 + 3rem)) 0 0 / 100% 5rem no-repeat,
+    var(--ruled-l) 0 0 / 2.5rem 100% no-repeat, var(--ruled-r) 100% 0 / 2.5rem 100% no-repeat,
+    linear-gradient(90deg, rgba(120, 84, 40, 0.13), rgba(120, 84, 40, 0)) 0 0 / 1rem 100% no-repeat, linear-gradient(270deg, rgba(120, 84, 40, 0.13), rgba(120, 84, 40, 0)) 100% 0 / 1rem 100% no-repeat,
+    url("/img/legal/paper-v1.avif") 0 0 / var(--tile, 40rem), #FBF6EA;
+  box-shadow: 0 0.0625rem 0.1875rem rgba(6, 9, 28, 0.6), 0.25rem 0.75rem 1.5rem rgba(6, 9, 28, 0.42), 0.5rem 1.5rem 3.5rem rgba(6, 9, 28, 0.34);
+}
+@property --lg-down { syntax: "<length>"; inherits: false; initial-value: 0px; }   /* the opening (js §1) */
+.is-opening .lg-paper { clip-path: inset(-1rem -4rem calc(100% - var(--lg-down)) -4rem); }
+.is-opening .lg-roller--foot { translate: 0 var(--lg-down); }
+@media screen and (prefers-reduced-motion: no-preference) {      /* until the opening starts the paper is still wound up; shown after 7 s whatever happens (as base.css §24) */
+  html.sc-js .lg:not(.sc-done, .sc-playing) :is(.lg-paper, .lg-roller--foot) { clip-path: inset(0 0 100% 0); }
+  html.sc-js:not(.sc-ready) .lg:not(.sc-done, .sc-playing) :is(.lg-paper, .lg-roller--foot) { animation: lg-failsafe 0.6s ease 7s forwards; }
+  html.sc-js .lg:focus-within :is(.lg-paper, .lg-roller--foot) { clip-path: none; animation: none; }
+}
+@keyframes lg-failsafe { to { clip-path: none; } }
+.lg-head { display: block; width: 100%; height: auto; aspect-ratio: 22 / 7; mix-blend-mode: multiply; }
+.lg-short { margin-top: 1.875rem; padding-bottom: 2.375rem; border-bottom: 0.0625rem solid var(--lines); }
+.lg-paper h2 { font-size: 1.75rem; line-height: 1.2; letter-spacing: -0.005em; color: var(--primary); text-wrap: balance; }
+.lg-short__list { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.75rem; margin: 0.875rem 0 0; padding: 0; list-style: none; font-size: 1.3125rem; line-height: 1.45; }
+.lg-list { display: grid; gap: 0.625rem; margin: 0; padding: 0; list-style: none; }
+:is(.lg-list, .lg-short__list) > li { position: relative; padding-left: 1.5rem; }
+:is(.lg-list, .lg-short__list) > li::before { content: ""; position: absolute; left: 0.125rem; top: calc(0.5lh - 0.25rem); width: 0.5rem; height: 0.5rem; border-radius: 50%; background: #DE7F1C; }
+
+.lg-text { font-size: 1.125rem; line-height: 1.65; }
+.lg-sec { padding-top: 3.25rem; }
 .lg-sec:focus { outline: none; }
 .lg-sec > * + * { margin-top: 1rem; }
-@media (min-width: 1200px) {      /* each part: its heading stays beside its words; a fine line across both opens the next */
-  .lg-sec { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 6fr); column-gap: var(--s-5); align-items: start; }
-  .lg-sec > * { grid-column: 2; }
-  .lg-sec > h2 { grid-column: 1; grid-row: 1 / span 40; position: sticky; top: calc(var(--header-h) + 1.5rem); padding-right: 1rem; text-wrap: balance; }
-  .lg-sec > h2 + * { margin-top: 0.1875rem; }
-  .lg-sec + .lg-sec { margin-top: 0; padding-top: 5rem; }
-  .lg-sec + .lg-sec::before {
-    position: absolute; left: 0; right: 0; top: 2.5rem; width: auto; height: 1px; margin: 0;
-    background: linear-gradient(90deg, var(--brass-hairline), var(--hairline) 34%);
-  }
-}
-.lg-sec h2, .lg-end h2 { font-size: 1.75rem; line-height: 1.2; letter-spacing: -0.005em; color: var(--ink); }
-.lg-text strong, .lg-end strong { font-weight: 600; color: var(--ink); }
-.lg-text .lg-list { gap: 0.625rem; }
+.lg-sec > h2 + * { margin-top: 0.75rem; }
+.lg-sec p { text-wrap: pretty; }
+.lg-paper strong { font-weight: 600; color: var(--ink); }
 
-/* 6. The end, on mist: the drafts' last two sections, "Questions and complaints" (with the Grievance Officer) and
-   "Contact", in one paper-white card -------------------------------------------------------------------------------- */
-.lg-end { --ink-2: var(--ink-2-on-grey); padding-block: clamp(6rem, 12vh, 8rem); }   /* --ink-2 on grained mist is 6.98:1 */
-.lg-end:focus, .lg-contact:focus { outline: none; }
-.lg-endcard {
-  --frame-r: var(--r-lg);
-  position: relative; isolation: isolate; display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
-  border: 1px solid var(--hairline); border-radius: var(--r-lg); background: var(--paper-white); box-shadow: var(--shadow-raised);
-  font-size: 1.0625rem; line-height: 1.6; color: var(--ink);
-}
-.lg-endcard > .brass-edge { --brass-edge-inset: 0.5rem; opacity: 0.5; }
-.lg-endcard__col { padding: 3.25rem clamp(2rem, 4vw, 3.75rem) 3.5rem; }
-.lg-endcard h2 { margin: 0; }
-.lg-complaints > p { max-width: 29em; }
-.lg-complaints > * + * { margin-top: 1.125rem; }
-.lg-contact { border-left: 1px solid var(--hairline); }
-.lg-officer { display: grid; margin-block: 1.375rem; border-top: 1px solid var(--hairline); }
-.lg-complaints > .lg-officer:first-of-type { margin-top: 1.375rem; }
-.lg-officer__row { display: grid; grid-template-columns: 11rem minmax(0, 1fr); column-gap: 1rem; align-items: baseline; padding-block: 0.6875rem; border-bottom: 1px solid var(--hairline); }
-.lg-officer dt { font-size: 0.96875rem; font-weight: 600; line-height: 1.4; color: var(--ink-2); }
-.lg-officer dd { margin: 0; font-size: 1.0625rem; line-height: 1.5; }
-.lg-contact__list { display: grid; gap: 1.125rem; margin: 1.5rem 0 0; padding: 0; list-style: none; }
-.lg-contact__list li { display: grid; grid-template-columns: 1.25rem minmax(0, 1fr); column-gap: 0.875rem; align-items: start; }
-.lg-contact__list .icon { width: 1.25rem; height: 1.25rem; margin-top: 0.1875rem; color: var(--primary); }
+/* The last two parts: the Grievance Officer's details, the contact lines */
+.lg-officer { display: grid; margin-block: 1rem 1.25rem; border-top: 0.0625rem solid var(--hairline); }
+.lg-officer__row { display: grid; grid-template-columns: 12rem minmax(0, 1fr); column-gap: 1rem; align-items: baseline; padding-block: 0.6875rem; border-bottom: 0.0625rem solid var(--hairline); }
+.lg-officer dt { font-weight: 600; color: var(--ink-2-on-grey); }
+.lg-officer dd { margin: 0; }
+.lg-contact__list { display: grid; gap: 0.75rem; margin: 0; padding: 0; list-style: none; }
+.lg-contact__list li { display: grid; grid-template-columns: 1.375rem minmax(0, 1fr); column-gap: 0.75rem; align-items: start; }
+.lg-contact__list .icon { width: 1.375rem; height: 1.375rem; margin-top: calc(0.5lh - 0.6875rem); color: var(--primary); }
 
-/* 7. Tablets and phones ---------------------------------------------------------------------------------------- */
-@media (max-width: 1199.98px) {
-  .lg-toc { grid-column: 1 / span 4; }
-  .lg-text { grid-column: 5 / span 8; max-width: 29em; }
+/* 5. Laptop: the cloth's words beside the paper --------------------------------------------------------------------------------- */
+@media (min-width: 64em) {
+  .lg-grid { grid-template-columns: minmax(0, 19.5rem) minmax(0, 1fr); column-gap: clamp(5.75rem, 9vw, 8.25rem); }
+  .lg-side { display: flex; flex-direction: column; padding-top: 0.375rem; }
+  .lg-toc { flex: 1; margin-top: 1.625rem; }
+  .lg-toc__list a { min-height: 1.9375rem; padding-block: 0.25rem; }
+  .lg-toc__list a::before { top: 0.375rem; bottom: 0.375rem; }
+  .lg-toc__details { position: sticky; top: calc(var(--header-h) + 1.5rem); }
+  .lg-toc__details::details-content { content-visibility: visible; block-size: auto; }       /* always open here; the script opens it where the browser lacks this */
+  .lg-toc__summary { display: none; }
+  .lg-toc__list { max-height: calc(100svh - var(--header-h) - 7.5rem); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: rgba(244, 243, 241, 0.35) transparent; }
 }
-@media (max-width: 1023.98px) {
-  .lg-first { grid-template-columns: minmax(0, 1fr); row-gap: 2.75rem; padding-bottom: 5.5rem; }
-  .lg-intro, .lg-short { grid-column: 1 / -1; }
-  .lg-intro { padding-top: 0; }
-  .lg-short { max-width: 40rem; }
-  .lg-still { flex: none; width: min(100% - 1rem, 39rem); aspect-ratio: 2 / 1; min-height: 0; margin-top: 2.25rem; }
-  .lg-body { display: block; padding-top: 5.5rem; }
-  .lg-toc { position: static; max-width: 40rem; margin-bottom: 3.25rem; }
-  .lg-toc__details { border: 1px solid var(--hairline); border-radius: var(--r-md); background: var(--paper-white); box-shadow: var(--shadow-rest); }
-  .lg-toc__summary {
-    display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 3.5rem; padding: 0 1.25rem;
-    font-size: 1.0625rem; font-weight: 600; line-height: 1.3; color: var(--ink); cursor: pointer; list-style: none;
-    border-radius: var(--r-md);
-  }
+@media (min-width: 64em) and (max-width: 82em) { .lg-grid { padding-right: 2.5rem; } }                /* room for the roller's end */
+
+/* 6. Phones and tablets ---------------------------------------------------------------------------------------------------------- */
+@media (max-width: 63.99em) {
+  .lg { padding-top: 2.25rem; --weave: 36rem; }
+  .lg::after { margin-top: 1.5rem; }
+  .lg-scroll { width: min(100%, 46rem); margin: 1.75rem auto 0; }
+  .lg-toc { margin-top: 0.5rem; }
+  .lg-toc__summary { display: inline-flex; align-items: center; gap: 0.5rem; min-height: 2.75rem; font-size: 1.0625rem; font-weight: 600; color: var(--on-night); cursor: pointer; list-style: none; border-radius: var(--r-xs); }
   .lg-toc__summary::-webkit-details-marker { display: none; }
-  .lg-toc__summary .icon { width: 1.25rem; height: 1.25rem; color: var(--primary); transition: rotate var(--dur-ui) var(--ease-out); }
+  .lg-toc__summary .icon { width: 1.125rem; height: 1.125rem; color: #F2B064; transition: rotate var(--dur-ui) var(--ease-out); }
   .lg-toc__details[open] .lg-toc__summary .icon { rotate: 180deg; }
-  .lg-toc__summary:focus-visible { outline-offset: 2px; }
   .lg-toc__title { display: none; }
-  .lg-toc__wrap { margin: 0 1.25rem 1rem 1.375rem; }
-  .lg-toc__list a { min-height: 2.75rem; font-size: 1rem; }
-  .lg-text { max-width: 66ch; }
-  .lg-endcard { grid-template-columns: minmax(0, 1fr); max-width: 44rem; }
-  .lg-endcard__col { padding: 2.5rem clamp(1.5rem, 5vw, 2.75rem) 2.5rem; }
-  .lg-contact { border-left: 0; border-top: 1px solid var(--hairline); }
+  .lg-toc__list a { padding-left: 0; }
+  .lg-toc__list a::before { left: -0.75rem; }
 }
-@media (max-width: 1023.98px) and (prefers-reduced-motion: no-preference) {
+@media (max-width: 55.99em) { .lg-tassel { display: none; } }
+@media (max-width: 63.99em) and (prefers-reduced-motion: no-preference) {
   .lg-toc__details::details-content { block-size: 0; overflow: clip; transition: block-size var(--dur-ui) var(--ease-out), content-visibility var(--dur-ui) allow-discrete; }
   .lg-toc__details[open]::details-content { block-size: auto; }
 }
-@media (max-width: 599.98px) {
-  .lg { padding-block: 2.25rem 5.5rem; }
-  .lg-first { row-gap: 2.25rem; padding-bottom: 4.5rem; }
-  .lg-lede { margin-top: 0.875rem; font-size: 1.09375rem; }
-  .lg-date { margin-top: 1.125rem; font-size: 0.875rem; }
-  .lg-still { display: none; }                    /* the summary stays close under the words on a phone */
-  .lg-short { padding: 1.375rem 1.375rem 1.5rem; }
-  .lg-short__h { font-size: 1.3125rem; }
-  .lg-short .lg-short__list { margin-top: 0.875rem; font-size: 1.03125rem; }
-  .lg-body { padding-top: 4.5rem; }
-  .lg-toc { margin-bottom: 2.75rem; }
+@media (max-width: 39.99em) {
+  html { scroll-padding-bottom: 4.5rem; }
+  .lg { padding-top: 1.75rem; --under: 0.625rem; --rest: calc(var(--under) + 2.125rem * 0.7); }
+  .lg-lede { margin-top: 0.75rem; font-size: 1.0625rem; }
+  .lg-date { margin-top: 0.625rem; }
+  .lg-scroll { --rod: 2.125rem; --edge: 0.4375rem; width: auto; margin: 1.125rem calc(0.625rem - var(--gutter)) 0; }
+  .lg-knob { display: none; }                                /* no room for the turned ends beside the text */
+  .lg-scroll {                                               /* one fine line: the text keeps clear of it */
+    --thick: 1.4;
+    --ruled-l: linear-gradient(90deg, transparent var(--edge), var(--lines) var(--edge) calc(var(--edge) + 0.125rem), transparent calc(var(--edge) + 0.125rem));
+    --ruled-r: linear-gradient(270deg, transparent var(--edge), var(--lines) var(--edge) calc(var(--edge) + 0.125rem), transparent calc(var(--edge) + 0.125rem));
+  }
+  .lg-paper { padding: calc(var(--rod) * 0.5 + 1rem) 1.5rem 3.5rem; --tile: 30rem; }
+  .lg-head { aspect-ratio: 2.35; object-fit: cover; object-position: var(--look, 50%) 50%; }
+  .lg-short { margin-top: 1.125rem; padding-bottom: 1.75rem; }
+  .lg-paper h2 { font-size: 1.5rem; }
+  .lg-short__list { font-size: 1.15625rem; line-height: 1.45; gap: 0.625rem; margin-top: 0.625rem; }
   .lg-text { font-size: 1.0625rem; line-height: 1.6; }
-  .lg-sec + .lg-sec { margin-top: 2.5rem; }
-  .lg-sec h2, .lg-end h2 { font-size: 1.5rem; }
-  .lg-steps > li { padding-left: 2.875rem; }
-  .lg-end { padding-block: 5.5rem; }
-  .lg-endcard { font-size: 1.03125rem; }
-  .lg-endcard__col { padding: 2rem 1.375rem 2.125rem; }
-  .lg-officer__row { grid-template-columns: minmax(0, 1fr); row-gap: 2px; }
-  .lg-officer dd { font-size: 1.03125rem; }
+  .lg-sec { padding-top: 2.5rem; }
+  :is(.lg-list, .lg-short__list) > li { padding-left: 1.25rem; }
+  .lg-officer__row { grid-template-columns: minmax(0, 1fr); }
 }
 
-/* 8. Other media --------------------------------------------------------------------------------------------- */
+/* 7. Movement: the roll gets thinner on the way down; the tassel swings (only on screen, on a visible tab) --------------------------- */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .lg-roller--foot .lg-wound { animation: lg-thin linear both; animation-timeline: --lg-paper; animation-range: contain 0% contain 100%; }
+    @keyframes lg-thin { from { transform: scaleY(var(--thick, 1.7)); } to { transform: none; } }
+  }
+  .lg-tassel { animation: lg-swing 5.2s var(--ease-in-out) infinite alternate; }
+  .lg-tassel:not(.is-live) { animation-play-state: paused; }
+  @keyframes lg-swing { from { rotate: 1.8deg; } to { rotate: -1.6deg; } }
+}
+@media (max-width: 18em) { .lg-paper { padding-inline: 1.25rem 0.875rem; overflow-wrap: anywhere; } .lg-scroll { --edge: 0.25rem; } }   /* a phone with its text enlarged twice */
+@media (max-height: 26em) { .lg-roller--foot { position: relative; bottom: auto; } .lg::after { position: static; visibility: hidden; } }
+
+/* 8. Other media ---------------------------------------------------------------------------------------------------------------------- */
 @media (forced-colors: active) {
-  .lg-list > li::before { forced-color-adjust: none; background: CanvasText; }
-  .lg-toc__list a::before { forced-color-adjust: none; background: Highlight; box-shadow: none; }
+  .lg-roller, .lg::after { display: none; }
+  .lg-toc__list a::before { forced-color-adjust: none; background: Highlight; }
+  :is(.lg-list, .lg-short__list) > li::before { forced-color-adjust: none; background: CanvasText; }
 }
 @media print {
-  .lg-toc, .lg-still, .lg .fk-seam, .lg-end .fk-seam, .lg-short > .brass-edge, .lg-endcard > .brass-edge { display: none; }
-  .lg-first, .lg-body, .lg-endcard { display: block; }
-  .lg-short, .lg-endcard { margin-top: 1.5rem; box-shadow: none; }
-  .lg-contact { border-left: 0; }
-  .lg-text { max-width: none; }
+  .lg { padding: 0; background: none; }
+  .lg::before, .lg::after, .lg-toc, .lg-roller, .lg-head { display: none !important; }
+  .lg-h1, .lg-lede, .lg-date { color: #000; }
+  .lg-paper { margin: 0; padding: 0; background: none; box-shadow: none; clip-path: none !important; }
+  .lg-sec { padding-top: 1.25rem; }
+  .lg-sec h2 { break-after: avoid; }
 }
 /* end of page-legal.css */
