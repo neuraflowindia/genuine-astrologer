@@ -1,0 +1,74 @@
+---
+/* ReviewsLine — Reviews: "hung up to read". Every shown review is a card pegged on a saffron line along a blue wall in the sun, with the
+   postage stamp of its reading and the postmark of the town it came from. The seven stamps at the top are the list of
+   readings: a tap keeps that reading's cards only (js/page-reviews.js; the address says which, /reviews/#birth-chart, so a
+   reading's page can lead straight to its own). The last card on the line is the invitation to book.
+   src/lib/letter-rows.ts says which cards are two columns wide, so that every line is full; the script applies the same
+   to a choice (data-rows). Without scripts the stamps are not drawn and every card hangs. Phones open with the first
+   eight; one button shows the rest. Scene "rvpage"; the pictures: 0003-generated-assets/00021-reviews-line/. */
+import BookButton from '../site/BookButton.astro';
+import Postmark from './Postmark.astro';
+import { letterRows, rowsNote } from '../../lib/letter-rows.ts';
+import type { SiteState } from '../../lib/site-state.ts';
+
+export interface Props {
+  site: SiteState;
+}
+const { site } = Astro.props;
+const reviews = site.reviewsFor('page');
+const of = (slug: string) => reviews.filter((x) => x.readingSlug === slug).length;
+const readings = site.readings.filter((r) => of(r.slug) > 0);
+const live = new Set(site.readings.filter((r) => r.on).map((r) => r.slug));
+/* the stamps' places on the strip; 0 is the stamp of all readings */
+const STAMPS = ['birth-chart', 'marriage-matching', 'career-and-money', 'children-and-family', 'muhurat', 'one-question'];
+const stamp = (slug?: string | null) => `--s:${slug ? STAMPS.indexOf(slug) + 1 : 0}`;
+/* short letters are written larger, long ones smaller */
+const cut = (quote: string) => (quote.length < 90 ? 'short' : quote.length > 185 ? 'long' : 'mid');
+const invite = !!site.book({ label: 'Book a reading' });                       // booking and WhatsApp both off: no invitation
+const four = letterRows(reviews.length, 4), three = letterRows(reviews.length, 3), two = letterRows(reviews.length, 2);
+---
+<section class="rl on-night" id="reviews-page" data-scene="rvpage" data-scene-trigger="load" data-scene-once="visit" data-ground="night" aria-labelledby="rv-title">
+  <div class="rl-sun" aria-hidden="true"></div>
+  <div class="rl-sun rl-sun--low" aria-hidden="true"></div>
+  <div class="wrap">
+    <div class="rl-head">
+      <div class="rl-title">
+        <h1 class="t-title rl-h1" id="rv-title" data-sc-hide>Kind words</h1>
+        <p class="rl-hindi" data-sc-hide><svg class="star4" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 0c.6 3.7 1.6 5.6 3 6.4C12.2 7.1 14 7.6 16 8c-2 .4-3.8.9-5 1.6-1.4.8-2.4 2.7-3 6.4-.6-3.7-1.6-5.6-3-6.4C3.8 8.9 2 8.4 0 8c2-.4 3.8-.9 5-1.6C6.4 5.6 7.4 3.7 8 0z"/></svg><span lang="hi">आपके शब्दों में</span></p>
+      </div>
+      {readings.length > 1 && (
+      <div class="rl-picks" role="group" aria-label="Show reviews about">
+        <button class="rl-pick is-on" type="button" data-pick="" data-rows={rowsNote(reviews.length)} aria-pressed="true" data-sc-hide><span class="rl-stamp" style={stamp()} aria-hidden="true"></span><span class="rl-pick__name">All</span></button>
+        {readings.map((r) => (<button class="rl-pick" type="button" data-pick={r.slug} data-rows={rowsNote(of(r.slug))} aria-pressed="false" data-sc-hide><span class="rl-stamp" style={stamp(r.slug)} aria-hidden="true"></span><span class="rl-pick__name">{r.name}</span></button>))}
+      </div>
+      )}
+    </div>
+    <ul class="rl-list" role="list" id="rv-list">
+      {reviews.map((r, i) => (
+      <li class:list={['rl-item', i === 0 && 'is-lead', four.wide.includes(i) && 'w4', three.wide.includes(i) && 'w3']} data-reading={r.readingSlug ?? ''}>
+        <span class="rl-cord" aria-hidden="true"></span>
+        <article class:list={['rl-card', `rl-card--${cut(r.quote)}`]}>
+          <span class="rl-pegs" aria-hidden="true"></span>
+          <blockquote class="rl-quote" lang={r.lang}><p><span class="q-open">“</span>{r.quote}”</p></blockquote>
+          <div class="rl-foot">
+            <p class="rl-by"><span class="rl-name">{r.name}</span>{r.place && <span class="rl-place">{r.place}</span>}{r.readingName && r.readingSlug && (live.has(r.readingSlug) ? <a class="rl-reading" href={`/readings/${r.readingSlug}/`}>{r.readingName}</a> : <span class="rl-reading">{r.readingName}</span>)}</p>
+            <span class="rl-post" aria-hidden="true"><span class="rl-stamp" style={stamp(r.readingSlug)}></span><Postmark place={r.place ?? undefined} id={`pm-${i + 1}`} /></span>
+          </div>
+        </article>
+      </li>
+      ))}
+      <li class="rl-more" hidden><button class="btn btn--ghost-pearl" type="button" data-rv-more><span>Show <span data-rv-left></span> more</span></button></li>
+      {invite && (
+      <li class:list={['rl-item rl-end', `e4-${four.end}`, `e3-${three.end}`, `e2-${two.end}`]}>
+        <span class="rl-cord" aria-hidden="true"></span>
+        <div class="rl-card rl-card--ask">
+          <span class="rl-pegs" aria-hidden="true"></span>
+          <h2 class="rl-ask">Your turn to&nbsp;ask</h2>
+          <div class="actions" data-hide-action-bar="over"><BookButton site={site} class="btn btn--shine" label="Book a reading" /></div>
+        </div>
+      </li>
+      )}
+    </ul>
+    <p class="visually-hidden" aria-live="polite" data-rv-live></p>
+  </div>
+</section>
