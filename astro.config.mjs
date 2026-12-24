@@ -19,5 +19,6 @@ export default defineConfig({
   compressHTML: false,
   devToolbar: { enabled: false },
   security: { checkOrigin: true },
+  vite: { ssr: { noExternal: ['astronomy-engine'] } },   // built into the page: the live server cannot load this package by itself
   server: { port: 4371, host: '127.0.0.1' },
 });

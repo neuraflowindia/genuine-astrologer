@@ -359,6 +359,7 @@
     "public/js/site.js",
     "public/robots.txt",
     "requirements.txt",
+    "scripts/check-loads.mjs",
     "scripts/check-output.mjs",
     "scripts/copy-board.mjs",
     "scripts/pack-files.mjs",

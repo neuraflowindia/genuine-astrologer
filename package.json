@@ -11,7 +11,7 @@
     "dev": "astro dev --port 4371",
     "prebuild": "node scripts/copy-board.mjs",
     "build": "astro build",
-    "postbuild": "node scripts/check-output.mjs",
+    "postbuild": "node scripts/check-output.mjs && node --no-experimental-detect-module scripts/check-loads.mjs",
     "check": "astro check",
     "check:output": "node scripts/check-output.mjs",
     "test": "node --import ./tests/stubs/register.mjs --test --experimental-test-coverage --test-coverage-include='src/lib/*.ts' --test-coverage-include='src/components/questions/*.ts' --test-coverage-include='src/components/legal/*.ts' --test-coverage-include='scripts/*.mjs' --test-coverage-lines=90 --test-coverage-branches=90 --test-coverage-functions=90 tests/*.test.ts",
