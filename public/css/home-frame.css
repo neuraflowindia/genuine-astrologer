@@ -1,6 +1,6 @@
 /* Genuine Astrologer — the page frame: skip link, header extras, footer, tonight's moon. */
-.skip-link { position: fixed; left: 1rem; top: -3.75rem; z-index: 50; padding: 0.75rem 1rem; border-radius: var(--r-sm); background: var(--ink); color: var(--paper); font-weight: 600; text-decoration: none; transition: top 200ms var(--ease-out); }
-.skip-link:focus { top: 0.75rem; }
+.skip-link { position: fixed; left: 1rem; top: 0.75rem; translate: 0 calc(-100% - 1rem); z-index: 50; padding: 0.75rem 1rem; border-radius: var(--r-sm); background: var(--ink); color: var(--paper); font-weight: 600; text-decoration: none; transition: translate 200ms var(--ease-out); }
+.skip-link:focus { translate: none; }
 .page:focus { outline: none; }
 
 /* Header extras */
@@ -64,6 +64,31 @@
 @media (max-width: 349.98px) {
   .site-header .brand__name { white-space: normal; line-height: 1.15; }
   .site-header .brand__by { display: none; }
+}
+
+/* A visitor's own larger text (browser setting): when the words no longer fit the bar, laptops get the menu button too,
+   and on phones the name stands on two lines. At the usual text size none of these widths is ever reached. */
+@media (min-width: 900px) and (max-width: 56.24em), (min-width: 1040px) and (max-width: 64.9em), (min-width: 1680px) and (max-width: 77.5em), (min-width: 2240px) and (max-width: 97em) {
+  .site-nav, .header-wa, .site-header__end .btn { display: none; }
+  .menu-btn, .menu-btn--wa { display: inline-flex; }
+}
+@media (max-width: 21.8em) {
+  .site-header .brand__name { white-space: normal; line-height: 1.15; }
+  .site-header .brand__by { display: none; }
+}
+@media (max-width: 17em) {
+  .site-header .menu-btn--wa { display: none; }
+  .site-footer__grid { grid-template-columns: minmax(0, 1fr); }
+  .site-footer__brand { grid-template-columns: minmax(0, 1fr); }
+  .site-footer .link { overflow-wrap: anywhere; white-space: normal; }
+}
+@media (max-width: 13em) {
+  .site-header .seal { display: none; }
+  .btn { white-space: normal; line-height: 1.2; }
+  .page :is(h1, h2, h3) { white-space: normal; overflow-wrap: anywhere; }
+  .rd-item { min-width: 0; }
+  .hero__actions, .kind__controls { display: flex; flex-wrap: wrap; }
+  .btn.bk-continue { width: 100%; min-width: 0; padding-inline: 0.5rem; }
 }
 
 /* Many pages — the current page in the navigation, the action bar's off pages, moving between pages */

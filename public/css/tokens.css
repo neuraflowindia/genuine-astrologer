@@ -68,11 +68,6 @@
   --dawn: #E3913A;
   --dawn-2: #BA9C76;
   --on-night-2: #C9CEDC;
-  --kundli-on-ink: #ECDCBC;
-  --kundli-on-paper: rgba(30, 26, 23, 0.55);
-  --nw-still-circle: url("../img/nw-still-circle-a.webp");
-  --nw-still-panel: url("../img/nw-still-panel-a.webp");
-  --nw-still-panel-phone: url("../img/nw-still-panel-phone-a.webp");
 
   /* Tinted shadows and overlays */
   --tint-shadow: 28, 42, 85;      /* rgb triplet for raised shadows */

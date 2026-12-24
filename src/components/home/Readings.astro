@@ -7,7 +7,7 @@
    One row and one panel per reading that is on (site.readingsOn), in the website's order. Names, lines and card text
    come from the readings' prose (src/content/readings.json); the fee, length and ways to talk from the settings
    (fees only while the `fees` switch is on). Home's own art for each reading (the emblem on its designed ground,
-   the card's title) is in HOME below; the photograph's alt text is the reading's own, the same wherever it shows. */
+   the card's title) is in TITLES below; the photograph's alt text is the reading's own, the same wherever it shows. */
 import BookButton from '../site/BookButton.astro';
 import { keepTogether, NBSP } from '../../lib/format.ts';
 import type { ReadingSlug } from '../../data/site-catalogue.ts';
@@ -21,48 +21,16 @@ const fees = site.on('fees');
 /* one way to talk on the whole site: the first screen says it, so the cards do not repeat it */
 const ways = site.meetings.length;
 
-/* Home's art: `symbol` is one of the section's own SVG symbols (#rd-em-…), `art` a js/art.js piece. */
-const HOME: Record<ReadingSlug, { symbol?: string; art?: string; title?: string }> = {
-  'birth-chart': { symbol: 'rd-em-birth' },
-  'marriage-matching': { art: 'reading-marriage' },
-  'career-and-money': { art: 'reading-career' },
-  'children-and-family': { art: 'reading-family' },
-  muhurat: { art: 'reading-muhurat' },
-  'one-question': { symbol: 'rd-em-question', title: 'One question (Prashna)' },
-};
+/* Names that read differently here */
+const TITLES: Partial<Record<ReadingSlug, string>> = { 'one-question': 'One question (Prashna)' };
 const items = site.readingsOn.map((r) => {
-  const h = HOME[r.slug];
-  const base = `/img/readings/${r.picture.base}`;
-  return { r, h, base, title: h.title ?? r.name };
+  return { r, base: `/img/readings/${r.picture.base}`, title: TITLES[r.slug] ?? r.name };
 });
 const frameSizes = '(max-width: 899.98px) 100vw, 46vw';
 ---
 <section class="section readings" id="readings" data-scene="readings" data-ground="paper" aria-labelledby="readings-title">
   {/* Finish kit (css/finish.css, js/finish.js): the photograph's ledge finished with a star thread*/}
   <div class="fk-ledge" aria-hidden="true"><div class="fk-seam fk-seam--thread" data-fk-draw aria-hidden="true"><span class="fk-line"></span><svg class="fk-orn" viewBox="-15 -11 30 22" width="30" height="22" focusable="false"><path class="fk-o-curl" d="M15 0H9.8M-15 0H-9.8"/><g class="fk-o-core"><circle class="fk-o-ring fk-o-medal" r="7.2"/><path class="fk-o-sun" transform="translate(-5.2 -5.2) scale(.65)" d="M8 0c.6 3.7 1.6 5.6 3 6.4C12.2 7.1 14 7.6 16 8c-2 .4-3.8.9-5 1.6-1.4.8-2.4 2.7-3 6.4-.6-3.7-1.6-5.6-3-6.4C3.8 8.9 2 8.4 0 8c2-.4 3.8-.9 5-1.6C6.4 5.6 7.4 3.7 8 0z"/></g></svg><span class="fk-line fk-line--r"></span></div></div>
-  <svg class="rd-symbols" aria-hidden="true" focusable="false">
-    <symbol id="rd-em-birth" viewBox="0 0 48 48">
-      <path d="M11.5 13.5H36.5V38.5H11.5Z" fill="var(--paper-white, #FCFAF7)" stroke="var(--ink, #1E1A17)" stroke-width="1.25" stroke-linejoin="round"/>
-      <path d="M24 13.5L36.5 26L24 38.5L11.5 26Z" fill="var(--planet-sand, #EAD2B2)" fill-opacity="0.55"/>
-      <path d="M11.5 13.5L36.5 38.5M36.5 13.5L11.5 38.5" fill="none" stroke="var(--ink, #1E1A17)" stroke-width="1" stroke-opacity="0.55" stroke-linecap="round"/>
-      <path d="M24 13.5L36.5 26L24 38.5L11.5 26Z" fill="none" stroke="var(--ink, #1E1A17)" stroke-width="1.15" stroke-linejoin="round"/>
-      <circle cx="24" cy="26" r="1.5" fill="var(--secondary, #E3913A)"/>
-      <path d="M8 0c.6 3.7 1.6 5.6 3 6.4C12.2 7.1 14 7.6 16 8c-2 .4-3.8.9-5 1.6-1.4.8-2.4 2.7-3 6.4-.6-3.7-1.6-5.6-3-6.4C3.8 8.9 2 8.4 0 8c2-.4 3.8-.9 5-1.6C6.4 5.6 7.4 3.7 8 0z" transform="translate(33.4 1.6) scale(0.62)" fill="var(--secondary, #E3913A)"/>
-      <circle cx="6.6" cy="8.4" r="0.85" fill="var(--ink, #1E1A17)" fill-opacity="0.45"/>
-    </symbol>
-    <symbol id="rd-em-question" viewBox="0 0 48 48">
-      <path d="M4.5 40.5H43.5" fill="none" stroke="var(--ink, #1E1A17)" stroke-width="1" stroke-opacity="0.5" stroke-linecap="round"/>
-      <path d="M8.2 23.4L27.4 18.4L30.6 31.2L11.4 36.2Z" fill="var(--paper-white, #FCFAF7)" stroke="var(--ink, #1E1A17)" stroke-width="1.2" stroke-linejoin="round"/>
-      <path d="M9.8 29.8L29 24.8" fill="none" stroke="var(--ink, #1E1A17)" stroke-width="0.9" stroke-opacity="0.45" stroke-linecap="round"/>
-      <path d="M12.6 26.2L21.4 23.9M13.6 32.4L19.8 30.8" fill="none" stroke="var(--ink, #1E1A17)" stroke-width="1" stroke-opacity="0.32" stroke-linecap="round" stroke-dasharray="1.6 1.8"/>
-      <ellipse cx="37.2" cy="36.6" rx="4.9" ry="3.1" transform="rotate(-14 37.2 36.6)" fill="var(--planet-sand, #EAD2B2)" stroke="var(--ink, #1E1A17)" stroke-width="1"/>
-      <path d="M33.4 37.4C35.6 36.5 37.9 36.1 40.9 35.6" fill="none" stroke="var(--ink, #1E1A17)" stroke-width="0.9" stroke-linecap="round"/>
-      <ellipse cx="41.4" cy="40.1" rx="2.6" ry="1.6" transform="rotate(10 41.4 40.1)" fill="var(--planet-sand, #EAD2B2)" stroke="var(--ink, #1E1A17)" stroke-width="0.9"/>
-      <path d="M8 0c.6 3.7 1.6 5.6 3 6.4C12.2 7.1 14 7.6 16 8c-2 .4-3.8.9-5 1.6-1.4.8-2.4 2.7-3 6.4-.6-3.7-1.6-5.6-3-6.4C3.8 8.9 2 8.4 0 8c2-.4 3.8-.9 5-1.6C6.4 5.6 7.4 3.7 8 0z" transform="translate(30.6 4.2) scale(0.7)" fill="var(--secondary, #E3913A)"/>
-      <circle cx="42.6" cy="9.4" r="0.85" fill="var(--ink, #1E1A17)" fill-opacity="0.45"/>
-      <circle cx="24.6" cy="9.8" r="0.7" fill="var(--ink, #1E1A17)" fill-opacity="0.4"/>
-    </symbol>
-  </svg>
   <div class="wrap readings__grid">
     <div class="readings__left">
       <div class="readings__head">
@@ -70,13 +38,11 @@ const frameSizes = '(max-width: 899.98px) 100vw, 46vw';
         <p class="section-line" data-sc-hide>Most readings start from your date, time and place of birth.</p>
       </div>
       <div class="rd-list">
-        {items.map(({ r, h, base }, i) => (
+        {items.map(({ r, base }, i) => (
           <>{i > 0 && '\n        '}<div class="rd-item" data-reading={r.slug}>
           <button class="rd-row" type="button" id={`rt-${r.slug}`} aria-controls={`rp-${r.slug}`} data-name={r.name} data-fee={fees ? r.fee : undefined} data-mins={String(r.minutes)} data-sc-hide>
             <svg class="star4 rd-star" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 0c.6 3.7 1.6 5.6 3 6.4C12.2 7.1 14 7.6 16 8c-2 .4-3.8.9-5 1.6-1.4.8-2.4 2.7-3 6.4-.6-3.7-1.6-5.6-3-6.4C3.8 8.9 2 8.4 0 8c2-.4 3.8-.9 5-1.6C6.4 5.6 7.4 3.7 8 0z"/></svg>
-            <span class="rd-thumb" aria-hidden="true"><span class="rd-ground">{h.symbol
-              ? <span class="rd-ground__em" aria-hidden="true"><svg viewBox="0 0 48 48" focusable="false"><use href={`#${h.symbol}`}/></svg></span>
-              : <span class="rd-ground__em art" data-art={h.art} data-art-play="none" aria-hidden="true"></span>}</span><picture><source type="image/avif" srcset={`${base}-thumb-160w.avif 160w`} sizes="72px"><img src={`${base}-thumb-160w.webp`} width="160" height="160" alt="" loading="lazy" decoding="async"></picture></span>
+            <span class="rd-thumb" aria-hidden="true"><span class="rd-ground"></span><picture><source type="image/avif" srcset={`${base}-thumb-160w.avif 160w`} sizes="72px"><img src={`${base}-thumb-160w.webp`} width="160" height="160" alt="" loading="lazy" decoding="async"></picture></span>
             <span class="rd-text"><span class="rd-title" set:html={r.name}></span> <span class="rd-line" set:html={r.line}></span></span>
             <span class="rd-fee tnum" aria-hidden="true">{fees && <span data-feature="fees">{`${r.fee}${NBSP}· `}</span>}{r.lengthShort}</span>
             <svg class="icon rd-caret" aria-hidden="true" focusable="false"><use href="#i-caret-down"/></svg>
@@ -87,13 +53,11 @@ const frameSizes = '(max-width: 899.98px) 100vw, 46vw';
       <p class="rd-all" data-sc-hide><a class="link" href="/readings/">See all readings</a></p>
     </div>
     <div class="rd-stage">
-      {items.map(({ r, h, base, title }, i) => (
+      {items.map(({ r, base, title }, i) => (
         <>{i > 0 && '\n      '}<div class="rd-panel" id={`rp-${r.slug}`} data-reading={r.slug} aria-label={title}>
         <div class="rd-card-in">
           <figure class="rd-frame" data-sc-hide>
-            <span class="rd-frame__pic"><span class="rd-ground">{h.symbol
-              ? <span class="rd-ground__em" aria-hidden="true"><svg viewBox="0 0 48 48" focusable="false"><use href={`#${h.symbol}`}/></svg></span>
-              : <span class="rd-ground__em art" data-art={h.art} data-art-play="none" aria-hidden="true"></span>}</span><picture><source type="image/avif" srcset={`${base}-480w.avif 480w, ${base}-720w.avif 720w, ${base}-960w.avif 960w`} sizes={frameSizes}><img src={`${base}-960w.webp`} srcset={`${base}-480w.webp 480w, ${base}-720w.webp 720w, ${base}-960w.webp 960w`} sizes={frameSizes} width={r.picture.width} height={r.picture.height} alt={r.picture.alt} loading="lazy" decoding="async"></picture></span>
+            <span class="rd-frame__pic"><span class="rd-ground"></span><picture><source type="image/avif" srcset={`${base}-480w.avif 480w, ${base}-720w.avif 720w, ${base}-960w.avif 960w`} sizes={frameSizes}><img src={`${base}-960w.webp`} srcset={`${base}-480w.webp 480w, ${base}-720w.webp 720w, ${base}-960w.webp 960w`} sizes={frameSizes} width={r.picture.width} height={r.picture.height} alt={r.picture.alt} loading="lazy" decoding="async"></picture></span>
           </figure>
           <div class="rd-card" data-sc-hide>
             <span class="rd-card__shadow" aria-hidden="true"></span>
