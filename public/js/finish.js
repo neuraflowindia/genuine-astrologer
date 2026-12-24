@@ -245,7 +245,6 @@
     '/readings': { starline: ['swoop'], saptarishi: ['simha'] },
     '/reviews': { orbits: ['two'] },
     '/contact': { moons: ['halfarc'], saptarishi: ['shravana'] },
-    '/my-booking': { starline: ['rise'] },
     '/readings/birth-chart': { saptarishi: ['rohini', 'mrigashira'], breeze: ['drift'], moons: ['row'] },
     '/readings/career-and-money': { moons: ['cascade', 'scatter'], breeze: ['scroll'], saptarishi: ['vrishchika'] },
     '/readings/children-and-family': { starline: ['rise', 'arc'], moons: ['ring'], saptarishi: ['punarvasu'] },

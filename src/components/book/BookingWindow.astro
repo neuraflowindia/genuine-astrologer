@@ -1,0 +1,84 @@
+---
+/* BookingWindow.astro — the first screen's wall and its arched window, on Book and My booking. In the window Vinay's seal,
+   like the moon: its planets are there from the start, faint; on Book each finished step sets its own (the last step's two
+   together: its own and the booking's), and below it stand the steps themselves, each with its answer and its "Change";
+   a warm rim of light grows with each one. On My booking (no `steps`) the seal is whole. Where there is no list (the
+   review, once it is booked, My booking) the first screen's tulsi stands on the sill. The title is on the wall above.
+   Laptop: left and still (sticky), the wall behind the whole page. Phones: the title with the window small beside it, no list.
+   The pictures are cut from the first screen's photograph (0003-generated-assets/00016-booking-window). Styles
+   css/page-book.css §2; the planets and the list are kept by js/page-book.js; the leaf shadow and the stars live by
+   js/booking-window.js. */
+export interface Props {
+  title: string;
+  titleId: string;
+  hindi: string;
+  /** the steps' names, in order (Book); none on My booking */
+  steps?: string[];
+}
+const { title, titleId, hindi, steps = [] } = Astro.props;
+const whole = !steps.length;
+const PLACES = [[0, -48], [41.57, -24], [41.57, 24], [0, 48], [-41.57, 24], [-41.57, -24]] as const;
+const STONES = ['ink', 'char', 'saff', 'char', 'ink', 'sand'] as const;
+const at = (i: number) => PLACES[i].join(' ');
+const tulsi = (part: string, file: string) => `/img/hero/hero-niche5-landscape-plant-${part}-${file}`;
+/* 27 brass dots between the two rings */
+const dots = Array.from({ length: 27 }, (_, i) => { const a = (i / 27) * 2 * Math.PI; return [(98 * Math.sin(a)).toFixed(2), (-98 * Math.cos(a)).toFixed(2)]; });
+/* a few of the painted stars that twinkle: place in % of the picture, size, delay */
+const STARS = [[44.6, 21.2, 0.8, 0], [28.4, 40.6, 0.7, 2.1], [77.4, 45.2, 0.75, 3.4], [66.8, 27.8, 0.6, 5.2], [22.4, 44.8, 0.55, 1.2], [58.6, 17.6, 0.5, 4.3]];
+const star = 'M8 0c.6 3.7 1.6 5.6 3 6.4C12.2 7.1 14 7.6 16 8c-2 .4-3.8.9-5 1.6-1.4.8-2.4 2.7-3 6.4-.6-3.7-1.6-5.6-3-6.4C3.8 8.9 2 8.4 0 8c2-.4 3.8-.9 5-1.6C6.4 5.6 7.4 3.7 8 0z';
+---
+    <div class="bk-wall" aria-hidden="true"><div class="bk-wall__in" data-loop><span class="bk-wall__shade"></span></div></div>
+
+    <div class:list={['bk-panel', whole && 'bk-panel--whole']}>
+      <div class="bk-head">
+        <h1 class="bk-h1 t-title" id={titleId} data-sc-hide>{title}</h1>
+        <p class="bk-hindi" data-sc-hide><svg class="star4" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d={star}/></svg><span lang="hi">{hindi}</span></p>
+      </div>
+
+      <div class="bk-win on-night" data-loop>
+        <picture class="bk-win__pic"><source type="image/avif" srcset="/img/book/book-window-420w.avif 420w, /img/book/book-window-830w.avif 830w" sizes="(min-width: 900px) 40rem, 9rem"><img src="/img/book/book-window-830w.webp" srcset="/img/book/book-window-420w.webp 420w, /img/book/book-window-830w.webp 830w" sizes="(min-width: 900px) 40rem, 9rem" alt="" width="830" height="1112" fetchpriority="high"></picture>
+        <span class="bk-win__light" aria-hidden="true"></span>
+        <span class="bk-win__stars" aria-hidden="true">{STARS.map(([x, y, s, d]) => <svg viewBox="0 0 16 16" style={`left:${x}%;top:${y}%;--s:${s};--d:${d}s`}><path d={star}/></svg>)}</span>
+
+        <div class="bk-seal" aria-hidden="true">
+          <span class="bk-seal__light"></span>
+          <svg class="bk-seal__svg" viewBox="-120 -120 240 240" focusable="false">
+            <g class="bk-seal__frame" data-sc-hide>
+              <circle class="bk-seal__plate" r="117.5"/>
+              <circle class="bk-seal__ring" r="112"/>
+              <circle class="bk-seal__ring bk-seal__ring--in" r="84"/>
+              <g class="bk-seal__dots">{dots.map(([x, y]) => <circle cx={x} cy={y} r=".95"/>)}</g>
+              {PLACES.map((_, i) => <g transform={`translate(${at(i)})`}><circle class="bk-sock" r="15"/><circle class="bk-glow" data-n={i + 1} r="17.5"/></g>)}
+            </g>
+            <g class="bk-seal__ghosts" data-sc-hide>
+              {PLACES.map((_, i) => <use href={`#bk-p-${STONES[i]}`} transform={`translate(${at(i)})`}/>)}
+              <use href="#bk-p-tan"/><circle class="bk-ghost-ring" r="21"/>
+            </g>
+            <g class="bk-seal__planets" data-sc-hide>
+              {PLACES.map(([x, y], i) => <g transform={`translate(${at(i)})`}><g class:list={['bk-pl', whole && 'is-set']} data-n={i + 1} data-sx={x} data-sy={y} style={`--n:${i};--wx:${(x * 0.2915).toFixed(2)}px;--wy:${(y * 0.2915).toFixed(2)}px`}><use href={`#bk-p-${STONES[i]}`}/></g></g>)}
+            </g>
+            <g class="bk-seal__centre">
+              <g class="bk-centre-pl"><use href="#bk-p-tan"/></g>
+              <circle class="bk-centre-ring" r="21" pathLength="1"/>
+            </g>
+            <g class="bk-seal__glint"><circle class="bk-glint bk-glint--wide" r="112" pathLength="1"/><circle class="bk-glint" r="112" pathLength="1"/></g>
+          </svg>
+        </div>
+
+        <span class="bk-tulsi" aria-hidden="true">{(['base', 'leaves'] as const).map((part) => (
+          <picture class={`bk-tulsi__${part}`}><source type="image/avif" srcset={`${tulsi(part, '1536w.avif')} 356w, ${tulsi(part, '2880w.avif')} 668w`} sizes="(min-width: 900px) 17rem, 6rem"><img src={tulsi(part, '1536w.webp')} srcset={`${tulsi(part, '1536w.webp')} 356w, ${tulsi(part, '2880w.webp')} 668w`} sizes="(min-width: 900px) 17rem, 6rem" alt="" width="668" height="536" loading="lazy" decoding="async"></picture>))}
+        </span>
+
+        {steps.length > 0 && (
+        <ol class="bk-list" aria-label="Your booking" data-sc-hide>
+          {steps.map((name, i) => (
+            <li class="bk-row" data-row={i + 1} data-state={i ? 'todo' : 'open'}>
+              <span class={`bk-ldot bk-ldot--${STONES[i]}`} aria-hidden="true"></span>
+              <span class="bk-row__text"><span class="bk-row__name" data-row-name>{name}</span><span class="bk-row__lead"></span><span class="bk-row__rest"></span></span>
+              {i < steps.length - 1 && <button type="button" class="bk-change" data-change={i + 1}>Change<span class="visually-hidden"> <span data-row-of>{name.toLowerCase()}</span></span></button>}
+            </li>
+          ))}
+        </ol>
+        )}
+      </div>
+    </div>

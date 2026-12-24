@@ -16,7 +16,7 @@
 import { cancelWords } from '../../appointment-system/browser/booking/format-3-cancel.mjs';
 import { bookingNumber } from '../lib/format.ts';
 import {
-  actions, askHref, cancelledLine, cleanName, detailRows, fieldError, lengthText, listLine, moneyBefore, phoneE164, refusalText, sentLine,
+  actions, askHref, cancelledLine, cleanName, detailRows, fieldError, lengthText, listLine, moneyBefore, phoneE164, phoneShown, refusalText, sentLine,
   type Action, type LookupRow, type Receipt,
 } from '../lib/my-booking.ts';
 import {
@@ -83,6 +83,9 @@ function start(card: HTMLElement, token: string | null) {
 
   const bring = (el: HTMLElement, block: ScrollLogicalPosition) => el.scrollIntoView({ block, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
 
+  /** Vinay's seal in the window: whole, or empty beside a booking that is cancelled (css). */
+  const seal = (whole: boolean) => { card.closest('.bk')?.classList.toggle('is-complete', whole); };
+
   /** Moves focus to what a press brought. A booking that opens as its page loads moves none: nothing was pressed. */
   function focusOn(el: HTMLElement) {
     if (!arriving) el.focus({ preventScroll: true });
@@ -91,6 +94,7 @@ function start(card: HTMLElement, token: string | null) {
 
   function show(next: View, focus?: string) {
     view = next;
+    if (next !== 'detail') seal(true);
     alertBox.hidden = true;
     card.querySelectorAll<HTMLElement>('.mb-view').forEach((v) => { v.hidden = v.dataset.view !== view; });
     if (focus) focusOn($(focus));
@@ -150,6 +154,7 @@ function start(card: HTMLElement, token: string | null) {
     if (digits !== cc.value) cc.value = digits;
     check(phone);
   });
+  cc.addEventListener('focus', () => cc.select());   // another code is typed over the 91, as on Book
   phone.addEventListener('input', () => {   // a number pasted with +91 or 0091 moves its 91 into the code box
     const m = /^\s*(?:\+|00)91[\s-]*(.*)$/.exec(phone.value);
     if (m && m[1].replace(/\D/g, '').length >= 10) { cc.value = '91'; phone.value = m[1].trim(); }
@@ -189,7 +194,7 @@ function start(card: HTMLElement, token: string | null) {
     confirmed = false;
     otp.value = '';
     mark(otp, '');
-    $('#mb-otp-hint').textContent = sentLine(sent.channel, `+${cc.value || '91'}\u00a0${phone.value.trim().replace(/\s+/g, '\u00a0')}`);
+    $('#mb-otp-hint').textContent = sentLine(sent.channel, phoneShown(phone.value, cc.value || '91'));
     countDown(Math.round((Date.parse(sent.resend_at) - Date.now()) / 1000));
   }
   /** Never longer than the half minute between two codes, whatever this device's clock says. */
@@ -309,6 +314,7 @@ function start(card: HTMLElement, token: string | null) {
     const now = Date.parse(b.server_now);
     const line = listLine(b, now);
     const gone = b.appointment_state === 'cancelled';
+    seal(!gone);
     $('#mb-detail-h').textContent = b.service_name;
     $('[data-length]').textContent = lengthText(b.starts_at, b.ends_at);
     $('[data-length]').hidden = !b.display_duration;
@@ -323,6 +329,8 @@ function start(card: HTMLElement, token: string | null) {
     $('.mb-detail [data-back]').hidden = rows.length < 2;
     $('[data-gone]').hidden = !gone;
     if (gone) sayMoney($('[data-gone-line]'), cancelledLine(b, opened.cancelled));
+    const again = document.querySelector<HTMLElement>('[data-rebook]');
+    if (again) again.hidden = !gone;
     askCancel(false);
   }
 
@@ -342,7 +350,7 @@ function start(card: HTMLElement, token: string | null) {
     const acts = $('[data-acts]');
     acts.hidden = !can.length || asking;
     acts.innerHTML = can.map((what, i) => {
-      const cls = `btn ${i === 0 && what === 'move' ? 'btn--primary' : 'btn--ghost'}`;
+      const cls = `btn ${i === 0 && offer?.refund === 'none' ? 'btn--primary' : 'btn--ghost'}`;      // moving is the better way once nothing comes back
       const label = (whatsapp && what !== 'cancel' ? '<svg class="icon" aria-hidden="true"><use href="#i-whatsapp-logo"/></svg>' : '') + esc(ACTION[what]);
       return what === 'cancel' ? `<button type="button" class="${cls}" data-cancel-ask>${label}</button>` : `<a class="${cls}" data-about="${what}">${label}</a>`;
     }).join('');
@@ -363,7 +371,7 @@ function start(card: HTMLElement, token: string | null) {
     drawList();
     drawBooking(opened);
     $('[data-gone]').focus({ preventScroll: true });
-    bring(card, 'start');
+    bring(card, 'nearest');
   }
 
   /** The booking as it is now, after the booking system cancelled nothing. */

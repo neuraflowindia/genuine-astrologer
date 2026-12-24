@@ -74,6 +74,8 @@ const SOON_ASKS = 24;
 const ALL_ASKS = 84;
 /** How often "Continue to payment" asks again by itself while the system has nothing to open yet. */
 const TRIES = 4;
+/** How long it waits when the system was only busy with that very order. */
+const MOMENT = 3_000;
 
 const codeOf = (e: unknown): string => (e as { code?: string } | null)?.code ?? '';
 /** The time was let go, and the system knows of no payment for it. */
@@ -194,9 +196,11 @@ export function createPayment({ booking, windowFor, show, later = (fn, ms) => se
     const mine = step();
     if (answer.launch) return openWindow(answer.launch);
     const word = paymentOutcome(receipt, { opened, left }) as string;
-    if (word !== 'checking_payment' || receipt.appointment_state !== 'held' || tries >= TRIES) return follow();
+    // the order is ready, but the system's own worker held it at that moment: it lets go within seconds
+    const busy = word === 'pay' && !!answer.retry_after;
+    if ((word !== 'checking_payment' && !busy) || receipt.appointment_state !== 'held' || tries >= TRIES) return follow();
     show({ at: 'opening' });
-    wait(() => { if (mine === turn) void resume(tries + 1); }, (answer.retry_after ?? 5) * 1000);
+    wait(() => { if (mine === turn) void resume(tries + 1); }, busy ? MOMENT : (answer.retry_after ?? 5) * 1000);
   }
   async function resume(tries: number): Promise<void> {
     const mine = step();

@@ -17,6 +17,7 @@ import {
   moneyBefore,
   ownTime,
   phoneE164,
+  phoneShown,
   refusalText,
   rupees,
   sentLine,
@@ -71,6 +72,8 @@ test('the mobile number is read as Book reads it', () => {
   assert.equal(phoneE164(''), '');
   assert.equal(phoneE164('98765x43210'), '', 'letters are never part of a number');
   assert.equal(phoneE164('98+76543210'), '', 'a + only at the start');
+  assert.equal(phoneShown('09876543210'), `+91${NB}98765${NB}43210`);
+  assert.equal(phoneShown('7400 123456', '44'), `+44${NB}7400${NB}123456`, 'from another country as it was typed');
 });
 
 test('the name is trimmed and checked; the field errors are a few words', () => {
@@ -124,11 +127,11 @@ test('a list line names the reading, its day and time and number; the state show
   }
 });
 
-test('one booking’s rows: day and time, way to talk, payment (the reading and its length are the heading)', () => {
+test('one booking’s rows: day and time, way to talk, fee (the reading and its length are the heading)', () => {
   assert.deepEqual(detailRows(RECEIPT, NOW), [
     { label: 'Day and time', value: `Saturday 19${NB}December 2026, 11:00${NB}am` },
     { label: 'Way to talk', value: 'Audio call', sub: 'Vinay will call you on the number you booked with.' },
-    { label: 'Payment', value: '₹2,100', sub: 'Vinay sends you the payment details.' },
+    { label: 'Fee', value: '₹2,100', sub: 'Vinay sends you the payment details.' },
   ]);
   assert.equal(detailRows(RECEIPT, NOW, 'Europe/London')[0].sub, `Indian time${NB}· 5:30${NB}am your time`);
   assert.equal(detailRows(RECEIPT, NOW, 'Asia/Kolkata')[0].sub, undefined, 'nothing about time zones on Indian time');
@@ -156,25 +159,25 @@ test('every way to talk, in the pages’ own words', () => {
 const ONLINE = { payment_method: 'online', captured_paise: 210000 } as const;
 const CANCELLED = { appointment_state: 'cancelled' } as const;
 
-test('the payment, in every state', () => {
+test('the fee, in every state', () => {
   const pay = (over: Partial<Receipt>, now = NOW, money?: CancelledMoney) => detailRows({ ...RECEIPT, ...over }, now, '', money).at(-1);
-  assert.deepEqual(pay({ ...ONLINE, receipt_number: 'GA/2026-27/0042' }), { label: 'Payment', value: 'Paid ₹2,100', sub: 'Receipt GA/2026-27/0042' });
+  assert.deepEqual(pay({ ...ONLINE, receipt_number: 'GA/2026-27/0042' }), { label: 'Fee', value: 'Paid ₹2,100', sub: 'Receipt GA/2026-27/0042' });
   assert.equal(pay({ ...ONLINE, refunded_paise: 50000 })?.value, 'Paid ₹2,100, ₹500 returned');
   assert.equal(pay({ payment_method: 'online' })?.value, '₹2,100, payment being checked');
   assert.equal(pay({ payment_method: 'online', appointment_state: 'expired' })?.value, 'Nothing to pay');
-  assert.deepEqual(pay({ ...CANCELLED, amount_due_paise: 0 }), { label: 'Payment', value: 'Nothing more to pay' });
-  assert.deepEqual(pay({}, Date.parse(ROW.ends_at)), { label: 'Payment', value: '₹2,100' });
+  assert.equal(pay({ ...CANCELLED, amount_due_paise: 0 })?.label, 'Way to talk', 'cancelled with nothing paid here: no fee at all');
+  assert.deepEqual(pay({}, Date.parse(ROW.ends_at)), { label: 'Fee', value: '₹2,100' });
   // cancelled: what comes back, never "Paid" while the money returns
   assert.deepEqual(pay({ ...ONLINE, ...CANCELLED, receipt_number: 'GA/2026-27/0042' }, NOW, { refund: 'full', amount_paise: 210000 }), { label: 'Refund', value: '₹2,100', sub: 'Receipt GA/2026-27/0042' });
   assert.deepEqual(pay({ ...ONLINE, ...CANCELLED, refunded_paise: 50000 }, NOW, { refund: 'full', amount_paise: 160000 }), { label: 'Refund', value: '₹1,600 to come, ₹500 returned' });
   assert.deepEqual(pay({ ...ONLINE, ...CANCELLED }, NOW, { refund: 'full', amount_paise: 0 }), { label: 'Refund', value: '₹2,100 returned' });
   assert.deepEqual(pay({ ...ONLINE, ...CANCELLED, refunded_paise: 210000 }), { label: 'Refund', value: '₹2,100 returned' });
-  assert.deepEqual(pay({ ...ONLINE, ...CANCELLED }, NOW, { refund: 'none', amount_paise: 0 }), { label: 'Payment', value: 'Paid ₹2,100' });
-  assert.deepEqual(pay({ ...ONLINE, ...CANCELLED }), { label: 'Payment', value: 'Paid ₹2,100' });
+  assert.deepEqual(pay({ ...ONLINE, ...CANCELLED }, NOW, { refund: 'none', amount_paise: 0 }), { label: 'Fee', value: 'Paid ₹2,100' });
+  assert.deepEqual(pay({ ...ONLINE, ...CANCELLED }), { label: 'Fee', value: 'Paid ₹2,100' });
 });
 
 test('the day and time and the way to talk of a cancelled booking are over', () => {
-  assert.deepEqual(detailRows({ ...RECEIPT, ...CANCELLED }, NOW).map((r) => r.over), [true, true, undefined]);
+  assert.deepEqual(detailRows({ ...RECEIPT, ...CANCELLED }, NOW).map((r) => r.over), [true, true]);
   assert.ok(detailRows(RECEIPT, NOW).every((r) => r.over === undefined));
 });
 
@@ -207,8 +210,8 @@ test('a cancelled booking says what happens to its money, whatever the booking s
 
 test('what can still be done: cancel or move, moving first when cancelling gives nothing back', () => {
   const offer = (refund: CancelOffer['refund']): CancelOffer => ({ refund, amount_paise: 0, full_until: null, free_move: true });
-  assert.deepEqual(actions(RECEIPT, offer('full')), ['cancel', 'move']);
-  assert.deepEqual(actions(RECEIPT, offer('nothing_paid')), ['cancel', 'move']);
+  assert.deepEqual(actions(RECEIPT, offer('full')), ['move', 'cancel']);
+  assert.deepEqual(actions(RECEIPT, offer('nothing_paid')), ['move', 'cancel']);
   assert.deepEqual(actions(RECEIPT, offer('none')), ['move', 'cancel']);
   assert.deepEqual(actions(RECEIPT), ['change'], 'customers cannot cancel by themselves: Vinay does both');
   assert.deepEqual(actions({ ...RECEIPT, ...CANCELLED }), []);
@@ -224,8 +227,8 @@ test('a message to Vinay already holds the booking number', () => {
 });
 
 test('where the code went, without saying whether the number has a booking', () => {
-  assert.equal(sentLine('email', '+91 98765 43210'), 'If there’s a booking on +91 98765 43210, the code is on its way to the email you booked with.');
-  assert.equal(sentLine('sms', '+91 98765 43210'), 'If there’s a booking on +91 98765 43210, the code is on its way to it by text message.');
+  assert.equal(sentLine('email', '+91 98765 43210'), 'If there’s a booking on +91 98765 43210, it’s on its way to the email you booked with.');
+  assert.equal(sentLine('sms', '+91 98765 43210'), 'If there’s a booking on +91 98765 43210, it’s on its way by text message.');
 });
 
 test('a refusal is one line that says what to do', () => {

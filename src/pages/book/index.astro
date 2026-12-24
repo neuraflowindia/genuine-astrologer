@@ -11,8 +11,7 @@
    needs an off one to say so. */
 import Base from '../../layouts/Base.astro';
 import BookDefs from '../../components/book/BookDefs.astro';
-import BookPanel from '../../components/book/BookPanel.astro';
-import BookHead from '../../components/book/BookHead.astro';
+import BookingWindow from '../../components/book/BookingWindow.astro';
 import BookForm from '../../components/book/BookForm.astro';
 import BookPaying from '../../components/book/BookPaying.astro';
 import BookDone from '../../components/book/BookDone.astro';
@@ -41,17 +40,17 @@ const bkBooking = block({ installation_id, environment, turnstile_site_key: turn
 ---
 <Base site={site} id="book" title="Book a reading · Genuine Astrologer" description="Choose a reading and a time with Vinay."
   path="/book/" robots="noindex, nofollow" nav="" pageFeature="booking" pageOff="/contact/" actionBar="off"
-  css={['/css/page-book.css']} js={['/js/page-book.js']}>
+  css={['/css/page-book.css']} js={['/js/booking-window.js', '/js/page-book.js']}>
 <main id="main" class="page" tabindex="-1">
 <BookDefs />
 
 <section class="section bk" id="book" data-scene="book" data-scene-trigger="load" data-ground="paper" aria-labelledby="bk-title">
   <div class="wrap bk__grid">
 
-<BookPanel />
+<BookingWindow title="Book a reading" titleId="bk-title" hindi="परामर्श बुक करें" steps={['Your reading', 'Day and time', 'Your details', 'Birth details', 'Review and pay']} />
 
     <div class="bk-main">
-<BookHead />
+      <noscript><p class="bk-noscript">Booking here needs JavaScript, which is switched off in your browser. Vinay’s details are at the foot of this page: please contact him to book.</p></noscript>
 
 <BookForm site={site} ways={waysNow} />
 

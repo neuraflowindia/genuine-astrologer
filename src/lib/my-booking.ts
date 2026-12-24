@@ -80,6 +80,12 @@ export function cleanName(value: string): string {
 
 const NAME_AS_BOOKED = 'Enter the name exactly as on the booking.';
 
+/** A number as people write it: "+91 98123 45678"; from another country as the visitor typed it, with its code. */
+export function phoneShown(value: string, cc = '91'): string {
+  const mobile = /^\+91(\d{5})(\d{5})$/.exec(phoneE164(value, cc));
+  return mobile ? `+91${NB}${mobile[1]}${NB}${mobile[2]}` : `+${cc}${NB}${value.trim().replace(/\s+/g, NB)}`;
+}
+
 /** The few words under a field that is not right yet ('' while it is). */
 export function fieldError(field: 'name' | 'phone', value: string, cc = '91'): string {
   if (field === 'name') return value.trim() ? (cleanName(value) ? '' : NAME_AS_BOOKED) : 'Enter the name on the booking.';
@@ -200,8 +206,8 @@ function wayRow(b: Receipt, open: boolean): DetailRow | null {
   return b.meet_url ? { ...row, link: { href: b.meet_url, text: 'Join on Google Meet' } } : { ...row, sub: 'The Google Meet link comes before your reading.' };
 }
 
-function paymentRow(b: Receipt, open: boolean, money?: CancelledMoney): DetailRow {
-  const row = { label: 'Payment' };
+function paymentRow(b: Receipt, open: boolean, money?: CancelledMoney): DetailRow | null {
+  const row = { label: 'Fee' };
   if (b.captured_paise) {
     const receipt = b.receipt_number ? { sub: `Receipt ${b.receipt_number}` } : {};
     const returned = b.refunded_paise ? `${rupees(b.refunded_paise)} returned` : '';
@@ -209,35 +215,34 @@ function paymentRow(b: Receipt, open: boolean, money?: CancelledMoney): DetailRo
     if (money?.refund === 'full') return { label: 'Refund', value: returned ? `${rupees(money.amount_paise)} to come, ${returned}` : rupees(money.amount_paise), ...receipt };
     return { ...row, value: [`Paid ${rupees(b.captured_paise)}`, returned].filter(Boolean).join(', '), ...receipt };
   }
-  if (b.appointment_state === 'cancelled') return { ...row, value: 'Nothing more to pay' };
+  if (b.appointment_state === 'cancelled') return null;      // nothing was paid here; the line above the rows says the rest
   if (b.appointment_state === 'expired') return { ...row, value: 'Nothing to pay' };
   if (b.payment_method === 'direct') return { ...row, value: rupees(b.amount_due_paise), ...(open ? { sub: 'Vinay sends you the payment details.' } : {}) };
   return { ...row, value: `${rupees(b.amount_paise)}, payment being checked` };
 }
 
 /** One booking's rows, in Book's confirmation order (its reading and length are the view's heading): day and time, way
-    to talk, payment. What still has to happen is said only while the booking stands and its time is not over. `money`:
+    to talk, fee. What still has to happen is said only while the booking stands and its time is not over. `money`:
     a cancelled booking's. */
 export function detailRows(b: Receipt, now: number, visitorZone = '', money?: CancelledMoney): DetailRow[] {
   const open = b.appointment_state === 'confirmed' && Date.parse(b.ends_at) > now;
   const over = b.appointment_state === 'cancelled' ? { over: true } : {};
   const own = yourTime(b, visitorZone);
   const zone = b.timezone === 'Asia/Kolkata' ? `Indian time${NB}· ` : '';
-  const way = wayRow(b, open);
+  const way = wayRow(b, open), fee = paymentRow(b, open, money);
   return [
     { label: 'Day and time', value: `${dayLong(b.starts_at, b.timezone)}, ${clock(b.starts_at, b.timezone)}`, ...(own ? { sub: `${zone}${own}` } : {}), ...over },
     ...(way ? [{ ...way, ...over }] : []),
-    paymentRow(b, open, money),
+    ...(fee ? [fee] : []),
   ];
 }
 
-/** What the visitor can still do about a booking, the main button first: cancel it by themselves, or ask Vinay for
-    another time; while the booking system does not let customers cancel, ask him for either. Nothing once it started. */
+/** What the visitor can still do about a booking: ask Vinay for another time, or cancel it by themselves; while the booking system does not let customers cancel, ask him for either. Nothing once it started. */
 export type Action = 'cancel' | 'move' | 'change';
 export function actions(b: Receipt, offer?: CancelOffer): Action[] {
   if (b.appointment_state !== 'confirmed' || Date.parse(b.starts_at) <= Date.parse(b.server_now)) return [];
   if (!offer) return ['change'];
-  return offer.refund === 'none' ? ['move', 'cancel'] : ['cancel', 'move'];
+  return ['move', 'cancel'];
 }
 
 const ASKS = {
@@ -289,7 +294,7 @@ export function cancelledLine(b: Receipt, money?: CancelledMoney): string {
 
 /** Said under the code box: the booking system never tells whether a number has bookings, so neither does this. */
 export function sentLine(channel: 'sms' | 'email', phone: string): string {
-  return `If there’s a booking on ${phone}, the code is on its way ${channel === 'email' ? 'to the email you booked with' : 'to it by text message'}.`;
+  return `If there’s a booking on ${phone}, it’s on its way ${channel === 'email' ? 'to the email you booked with' : 'by text message'}.`;
 }
 
 /** The one line shown when the booking system refuses or cannot answer, by its code. `reach`: how to reach Vinay

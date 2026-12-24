@@ -181,6 +181,22 @@ test('continuing while a payment is on its way: no second window; asked again a 
   assert.equal(p.last()?.at, 'checking');
 });
 
+test('the system was busy with the ready order for a moment: the window still opens by itself, a few tries at most', async () => {
+  const p = page(), held = answer({ launch: null, retry_after: 15 });
+  await p.pay.ready('Birth chart reading');
+  p.next.resume.push(answer());
+  p.pay.start(held, {});
+  assert.deepEqual([p.last()?.at, p.waiting(), p.windows.length], ['opening', [3000], 0]);
+  await p.tick();
+  assert.deepEqual([p.last()?.at, p.windows.length], ['open', 1]);
+  const q = page();
+  await q.pay.ready('Birth chart reading');
+  q.next.resume.push(held, held, held, held);
+  q.pay.start(held, {});
+  await q.tick(); await q.tick(); await q.tick(); await q.tick();
+  assert.deepEqual([q.last()?.at, q.windows.length], ['unpaid', 0]);
+});
+
 test('continuing fails: Razorpay or the system cannot be reached, or the booking is no longer known', async () => {
   const p = await opened();
   p.windows[0].onClose();

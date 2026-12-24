@@ -36,7 +36,7 @@ const waHref = d.waHref();
         <section class="bk-step" id="bk-step-1" data-step="1" data-state="open" aria-labelledby="bk-h-1">
           <div class="bk-step__top">
             <span class={dot(1)} aria-hidden="true"></span>
-            <h2 class="bk-step__h" id="bk-h-1" tabindex="-1"><span data-head="1">Your reading</span><span class="visually-hidden">{count(1)}</span></h2>
+            <h2 class="bk-step__h" id="bk-h-1" tabindex="-1"><span data-head="1">Your reading</span><span class="visually-hidden">{count(1)}</span></h2><span class="bk-step__n" aria-hidden="true">1 of 5</span>
             <p class="bk-step__ans" data-ans="1"></p>
             <button type="button" class="bk-change" data-change="1">Change<span class="visually-hidden"> your reading</span></button>
           </div>
@@ -58,15 +58,9 @@ const waHref = d.waHref();
                 <p class="bk-err" id="bk-reading-err" hidden></p>
                 <div class="bk-readings" id="bk-readings"></div>
               </fieldset>
-              <figure class="bk-pick" aria-live="off" hidden>
-                <div class="bk-pick__frame">
-                  <div class="bk-pick__pics"></div>
-                </div>
-                <figcaption class="bk-pick__cap"><span class="bk-pick__planet" aria-hidden="true"></span><span class="bk-pick__caption"></span></figcaption>
-                <p class="bk-pick__lede"></p>
-              </figure>
             </div>
-            <p class="bk-help"><span data-help="bc wa">Not sure which reading? Start with your birth chart, or <a class="link" data-wa href={waHref} rel="noopener" target="_blank">ask on WhatsApp</a> first.</span><span data-help="bc mail" hidden>Not sure which reading? Start with your birth chart, or <a class="link" href="/contact/">contact Vinay</a> first.</span><span data-help="wa" hidden>Not sure which reading? <a class="link" data-wa href={waHref} rel="noopener" target="_blank">Ask Vinay on WhatsApp</a> first.</span><span data-help="mail" hidden>Not sure which reading? <a class="link" href="/contact/">Contact Vinay</a> first.</span></p>
+            <p class="bk-help bk-lede" hidden></p>
+            <p class="bk-help" data-unsure><span data-help="bc wa">Not sure which reading? Start with your birth chart, or <a class="link" data-wa href={waHref} rel="noopener" target="_blank">ask on WhatsApp</a> first.</span><span data-help="bc mail" hidden>Not sure which reading? Start with your birth chart, or <a class="link" href="/contact/">contact Vinay</a> first.</span><span data-help="wa" hidden>Not sure which reading? <a class="link" data-wa href={waHref} rel="noopener" target="_blank">Ask Vinay on WhatsApp</a> first.</span><span data-help="mail" hidden>Not sure which reading? <a class="link" href="/contact/">Contact Vinay</a> first.</span></p>
             <div class="bk-step__foot"><button type="button" class="btn btn--primary bk-continue" data-continue="1">Continue</button></div>
           </div></div>
         </section>
@@ -74,7 +68,7 @@ const waHref = d.waHref();
         <section class="bk-step" id="bk-step-2" data-step="2" data-state="todo" aria-labelledby="bk-h-2">
           <div class="bk-step__top">
             <span class={dot(2)} aria-hidden="true"></span>
-            <h2 class="bk-step__h" id="bk-h-2" tabindex="-1"><span data-head="2">Day and time</span><span class="visually-hidden">{count(2)}</span></h2>
+            <h2 class="bk-step__h" id="bk-h-2" tabindex="-1"><span data-head="2">Day and time</span><span class="visually-hidden">{count(2)}</span></h2><span class="bk-step__n" aria-hidden="true">2 of 5</span>
             <p class="bk-step__ans" data-ans="2"></p>
             <button type="button" class="bk-change" data-change="2">Change<span class="visually-hidden"> day and time</span></button>
           </div>
@@ -112,7 +106,7 @@ const waHref = d.waHref();
         <section class="bk-step" id="bk-step-3" data-step="3" data-state="todo" aria-labelledby="bk-h-3">
           <div class="bk-step__top">
             <span class={dot(3)} aria-hidden="true"></span>
-            <h2 class="bk-step__h" id="bk-h-3" tabindex="-1"><span data-head="3">Your details</span><span class="visually-hidden">{count(3)}</span></h2>
+            <h2 class="bk-step__h" id="bk-h-3" tabindex="-1"><span data-head="3">Your details</span><span class="visually-hidden">{count(3)}</span></h2><span class="bk-step__n" aria-hidden="true">3 of 5</span>
             <p class="bk-step__ans" data-ans="3"></p>
             <button type="button" class="bk-change" data-change="3">Change<span class="visually-hidden"> your details</span></button>
           </div>
@@ -134,6 +128,11 @@ const waHref = d.waHref();
                 <input class="bk-input" id="bk-name" name="full_name" type="text" required minlength="2" maxlength="100" autocomplete="name" autocapitalize="words" enterkeyhint="next" aria-describedby="bk-name-err" data-err="Enter your name.">
               </div>
               <div class="bk-field">
+                <label class="bk-label" for="bk-email">Email<span class="bk-req" aria-hidden="true" data-email-req hidden>*</span></label>
+                <p class="bk-err" id="bk-email-err" hidden></p>
+                <input class="bk-input" id="bk-email" name="email" type="email" maxlength="254" autocomplete="email" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="next" aria-describedby="bk-email-err" data-check="email" data-err="Enter an email address like name@example.com.">
+              </div>
+              <div class="bk-field bk-field--phone">
                 <label class="bk-label" for="bk-phone"><span data-number-label>Phone number</span><span class="bk-req" aria-hidden="true">*</span></label>
                 <p class="bk-err" id="bk-phone-err" hidden></p>
                 <div class="bk-tel">
@@ -141,14 +140,9 @@ const waHref = d.waHref();
                   <input class="bk-input bk-input--phone" id="bk-phone" name="phone" type="tel" required maxlength="20" autocomplete="tel-national" inputmode="tel" enterkeyhint="next" aria-describedby="bk-phone-err" data-check="phone" data-err="Enter your phone number.">
                 </div>
                 <fieldset class="bk-group bk-reach" id="bk-reach" hidden disabled>
-                  <legend class="visually-hidden">How should Vinay call you?</legend>
+                  <legend class="bk-sublabel">Vinay calls you by</legend>
                   <div class="bk-chips bk-chips--sm"></div>
                 </fieldset>
-              </div>
-              <div class="bk-field">
-                <label class="bk-label" for="bk-email">Email<span class="bk-req" aria-hidden="true" data-email-req hidden>*</span></label>
-                <p class="bk-err" id="bk-email-err" hidden></p>
-                <input class="bk-input" id="bk-email" name="email" type="email" maxlength="254" autocomplete="email" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="next" aria-describedby="bk-email-err" data-check="email" data-err="Enter an email address like name@example.com.">
               </div>
 
               <fieldset class="bk-group bk-cond bk-other" id="bk-other" hidden disabled>
@@ -200,7 +194,7 @@ const waHref = d.waHref();
         <section class="bk-step" id="bk-step-4" data-step="4" data-state="todo" aria-labelledby="bk-h-4">
           <div class="bk-step__top">
             <span class={dot(4)} aria-hidden="true"></span>
-            <h2 class="bk-step__h" id="bk-h-4" tabindex="-1"><span data-head="4">Birth details</span><span class="visually-hidden">{count(4)}</span></h2>
+            <h2 class="bk-step__h" id="bk-h-4" tabindex="-1"><span data-head="4">Birth details</span><span class="visually-hidden">{count(4)}</span></h2><span class="bk-step__n" aria-hidden="true">4 of 5</span>
             <p class="bk-step__ans" data-ans="4"></p>
             <button type="button" class="bk-change" data-change="4">Change<span class="visually-hidden"> <span data-head-copy="4">birth details</span></span></button>
           </div>
@@ -310,7 +304,7 @@ const waHref = d.waHref();
         <section class="bk-step" id="bk-step-5" data-step="5" data-state="todo" aria-labelledby="bk-h-5">
           <div class="bk-step__top">
             <span class={dot(5)} aria-hidden="true"></span>
-            <h2 class="bk-step__h" id="bk-h-5" tabindex="-1"><span data-head="5">Review and pay</span><span class="visually-hidden">{count(5)}</span></h2>
+            <h2 class="bk-step__h" id="bk-h-5" tabindex="-1"><span data-head="5">Review and pay</span><span class="visually-hidden">{count(5)}</span></h2><span class="bk-step__n" aria-hidden="true">5 of 5</span>
             <p class="bk-step__ans" data-ans="5"></p>
           </div>
           <div class="bk-step__body"><div class="bk-step__in">
@@ -318,7 +312,7 @@ const waHref = d.waHref();
             <div class="bk-alert" data-alert="refusal" role="alert" tabindex="-1" hidden><svg class="icon" aria-hidden="true"><use href="#i-warning-circle"/></svg><div class="bk-alert__body"><p class="bk-alert__text"></p><div class="bk-alert__actions"></div></div></div>
             <dl class="bk-review" id="bk-review"></dl>
             <div class="bk-total">
-              <p class="bk-total__row"><span class="bk-total__label">Total</span><span class="bk-total__amt tnum" data-bk="total"></span><span class="bk-total__changed" hidden>Changed</span></p>
+              <p class="bk-total__row"><span class="bk-total__label">Fee</span><span class="bk-total__amt tnum" data-bk="total"></span><span class="bk-total__changed" hidden>Changed</span></p>
               <p class="bk-total__line" data-total-line hidden></p>
             </div>
             <div class="bk-field bk-box bk-consent">

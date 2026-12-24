@@ -1,29 +1,30 @@
 /* Genuine Astrologer — Book (/book/): "completing Vinay's seal". Markup src/components/book/; behaviour js/page-book.js.
-   A working page: precise, calm, familiar controls; the brand lives in the seal, the planets and the one shining last button.
-   My booking uses the fields, the rows, the code panel and the confirmation's parts too.
-   Layout: laptop (≥ 900 px) the seal panel in columns 1–4, sticky at the header + 24 px, and the steps in columns 6–12
-   (5–12 below 1200 px); phones and tablets (< 900 px) the words, a slim progress strip that scrolls with the page, then
-   the steps. Type in px (laptop / phone): h1 44 / 32 (38 on tablets) · Hindi line 19 / 18 · open step h2 30 / 24 · folded
-   and waiting step h2 22 / 20 · confirmation h2 36 / 28 · h3 22 (code) and 20 (message) · reading names 18 · field labels
-   17 / 16 · field text 18 / 17 · hints and errors 15.5 / 15 · step list, summary, meta 16 · captions 15 · small 14.
-   Text: --ink 15.6:1 and --ink-2 7.9:1 on paper (7.6:1 on paper-white tint); --ink-3 only for 14–15.5 px captions and the
-   waiting step titles (22 px).
-   Motion: transform, opacity and stroke-dashoffset, and the folding of the steps; the waiting planets breathe only while
-   .is-live (on screen, tab visible, after the opening); reduced motion shows every state at once. No blur anywhere. */
+   A working page: precise, calm, familiar controls; the brand lives in the window, the seal and the planets.
+   My booking uses the wall and the window, the fields, the rows, the code panel and the confirmation's parts too.
+   Layout: laptop (≥ 900 px) the title and the window on the left, still, below the header; on the right only the step being
+   filled in, as one card, whole on one screen at 1920 × 1080; phones and tablets (< 900 px) the title with the window small
+   beside it, then the steps: the finished ones closed, with Change, and the open one. Type in px at a 16 px rem (laptop /
+   phone): h1 .t-title · Hindi line 19 / 18 · open step h2 30 / 24 · closed step h2 20 · confirmation h2 36 / 28 · h3 22
+   (code) and 20 (message) · reading names 18 · field labels 17 / 16 · field text 18 / 17 · hints and errors 15.5 / 15 ·
+   the list in the window 17.5 and 15.5.
+   Text: --ink 15.6:1 and --ink-2 7.9:1 on paper (7.6:1 on paper-white tint); on the night --on-night 12:1 or more, --on-night-2 9:1.
+   Motion: transform and opacity (and stroke-dashoffset for the ring); reduced motion shows every state at once. */
 
 /* 1. Page frame ----------------------------------------------------------------------------------------------- */
-.bk { padding-block: clamp(2.25rem, 5.5vh, 4rem) clamp(6rem, 13vh, 9.375rem); }
-.bk__grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--s-5); align-items: start; }
-.bk-panel { grid-column: 1 / span 4; position: sticky; top: calc(var(--header-h) + 1.5rem); }
-.bk-main { grid-column: 5 / span 8; min-width: 0; }
-@media (min-width: 1200px) { .bk-main { grid-column: 6 / span 7; } }
+.bk { padding-block: 0; isolation: isolate;
+  --top: 2.25rem;      /* the title and the card below the header (js: gap()) */
+  --pw: min(calc((100svh - var(--header-h) - var(--top) - 4.4rem) * 0.746), 37rem, 44vw); }      /* the window's picture: as high as the screen leaves it under the title */
+.bk__grid { display: grid; grid-template-columns: calc(var(--pw) * 0.86) minmax(0, 1fr); column-gap: clamp(1.75rem, 4.2vw, 4.5rem); align-items: start; padding-bottom: 2rem; }
+.bk-panel { position: sticky; top: var(--header-h); padding-top: var(--top); }
+.bk-main { min-width: 0; padding-block: var(--top) 2rem; }
 @media (max-width: 899.98px) {
-  .bk { padding-top: 1.75rem; }
-  .bk__grid { display: block; }
-  .bk-panel { display: none; }
+  .bk { --pw: 9.75rem; }
+  .bk__grid { display: block; padding-bottom: 3.5rem; }
+  .bk-panel { position: static; display: grid; grid-template-columns: minmax(0, 1fr) var(--pw); column-gap: 0.5rem; align-items: center; margin-right: -0.75rem; padding-top: 0.25rem; }
+  .bk-main { padding-block: 0; }
 }
-html:not(.sc-js) .bk-form, html:not(.sc-js) .bk-panel, html:not(.sc-js) .bk-strip { display: none; }
-.bk-noscript { margin-top: 2rem; max-width: 34rem; font-size: 1.125rem; color: var(--ink); }
+html:not(.sc-js) .bk-form, html:not(.sc-js) .bk-list { display: none; }
+.bk-noscript { margin-top: 1.5rem; max-width: 34rem; font-size: 1.125rem; color: var(--ink); }
 .bk-defs { position: absolute; width: 0; height: 0; overflow: hidden; }
 
 /* On /book/ the header's Book button is the current page: indigo outline, indigo words, no shine. */
@@ -36,50 +37,103 @@ html:not(.sc-js) .bk-form, html:not(.sc-js) .bk-panel, html:not(.sc-js) .bk-stri
 .pg--book .sheet--menu a.btn[data-book][aria-current] { color: #FFFFFF; }
 .pg--book .sheet--menu a.btn[data-book][aria-current]::before { content: none; }
 
-/* 2. The seal panel --------------------------------------------------------------------------------------------- */
-.bk-panel {
-  background: var(--paper-white); border: 1px solid var(--hairline); border-radius: var(--r-xl);
-  padding: 2rem 1.75rem 1.75rem; box-shadow: var(--shadow-rest);
+/* 2. The wall and the window ---------------------------------------------------------------------------------------
+   The first screen's wall stands still behind the page while the steps pass over it; the branch's shadow stirs on it. */
+.bk-wall { position: absolute; inset: calc(var(--header-h) * -1) 0 0; z-index: -1; pointer-events: none; }
+.bk-wall__in {
+  position: sticky; top: 0; height: 100lvh; max-height: 100%; overflow: hidden;
+  background: #F3EADE image-set(url("../img/book/book-wall-1920w.avif") type("image/avif"), url("../img/book/book-wall-1920w.webp") type("image/webp")) 50% 0 / cover no-repeat;
 }
-.bk-seal { position: relative; width: min(100%, 15.5rem); margin: 0 auto 1.5rem; aspect-ratio: 1; }
-.bk-seal__svg { position: relative; }
-.bk-seal__light { position: absolute; inset: -18%; border-radius: 50%; pointer-events: none; opacity: 0;
-  background: radial-gradient(closest-side, rgba(255, 238, 206, 0.95), rgba(255, 232, 196, 0.45) 46%, rgba(255, 236, 210, 0) 100%); }
-.bk-glint { fill: none; stroke: var(--brass-4); stroke-width: 1.6; stroke-linecap: round; stroke-dasharray: 0.07 0.93; stroke-dashoffset: 0.25; opacity: 0; }
-.bk-glint--wide { stroke: var(--brass-3); stroke-width: 4; opacity: 0; }
-.is-complete .bk-seal__light { animation: bk-light 1500ms var(--ease-out) 600ms both; }
-.is-complete .bk-glint { animation: bk-glint 1100ms var(--ease-in-out) 750ms both; }
-.is-complete .bk-glint--wide { animation-name: bk-glint-wide; }
-@keyframes bk-light { 0% { opacity: 0; transform: scale(0.82); } 45% { opacity: 0.95; transform: scale(1.04); } 100% { opacity: 0.4; transform: scale(1); } }
-@keyframes bk-glint { 0% { opacity: 0; stroke-dashoffset: 0.25; } 15% { opacity: 1; } 80% { opacity: 1; } 100% { opacity: 0; stroke-dashoffset: -0.75; } }
-@keyframes bk-glint-wide { 0% { opacity: 0; stroke-dashoffset: 0.25; } 15% { opacity: 0.35; } 80% { opacity: 0.35; } 100% { opacity: 0; stroke-dashoffset: -0.75; } }
-.bk-seal__svg { width: 100%; height: 100%; overflow: visible; }
-.bk-seal__plate { fill: var(--paper); stroke: var(--hairline); stroke-width: 0.8; }
+.bk-wall__in::before {      /* the sun, from the upper left, as in the window */
+  content: ""; position: absolute; inset: 0;
+  background: linear-gradient(118deg, rgba(255, 243, 220, 0.7), rgba(255, 243, 220, 0) 40%);
+}
+.bk-wall__shade {
+  position: absolute; right: -4%; top: -6%; width: min(78rem, 84%); aspect-ratio: 1.5; opacity: 0.5; mix-blend-mode: multiply; transform-origin: 50% 0; scale: -1 1;
+  background: image-set(url("../img/hero/hero-leaf-shadow-1024w.avif") type("image/avif"), url("../img/hero/hero-leaf-shadow-1024w.webp") type("image/webp")) 0 0 / 100% 100% no-repeat;
+}
+@media (max-width: 899.98px) {
+  .bk-wall__in { background-image: image-set(url("../img/book/book-wall-900w.avif") type("image/avif"), url("../img/book/book-wall-900w.webp") type("image/webp")); }
+  .bk-wall__shade, .bk-wall__in::before { display: none; }
+}
+
+.bk-hindi { display: flex; align-items: center; gap: 0.75rem; margin-top: 0.375rem; font-family: var(--font-display); font-size: 1.1875rem; font-weight: 500; line-height: 1.5; color: var(--primary); }
+.bk-hindi .star4 { flex: none; width: 0.8125rem; height: 0.8125rem; fill: var(--secondary); }
+@media (max-width: 599.98px) { .bk-hindi { font-size: 1.125rem; } }
+
+/* Everything in the window is placed in shares of its picture (830 × 1112): the night is 135 to 743 across, its middle 52.9 % */
+.bk-win { position: relative; width: var(--pw); aspect-ratio: 830 / 1112; margin: calc(var(--pw) * -0.045) 0 0 calc(var(--pw) * -0.094); container-type: inline-size; color: var(--on-night); }
+.bk-win__pic, .bk-win__pic img { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; }
+.bk-win__light {      /* lamplight in the night, a little more with each finished step */
+  --light: rgba(255, 236, 200, 1) 0 34.5%, rgba(255, 214, 150, 0.8) 37%, rgba(236, 176, 118, 0.42) 42%, rgba(128, 124, 190, 0.3) 51%, rgba(78, 98, 186, 0.24) 66%, rgba(70, 92, 176, 0.1) 86%, rgba(70, 88, 155, 0);
+  position: absolute; inset: 0; opacity: var(--lit, 0); transition: opacity 900ms var(--ease-out);
+  background: radial-gradient(62% 46.3% at 52.9% 36%, var(--light));
+  -webkit-mask: url("../img/book/book-night-mask.webp") 0 0 / 100% 100% no-repeat; mask: url("../img/book/book-night-mask.webp") 0 0 / 100% 100% no-repeat;
+}
+.is-last .bk-win__light, .bk-panel--whole .bk-win__light { background: radial-gradient(84% 62.7% at 52.9% 56.8%, var(--light)); }
+.bk-win__stars svg { position: absolute; width: calc(var(--s) * 2.6cqw); height: calc(var(--s) * 2.6cqw); translate: -50% -50%; fill: #F6D9A2; }
+@media (prefers-reduced-motion: no-preference) {
+  .bk-win__stars svg { animation: bk-twinkle 6.5s ease-in-out var(--d, 0s) infinite; }
+  .bk-wall__shade { animation: bk-branch 9.6s ease-in-out infinite; }
+}
+@keyframes bk-twinkle { 0%, 100% { opacity: 0.95; transform: none; } 50% { opacity: 0.25; transform: scale(0.72); } }
+@keyframes bk-branch { 0%, 100% { transform: none; } 27% { transform: translate(-0.55%, 0.3%) rotate(-0.42deg); } 52% { transform: translate(-0.1%, -0.1%) rotate(-0.05deg); } 76% { transform: translate(-0.4%, 0.15%) rotate(-0.26deg); } }
+
+/* The first screen's tulsi on the sill, turned to this window's light; it stands where the list has left the room */
+.bk-tulsi { position: absolute; left: 13.5%; bottom: 4.6%; width: 42%; aspect-ratio: 668 / 536; scale: -1 1; opacity: 0; transition: opacity 300ms var(--ease-out); }
+.bk-tulsi picture, .bk-tulsi img { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; }
+.bk-tulsi__leaves { transform-origin: 65% 65.7%; }
+.is-last .bk-tulsi, .bk-panel--whole .bk-tulsi { opacity: 1; transition: opacity 700ms var(--ease-out) 260ms; }
+@media (prefers-reduced-motion: no-preference) { .bk-tulsi__leaves { animation: bk-sway 8.4s ease-in-out infinite; } }
+@keyframes bk-sway { 0%, 100% { transform: none; } 30% { transform: rotate(0.9deg); } 62% { transform: rotate(-0.5deg) skewX(0.4deg); } }
+
+/* The seal, the moon of that night. On the last step, once it is booked, and on My booking it stands large in the middle */
+.bk-seal { position: absolute; left: 52.9%; top: 36%; width: 39.8%; aspect-ratio: 1; translate: -50% -50%; transition: transform 700ms var(--ease-in-out); }
+.is-last .bk-seal, .bk-panel--whole .bk-seal { transform: translateY(58%) scale(1.42); }
+.bk-seal::before {      /* it hangs before the painted night: a thin light round it, its shadow falling away from the sun */
+  content: ""; position: absolute; inset: 2%; border-radius: 50%;
+  box-shadow: 0 0 1.4cqw 0.5cqw rgba(214, 222, 255, 0.3), 1.6cqw 2.4cqw 4.2cqw 0.6cqw rgba(6, 10, 34, 0.72);
+}
+.bk-seal__light { position: absolute; inset: -30%; border-radius: 50%; pointer-events: none; opacity: 0;
+  background: radial-gradient(closest-side, rgba(255, 238, 206, 0.95), rgba(255, 224, 178, 0.5) 60%, rgba(255, 226, 184, 0) 100%); }
+.bk-seal__svg { position: relative; width: 100%; height: 100%; overflow: visible; }
+.bk-seal__plate { fill: url(#bk-moon); stroke: rgba(255, 246, 222, 0.9); stroke-width: 1.2; }
 .bk-seal__ring { fill: none; stroke: url(#bk-brass); stroke-width: 1.1; }
 .bk-seal__ring--in { stroke-width: 1; }
 .bk-seal__dots circle { fill: var(--brass-2); opacity: 0.6; }
-.bk-seal__centre-wait { fill: none; stroke: var(--brass-2); stroke-width: 1; stroke-dasharray: 1.6 3.2; opacity: 0.85; transition: opacity 400ms var(--ease-out); }
-.bk-sock { fill: rgba(30, 26, 23, 0.035); stroke: rgba(30, 26, 23, 0.24); stroke-width: 1; }
-.bk-sock--centre { fill: none; stroke-dasharray: 1.4 2.6; stroke: var(--brass-2); }
-.bk-glow { fill: rgba(227, 145, 58, 0.16); stroke: var(--secondary); stroke-width: 1.25; opacity: 0; transform-box: fill-box; transform-origin: center; }
+.bk-seal__ghosts { opacity: 0.34; }      /* the planets still to come: Vinay's logo from the first moment, faint */
+.bk-ghost-ring { fill: none; stroke: var(--brass-1); stroke-width: 1.4; }
+.bk-sock { fill: url(#bk-hollow); stroke: rgba(122, 98, 66, 0.42); stroke-width: 0.8; }
+.bk-glow { fill: rgba(227, 145, 58, 0.16); stroke: var(--secondary); stroke-width: 1.5; opacity: 0; transform-box: fill-box; transform-origin: center; }
 .bk-glow.is-on { animation: bk-glow 700ms var(--ease-out) 1 both; }
 @keyframes bk-glow { 0% { opacity: 0; transform: scale(0.86); } 40% { opacity: 0.9; transform: scale(1); } 100% { opacity: 0; transform: scale(1.12); } }
+.bk-glint { fill: none; stroke: var(--brass-4); stroke-width: 1.6; stroke-linecap: round; stroke-dasharray: 0.07 0.93; stroke-dashoffset: 0.25; opacity: 0; }
+.bk-glint--wide { stroke: var(--brass-3); stroke-width: 4; opacity: 0; }
 
-/* The planets: until its step is done a socket stays empty, and the step being filled in has a saffron ring round its
+/* The planets: until its step is done a planet stays faint in its socket, and the step being filled in has a saffron ring round its
    socket; a finished step's stone comes in from just outside and sits, solid; changing a step picks its stone up a little */
 .bk-glow.is-here { animation: none; opacity: 0.95; }
 .bk-pl { transform: translate(var(--wx), var(--wy)); opacity: 0; transition: transform 420ms var(--ease-out), opacity 260ms var(--ease-out); }
 .bk-pl.is-set { transform: none; opacity: 1; }
 .bk-pl.is-set.is-lifted { transform: scale(1.1); }
 
-/* The centre: the ringed tan planet arrives and its ring closes on confirmation — the seal becomes the logo */
+/* The centre: the ringed tan planet arrives and its ring closes once it is booked: the seal is Vinay's logo */
 .bk-centre-pl { opacity: 0; transform: scale(0.6); transform-box: fill-box; transform-origin: center; transition: opacity 500ms var(--ease-out) 300ms, transform 500ms var(--ease-out) 300ms; }
 .bk-centre-ring { fill: none; stroke: url(#bk-brass); stroke-width: 1.2; stroke-dasharray: 1 1; stroke-dashoffset: 1; transition: stroke-dashoffset 600ms var(--ease-in-out) 500ms; }
 .is-complete .bk-centre-pl { opacity: 1; transform: none; }
 .is-complete .bk-centre-ring { stroke-dashoffset: 0; }
-.is-complete .bk-seal__centre-wait, .is-complete .bk-sock--centre { opacity: 0; }
+.is-complete .bk-seal__light { animation: bk-light 1500ms var(--ease-out) 600ms both; }
+.is-complete .bk-glint { animation: bk-glint 1100ms var(--ease-in-out) 750ms both; }
+.is-complete .bk-glint--wide { animation-name: bk-glint-wide; }
+@keyframes bk-light { 0% { opacity: 0; transform: scale(0.82); } 45% { opacity: 0.95; transform: scale(1.04); } 100% { opacity: 0.55; transform: scale(1); } }
+@keyframes bk-glint { 0% { opacity: 0; stroke-dashoffset: 0.25; } 15% { opacity: 1; } 80% { opacity: 1; } 100% { opacity: 0; stroke-dashoffset: -0.75; } }
+@keyframes bk-glint-wide { 0% { opacity: 0; stroke-dashoffset: 0.25; } 15% { opacity: 0.35; } 80% { opacity: 0.35; } 100% { opacity: 0; stroke-dashoffset: -0.75; } }
 
-/* The little planet dots (step headings): an empty socket, ringed in saffron on the step's turn; the planet once it is done */
+.bk-panel--whole .bk-pl { transition-delay: calc(var(--n, 0) * 60ms); }
+.bk:not(.is-complete) .bk-panel--whole .bk-pl.is-set { transform: translate(var(--wx), var(--wy)); opacity: 0; }
+.bk:not(.is-complete) .bk-panel--whole .bk-win__light { opacity: 0.12; }
+
+/* The little planets of the list and of a phone's closed steps: an empty ring, saffron on the step's turn; the planet once it is done */
 .bk-ldot {
   --c: var(--planet-ink); --shade: var(--planet-ink-shade);
   display: block; width: 0.75rem; height: 0.75rem; border-radius: 50%; flex: none;
@@ -90,13 +144,40 @@ html:not(.sc-js) .bk-form, html:not(.sc-js) .bk-panel, html:not(.sc-js) .bk-stri
 .bk-ldot--char { --c: var(--planet-charcoal); --shade: var(--planet-charcoal-shade); }
 .bk-ldot--saff { --c: var(--planet-saffron); --shade: var(--planet-saffron-shade); }
 .bk-ldot--sand { --c: var(--planet-sand); --shade: var(--planet-sand-shade); }
-.bk-step[data-state="todo"] .bk-step__top > .bk-ldot {
-  background: transparent; box-shadow: inset 0 0 0 1px rgba(30, 26, 23, 0.32);
-}
-.bk-step[data-state="open"]:not(.is-done) .bk-step__top > .bk-ldot { background: transparent; box-shadow: inset 0 0 0 2px var(--secondary); }
 
-/* Which step this is, under the seal */
-.bk-panel__step { font-size: 1rem; font-weight: 500; line-height: 1.4; color: var(--ink-2); text-align: center; }
+/* The steps in the window: a thread of little planets, each with its name, or its answer and Change */
+.bk-list { position: absolute; left: 19.5%; right: 13%; top: 57.5%; bottom: 7.5%; display: flex; flex-direction: column; justify-content: space-evenly; list-style: none; margin: 0; padding: 0; transition: opacity 260ms var(--ease-out), visibility 0s; }
+.is-last .bk-list { opacity: 0 !important; visibility: hidden; transition: opacity 260ms var(--ease-out), visibility 0s 260ms; }
+.bk-row { position: relative; display: grid; grid-template-columns: 1.5rem minmax(0, 1fr) auto; align-items: center; column-gap: 0.75rem; }
+.bk-row:not(:last-child)::after { content: ""; position: absolute; left: 0.75rem; top: calc(50% + 0.875rem); height: calc(100% + 1rem); width: 1px; translate: -0.5px 0; background: rgba(244, 243, 241, 0.22); z-index: -1; }
+.bk-row > .bk-ldot { justify-self: center; width: 1.375rem; height: 1.375rem; box-shadow: 0 0 0 2.5px #F6F1E8, inset -1.6px -1.6px 0 var(--shade); }
+.bk-row:not([data-state="done"]) > .bk-ldot { width: 0.875rem; height: 0.875rem; background: #1B2550; box-shadow: 0 0 0 1.5px rgba(244, 243, 241, 0.55); }
+.bk-row[data-state="open"] > .bk-ldot { box-shadow: 0 0 0 2px var(--secondary), 0 0 0 0.375rem rgba(227, 145, 58, 0.28); }
+.bk-row__text { display: grid; gap: 1px; min-width: 0; text-shadow: 0 1px 0.375rem rgba(14, 22, 56, 0.75); }
+.bk-row__name { font-size: 1.09375rem; line-height: 1.3; color: var(--on-night-2); }
+.bk-row[data-state="open"] .bk-row__name { font-size: 1.1875rem; font-weight: 600; color: #FFFFFF; }
+.bk-row[data-state="done"] .bk-row__name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.bk-row__lead { font-size: 1.09375rem; font-weight: 600; line-height: 1.3; color: var(--on-night); overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+.bk-row__rest { font-size: 0.96875rem; line-height: 1.35; color: var(--on-night-2); overflow-wrap: anywhere; }
+.bk-row__lead:empty, .bk-row__rest:empty { display: none; }
+.bk-row .bk-change { grid-area: auto; display: inline-flex; min-height: 2.25rem; margin-right: -0.5rem; padding: 0 0.5rem; font-size: 0.96875rem; color: #FFE9C8; position: relative; }
+.bk-row .bk-change[hidden] { display: none; }
+.bk-row .bk-change::before { content: ""; position: absolute; inset: -0.25rem -2px; }
+.bk-row .bk-change:hover { background: rgba(255, 233, 200, 0.14); }
+.bk-row .bk-change:focus-visible { outline: 2px solid #FFE9C8; outline-offset: 0; }
+@media (max-height: 860px) {
+  .bk-row__name, .bk-row__lead { font-size: 1rem; line-height: 1.25; }
+  .bk-row[data-state="open"] .bk-row__name { font-size: 1.0625rem; }
+  .bk-row__rest, .bk-row .bk-change { font-size: 0.875rem; line-height: 1.3; }
+  .bk-row > .bk-ldot { width: 1.125rem; height: 1.125rem; }
+}
+@media (max-width: 899.98px) {
+  .bk-win { margin: 0; grid-column: 2; }
+  .bk-list { display: none; }
+  .bk-panel .bk-seal { transform: translateY(46%) scale(1.5); }
+  .bk .bk-win__light { background: radial-gradient(84% 62.7% at 52.9% 50%, var(--light)); }
+  .bk-win__stars { display: none; }
+}
 
 /* The mark of a chosen option, the same everywhere on this page: an empty ring; once chosen, a planet sits in it */
 .bk-pickring { flex: none; display: grid; place-items: center; width: 1.5rem; height: 1.5rem; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--field-edge); }
@@ -104,59 +185,32 @@ html:not(.sc-js) .bk-form, html:not(.sc-js) .bk-panel, html:not(.sc-js) .bk-stri
 input:checked ~ .bk-pickring { box-shadow: inset 0 0 0 1.5px var(--primary); }
 input:checked ~ .bk-pickring .bk-ldot { opacity: 1; transform: none; }
 
-/* The summary */
-.bk-sum { margin-top: 1.25rem; padding-top: 1.125rem; border-top: 1px solid var(--hairline); font-size: 1rem; line-height: 1.45; }
-.bk-sum__list { margin: 0; display: grid; gap: 0.5rem; }
-.bk-sum__row { display: flex; flex-wrap: wrap; column-gap: 0.375rem; }
-.bk-sum__row dt { color: var(--ink-2); font-weight: 500; }
-.bk-sum__row dd { margin: 0; color: var(--ink); font-weight: 600; }
-
-/* Short laptop screens: the panel stays whole inside the view */
-@media (min-width: 900px) and (max-height: 860px) {
-  .bk-panel { padding: 1.375rem 1.375rem 1.25rem; }
-  .bk-seal { width: min(100%, 11rem); margin-bottom: 0.875rem; }
-  .bk-sum { margin-top: 0.75rem; padding-top: 0.75rem; }
-  .bk-sum__list { gap: 0.25rem; }
-  .bk { padding-top: 1.5rem; }
-  .bk-hindi { margin-top: 0.375rem; }
-  .bk-form { margin-top: 1.5rem; }
-  .bk-step[data-state="open"] .bk-step__top { padding-top: 1.375rem; }
+/* 3. The steps: only the open one is a card; on a laptop the others are in the window, on a phone the finished ones are closed rows */
+.bk-form { display: grid; gap: 0.625rem; }
+@media (max-width: 899.98px) { .bk-form { margin-top: 0.75rem; } }
+.bk-step { display: none; border-radius: var(--r-lg); border: 1px solid var(--hairline); }
+.bk-step[data-state="open"] { display: block; background: var(--paper-white); border-radius: var(--r-xl); border-color: rgba(120, 92, 60, 0.16); box-shadow: 0 2px 0.25rem rgba(60, 40, 20, 0.05), 0 1.75rem 3.5rem -1.75rem rgba(72, 48, 24, 0.42); }
+@media (prefers-reduced-motion: no-preference) {
+  .bk.sc-done .bk-step[data-state="open"] { animation: bk-rise 320ms var(--ease-out) both; }
 }
-
-/* 3. The words and the phone strip ---------------------------------------------------------------------------------- */
-.bk-hindi { display: flex; align-items: center; gap: 0.75rem; margin-top: 0.625rem; font-family: var(--font-display); font-size: 1.1875rem; font-weight: 500; line-height: 1.5; color: var(--primary); }
-.bk-hindi .star4 { width: 0.8125rem; height: 0.8125rem; fill: var(--secondary); }
-.bk-strip { display: none; align-items: center; gap: 0.875rem; margin-top: 1.375rem; }
-.bk-strip__svg { width: 9.375rem; height: auto; flex: none; overflow: visible; }
-.bk-strip__text { font-size: 0.96875rem; font-weight: 500; line-height: 1.4; color: var(--ink-2); }
-@media (max-width: 899.98px) { .bk-strip { display: flex; } }
-@media (max-width: 599.98px) {
-  .bk-hindi { font-size: 1.125rem; }
-}
-@media (max-width: 379.98px) { .bk-strip { flex-wrap: wrap; row-gap: 0.5rem; } }
-
-/* 4. The steps ------------------------------------------------------------------------------------------------------- */
-.bk-form { display: grid; gap: 0.75rem; margin-top: 2.25rem; }
-@media (max-width: 899.98px) { .bk-form { margin-top: 1.75rem; } }
-.bk-step {
-  border-radius: var(--r-lg); border: 1px solid var(--hairline); background: transparent;
-  transition: background-color var(--dur-ui) var(--ease-out), box-shadow var(--dur-ui) var(--ease-out), margin var(--dur-ui) var(--ease-out);
-}
-.bk-step[data-state="open"]:not(:first-child) { margin-top: 0.75rem; }      /* the page stops 1.5rem above the open step (js): nothing of the one before it shows */
-.bk-step[data-state="done"] { background: color-mix(in srgb, var(--paper-white) 82%, transparent); }
-.bk-step[data-state="open"] { background: var(--paper-white); box-shadow: var(--shadow-raised); }
 .bk-step__top {
   display: grid; grid-template-columns: 0.75rem minmax(0, 1fr) auto; grid-template-areas: "dot head change" ". ans change";
-  align-items: center; column-gap: 0.875rem; min-height: 3.5rem; padding: 0.75rem 1.25rem 0.75rem 1.5rem;
+  align-items: center; column-gap: 0.875rem; min-height: 3.5rem; padding: 0.625rem 0.75rem 0.625rem 1.125rem;
 }
 .bk-step__top .bk-ldot { grid-area: dot; }
-.bk-step__h { grid-area: head; font-size: 1.375rem; line-height: 1.25; color: var(--ink-2); outline: none; }
+.bk-step__h { grid-area: head; font-size: 1.25rem; line-height: 1.25; color: var(--ink); outline: none; }
 .bk-step__h:focus-visible { outline: 2px solid var(--primary); outline-offset: 0.25rem; border-radius: var(--r-xs); }
-.bk-step[data-state="done"] .bk-step__h { color: var(--ink); }
-.bk-step[data-state="open"] .bk-step__top { padding: 1.75rem 1.75rem 0.25rem 2rem; }
-.bk-step[data-state="open"] .bk-step__h { font-size: 1.875rem; line-height: 1.15; color: var(--ink); }
-.bk-step__ans { grid-area: ans; display: none; margin-top: 2px; font-size: 1rem; line-height: 1.45; color: var(--ink-2); }
-.bk-step[data-state="done"] .bk-step__ans { display: block; }
+.bk-step__n { grid-area: change; display: none; font-size: 1rem; line-height: 1.3; color: var(--ink-2); font-variant-numeric: tabular-nums lining-nums; }
+.bk-step[data-state="open"] .bk-step__top { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "head change"; align-items: baseline; min-height: 0; padding: 1.625rem 2.25rem 0; }
+.bk-step[data-state="open"] .bk-step__top > .bk-ldot { display: none; }
+.bk-step[data-state="open"] .bk-step__n { display: block; }
+.bk-step[data-state="open"] .bk-step__h { font-size: 1.875rem; line-height: 1.15; }
+.bk-step__ans { grid-area: ans; font-size: 0.96875rem; line-height: 1.4; color: var(--ink-2); overflow-wrap: anywhere; }
+.bk-step__ans strong { display: block; font-size: 1.0625rem; font-weight: 600; line-height: 1.35; color: var(--ink); }
+.bk-step[data-state="done"] .bk-step__top { grid-template-columns: 0.875rem minmax(0, 1fr) auto; grid-template-areas: "dot ans change"; min-height: 3.25rem; padding: 0.4375rem 0.5rem 0.4375rem 1rem; column-gap: 0.75rem; }
+.bk-step[data-state="done"] .bk-step__top .bk-ldot { width: 0.875rem; height: 0.875rem; }
+.bk-step[data-state="done"] .bk-step__h { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.bk-step[data-state="open"] .bk-step__ans { display: none; }
 .bk-change {
   grid-area: change; display: none; align-items: center; min-height: 2.75rem; padding: 0 0.75rem; border: 0; border-radius: var(--r-sm);
   background: transparent; font: 600 1rem/1 var(--font-text); color: var(--primary);
@@ -164,40 +218,51 @@ input:checked ~ .bk-pickring .bk-ldot { opacity: 1; transform: none; }
 }
 .bk-change:hover { background: var(--primary-tint); }
 .bk-step[data-state="done"] .bk-change { display: inline-flex; }
-.is-review .bk-step[data-state="done"] :is(.bk-step__ans, .bk-step__top > .bk-change) { display: none; }      /* the review below says every answer */
-
-/* Folding: the body's row grows from 0fr to 1fr (280 ms); closed bodies are inert (js) */
-.bk-step__body { display: grid; grid-template-rows: 0fr; transition: grid-template-rows var(--dur-ui) var(--ease-out); }
-.bk-step[data-state="open"] .bk-step__body { grid-template-rows: 1fr; }
-.bk-step__in { min-height: 0; overflow: hidden; padding-inline: 2rem; container-type: inline-size; }
-.bk-step__in > :first-child { margin-top: 1.25rem; }
+.bk-step__body { display: none; }
+.bk-step[data-state="open"] .bk-step__body { display: block; }
+.bk-step__in { padding-inline: 2.25rem; container-type: inline-size; }
+.bk-step__in > :first-child { margin-top: 1.125rem; }
 .bk-step__foot[hidden] { display: block !important; margin-top: 0; padding-bottom: 1.75rem; visibility: hidden; height: 0; }
 .bk-step__foot[hidden] > * { display: none; }
-.bk-step__foot { margin-top: 2rem; padding-bottom: 2rem; display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; }
-.bk-continue { --btn-h: 3rem; min-width: 10.5rem; }
+.bk-step__foot { margin-top: 1.625rem; padding-bottom: 1.875rem; display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; }
+.bk-continue { --btn-h: 3.125rem; min-width: 11rem; }
+@media (max-width: 899.98px) {
+  .bk-step[data-state="done"] { display: block; background: color-mix(in srgb, var(--paper-white) 82%, transparent); }
+  .is-last .bk-step[data-state="done"] { display: none; }                      /* the review says every answer, each with its own Change */
+}
 @media (max-width: 599.98px) {
-  .bk-step__top { padding: 0.625rem 0.75rem 0.625rem 1.125rem; column-gap: 0.75rem; }
-  .bk-step[data-state="open"] .bk-step__top { padding: 1.375rem 1.125rem 2px 1.25rem; }
-  .bk-step__h { font-size: 1.25rem; }
+  .bk-step[data-state="open"] { border-radius: var(--r-lg); }
+  .bk-step[data-state="open"] .bk-step__top { padding: 1.375rem 1.25rem 0; }
   .bk-step[data-state="open"] .bk-step__h { font-size: 1.5rem; }
   .bk-step__in { padding-inline: 1.25rem; }
   .bk-step__foot { margin-top: 1.75rem; padding-bottom: 1.5rem; }
   .bk-continue { width: 100%; }
 }
+@media (min-width: 900px) {
+  .bk-step:is(#bk-step-2, #bk-step-3, #bk-step-4) .bk-step__in { --foot: 6.625rem; position: relative; min-height: min(33.5rem, calc(100svh - var(--header-h) - 9rem)); padding-bottom: var(--foot); }
+  .bk-step:is(#bk-step-2, #bk-step-3, #bk-step-4) .bk-step__foot:not([hidden]) { position: absolute; left: 2.25rem; bottom: 0; margin: 0; }
+}
+@media (min-width: 900px) and (max-height: 860px) {
+  .bk { --top: 1.25rem; }
+  .bk-hindi { margin-top: 0.125rem; }
+  .bk-step[data-state="open"] .bk-step__top { padding-top: 1.25rem; }
+  .bk-step__in > :first-child { margin-top: 0.875rem; }
+  .bk-step__foot { margin-top: 1.25rem; padding-bottom: 1.375rem; }
+}
 @media (prefers-reduced-motion: reduce) {
-  .bk-step__body, .bk-pl, .bk-centre-pl, .bk-centre-ring, .bk-seal__centre-wait, .bk-step, .bk-pickring .bk-ldot { transition: none !important; }
+  .bk-pl, .bk-centre-pl, .bk-centre-ring, .bk-seal, .bk-tulsi, .bk-win__light, .bk-list, .bk-pickring .bk-ldot { transition: none !important; }
   .bk-glow.is-on { animation: none; }
-  .is-complete .bk-seal__light { animation: none; opacity: 0.4; }
+  .is-complete .bk-seal__light { animation: none; opacity: 0.55; }
   .is-complete .bk-glint { animation: none; }
 }
 
 /* 5. Fields ------------------------------------------------------------------------------------------------------------ */
 .bk-group { border: 0; margin: 0; padding: 0; min-width: 0; }
 .bk-group > legend { padding: 0; }
-.bk-group + .bk-group, .bk-field + .bk-group, .bk-group + .bk-field { margin-top: 1.75rem; }
+.bk-group + .bk-group, .bk-field + .bk-group, .bk-group + .bk-field { margin-top: 1.5rem; }
 .bk-field { display: grid; gap: 0.375rem; margin-top: 1.5rem; }
 .bk-label { display: block; font-size: 1.0625rem; font-weight: 600; line-height: 1.35; color: var(--ink); margin-bottom: 0.25rem; }
-.bk-group > legend.bk-label { margin-bottom: 0.75rem; }
+.bk-group > legend.bk-label { margin-bottom: 0.625rem; }
 .bk-sublabel { display: block; font-size: 0.96875rem; font-weight: 500; line-height: 1.3; color: var(--ink-2); margin-bottom: 0.375rem; padding: 0; }
 .bk-oneway { font-size: 1.125rem; line-height: 1.5; color: var(--ink-2); max-width: 36rem; }
 .bk-hint { font-size: 0.96875rem; line-height: 1.45; color: var(--ink-2); max-width: 36rem; }
@@ -206,7 +271,7 @@ input:checked ~ .bk-pickring .bk-ldot { opacity: 1; transform: none; }
 .bk-err .icon { width: 1.125rem; height: 1.125rem; margin-top: 1px; }
 .bk-group > .bk-err { margin-bottom: 0.625rem; }
 .bk-input {
-  display: block; width: 100%; max-width: 30rem; min-height: 3.25rem; padding: 0.75rem 1rem; border: 0; border-radius: var(--r-btn);
+  display: block; width: 100%; min-height: 3.25rem; padding: 0.75rem 1rem; border: 0; border-radius: var(--r-btn);
   background: #FFFFFF; box-shadow: inset 0 0 0 1.5px var(--field-edge);
   font: 400 1.125rem/1.4 var(--font-text); color: var(--ink);
   transition: box-shadow var(--dur-hover) var(--ease-out), background-color var(--dur-hover) var(--ease-out);
@@ -216,17 +281,17 @@ input:checked ~ .bk-pickring .bk-ldot { opacity: 1; transform: none; }
 .bk-input[aria-invalid="true"] { box-shadow: inset 0 0 0 2px var(--error); background: #FDF6F4; }
 .bk-input::placeholder { color: var(--ink-3); }
 .bk-input:disabled, .bk-person .bk-input:disabled { background: var(--mist); color: var(--ink-disabled); box-shadow: inset 0 0 0 1px var(--hairline); cursor: not-allowed; }
-.bk-input--phone { max-width: 18rem; font-variant-numeric: tabular-nums; }
-.bk-input--2 { width: 4.5rem; text-align: center; font-variant-numeric: tabular-nums; }
-.bk-input--4 { width: 6.5rem; text-align: center; font-variant-numeric: tabular-nums; }
+.bk-input--phone { font-variant-numeric: tabular-nums; }
+.bk-input--2 { text-align: center; font-variant-numeric: tabular-nums; }
+.bk-input--4 { text-align: center; font-variant-numeric: tabular-nums; }
 .bk-input[list]::-webkit-calendar-picker-indicator { display: none !important; opacity: 0; }
 .bk-select select.bk-input--sel { width: 100%; padding-left: 0.875rem; padding-right: 2.125rem; font-variant-numeric: tabular-nums; text-overflow: clip; }
-.bk-tob__row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.875rem 1rem; max-width: 21rem; }
+.bk-tob__row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.875rem 0.75rem; }
 .bk-tob__part { display: grid; min-width: 0; }
 .bk-tob__part .bk-select .icon { right: 0.75rem; }
-.bk-input--area { max-width: 36rem; min-height: 7rem; resize: vertical; line-height: 1.5; }
+.bk-input--area { min-height: 6rem; resize: vertical; line-height: 1.5; }
 .bk-input--code { max-width: 13rem; font-size: 1.375rem; letter-spacing: 0.35em; font-variant-numeric: tabular-nums; padding-inline: 1.125rem 0.625rem; }
-.bk-select { position: relative; max-width: 30rem; }
+.bk-select { position: relative; }
 .bk-select select { appearance: none; padding-right: 3rem; cursor: pointer; }
 .bk-select .icon { position: absolute; right: 1rem; top: 50%; translate: 0 -50%; width: 1.125rem; height: 1.125rem; pointer-events: none; color: var(--ink-2); }
 @media (max-width: 599.98px) {
@@ -251,18 +316,18 @@ input:checked ~ .bk-pickring .bk-ldot { opacity: 1; transform: none; }
 .bk-chip .chip { min-height: 3rem; padding: 0 1.25rem; font-size: 1.03125rem; pointer-events: none; }
 .bk-chips--sm .chip { min-height: 2.75rem; padding: 0 1rem; font-size: 1rem; }
 .bk-chip input:hover + .chip { background: var(--primary-tint); box-shadow: inset 0 0 0 1.5px var(--primary); }
-.bk-chip input:checked:hover + .chip { background: var(--primary-hover); box-shadow: none; }
+.bk .bk-chip input:checked + .chip, .bk .bk-part[aria-pressed="true"] { background: var(--primary-tint); color: var(--primary); font-weight: 600; box-shadow: inset 0 0 0 2px var(--primary); }
 .bk-chip input[aria-invalid="true"] + .chip { box-shadow: inset 0 0 0 2px var(--error); }
 
 /* Option rows (whose chart): as the cards of step 1 */
-.bk-opts { display: grid; gap: 0.625rem; max-width: 36rem; }
+.bk-opts { display: grid; gap: 0.625rem; }
 .bk-opt { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 0.875rem; min-height: 3.5rem; padding: 0.75rem 1.125rem; border-radius: var(--r-md); background: var(--paper); box-shadow: inset 0 0 0 1px var(--hairline); cursor: pointer; font-size: 1.0625rem; line-height: 1.4; transition: box-shadow var(--dur-hover) var(--ease-out), background-color var(--dur-hover) var(--ease-out); }
 .bk-opt input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; appearance: none; cursor: pointer; border-radius: inherit; }
 .bk-opt:hover { box-shadow: inset 0 0 0 1px var(--primary); background: var(--paper-white); }
 .bk-opt:has(input:checked) { background: var(--paper-white); box-shadow: inset 0 0 0 1.5px var(--primary); }
 .bk-opt:has(input:focus-visible) { outline: 2px solid var(--primary); outline-offset: 2px; }
 .bk-opt:has(> input[aria-invalid="true"]) { box-shadow: inset 0 0 0 1.5px var(--error); }
-@container (min-width: 520px) { .bk-opts { grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); } }
+@container (min-width: 520px) { .bk-opts { grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); column-gap: 1.25rem; } }
 
 /* Error summary, notes and alerts */
 .bk-errors, .bk-alert, .bk-note { border-radius: var(--r-md); outline: none; }
@@ -308,19 +373,29 @@ input:checked ~ .bk-pickring .bk-ldot { opacity: 1; transform: none; }
 .bk-card:has(input:checked) { background: var(--paper-white); box-shadow: inset 0 0 0 1.5px var(--primary), var(--shadow-rest); }
 .bk-card:has(input:focus-visible) { outline: 2px solid var(--primary); outline-offset: 2px; }
 .bk-card:has(> input[aria-invalid="true"]) { box-shadow: inset 0 0 0 1.5px var(--error); }
-@container (min-width: 600px) {                       /* side by side: the picture and the ring above, the words below */
-  .bk-cards { grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
-  .bk-card { grid-template: "icon ring" auto "text text" 1fr / minmax(0, 1fr) auto; row-gap: 0.75rem; padding: 1rem 1.125rem 1.125rem; align-items: start; }
-  .bk-card > .icon { grid-area: icon; }
-  .bk-card > .bk-pickring { grid-area: ring; }
-  .bk-card__text { grid-area: text; }
+.bk-oneway + .bk-group { margin-top: 1.25rem; }
+@container (max-width: 599.98px) {
+  .bk-cards:has(> :nth-child(2):last-child) { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.5rem; }
+  .bk-cards:has(> :nth-child(2):last-child) .bk-card { grid-template: "icon ring" auto "text text" 1fr / minmax(0, 1fr) auto; row-gap: 0.375rem; padding: 0.75rem 0.875rem 0.8125rem; align-items: start; }
+  .bk-cards:has(> :nth-child(2):last-child) .bk-card > .icon { grid-area: icon; }
+  .bk-cards:has(> :nth-child(2):last-child) .bk-card > .bk-pickring { grid-area: ring; }
+  .bk-cards:has(> :nth-child(2):last-child) .bk-card__text { grid-area: text; }
+  .bk-lang .bk-chips { gap: 0.5rem; }
+  .bk-lang .chip { padding-inline: 0.875rem; }
 }
-/* The list takes the whole width until a reading is chosen; then it makes room for that reading's picture */
-.bk-s1 { display: grid; margin-top: 1.75rem; }
-.bk-s1 > * { grid-area: 1 / 1; }
-.bk-s1__list { transition: margin-right var(--dur-ui) var(--ease-out); }
-.bk-s1.has-pick .bk-s1__list { margin-right: calc((100% - 1.75rem) * 3 / 7 + 1.75rem); }
-@media (prefers-reduced-motion: reduce) { .bk-s1__list { transition: none; } }
+@container (min-width: 600px) {
+  .bk-cards { grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
+  .bk-card { column-gap: 0.75rem; }
+  .bk-card__line { font-size: 0.96875rem; }
+  .bk-cards:has(> :nth-child(3)) .bk-card {            /* three: the picture and the ring above, the words below */
+    grid-template: "icon ring" auto "text text" 1fr / minmax(0, 1fr) auto; row-gap: 0.625rem; padding: 0.875rem 1.125rem 1rem; align-items: start; }
+  .bk-cards:has(> :nth-child(3)) .bk-card > .icon { grid-area: icon; }
+  .bk-cards:has(> :nth-child(3)) .bk-card > .bk-pickring { grid-area: ring; }
+  .bk-cards:has(> :nth-child(3)) .bk-card__text { grid-area: text; }
+  .bk-lang > legend.bk-label { float: left; margin: 0.6875rem 1.5rem 0 0; }      /* the word and its chips in one line */
+  .bk-lang > .bk-err { clear: left; }
+}
+.bk-s1 { margin-top: 1.25rem; }
 .bk-readings { display: grid; gap: 0.375rem; }
 .bk-rd {
   position: relative; display: grid; grid-template-columns: 3rem minmax(0, 1fr) 1.5rem; align-items: center; column-gap: 0.875rem;
@@ -345,29 +420,23 @@ input:checked ~ .bk-pickring .bk-ldot { opacity: 1; transform: none; }
 .bk-rd__name { font-family: var(--font-display); font-weight: 700; font-size: 1.125rem; line-height: 1.25; color: var(--ink); }
 .bk-rd__meta { font-size: 0.96875rem; line-height: 1.35; color: var(--ink-2); font-variant-numeric: tabular-nums lining-nums; }
 .bk-rd__lede { display: none; }
+@container (min-width: 600px) {      /* two columns, each reading with its picture */
+  .bk-readings { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.625rem; }
+  .bk-rd { grid-template-columns: 4.625rem minmax(0, 1fr) 1.5rem; min-height: 5rem; padding: 0.3125rem 1rem 0.3125rem 0.3125rem; column-gap: 1rem; }
+  .bk-rd__thumb { width: 4.625rem; height: 4.625rem; }
+  .bk-rd__name { font-size: 1.1875rem; }
+}
 
-/* The chosen reading's picture (4:5, rounded, a brass hairline 8 px outside) */
-.bk-pick { justify-self: end; align-self: start; width: calc((100% - 1.75rem) * 3 / 7); margin: 0; padding: 0.5rem; }
-.bk-pick[hidden] { display: none; }
-.bk-pick__frame { position: relative; width: min(100%, 15rem); aspect-ratio: 4 / 5; border-radius: 1.5rem; background: var(--mist); box-shadow: 0 2px 0.25rem rgba(30, 26, 23, 0.06), 0 1.5rem 2.75rem -1.75rem rgba(var(--tint-shadow), 0.45), inset 0 0 0 1px rgba(30, 26, 23, 0.05); }
-.bk-pick__frame::after { content: ""; position: absolute; inset: -0.5rem; border-radius: 2rem; border: 1px solid var(--brass-hairline); pointer-events: none; }
-.bk-pick__pics { position: absolute; inset: 0; border-radius: inherit; overflow: hidden; }
-.bk-pick__pics picture { position: absolute; inset: 0; transition: opacity 300ms var(--ease-out); }
-.bk-pick__pics picture.is-leaving { opacity: 0; }
-.bk-pick__pics img { width: 100%; height: 100%; object-fit: cover; }
-.bk-pick__cap { display: flex; align-items: center; gap: 0.625rem; margin-top: 1.375rem; font-size: 0.9375rem; line-height: 1.4; color: var(--ink-2); }
-.bk-pick__lede { margin-top: 0.5rem; max-width: 30ch; font-size: 1rem; line-height: 1.5; color: var(--ink-2); }
-.bk-help { margin-top: 1.375rem; font-size: 1rem; line-height: 1.5; color: var(--ink-2); }
+.bk-help { margin-top: 1rem; font-size: 1rem; line-height: 1.5; color: var(--ink-2); }
 .bk-help .link { position: relative; }
 .bk-help .link::before { content: ""; position: absolute; inset: -0.6875rem -0.25rem; }
-@container (max-width: 560px) {      /* on a phone the sentence about the chosen reading opens in its own row */
-  .bk-pick { display: none; }
-  .bk-s1.has-pick .bk-s1__list { margin-right: 0; }
+@container (max-width: 599.98px) {      /* on a phone the sentence about the chosen reading opens in its own row */
+  .bk-lede { display: none; }
   .bk-rd:has(input:checked) { align-items: start; padding-block: 0.5rem 0.75rem; }
   .bk-rd:has(input:checked) .bk-pickring { margin-top: 0.625rem; }
   .bk-rd input:checked ~ .bk-rd__text .bk-rd__lede { display: block; margin-top: 0.375rem; font-size: 1rem; line-height: 1.45; color: var(--ink-2); }
 }
-@media (prefers-reduced-motion: no-preference) { .bk-rd__lede { animation: bk-in 300ms var(--ease-out) both; } }
+@media (prefers-reduced-motion: no-preference) { .bk-rd__lede, .bk-lede { animation: bk-in 300ms var(--ease-out) both; } }
 @keyframes bk-in { from { opacity: 0; } }
 
 /* 7. Step 2: the day strip and the times ------------------------------------------------------------------------------------ */
@@ -387,7 +456,14 @@ input:checked ~ .bk-pickring .bk-ldot { opacity: 1; transform: none; }
 .bk-days__nav .icon { width: 1.125rem; height: 1.125rem; }
 .bk-days__nav:hover { background: var(--primary-tint); box-shadow: inset 0 0 0 1.5px var(--primary); }
 .bk-days__nav:disabled { opacity: 0.4; cursor: default; background: var(--paper); box-shadow: inset 0 0 0 1.5px var(--hairline-strong); }
-@media (hover: hover) and (pointer: fine) { .bk-days__nav { display: inline-grid; } .bk-days { --fade: 1rem; } }
+@media (hover: hover) and (pointer: fine) {      /* with the arrows, whole days only: none is cut */
+  .bk-days__nav { display: inline-grid; }
+  .bk-days { --days: 7; scrollbar-width: none; padding-bottom: 0.25rem; }
+  .bk-days.has-before, .bk-days.has-after { mask-image: none !important; }
+  .bk-days .bk-day { flex-basis: calc((100% - (var(--days) - 1) * 0.5rem) / var(--days)); }
+  .bk-days__nav { margin-bottom: 0; }
+}
+@container (max-width: 599.98px) { .bk-days { --days: 4 !important; } }
 .bk-day { position: relative; flex: 0 0 5rem; scroll-snap-align: start; }
 .bk-day input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; appearance: none; cursor: pointer; }
 .bk-day__face {
@@ -399,8 +475,8 @@ input:checked ~ .bk-pickring .bk-ldot { opacity: 1; transform: none; }
 .bk-day__d { font-size: 1.375rem; font-weight: 600; line-height: 1.15; font-variant-numeric: tabular-nums lining-nums; }
 .bk-day__m { font-size: 0.875rem; line-height: 1.25; color: var(--ink-2); }
 .bk-day input:hover + .bk-day__face { background: var(--primary-tint); box-shadow: inset 0 0 0 1.5px var(--primary); }
-.bk-day input:checked + .bk-day__face { background: var(--primary); color: #FFFFFF; box-shadow: var(--shadow-primary); }
-.bk-day input:checked + .bk-day__face .bk-day__m { color: rgba(255, 255, 255, 0.86); }
+.bk-day input:checked + .bk-day__face { background: var(--primary-tint); color: var(--primary); box-shadow: inset 0 0 0 2px var(--primary); }
+.bk-day input:checked + .bk-day__face .bk-day__m { color: inherit; }
 .bk-day input:focus-visible + .bk-day__face { outline: 2px solid var(--primary); outline-offset: 2px; }
 .bk-day input:disabled { cursor: not-allowed; }
 .bk-day input:disabled + .bk-day__face { background: var(--mist); box-shadow: inset 0 0 0 1px var(--hairline); color: var(--ink-disabled); }
@@ -412,6 +488,7 @@ input:checked ~ .bk-pickring .bk-ldot { opacity: 1; transform: none; }
 .bk-parts[hidden] { display: none; }
 .bk-part { flex: 1 1 auto; min-width: 0; padding-inline: 0.5rem; }
 @container (max-width: 340px) { .bk-parts { gap: 0.3125rem; } .bk-part { padding-inline: 0.25rem; font-size: 0.90625rem; } }
+@container (max-width: 260px) { .bk-parts:not([hidden]) { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; } .bk .bk-times { grid-template-columns: 1fr 1fr; } }      /* the narrowest phones */
 .bk-soon { margin-bottom: 0.875rem; font-size: 1rem; line-height: 1.45; color: var(--ink-2); }
 .bk-times { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.5rem; }
 .bk-times__h { grid-column: 1 / -1; font-size: 1rem; line-height: 1.4; color: var(--ink-2); }
@@ -428,8 +505,8 @@ input:checked ~ .bk-pickring .bk-ldot { opacity: 1; transform: none; }
 .bk-time__t { font-size: 1.0625rem; font-weight: 600; line-height: 1.2; font-variant-numeric: tabular-nums lining-nums; white-space: nowrap; }
 .bk-time__s { font-size: 0.875rem; line-height: 1.25; color: var(--ink-2); white-space: nowrap; }
 .bk-time input:hover + .bk-time__face { background: var(--primary-tint); box-shadow: inset 0 0 0 1.5px var(--primary); }
-.bk-time input:checked + .bk-time__face { background: var(--primary); color: #FFFFFF; box-shadow: var(--shadow-primary); }
-.bk-time input:checked + .bk-time__face .bk-time__s { color: rgba(255, 255, 255, 0.86); }
+.bk-time input:checked + .bk-time__face { background: var(--primary-tint); color: var(--primary); box-shadow: inset 0 0 0 2px var(--primary); }
+.bk-time input:checked + .bk-time__face .bk-time__s { color: inherit; }
 .bk-time input:focus-visible + .bk-time__face { outline: 2px solid var(--primary); outline-offset: 2px; }
 .bk-time input:disabled { cursor: not-allowed; }
 .bk-time input:disabled + .bk-time__face { background: var(--mist); box-shadow: inset 0 0 0 1px var(--hairline); color: var(--ink-disabled); }
@@ -451,9 +528,22 @@ input:checked ~ .bk-pickring .bk-ldot { opacity: 1; transform: none; }
 /* 8. Step 3: details and the mobile code ------------------------------------------------------------------------------------ */
 .bk-details > :first-child { margin-top: 0; }
 .bk-details.is-paused { opacity: 0.55; }
-.bk-tel + .bk-reach { margin-top: 0.375rem; }          /* phone call or WhatsApp call, under an Indian number */
+.bk-reach > legend { margin-bottom: 0.375rem; font-size: 1.0625rem; font-weight: 600; line-height: 1.35; color: var(--ink); }
+.bk-tel + .bk-reach { margin-top: 0.75rem; }          /* phone call or WhatsApp call, under an Indian number */
 .bk-other { margin-top: 1.75rem; padding: 0.25rem 0 0; }
 .bk-other > .bk-field:first-of-type { margin-top: 0; }
+@container (min-width: 600px) {
+  .bk-details, .bk-other { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 1.25rem; align-items: end; }
+  .bk-details > :not(.bk-field), .bk-other > :is(legend, .bk-box) { grid-column: 1 / -1; }
+  .bk-details > #bk-whose[hidden] ~ .bk-field:not(.bk-field--phone) { margin-top: 0; }
+  .bk-field--phone { grid-column: 1 / -1; grid-template: "label reach-h" auto "err err" auto "tel reach" auto / minmax(0, 1fr) minmax(0, 1fr); column-gap: 1.25rem; row-gap: 0; }
+  .bk-field--phone > .bk-label { grid-area: label; margin-bottom: 0.625rem; }
+  .bk-field--phone > .bk-err { grid-area: err; margin-bottom: 0.375rem; }
+  .bk-field--phone > .bk-tel { grid-area: tel; }
+  .bk-field--phone > .bk-reach { grid-column: 2; grid-row: 1 / 4; margin-top: 0; display: flex; flex-direction: column; justify-content: space-between; }      /* its two choices stand in the number's own line */
+  .bk-reach .bk-chips { height: 3.5rem; align-items: center; }
+  .bk-other > .bk-group { align-self: end; margin-top: 0; }
+}
 .bk-code { margin-top: 1.75rem; padding: 1.5rem 1.625rem 1.625rem; border-radius: var(--r-lg); background: var(--paper); box-shadow: inset 0 0 0 1px var(--hairline); }
 .bk-code__h { font-size: 1.375rem; font-weight: 700; line-height: 1.25; outline: none; }
 .bk-code__h:focus-visible { outline: 2px solid var(--primary); outline-offset: 0.25rem; border-radius: var(--r-xs); }
@@ -472,12 +562,21 @@ input:checked ~ .bk-pickring .bk-ldot { opacity: 1; transform: none; }
 .bk-person .bk-field:first-child, .bk-person > legend + .bk-field { margin-top: 0.75rem; }
 .bk-person.is-alone .bk-birth > .bk-field:first-child { margin-top: 0; }
 .bk-person .bk-field + .bk-birth > .bk-field:first-child { margin-top: 1.5rem; }
+.bk-member .bk-birth { margin-top: 1.5rem; }
 .bk-person .bk-input { background: #FFFFFF; }
-.bk-dob__row, .bk-range__row { display: flex; flex-wrap: wrap; gap: 0.875rem 1rem; }
+.bk-dob__row { display: grid; grid-template-columns: 1fr 1fr 1.35fr; gap: 0.75rem; }
+.bk-range__row { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.25rem), 1fr)); gap: 0.75rem; }
+.bk-range__part .bk-input { min-width: 0; }
+@container (min-width: 600px) {      /* date and place on the left, the time beside them */
+  .bk-birth { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 1.75rem; align-items: start; }
+  .bk-birth > .bk-field, .bk-person .bk-birth > .bk-field:first-child, .bk-person .bk-field + .bk-birth > .bk-field:first-child { margin-top: 0; }
+  .bk-birth > .bk-field:last-child { margin-top: 1.375rem; }
+  .bk-birth > .bk-tob { grid-column: 2; grid-row: 1 / span 2; margin-top: 0; }
+  .bk-person:not(.is-alone) .bk-birth { margin-top: 1.25rem; }
+}
+.bk-tob > .bk-hint { margin: 0.5rem 0 0; }
 .bk-dob__part, .bk-range__part { display: grid; }
-.bk-range__part .bk-input { width: 12.5rem; max-width: 100%; }
-.bk-tob .bk-check { margin-top: 0.625rem; }
-.bk-tob > legend { margin-bottom: 0.25rem; }
+.bk-tob .bk-check { margin-top: 0.125rem; }
 .bk-rough { margin-top: 0.625rem; padding: 1rem 1.125rem; border-radius: var(--r-md); background: var(--paper-white); box-shadow: inset 0 0 0 1px var(--hairline); }
 .bk-rough > legend { float: left; width: 100%; margin-bottom: 0.625rem; }
 .bk-rough > legend + * { clear: both; }
@@ -500,13 +599,9 @@ input:checked ~ .bk-pickring .bk-ldot { opacity: 1; transform: none; }
 @media (max-width: 599.98px) {
   .bk-person:not(.is-alone) { padding: 1rem 1rem 1.25rem; }
   .bk-more__body { padding: 0 1rem 1.25rem; }
-  .bk-range__part { flex: 1 1 8.75rem; }
   .bk-dob__row, .bk-tob__row { gap: 0.625rem; }
   .bk-select select.bk-input--sel { padding-left: 0.625rem; padding-right: 1.625rem; }
   .bk-tob__part .bk-select .icon { right: 0.4375rem; width: 0.9375rem; height: 0.9375rem; }
-  .bk-input--2 { width: 3.9rem; }
-  .bk-input--4 { width: 5.6rem; }
-  .bk-range__part .bk-input { width: 100%; }
 }
 
 /* 10. Step 5: review, total, consent, the last button ------------------------------------------------------------------------------------- */
@@ -555,31 +650,17 @@ input:checked ~ .bk-pickring .bk-ldot { opacity: 1; transform: none; }
 }
 
 /* 11. While a payment is being checked, and the confirmation ---------------------------------------------------------------------------------------------------- */
-.bk.is-confirmed .bk-h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-.bk.is-confirmed .bk-hindi, .bk.is-confirmed .bk-strip { display: none; }
-/* The job is done: the steps and the summary leave the panel (the card beside it has every line), and Vinay's finished
-   seal fills it, full size, in the night sky */
-.bk.is-confirmed .bk-panel {
-  padding: clamp(2rem, 3vw, 3rem) clamp(1.75rem, 2.6vw, 2.5rem); border-color: transparent; overflow: clip;
-  background:
-    radial-gradient(circle at 16% 14%, #FFFDF9 0 1.1px, transparent 1.8px), radial-gradient(circle at 84% 9%, rgba(255, 253, 249, 0.8) 0 0.9px, transparent 1.6px),
-    radial-gradient(circle at 91% 30%, rgba(255, 253, 249, 0.7) 0 1px, transparent 1.7px), radial-gradient(circle at 7% 41%, rgba(255, 253, 249, 0.6) 0 0.8px, transparent 1.5px),
-    radial-gradient(circle at 10% 82%, rgba(255, 253, 249, 0.75) 0 1px, transparent 1.7px), radial-gradient(circle at 88% 90%, #FFFDF9 0 1.1px, transparent 1.8px),
-    radial-gradient(circle at 48% 5%, rgba(255, 253, 249, 0.55) 0 0.8px, transparent 1.5px), radial-gradient(circle at 57% 95%, rgba(255, 253, 249, 0.6) 0 0.9px, transparent 1.6px),
-    radial-gradient(ellipse 78% 66% at 50% 52%, var(--sky-glow), transparent 74%), linear-gradient(180deg, var(--night), var(--sky-mid));
-}
-.bk.is-confirmed .bk-panel__step { display: none; }
-.bk.is-confirmed .bk-panel > .bk-seal { width: 100%; margin-bottom: 0; }
-.bk-done { margin-top: 0; }
-#bk-paying { margin-top: 2.25rem; }
-@media (max-width: 899.98px) { #bk-paying { margin-top: 1.75rem; } }
-.bk-done__card { position: relative; padding: 2.5rem 2.75rem 2.5rem; border-radius: var(--r-xl); background: var(--paper-white); border: 1px solid var(--hairline); box-shadow: var(--shadow-raised); }
-.bk-done__seal { display: none; }
-.bk-done__print { display: none; }
+/* Laptop: the title stays above the window, whose night is lit and whose seal is whole. Phones: the window alone, larger, over the card. */
 @media (max-width: 899.98px) {
-  .bk-done__seal { display: block; position: relative; width: 8.25rem; aspect-ratio: 1; margin: 0 auto 1.125rem; }
-  .bk-done__seal .bk-seal__light { inset: -22%; }
+  .bk.is-confirmed { --pw: 13.5rem; }
+  .bk.is-confirmed .bk-panel { display: block; margin: 0; }
+  .bk.is-confirmed .bk-head { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .bk.is-confirmed .bk-win { margin: 0 auto; left: calc(var(--pw) * -0.029); }
 }
+.bk-done { margin-top: 0; }
+@media (max-width: 899.98px) { .bk-done { margin-top: 0.75rem; } }
+.bk-done__card { position: relative; padding: 2.5rem 2.75rem 2.5rem; border-radius: var(--r-xl); background: var(--paper-white); border: 1px solid rgba(120, 92, 60, 0.16); box-shadow: 0 2px 0.25rem rgba(60, 40, 20, 0.05), 0 1.75rem 3.5rem -1.75rem rgba(72, 48, 24, 0.42); }
+.bk-done__print { display: none; }
 /* Arrival: heading and line at once, then the booking number, the rows, the actions, the closing line */
 @media (prefers-reduced-motion: no-preference) {
   .bk-done.is-arriving .bk-done__card { animation: bk-rise 520ms var(--ease-out) both; }
@@ -593,11 +674,6 @@ input:checked ~ .bk-pickring .bk-ldot { opacity: 1; transform: none; }
 .bk-done__line { margin-top: 0.75rem; font-size: 1.25rem; line-height: 1.5; color: var(--ink-2); max-width: 34rem; overflow-wrap: anywhere; }
 .bk-done__ref { display: flex; flex-wrap: wrap; align-items: center; gap: 0.625rem 0.875rem; margin-top: 1.375rem; font-size: 1.125rem; font-weight: 600; }
 .bk-done__ref .tnum { letter-spacing: 0.02em; }
-.bk-copy { display: inline-flex; align-items: center; gap: 0.375rem; min-height: 2.5rem; padding: 0 0.875rem; border: 0; border-radius: var(--r-pill); background: var(--paper); box-shadow: inset 0 0 0 1.5px var(--control-edge); font: 600 0.96875rem/1 var(--font-text); color: var(--ink); cursor: pointer; position: relative; }
-.bk-copy::before { content: ""; position: absolute; inset: -2px; }
-.bk-copy:hover { background: var(--primary-tint); box-shadow: inset 0 0 0 1.5px var(--primary); }
-.bk-copy .icon { display: none; width: 1rem; height: 1rem; color: var(--success); }
-.bk-copy.is-copied .icon { display: block; }
 .bk-done__rows { margin: 1.625rem 0 0; border-top: 1px solid var(--hairline); }
 .bk-done__rows .link { position: relative; }
 .bk-done__rows .link::before { content: ""; position: absolute; inset: -0.6875rem -2px; }
@@ -617,20 +693,19 @@ input:checked ~ .bk-pickring .bk-ldot { opacity: 1; transform: none; }
 /* 12. Printing the confirmation: only the confirmation, in ink on white ---------------------------------------------------------- */
 @media print {
   body { background: #FFFFFF; }
-  body::before, .site-header, .site-footer, .action-bar, .sheet, .skip-link, .bk-panel, .bk-head, .bk-form, #bk-paying, .bk-done__actions, .bk-copy, .bk-done__last { display: none !important; }
+  body::before, .site-header, .site-footer, .action-bar, .sheet, .skip-link, .bk-wall, .bk-panel, .bk-form, #bk-paying, .bk-done__actions, .bk-done__last { display: none !important; }
   .page { padding-top: 0; }
   .bk { padding: 0; }
   .bk__grid { display: block; }
   .bk-done__card { box-shadow: none; border: 1px solid #999999; }
   .bk-done__card::before { content: "Genuine Astrologer · " attr(data-print); display: block; margin-bottom: 1.125rem; font: 600 0.875rem/1.4 var(--font-text); color: var(--ink-2); }
-  .bk-done__seal { display: none !important; }
   .bk-done__print { display: block; margin-top: 1.375rem; padding-top: 1rem; border-top: 1px solid #999999; font-size: 0.875rem; line-height: 1.6; color: var(--ink); white-space: pre-line; }
 }
 
 /* 13. The star after a required field's label or legend, in the label's own colour; the number's country-code box (same field
    style; the "+" is drawn, so it cannot be deleted) -------------------------------------------------------------------- */
 .bk-req { margin-left: 0.1875rem; font-weight: 600; }
-.bk-tel { display: flex; gap: 0.625rem; max-width: 18rem; }
+.bk-tel { display: flex; gap: 0.625rem; }
 .bk-tel__cc { position: relative; flex: none; width: 5.25rem; }
 .bk-tel__plus { position: absolute; left: 1rem; top: 50%; translate: 0 -50%; font: 400 1.125rem/1 var(--font-text); color: var(--ink); pointer-events: none; }
 .bk-input--cc { padding-left: 1.625rem; font-variant-numeric: tabular-nums; }

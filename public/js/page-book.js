@@ -26,14 +26,14 @@
    After the confirmation, Back leaves Book.
 
    Opening, scene "book" (1.2 s, every view; js/scene.js):
-     W  0 → 400 ms   h1, Hindi line, strip, the steps and the summary: opacity 0 → 1, y 8 → 0 (fields usable by 400 ms)
+     W  0 → 400 ms   h1, Hindi line, the steps and the list in the window: opacity 0 → 1, y 8 → 0 (fields usable by 400 ms)
      1  0 → 500 ms   the seal's rings and sockets: opacity 0 → 1, scale 0.97 → 1
-     2  250 → 850    the six planets come out from the centre to wait 14 px outside their sockets (scale 0.6 → 1), 40 ms apart
-     3  850 → 1,200  with ?reading=<slug>: the first planet sets in its socket, and its socket glows once
-   A finished step: its planet sets (420 ms), a saffron glow breathes once round the socket, the step folds (280 ms) and the
-   next opens; focus moves to the new step's heading. Confirmation: the sixth planet sets (0), the ringed tan planet takes the
-   centre (300 → 800 ms) and its ring closes (500 → 1,100 ms): the seal is Vinay's logo. Living layer: the waiting planets
-   breathe (opacity 0.5 ↔ 0.62, 6 s, out of step) only while on screen, on a visible tab, after the opening. */
+     2  250 → 1,200  with ?reading=<slug>: the first planet comes out from the centre and sets; its socket glows once
+   A finished step: its planet sets (420 ms), a saffron glow breathes once round the socket, the night in the window grows a
+   little lighter (900 ms) and the next step's card rises; focus moves to its heading. On the last step the list leaves the
+   window and the seal grows to its middle. Confirmation: the sixth planet sets (0), the ringed tan planet takes the centre
+   (300 → 800 ms) and its ring closes (500 → 1,100 ms): the seal is Vinay's logo, and the night is lit. The leaf shadow on
+   the wall and the stars: js/booking-window.js. */
 (function () {
   'use strict';
   var root = document.getElementById('book');
@@ -120,7 +120,7 @@
 
   /* ---------- 4. State ------------------------------------------------------------------------------------------------- */
   var steps = [1, 2, 3, 4, 5].map(function (n) { return byId('bk-step-' + n); }), LAST = 5;
-  var seal = $('.bk-seal'), strip = $('.bk-strip'), done = byId('bk-done'), wait = byId('bk-paying');
+  var done = byId('bk-done'), wait = byId('bk-paying');
   var st = { open: 1, done: {}, way: '', r: null, day: '', part: '', slot: 0, at: '', verified: '', members: 0, mseq: 0, confirmed: false, paying: false, freed: false, route: '', own: false, ref: '', hold: null };
   // An audio call is named by how it reaches the number, once the number is given: "Phone call", "WhatsApp call".
   function wayName(whole) {
@@ -135,8 +135,6 @@
     'career-and-money': { a: ['Mine', 'self'], b: ['Someone else’s in my family', 'other'] },
     'children-and-family': { a: ['My child’s', 'other'], b: ['Mine and my family’s', 'self'] }
   };
-  var DOT = { ink: 'ink', charcoal: 'char', saffron: 'saff', sand: 'sand' };
-  function dotOf(r) { return DOT[r && r.planet && r.planet.colour] || 'ink'; }
   function waHref() { return 'https://wa.me/' + (S.whatsapp || '') + (S.waText ? '?text=' + encodeURIComponent(S.waText) : ''); }
   // The ways to reach Vinay that are on: the public block leaves out a switched-off channel (the number while calls and
   // WhatsApp are both off, the email while email is off), so every line is worded from what is there.
@@ -149,13 +147,14 @@
   /* ---------- 5. Step 1: how to talk, and the reading ------------------------------------------------------------------- */
   function src(base, kind) { return '/img/readings/' + base + kind; }
   function renderReadings() {
+    var sizes = '(min-width: 900px) 100px, 48px';
     $('#bk-readings').innerHTML = LIST.map(function (r) {
       var b = r.picture.base;
       return '<label class="bk-rd" data-slug="' + r.slug + '">' +
         '<input type="radio" name="reading" id="bk-r-' + r.slug + '" value="' + r.slug + '" required aria-describedby="bk-reading-err">' +
-        '<picture class="bk-rd__thumb"><source type="image/avif" srcset="' + src(b, '-thumb-160w.avif') + '"><img src="' + src(b, '-thumb-160w.webp') + '" alt="" width="48" height="48" decoding="async"></picture>' +
+        '<picture class="bk-rd__thumb"><source type="image/avif" srcset="' + src(b, '-thumb-160w.avif') + ' 160w, ' + src(b, '-480w.avif') + ' 480w" sizes="' + sizes + '"><img src="' + src(b, '-thumb-160w.webp') + '" srcset="' + src(b, '-thumb-160w.webp') + ' 160w, ' + src(b, '-480w.webp') + ' 480w" sizes="' + sizes + '" alt="" width="48" height="48" decoding="async"></picture>' +
         '<span class="bk-rd__text"><span class="bk-rd__name">' + r.name + '</span><span class="bk-rd__meta"></span><span class="bk-rd__lede">' + r.lede + '</span></span>' +
-        '<span class="bk-pickring" aria-hidden="true"><span class="bk-ldot bk-ldot--' + dotOf(r) + '"></span></span></label>';
+        '<span class="bk-pickring" aria-hidden="true"><span class="bk-ldot bk-ldot--saff"></span></span></label>';
     }).join('');
     drawReadings();
   }
@@ -197,29 +196,15 @@
     }
     drawReadings(); renderNumber();
     if (st.done[3] && !validateStep(3, false)) st.done[3] = false;
-    updateSeal(); updateSummary();
+    updateSeal(); updateList();
   }
-  // The picture beside the list is the chosen reading's, with the sentence on it; on a phone that sentence opens in the
-  // chosen row instead (css).
+  // The chosen reading's own sentence takes the place of "Not sure which reading?"; on a phone it opens in the chosen row
+  // instead (css).
   function showPick(r) {
-    var fig = $('.bk-pick'), pics = $('.bk-pick__pics');
-    fig.hidden = !r;
-    $('.bk-s1').classList.toggle('has-pick', !!r);
-    if (!r) { pics.innerHTML = ''; return; }
-    var cur = pics.querySelector('picture:not(.is-leaving)');
-    if (cur && cur.getAttribute('data-slug') === r.slug) return;
-    var b = r.picture.base, sizes = '240px';
-    pics.insertAdjacentHTML('beforeend', '<picture data-slug="' + r.slug + '"><source type="image/avif" srcset="' + src(b, '-480w.avif') + ' 480w, ' + src(b, '-960w.avif') + ' 960w" sizes="' + sizes + '">' +
-      '<img src="' + src(b, '-480w.webp') + '" srcset="' + src(b, '-480w.webp') + ' 480w, ' + src(b, '-960w.webp') + ' 960w" sizes="' + sizes + '" alt="' + esc(r.picture.alt) + '" width="480" height="600" decoding="async"></picture>');
-    var nu = pics.lastElementChild;
-    if (!mqReduce.matches) { nu.style.opacity = '0'; requestAnimationFrame(function () { requestAnimationFrame(function () { nu.style.opacity = ''; }); }); }
-    if (cur) {
-      cur.classList.add('is-leaving');
-      setTimeout(function () { if (cur.parentNode) cur.remove(); }, mqReduce.matches ? 0 : 320);
-    }
-    $('.bk-pick__planet').className = 'bk-pick__planet bk-ldot bk-ldot--' + dotOf(r);
-    $('.bk-pick__caption').innerHTML = r.planet.caption_html || esc(r.planet.caption);
-    $('.bk-pick__lede').innerHTML = r.lede;
+    var line = $('.bk-lede');
+    line.hidden = !r;
+    line.innerHTML = r ? r.lede : '';
+    $('[data-unsure]').hidden = !!r;
   }
   // Choosing a different reading clears only what no longer fits it
   function variantOf(r) { return r ? r.asks : 'birth'; }
@@ -237,7 +222,7 @@
     }
     startNote('');
     if (!st.way && r.formats.length === 1) setWay(r.formats[0]);      // one way for this reading: nothing to choose
-    renderWhose(); renderBirth(); updateSummary();
+    renderWhose(); renderBirth(); updateList();
   }
 
   /* ---------- 6. Step 2: days and times ----------------------------------------------------------------------------------
@@ -344,7 +329,7 @@
     byId('bk-nofree').hidden = any;
     $('.bk-when').hidden = !any;
     $('[data-continue="2"]').closest('.bk-step__foot').hidden = !any;
-    if (!any) { st.day = ''; st.slot = 0; updateSummary(); return; }
+    if (!any) { st.day = ''; st.slot = 0; updateList(); return; }
     var want = st.slot ? dayKey(st.slot) : st.day;
     var input = want && $('#bk-days input[value="' + want + '"]:not(:disabled)');
     if (!input) { input = $('#bk-days input:not(:disabled)'); st.slot = 0; }
@@ -353,7 +338,7 @@
     renderTimes(false);
     byId('bk-tz').hidden = !AWAY;
     byId('bk-tz').textContent = 'Indian time, with your own time below';
-    updateSummary();                                       // a time kept from another reading may not be free in this one
+    updateList();                                       // a time kept from another reading may not be free in this one
   }
   function keepInView(chip, gently) {
     var box = byId('bk-days');
@@ -413,7 +398,7 @@
     var hit = slotAt(ms);
     st.slot = hit ? ms : 0; st.at = hit ? hit.at : '';
     $('[data-alert="time"]').hidden = true;
-    updateSummary();
+    updateList();
   }
   // "Choose Sat 26 Dec, 10:00 pm": the day, the part and the time at once
   function takeNext(ms) {
@@ -818,22 +803,28 @@
   /* ---------- 10. Opening, folding and finishing steps ------------------------------------------------------------------------------- */
   function headText(n) { return $('[data-head="' + n + '"]').textContent; }
   function talkText() { return [waysNow().length > 1 ? wayName() : '', langText()].filter(Boolean).join(', '); }     // "Video call, English"
+  // A finished step in two parts: the fact that names it, and the rest.
   function answer(n) {
     var r = st.r, dot = NB + '· ';
-    if (n === 1) return r ? [talkText(), r.name_plain, feeLength(r)].filter(Boolean).join(dot) : '';
-    if (n === 2) return st.slot ? whenShort(st.slot) : '';
-    if (n === 3) return [val('bk-name'), phoneShow()].filter(Boolean).join(dot) + (whose() === 'other' ? dot + 'for ' + val('bk-their-name') : '');
+    if (n === 1) return r ? [r.name_plain, [talkText(), FEES ? feeOf(r) : r.length_short].filter(Boolean).join(dot)] : [];
+    if (n === 2) return st.slot ? [whenShort(st.slot)] : [];
+    if (n === 3) return [val('bk-name'), [phoneShow(), whose() === 'other' ? 'for ' + val('bk-their-name') : ''].filter(Boolean).join(dot)];
     if (n === 4) {
       var a = answers(), q = a.question && a.question.text;
-      if (q) return q.slice(0, 70) + (q.length > 70 ? '…' : '');
-      if (a.occasion) return [a.occasion.what, a.occasion.city].filter(Boolean).join(dot);
-      if (a.pair) return a.pair[0].name + ' and ' + a.pair[1].name;
-      if (a.birth) return CLIENT.birthText(a.birth);
-      return a.notes ? 'A note for Vinay' : 'Nothing to add';
+      if (q) return [q.slice(0, 70) + (q.length > 70 ? '…' : '')];
+      if (a.occasion) return [a.occasion.what, a.occasion.city || ''];
+      if (a.pair) return [a.pair[0].name + ' and ' + a.pair[1].name];
+      if (a.birth) return [CLIENT.birthText(a.birth)];
+      return [a.notes ? 'A note for Vinay' : 'Nothing to add'];
     }
-    return '';
+    return [];
   }
-  function setAnswers() { for (var n = 1; n < LAST; n++) $('[data-ans="' + n + '"]').textContent = st.done[n] ? answer(n) : ''; }
+  function setAnswers() {
+    for (var n = 1; n < LAST; n++) {
+      var said = st.done[n] ? answer(n) : [];
+      $('[data-ans="' + n + '"]').innerHTML = said.length ? '<strong>' + esc(said[0]) + '</strong>' + (said[1] ? ' ' + esc(said[1]) : '') : '';
+    }
+  }
   function prepare(n) {
     if (n === 1) drawReadings();
     if (n === 2) renderDays();
@@ -853,8 +844,7 @@
       sec.querySelector('.bk-step__body').inert = state !== 'open';
       if (state !== 'open') { var a = sec.querySelector('.bk-alert'); if (a && !opts.keepAlert) a.hidden = true; }
     });
-    form.classList.toggle('is-review', n === LAST);        // the review says every answer, each with its own Change
-    setAnswers(); updateSeal(); updateStrip(); updateSummary();
+    setAnswers(); updateSeal(); updateList();
     if (opts.focus) focusStep(n);
     if (opts.remember) remember({});
   }
@@ -888,7 +878,8 @@
     var over = $('[data-continue="1"]').getBoundingClientRect().bottom + 24 - window.innerHeight;
     if (over > 0) window.scrollBy({ top: over, behavior: mqReduce.matches ? 'auto' : 'smooth' });
   }
-  function gap() { return 1.5 * parseFloat(getComputedStyle(document.documentElement).fontSize); }     // 1.5rem, as the panel's and the steps' own (css)
+  function rem() { return parseFloat(getComputedStyle(document.documentElement).fontSize); }
+  function gap() { return parseFloat(getComputedStyle($('.bk-main')).paddingTop) || 0.75 * rem(); }     // a laptop's card stands --top below the header (css)
   function headerH() { var h = document.querySelector('.site-header'); return h ? h.offsetHeight : 84; }
   function bringIntoView(el) {
     var top = el.getBoundingClientRect().top, hh = headerH();
@@ -906,7 +897,10 @@
     whenStill(function () {
       if (mine !== moves) return;
       (target || byId('bk-h-' + n)).focus({ preventScroll: true });
-      window.scrollTo({ top: window.scrollY + steps[n - 1].getBoundingClientRect().top - headerH() - gap(), behavior: mqReduce.matches ? 'auto' : 'smooth' });
+      var card = steps[n - 1], before = card.previousElementSibling;      // on a phone the answer before it stays in view, with its Change
+      if (before && before.getAttribute('data-state') === 'done' && before.getClientRects().length) card = before;
+      var by = card.getBoundingClientRect().top - headerH() - gap();
+      if (by > 16 || by < -4) window.scrollTo({ top: window.scrollY + by, behavior: mqReduce.matches ? 'auto' : 'smooth' });      // a card that already stands well stays there
     });
   }
   function nextOpen(n) {
@@ -962,7 +956,7 @@
     focusStep(2, a);
   }
 
-  /* ---------- 11. The seal, the strip and the summary ------------------------------------------------------------------------ */
+  /* ---------- 11. The seal, and the steps in the window ------------------------------------------------------------------------ */
   // Steps 1 to 5 each have their planet; the sixth belongs to the booking itself, so its socket lights with the last step's.
   // While a payment is open the visitor is on the last step, also after the page was opened again.
   function here() { return wait.hidden ? st.open : LAST; }
@@ -975,19 +969,31 @@
     });
     $$('.bk-glow').forEach(function (g) {
       var n = +g.getAttribute('data-n');
-      g.classList.toggle('is-here', !st.confirmed && (n === at ? !st.done[at] : n > LAST && at === LAST));
+      g.classList.toggle('is-here', !st.confirmed && n === at && !st.done[at]);
+    });
+    var lit = 0;
+    for (var k = 1; k <= LAST; k++) if (st.done[k] || at === LAST) lit++;
+    root.style.setProperty('--lit', st.confirmed ? 1 : lit * 0.1);      // the night grows lighter with each planet
+    root.classList.toggle('is-last', at === LAST);                      // the review and the confirmation say every answer: the list leaves
+  }
+  // Each step's row: its name while it is to come; its answer, and Change, once it is finished. The step being filled in
+  // keeps its name and says below it what is chosen so far.
+  function updateList() {
+    var at = here();
+    $$('.bk-row').forEach(function (row) {
+      var n = +row.getAttribute('data-row'), name = headText(n), state = n === at ? 'open' : st.done[n] ? 'done' : 'todo';
+      var said = state === 'done' ? answer(n) : [], change = row.querySelector('.bk-change');
+      row.setAttribute('data-state', state);
+      if (state === 'open') row.setAttribute('aria-current', 'step'); else row.removeAttribute('aria-current');
+      row.querySelector('[data-row-name]').textContent = name;
+      row.querySelector('.bk-row__lead').textContent = said[0] || '';
+      row.querySelector('.bk-row__rest').textContent = state === 'open' ? soFar(n) : said[1] || '';
+      if (change) { change.hidden = state !== 'done'; change.querySelector('[data-row-of]').textContent = name.charAt(0).toLowerCase() + name.slice(1); }
     });
   }
-  function updateStrip() { $$('[data-step-text]').forEach(function (el) { el.textContent = 'Step ' + here() + ' of ' + LAST; }); }
-  function sumRow(key, text) { var row = $('[data-sum="' + key + '"]'); row.hidden = !text; row.querySelector('dd').textContent = text || ''; return !!text; }
-  function updateSummary() {           // not beside the review or the confirmation, which say the same
-    var any = [
-      sumRow('reading', st.r ? st.r.name_plain : ''),
-      sumRow('talk', st.way ? [wayName(), langText()].filter(Boolean).join(', ') : ''),
-      sumRow('when', st.slot ? whenShort(st.slot) : ''),
-      sumRow('fee', FEES && st.r ? feeOf(st.r) : '')
-    ].some(Boolean);
-    $('.bk-sum').hidden = !any || st.confirmed || (st.open === LAST && wait.hidden);
+  function soFar(n) {
+    if (n === 1) return [st.r ? st.r.name_plain : '', st.way ? talkText() : ''].filter(Boolean).join(NB + '· ');
+    return n === 2 && st.slot ? whenShort(st.slot) : '';
   }
 
   /* ---------- 12. Step 5: review, consent and the last button ------------------------------------------------------------------------------ */
@@ -1078,7 +1084,7 @@
     Object.assign(r, c.reading);
     if (c.formats) r.formats = r.formats.filter(function (f) { return c.formats.indexOf(f) >= 0; });
     TIMES.slug = '';                                       // the free times were made under the old terms
-    renderRoute(); renderNumber(); updateSummary();
+    renderRoute(); renderNumber(); updateList();
     if (!offers(r, st.way)) { wayGone(); return; }
     if (!phoneOk()) { refuseField(3, 'bk-phone', cantCall()); return; }
     st.feeChanged = feeOf(r) !== fee;
@@ -1199,7 +1205,7 @@
     $('[data-pay-reach]').hidden = !p.long || !WA;
     $('[data-paying-actions]').hidden = !p.minutes && !(p.long && WA);
     if (WA) $('[data-pay-reach]').href = waHref();
-    updateSeal(); updateStrip(); updateSummary();
+    updateSeal(); updateList();
     if (!first) return;
     h.focus({ preventScroll: true });
     bringIntoView(wait);
@@ -1267,20 +1273,19 @@
       doneRow('Reading', esc(b.name), Math.round((b.ends - b.starts) / 60000) + NB + 'minutes' + (own && whose() === 'other' ? ', for ' + esc(val('bk-their-name')) : '')),
       doneRow('Day and time', whenLong(b.starts, true), ownTime(b.starts)),
       talkRow(rc, w),
-      mail && b.email && rc.meeting_mode !== 'google_meet' ? doneRow('Email', esc(b.email)) : '',
+      mail && b.email && rc.meeting_mode !== 'google_meet' ? doneRow('Confirmation', 'Emailed to ' + esc(b.email)) : '',
       doneRow(rc.paid_at ? 'Paid' : 'Fee', CLIENT.rupees(rc.amount_paise / 100), rc.payment_method === 'direct' && !TERMS.online ? CLIENT.PAID_TO_VINAY : '')
     ].join('');
     $$('#bk-done-rows .bk-review__row').forEach(function (row, i) { row.style.setProperty('--i', i); });
     printFooter(rc, b);
-    var cardSeal = $('.bk-done__seal');                 // phones: the panel is hidden, so the card carries its own seal
-    if (cardSeal && !cardSeal.firstChild) { cardSeal.appendChild($('.bk-seal__light').cloneNode(true)); cardSeal.appendChild($('.bk-seal__svg').cloneNode(true)); }
     form.hidden = wait.hidden = true; done.hidden = false;
-    void done.offsetWidth;                              // let the card's seal be drawn once before it closes (so it animates)
     done.classList.add('is-arriving');
     setTimeout(function () { done.classList.remove('is-arriving'); }, 1700);
     root.classList.add('is-confirmed', 'is-complete');
+    $('.bk-h1').textContent = 'Thank you';
+    $('.bk-hindi [lang="hi"]').textContent = 'आपका परामर्श बुक हो गया';
     glow(LAST); glow(6);                                // the last step's planet, and the logo's sixth
-    updateSeal(); updateStrip(); updateSummary();
+    updateSeal(); updateList();
     var h = byId('bk-done-h');
     h.focus({ preventScroll: true });
     window.scrollTo({ top: Math.max(0, root.getBoundingClientRect().top + window.scrollY - headerH()), behavior: mqReduce.matches ? 'auto' : 'smooth' });
@@ -1300,18 +1305,6 @@
     document.body.appendChild(a); a.click();
     setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
   }
-  function copyRef(btn) {
-    var label = btn.querySelector('[data-copy-label]');
-    function ok() { btn.classList.add('is-copied'); label.textContent = 'Copied'; say('Booking number copied.'); setTimeout(function () { btn.classList.remove('is-copied'); label.textContent = 'Copy'; }, 2500); }
-    function fallback() {
-      var ta = document.createElement('textarea'); ta.value = st.ref; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0';
-      document.body.appendChild(ta); ta.select();
-      try { if (document.execCommand('copy')) ok(); } catch (e) { /* nothing to copy with */ }
-      ta.remove();
-    }
-    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(st.ref).then(ok, fallback); else fallback();
-  }
-
   /* ---------- 15. Events ---------------------------------------------------------------------------------------------------------------------- */
   root.addEventListener('click', function (e) {
     var t = e.target.closest('button, a');
@@ -1340,7 +1333,7 @@
     else if (t.hasAttribute('data-part')) {
       st.part = t.getAttribute('data-part'); st.slot = 0;
       paint({ box: byId('bk-time'), ok: true, inputs: [], errEl: byId('bk-time-err') }, false);
-      renderTimes(false); updateSummary();
+      renderTimes(false); updateList();
       $('.bk-part[aria-pressed="true"]').focus({ preventScroll: true });
     }
     else if (t.hasAttribute('data-days')) {
@@ -1350,7 +1343,6 @@
     else if (t.hasAttribute('data-to')) { e.preventDefault(); var f = byId(t.getAttribute('data-to')); if (f) { f.focus({ preventScroll: true }); bringIntoView(f.closest('.bk-field, .bk-group') || f); } }
     else if (t.hasAttribute('data-ics')) downloadIcs();
     else if (t.hasAttribute('data-receipt')) window.print();
-    else if (t.hasAttribute('data-copy')) copyRef(t);
   });
   // The Book buttons elsewhere on the page go to the open step instead of reloading
   document.addEventListener('click', function (e) {
@@ -1385,9 +1377,9 @@
     var t = e.target, n = t.name;
     if (n === 'reading') { setReading(find(t.value)); firstDone(); }
     else if (n === 'format') { setWay(t.value); firstDone(); }
-    else if (n === 'language') { updateSummary(); firstDone(); }
+    else if (n === 'language') { updateList(); firstDone(); }
     // Every day's free times came with the one read (loadTimes), so the chosen day's times are drawn at once; Continue asks again.
-    else if (n === 'day') { st.day = t.value; st.slot = 0; keepInView(t.parentNode, true); renderTimes(false); updateSummary(); }
+    else if (n === 'day') { st.day = t.value; st.slot = 0; keepInView(t.parentNode, true); renderTimes(false); updateList(); }
     else if (n === 'slot') setTime(+t.value);
     else if (n === 'whose' || n === 'minor') {
       updateOther(); updateFamilyBoxes(); renderBirth();
@@ -1437,25 +1429,7 @@
   // into a slide and the day would not be chosen; a chosen day is brought fully into view instead.
   byId('bk-days').addEventListener('focusin', function (e) { if (e.target.name === 'day' && e.target.matches(':focus-visible')) keepInView(e.target.parentNode, true); });
 
-  /* ---------- 16. Living layer: the waiting planets breathe ----------------------------------------------------------------------------------- */
-  var started = false, seen = { seal: false, strip: false };
-  function refreshLive() {
-    var ok = started && document.visibilityState === 'visible' && !mqReduce.matches;
-    seal.classList.toggle('is-live', ok && seen.seal);
-    strip.classList.toggle('is-live', ok && seen.strip);
-  }
-  root.addEventListener('scene:done', function (e) { if (e.target === root) { started = true; refreshLive(); } });
-  if ('IntersectionObserver' in window) {
-    var io = new IntersectionObserver(function (es) {
-      es.forEach(function (x) { seen[x.target === seal ? 'seal' : 'strip'] = x.isIntersecting; });
-      refreshLive();
-    }, { threshold: 0 });
-    io.observe(seal); io.observe(strip);
-  } else { seen.seal = seen.strip = true; }
-  document.addEventListener('visibilitychange', refreshLive);
-  if (mqReduce.addEventListener) mqReduce.addEventListener('change', refreshLive);
-
-  /* ---------- 17. The opening (scene "book") ---------------------------------------------------------------------------------------------- */
+  /* ---------- 16. The opening (scene "book") ---------------------------------------------------------------------------------------------- */
   function flight(tl, p, i, from) {
     var cs = getComputedStyle(p), wait = 'translate(' + parseFloat(cs.getPropertyValue('--wx')) + 'px, ' + parseFloat(cs.getPropertyValue('--wy')) + 'px)';
     var at = 250 + i * 40;
@@ -1466,22 +1440,17 @@
   if (window.Scenes) {
     window.Scenes.define('book', function (el, tl, ctx) {
       var y = ctx.px(8);
-      var words = [$('.bk-h1'), $('.bk-hindi'), strip, form, $('.bk-panel__step'), $('.bk-sum')].filter(function (x) { return x && x.getClientRects().length; });
+      var words = [$('.bk-h1'), $('.bk-hindi'), form, $('.bk-list')].filter(function (x) { return x && x.getClientRects().length; });
       tl.add(words, { opacity: [0, 1], transform: ['translateY(' + y + 'px)', 'none'] }, { at: 0, dur: 400, ease: 'out', stagger: 25 });
-      if ($('.bk-panel').getClientRects().length) {
-        tl.add($('.bk-seal__frame'), { opacity: [0, 1], transform: ['scale(0.97)', 'none'] }, { at: 0, dur: 500, ease: 'out' });
-        $$('.bk-seal .bk-pl').forEach(function (p, i) {
-          flight(tl, p, i, 'translate(' + (-p.getAttribute('data-sx')) + 'px, ' + (-p.getAttribute('data-sy')) + 'px) scale(0.6)');
-        });
-      }
-      if (strip.getClientRects().length) {
-        $$('.bk-strip .bk-pl').forEach(function (p, i) { flight(tl, p, i, 'translate(0px, 4px) scale(0.6)'); });
-      }
+      tl.add($('.bk-seal__frame'), { opacity: [0, 1], transform: ['scale(0.97)', 'none'] }, { at: 0, dur: 500, ease: 'out' });
+      $$('.bk-seal .bk-pl').forEach(function (p, i) {
+        flight(tl, p, i, 'translate(' + (-p.getAttribute('data-sx')) + 'px, ' + (-p.getAttribute('data-sy')) + 'px) scale(0.6)');
+      });
       if (st.done[1]) tl.call(function () { glow(1); }, 900);
     });
   }
 
-  /* ---------- 18. Start ------------------------------------------------------------------------------------------------------------------------- */
+  /* ---------- 17. Start ------------------------------------------------------------------------------------------------------------------------- */
   form.reset();                                               // a reload starts a new booking (some browsers refill fields)
   $$('[data-birth]', form).forEach(function (slot) { var p = slot.getAttribute('data-birth'); slot.replaceWith(birthGroup('bk-' + p, p === 'muh')); });
   var helpKey = (readingOn('birth-chart') ? 'bc ' : '') + (WA ? 'wa' : 'mail');
