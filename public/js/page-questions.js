@@ -1,4 +1,4 @@
-/* Genuine Astrologer — Questions (05-other-pages.md §6; photograph and night panel: chunk 06). Owner: page builder A. Classic script, loaded last (defer);
+/* Genuine Astrologer — Questions. Classic script, loaded last (defer);
    no globals. The questions, their answers and the counts are drawn by the server.
    1. Scenes (js/scene.js; one easing family; words readable by 600 ms, links usable by 1 s):
         "questions" (first screen, about 1.4 s, the first view in a visit):
@@ -13,7 +13,7 @@
    2. Living layer: soft light drifts over the photograph, only on screen, on a visible tab, never under reduced motion;
       the closing panel's sky and moon ring (js/night-window.js, js/finish.js).
    3. Deep links: #q-… opens that answer on load and when the address changes.
-   4. The companion (laptops, fix round 1): .qp-side (the group index and the invitation to ask) is sticky beside the
+   4. The companion (laptops): .qp-side (the group index and the invitation to ask) is sticky beside the
       questions; .is-stuck once it is pinned (a framed still life joins it, the one for that group), and the group being read is marked
       (aria-current="true", its point's ring, --primary). */
 (function () {

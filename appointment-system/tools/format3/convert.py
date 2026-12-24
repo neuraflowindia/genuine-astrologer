@@ -319,8 +319,8 @@ def _hours_v1(saved, problems):
     for window in saved['weekly_windows']:
         start, end = _minutes(window['start']), _minutes(window['end'])
         if end >= 1440:
-            problems.append('weekly_windows: a window ending at 24:00 (weekday %d) has no format 3 form; '
-                            'end it at 23:55 or earlier first.' % window['weekday'])
+            problems.append('weekly_windows: a window ending at 24:00 (weekday %d) would mean something else in format 3; '
+                            'end it at 23:55 or earlier first, and set the longer hours after the move.' % window['weekday'])
         days.setdefault(window['weekday'], []).append((start, end))
         hours.append({'weekday': window['weekday'], 'start': window['start'], 'end': window['end'],
                       'start_grace_minutes': 0, 'extra_starts': []})

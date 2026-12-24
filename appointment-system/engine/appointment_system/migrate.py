@@ -27,8 +27,26 @@ def migration_sources():
     return sources
 
 
+def failing_file(missing, position):
+    """The file of a failing statement inside the joined text of `apply`, or None where the database gave no place (a
+    statement that ran and then failed, such as one that waited too long for a lock, has none). PostgreSQL counts
+    characters from 1."""
+    offset = int(position or 0)
+    for name, sql, _ in missing:
+        if 0 < offset <= len(sql) + 1:
+            return name
+        offset -= len(sql) + 1
+    return None
+
+
 def apply(connection):
-    """One transaction owns all DDL and bookkeeping, including first bootstrap."""
+    """One transaction owns all DDL and bookkeeping, including first bootstrap.
+
+    Every missing file goes in one message, in order, and its bookkeeping in the next. A file that changes a table keeps
+    it locked until the commit, and a website in use waits at that lock for two seconds at most: with a message for each
+    file and each row, a database a fifth of a second away stayed locked for longer than that. The limits below count for
+    each statement on its own, however many one message holds (PostgreSQL 13 and later).
+    """
     with connection.transaction():
         connection.execute("SET LOCAL lock_timeout='2s'")
         connection.execute("SET LOCAL statement_timeout='30s'")
@@ -38,13 +56,20 @@ def apply(connection):
         sources = migration_sources()
         if set(applied) - {name for name, _, _ in sources}:
             raise ValueError('Database has migrations unknown to this application')
-        for name, sql, digest in sources:
-            if name in applied:
-                if applied[name] != digest:
-                    raise ValueError('Applied migration checksum changed: ' + name)
-                continue
-            connection.execute(sql)
-            connection.execute('INSERT INTO appointment_system.schema_migrations(version,sha256) VALUES (%s,%s)', (name,digest))
+        missing = [source for source in sources if source[0] not in applied]
+        for name, _, digest in sources:
+            if applied.get(name, digest) != digest:
+                raise ValueError('Applied migration checksum changed: ' + name)
+        if missing:
+            # One text for all of them, so every file ends with a `;` of its own (`tests/test_migrate_files.py`).
+            try:
+                connection.execute('\n'.join(sql for _, sql, _ in missing))
+            except psycopg.Error as error:
+                # Only the file's name: a statement's text and its values never leave this module.
+                error.schema_file = failing_file(missing, error.diag.statement_position)
+                raise
+            connection.execute('INSERT INTO appointment_system.schema_migrations(version,sha256) SELECT * FROM unnest(%s::text[],%s::text[])',
+                               ([name for name, _, _ in missing], [digest for _, _, digest in missing]))
 
 
 def main():
@@ -59,9 +84,11 @@ def main():
         config.update(sslmode='verify-full',sslrootcert=certifi.where(),channel_binding='require',connect_timeout=3)
         with psycopg.connect(**config,autocommit=True) as connection:
             apply(connection)
-    except (psycopg.Error,KeyError,ValueError,Rejected,StorageUnavailable):
+    except (psycopg.Error,KeyError,ValueError,Rejected,StorageUnavailable) as error:
         # Connection strings and SQL values must not enter output/error logs.
-        raise SystemExit('Schema installation failed. Verify this project target, migration permissions and release checksums.') from None
+        file=getattr(error,'schema_file',None)
+        raise SystemExit('Schema installation failed'+(' in '+file if file else '')
+                         +'. Verify this project target, migration permissions and release checksums.') from None
     print('This project schema is verified and installed.')
 
 

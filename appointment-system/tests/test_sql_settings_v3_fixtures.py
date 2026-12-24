@@ -9,7 +9,7 @@ from appointment_system.serialization import decode
 from appointment_system.settings import BusinessSettings,CONTROL_CHARACTER,DIRECT_NOTE_RULE,FORBIDDEN_IN_DIRECT_NOTE,MAP_ADDRESS
 from tools.checks.sql_target import SQLTarget,literal
 from .fixtures import business
-from .settings_v3_cases import IN_PERSON,base,every_new_member
+from .settings_v3_cases import IN_PERSON,base,every_c12_member,every_new_member
 
 FOLDER=Path(__file__).parent/'fixtures'/'settings-v3'
 MANIFEST=json.loads((FOLDER/'manifest.json').read_text())
@@ -91,8 +91,9 @@ class SharedFixturesSQL(unittest.TestCase):
 
     def test_any_one_change_to_a_valid_document_gets_the_same_answer_from_both_sides(self):
         # Chunk 04 (build map 11 section 3.1): also the document carrying every member 076 adds (three languages, both
-        # payment routes, the website's account, one prefix for two people, the lookup rule, ages, the reminder).
-        for document in (base(),base()|{'meeting':'in_person','location':IN_PERSON},every_new_member()):
+        # payment routes, the website's account, one prefix for two people, the lookup rule, ages, the reminder), and the
+        # one carrying every member rc.3 adds (090).
+        for document in (base(),base()|{'meeting':'in_person','location':IN_PERSON},every_new_member(),every_c12_member()):
             changes=[changed(document,trail) for trail in paths(document) if trail]
             changes+=[changed(document,trail,value) for trail in paths(document) if trail for value in ODD_VALUES]
             sql=self.validate([json.dumps(item,ensure_ascii=False) for item in changes])

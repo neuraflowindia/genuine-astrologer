@@ -33,9 +33,10 @@ CHANGES = {
     'entry_studio_appointment_detail': ('044_format_3_staff.sql', []),
     'entry_studio_appointment_reschedule': ('044_format_3_staff.sql', []),
 }
-# The readers a direct booking reaches today, each by its running definition (the last file that defines it).
+# The readers a direct booking reaches today, each by its running definition (the last file that defines it). Since 088
+# (RD-204) the staff's cancel does its work in `cancel_confirmed_booking`, which the customer's own cancel shares.
 RUNNING = ('booking_snapshot', 'booking_receipt_facts', 'entry_claim_email_delivery', 'entry_studio_support_change',
-           'entry_studio_booking_lookup', 'entry_studio_appointment_cancel', 'entry_studio_appointment_reschedule',
+           'entry_studio_booking_lookup', 'cancel_confirmed_booking', 'entry_studio_appointment_reschedule',
            'staff_appointment_answer')
 # A bare test of the clinic method is allowed only as an arm that a direct arm follows at once.
 ARM = re.compile(r"CASE WHEN b\.payment_method='at_clinic' THEN '([a-z_]+)' WHEN b\.payment_method='direct' THEN '([a-z_]+)'")
@@ -91,6 +92,11 @@ class RunningReaders(unittest.TestCase):
                 for clinic, direct in arms:
                     self.assertIn((clinic, direct), {('due_at_clinic', 'due_to_provider'),
                                                      ('staff_confirmed_clinic_booking', 'staff_confirmed_direct_booking')})
+
+    def test_the_staff_s_cancel_works_through_the_shared_one(self):
+        body = definition('entry_studio_appointment_cancel', (MIGRATIONS / files_defining('entry_studio_appointment_cancel')[-1]).read_text())
+        self.assertIn('PERFORM appointment_system.cancel_confirmed_booking(', body)
+        self.assertNotIn("payment_method", body)
 
     def test_staff_detail_reads_through_the_shared_answer(self):
         latest = files_defining('entry_studio_appointment_detail')[-1]

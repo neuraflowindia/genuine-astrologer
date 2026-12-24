@@ -1,5 +1,5 @@
 /* nav.ts — the header's, menu's and footer's links (was the `nav` map of site.json and build.py's fix_nav), the
-   switched-off pages' forwards (302) and the sitemap's list (chunk 04 plan §3 and §4).
+   switched-off pages' forwards (302) and the sitemap's list.
 
    Section anchors in the shared parts become real addresses: #readings → /readings/, #about → /about/,
    #reviews → /reviews/, #questions → /questions/, #contact → /contact/; #top and #how stay anchors on Home (they are Home's own sections)
@@ -40,6 +40,7 @@ export const HEADER_LINKS: NavLink[] = [
   { label: 'About Vinay', anchor: '#about', nav: 'about', for: 'about' },
   { label: 'Questions', anchor: '#questions', nav: 'questions', for: 'questions' },
   { label: 'Contact', anchor: '#contact', nav: 'contact' },
+  { label: 'My booking', anchor: '#my-booking', nav: 'my-booking', for: 'my-booking' },
 ];
 
 export const MENU_LINKS: NavLink[] = [
@@ -49,7 +50,7 @@ export const MENU_LINKS: NavLink[] = [
   { label: 'Reviews', anchor: '#reviews', nav: 'reviews', for: 'reviews-page' },
   { label: 'Questions', anchor: '#questions', nav: 'questions', for: 'questions' },
   { label: 'Contact', anchor: '#contact', nav: 'contact' },
-  { label: 'My booking', anchor: '#my-booking', nav: 'my-booking', for: 'booking' },
+  { label: 'My booking', anchor: '#my-booking', nav: 'my-booking', for: 'my-booking' },
 ];
 
 export const FOOTER_LINKS: NavLink[] = [
@@ -59,7 +60,7 @@ export const FOOTER_LINKS: NavLink[] = [
   { label: 'Reviews', anchor: '#reviews', for: 'reviews-page' },
   { label: 'Questions', anchor: '#questions', for: 'questions' },
   { label: 'Contact', anchor: '#contact' },
-  { label: 'My booking', anchor: '#my-booking', for: 'booking' },
+  { label: 'My booking', anchor: '#my-booking', for: 'my-booking' },
 ];
 
 /* ---------- switched-off pages ---------- */
@@ -71,7 +72,7 @@ const PAGE_GUARD = {
   reviews: { key: 'reviews-page', to: '/' },
   questions: { key: 'questions', to: '/' },
   book: { key: 'booking', to: '/contact/' },
-  'my-booking': { key: 'booking', to: '/contact/' },
+  'my-booking': { key: 'my-booking', to: '/contact/' },
 } as const satisfies Record<string, { key: OnKey; to: string }>;
 
 /** The 302 a switched-off page answers with, or null while it is on. In a page's frontmatter:

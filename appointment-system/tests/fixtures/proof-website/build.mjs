@@ -45,7 +45,7 @@ build(source,release='2.0.0-rc.1',test_copy=True)
 project=out/'project';project.mkdir()
 subprocess.run(['git','init','-q',str(project)],check=True)
 settings=project/'appointment-settings';settings.mkdir()
-facts=installation()
+facts=installation()|json.loads(sys.argv[4])
 (settings/'project.json').write_text(json.dumps(facts))
 (settings/'business-settings.json').write_text(json.dumps(business,ensure_ascii=False))
 result=install(source,project,expected_root=project,installation_id=facts['installation_id'],project_id=facts['project_id'])
@@ -53,13 +53,14 @@ shutil.rmtree(source)
 print(json.dumps({'status':result['status'],'release_digest':result['release_digest']}))
 `;
 
-export async function buildProofWebsite({out,layout,setting,python=process.env.BOOKING_PYTHON || 'python3',
+/** `installation`: members added to the invented project file (a test's own; none by default). */
+export async function buildProofWebsite({out,layout,setting,installation={},python=process.env.BOOKING_PYTHON || 'python3',
  nodeModules=process.env.BOOKING_BROWSER_NODE_MODULES}){
  if(!nodeModules || !existsSync(resolve(nodeModules,'vite/package.json')))throw Error('BOOKING_BROWSER_NODE_MODULES must name the pinned packages.');
  if(existsSync(out) && readdirSync(out).length)throw Error('The scratch folder must be empty.');
  mkdirSync(out,{recursive:true});
  const chosen=JSON.parse(readFileSync(resolve(here,'settings',setting+'.json'),'utf8'));
- const installed=spawnSync(python,['-c',INSTALL,master,out,JSON.stringify(chosen.business)],{cwd:master,encoding:'utf8',
+ const installed=spawnSync(python,['-c',INSTALL,master,out,JSON.stringify(chosen.business),JSON.stringify(installation)],{cwd:master,encoding:'utf8',
   env:{...process.env,PYTHONDONTWRITEBYTECODE:'1',PYTHONPATH:[master,resolve(master,'engine')].join(':')}});
  if(installed.status!==0)throw Error('The throwaway project could not be installed: '+installed.stderr.slice(-2000));
  const project=resolve(out,'project'),site=resolve(project,'website'),package_=resolve(project,'appointment-system');

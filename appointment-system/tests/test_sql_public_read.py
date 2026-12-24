@@ -24,9 +24,10 @@ VISITOR_KINDS={'booking_confirmation','booking_changed','enquiry_received'}
 # closure reads exactly as before (J3): `site.closed`, her `payments` and `away`, a service's `promises`. Since chunk 04's
 # end (the read tells a page the room's lookup and age switches): `site.lookup` and `site.ages`, present only while the
 # settings carry them (a changed rule: the read used to carry neither).
-SITE_OPTIONAL={'closed','lookup','ages'}
+# rc.3 (090) adds four of `site` and a service's `fees`, each only while set.
+SITE_OPTIONAL={'closed','lookup','ages','contact_rule','email_required','notice_bands','self_cancel'}
 PROVIDER_OPTIONAL={'payments','away'}
-SERVICE_OPTIONAL={'promises'}
+SERVICE_OPTIONAL={'promises','meetings','location','fees'}
 
 
 def names(marker):

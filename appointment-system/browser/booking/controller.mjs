@@ -3,6 +3,7 @@ import {RequestError} from '../transport.mjs';
 import {checkedPolicy,checkedAvailability,checkedReceipt,checkedCheckout,checkedChallenge,checkedGrant,localDate,date,rejectedWithoutBooking3,
  meetingChoices} from './protocol.mjs';
 import {messageFor} from './messages.mjs';
+import {holdClock,paymentOutcome,contactAnswer,contactChoice,contactField,wayFee,feeBeforeChoice} from './format-3.mjs';
 import {admissionAllowed} from '../product-state.mjs';
 
 const frozen=value=>{if(value && typeof value==='object' && !Object.isFrozen(value)){Object.values(value).forEach(frozen);Object.freeze(value);}return value;};
@@ -13,6 +14,15 @@ const editable=new Set(['full_name','email','phone','country','birth_date','birt
 const serviceOf=(policy,id)=>policy?.policy.services.find(service=>service.id===id);
 const methodsFor=(policy,id)=>[serviceOf(policy,id)?.payment].filter(Boolean);
 const kindFor=(service,kind)=>{const choices=meetingChoices(service);return choices.includes(kind)?kind:choices.length===1?choices[0]:'';};
+// 2.0.0-rc.3: the way the visit is held (the chosen one, the service's only one, or the website's), how it reaches the
+// customer (null: this way or website asks nothing) and what it costs (null: the service has one fee, the quote's).
+const wayFor=s=>{const service=serviceOf(s.policy,s.service);
+ return !service?'':s.meeting || (service.meetings===undefined?s.policy.policy.meeting:service.meetings.length===1?service.meetings[0].kind:'');};
+const numberFor=details=>details.country==='other'?details.phone.trim():'+'+details.country+details.phone.replace(/[\s()-]/g,'');
+const contactFor=s=>{const way=wayFor(s),rule=s.policy?.policy.contact_rule;
+ return way==='chat' || way==='phone' && rule?contactChoice(rule,way,numberFor(s.details),s.contact_channel):null;};
+const feeFor=s=>{const service=serviceOf(s.policy,s.service),way=wayFor(s);
+ return !service?.fees?null:way?{amount_paise:wayFee(service,way,s.questions),from:false}:feeBeforeChoice(service);};
 // Chunk 04 (B1, RD-95): Hinglish (`hi-Latn`, Hindi in Latin letters) is a booking language too.
 const bookingLanguage=p=>[p.language,...p.languages].find(language=>['en','hi','hi-Latn'].includes(language))||'en';
 
@@ -24,7 +34,7 @@ export function createBookingController({api,receipts,storage,payment,product,in
  try{credential=receipts.readReceipt(storage());}catch(e){error=messageFor(e);blocked=true;}
  let state=frozen({service:initialService,payment_method:'',day:'',questions:1,slot:null,quote:null,policy:null,loadingPolicy:true,
   slots:[],slotsStatus:'idle',credential,receipt:null,phase:blocked?'blocked':credential?'checking':'draft',
-  error,busy:false,ack:false,retryAt:0,challenge:null,verification:null,serverOffset:0,policyFresh:false,slotsFresh:false,meeting:'',
+  outcome:'',error,busy:false,ack:false,retryAt:0,challenge:null,verification:null,serverOffset:0,policyFresh:false,slotsFresh:false,meeting:'',contact_channel:'',contact:null,fee:null,
   details:{full_name:'',email:'',phone:'',country:'91',birth_date:'',birth_time:'',birth_place:'',notes:'',turnstile_token:''}});
  const listeners=new Set();let alive=false,lifecycle=0,busy=false,polls=0,stopProduct,timer,closePayment;
  let attempt=null,slotRead=null,policyRead=null,write=null,slotSequence=0,policySequence=0,verificationOperation=null,offset=0,pendingPayment=null;
@@ -33,13 +43,20 @@ export function createBookingController({api,receipts,storage,payment,product,in
  // Chunk 07 (finding F-N1): the free times of the current choice are owed while a display check (or a failed one) closes
  // admission: a read that could not start, or whose answer came back then, is made again once admission returns.
  let slotsOwed=false;
- const notify=change=>{state=frozen({...state,...change});for(const listener of listeners)listener();};
+ // How many day answers in a row were on other terms than the policy shown (a save in between).
+ let behind=0;
+ // Paying: the held time's clock (the receipt's own), the booking the server last said nothing is being paid for (its
+ // window not opened since), and the booking whose held time ended under the page's eyes.
+ let left=null,unpaid=null,ended=null;
+ const outcomeOf=s=>!s.receipt?'':s.phase==='payment'?'pay':paymentOutcome(s.receipt,{opened:unpaid!==s.receipt.request_id,left});
+ const notify=change=>{const next={...state,...change};state=frozen({...next,outcome:outcomeOf(next),contact:contactFor(next),fee:feeFor(next)});for(const listener of listeners)listener();};
  const enabled=()=>alive && admissionAllowed(product.getSnapshot());
  const snapshot=()=>({lifecycle,epoch:product.getSnapshot().activation_epoch});
  const sameLife=mark=>alive && mark.lifecycle===lifecycle && mark.epoch===product.getSnapshot().activation_epoch
   && !(product.getSnapshot().verified===true && product.getSnapshot().enabled===false);
  const current=mark=>enabled() && sameLife(mark);
- const fail=e=>notify({error:messageFor(e),retryAt:clock()+(e.retryAfter||0)*1000});
+ const say=e=>messageFor(e,state.policy?.policy.language);
+ const fail=e=>notify({error:say(e),retryAt:clock()+(e.retryAfter||0)*1000});
  function stopReads(){slotSequence++;policySequence++;slotRead?.abort();policyRead?.abort();}
  async function loadSlots({preserve=false}={}){
   slotRead?.abort();const sequence=++slotSequence,mark=snapshot(),s=state;slotsOwed=false;
@@ -54,8 +71,19 @@ export function createBookingController({api,receipts,storage,payment,product,in
    if(!enabled()){slotsOwed=true;return;}
    const retained=preserve && state.slot && data.slots.find(slot=>slot.starts_at===state.slot.starts_at && slot.ends_at===state.slot.ends_at);
    const unchanged=retained && ['amount_paise','duration_minutes','questions','timezone','quote_version'].every(key=>data.service[key]===s.quote?.[key]);
-   notify({slots:data.slots,quote:data.service,slot:retained||null,slotsFresh:true,slotsStatus:'ready',ack:!!unchanged && state.ack});
-  }catch(e){if(sameLife(mark) && !abort.signal.aborted && sequence===slotSequence)notify({slotsFresh:false,slotsStatus:'error',error:messageFor(e)});}
+   behind=0;notify({slots:data.slots,quote:data.service,slot:retained||null,slotsFresh:true,slotsStatus:'ready',ack:!!unchanged && state.ack});
+  }catch(e){
+   if(!sameLife(mark) || abort.signal.aborted || sequence!==slotSequence)return;
+   if(e.code!=='promise_changed'){behind=0;notify({slotsFresh:false,slotsStatus:'error',error:say(e)});return;}
+   // The day is on other terms than the page shows: they are read and shown again, and nothing is agreed any more.
+   notify({ack:false});
+   if(!enabled()){slotsOwed=true;return;}
+   if(++behind>2){behind=0;notify({slotsStatus:'error',error:say(e)});return;}
+   await loadPolicy();
+   if(!sameLife(mark))return;
+   if(state.slotsFresh)notify({error:say(e)});
+   else if(sequence===slotSequence)notify({slotsStatus:'error'}); // The policy could not be read: its own words stand.
+  }
  }
  async function loadPolicy(){
   if(!enabled())return;policyRead?.abort();const sequence=++policySequence,mark=snapshot(),abort=policyRead=new AbortController();
@@ -75,7 +103,7 @@ export function createBookingController({api,receipts,storage,payment,product,in
     ...(verificationChanged?{challenge:null,verification:null,ack:false}:{}),
     ...(!selected?{slot:null,quote:null,slots:[],slotsFresh:false,ack:false}:{}),meeting:kindFor(selected,state.meeting),error:''});
    await loadSlots({preserve:true});
-  }catch(e){if(sameLife(mark) && !abort.signal.aborted && sequence===policySequence)notify({loadingPolicy:false,policyFresh:false,error:messageFor(e)});}
+  }catch(e){if(sameLife(mark) && !abort.signal.aborted && sequence===policySequence)notify({loadingPolicy:false,policyFresh:false,error:say(e)});}
  }
  async function operation(work){
   if(!enabled() || busy || state.phase==='blocked' || state.phase==='payment' || clock()<state.retryAt)return;
@@ -101,6 +129,8 @@ export function createBookingController({api,receipts,storage,payment,product,in
   const receipt=checkedReceipt(value,c.request_id),prior=state.receipt;
   if(prior?.booking_revision && receipt.booking_revision && (receipt.booking_revision<prior.booking_revision ||
    receipt.booking_revision===prior.booking_revision && Date.parse(receipt.server_now)<Date.parse(prior.server_now)))return prior;
+  // The clock belongs to the server's answer: the same one again (kept during a display check) never gives its seconds back.
+  if(!left || receipt.server_now!==prior?.server_now || receipt.hold_expires_at!==prior.hold_expires_at)left=holdClock(receipt,{wall:clock});
   notify({receipt,phase:'receipt',error:''});return receipt;
  }
  const check=()=>{polls=0;return checkOnce();};
@@ -123,7 +153,7 @@ export function createBookingController({api,receipts,storage,payment,product,in
    if(state.service===value)return;
    // An enabled service always has its provider's route (protocol.mjs checkedPolicy).
    notify({service:value,questions:1,ack:false,error:'',payment_method:methodsFor(state.policy,value)[0],
-    meeting:kindFor(serviceOf(state.policy,value),'')});void loadSlots();
+    meeting:kindFor(serviceOf(state.policy,value),''),contact_channel:''});void loadSlots();
   }else if(name==='day' || name==='questions'){
    if(name==='day' && !date(value))return;
    if(name==='questions' && (!Number.isInteger(value) || value<1
@@ -134,7 +164,10 @@ export function createBookingController({api,receipts,storage,payment,product,in
    if(slot)notify({slot,ack:false,error:''});
   }else if(name==='meeting'){
    if(!meetingChoices(serviceOf(state.policy,state.service)).includes(value) || state.meeting===value)return;
-   notify({meeting:value,ack:false,error:''});
+   notify({meeting:value,contact_channel:'',ack:false,error:''});
+  }else if(name==='contact_channel'){
+   if(!state.contact?.channels.includes(value) || state.contact.channel===value)return;
+   notify({contact_channel:value,ack:false,error:''});
   }
  }
  function details(name,value){
@@ -169,25 +202,30 @@ export function createBookingController({api,receipts,storage,payment,product,in
   if(value.booking_verification_policy_hash!==state.policy.booking_verification_policy_hash){notify({policyFresh:false});if(enabled())void loadPolicy();}
  });
  async function showPayment(result,c,mark){
-  checkedCheckout(result,c.request_id,{environment});if(!sameLife(mark))return;accept(result.receipt,c);
+  checkedCheckout(result,c.request_id,{environment});if(!sameLife(mark))return;
+  if(result.checkout)unpaid=c.request_id;
+  accept(result.receipt,c);
   if(!result.checkout)return;
   if(!current(mark)){pendingPayment={result,c,mark};return;}
   try{await payment.load();}catch{throw new RequestError('payment_unavailable');}
   if(!current(mark)){if(sameLife(mark))pendingPayment={result,c,mark};return;}
   pendingPayment=null;
   notify({phase:'payment'});
-  try{closePayment=payment.open(result.checkout,{
+  // Razorpay's fields start with the booking's own number and address (a reloaded page no longer has them).
+  const own=attempt?.credential.request_id===c.request_id?attempt.payload:{};
+  try{closePayment=payment.open(result.checkout,{contact:{phone:own.phone,email:own.email},left,
    onSuccess:async signed=>{
-    closePayment=null;
+    closePayment=null;polls=0;
     if(sameLife(mark))notify({phase:'receipt'});
     // Save signed evidence even if the customer navigated away. The recovery
     // adapter observes OFF before submitting it; no replacement payment is made.
     try{const response=await payment.rememberAndSubmit(c,signed,result.checkout.order_id);
      if(sameLife(mark))accept(response.receipt,c);
-    }catch(e){if(sameLife(mark)){notify({phase:'receipt'});fail(e);}}
+    }catch(e){if(sameLife(mark))notify({phase:'receipt',error:say({code:'payment_checking'}),
+     retryAt:clock()+(e.retryAfter||0)*1000});}
    },
    onClose:()=>{closePayment=null;if(sameLife(mark)){notify({phase:'receipt'});if(enabled())void check();}},
-  });}catch{notify({phase:'receipt'});throw new RequestError('payment_unavailable');}
+  });unpaid=null;}catch(e){notify({phase:'receipt'});throw new RequestError(e?.code==='hold_ended'?'hold_ended':'payment_unavailable');}
  }
  async function sendOriginal(saved,mark,signal){
   try{const result=await api('/api/checkout',{body:saved.payload,credential:saved.credential,signal});
@@ -196,10 +234,12 @@ export function createBookingController({api,receipts,storage,payment,product,in
    if(!sameLife(mark) || signal.aborted)return;
    if(!rejectedWithoutBooking3(e,unknown===saved)){unknown=saved;throw e;}
    receipts.clearReceipt(storage(),saved.credential);attempt=null;unknown=null;
-   notify({credential:null,receipt:null,phase:'draft',ack:false,retryAt:0,error:messageFor(e),
+   notify({credential:null,receipt:null,phase:'draft',ack:false,retryAt:0,error:say(e),
     ...(e.code==='verification_required'?{verification:null,challenge:null}:{}),details:{...state.details,turnstile_token:''}});
-   if(['quote_changed','payment_not_configured','payment_method_unavailable','promise_changed','meeting_unavailable'].includes(e.code)){
-    await loadPolicy();notify({error:messageFor(e),ack:false});
+   // The page's policy is behind the website's: read again, the refusal still shown.
+   if(['quote_changed','payment_not_configured','payment_method_unavailable','promise_changed','meeting_unavailable','contact_unavailable'].includes(e.code)
+     || e.code==='invalid_details' && e.fields.includes('email')){
+    await loadPolicy();notify({error:say(e),ack:false});
    }else await loadSlots();
   }
  }
@@ -211,6 +251,9 @@ export function createBookingController({api,receipts,storage,payment,product,in
   const turnstile=s.payment_method==='direct' && !s.policy.policy.phone_code;
   // Asked for before anything is sent or stored, so nothing is booked without them.
   if(choices.length && !choices.includes(s.meeting))throw new RequestError('meeting_required');
+  const way=wayFor(s),rule=s.policy.policy.contact_rule,phone=s.details.phone.trim()?numberFor(s.details):'';
+  if(s.policy.policy.email_required && !s.details.email.trim())throw new RequestError('invalid_details',{fields:['email']});
+  if(contactAnswer(rule,way,phone).code)throw new RequestError('contact_unavailable');
   if(turnstile && !s.details.turnstile_token)throw new RequestError('turnstile_required');
   const grant=s.verification;
   if(s.policy.policy.booking_verification.email && (!grant || grant.email!==s.details.email.trim() || Date.parse(grant.expires_at)<=clock()+offset)){
@@ -219,15 +262,14 @@ export function createBookingController({api,receipts,storage,payment,product,in
   const renewed=await context(signal);if(!await admitted(mark,signal))return;
   if(renewed && s.policy.policy.booking_verification.email)throw new RequestError('verification_required');
   const c=receipts.prepareReceipt(storage(),s.policy,cryptoSource);
-  const phone=s.details.country==='other'?s.details.phone.trim():'+'+s.details.country+s.details.phone.replace(/[\s()-]/g,'');
   // Format 3 echoes the promise shown with the time and names the page's language and the chosen kind; the route is
   // the provider's, so no method is sent.
   const payload={request_id:c.request_id,normalization_version:3,full_name:s.details.full_name.trim(),email:s.details.email.trim()||null,
-   phone:s.details.phone.trim()?phone:'',service_id:s.service,starts_at:s.slot.starts_at,
+   phone,service_id:s.service,starts_at:s.slot.starts_at,
    questions:s.questions,notes:s.details.notes.trim(),birth_date:s.details.birth_date||null,birth_time:s.details.birth_time.trim(),birth_place:s.details.birth_place.trim(),
    ...(s.policy.policy.booking_verification.email?{verification_grant:grant.verification_grant}:{}),
    promise:s.quote.quote_version,booking_for:'self',language:bookingLanguage(s.policy.policy),
-   ...(choices.length?{meeting:s.meeting}:{}),...(turnstile?{turnstile_token:s.details.turnstile_token}:{})};
+   ...(choices.length?{meeting:s.meeting}:{}),...contactField(rule,way,phone,s.contact_channel),...(turnstile?{turnstile_token:s.details.turnstile_token}:{})};
   attempt=frozen({credential:c,payload});unknown=null;notify({credential:c,phase:'checking',error:''});
   await sendOriginal(attempt,mark,signal);
  });
@@ -271,12 +313,21 @@ export function createBookingController({api,receipts,storage,payment,product,in
   let revalidatedForeground=prior.foreground_revision;
   stopProduct=product.subscribe(change);if(enabled()){void loadPolicy();if(state.credential)void check();}
   timer=interval(()=>{
-   if(!enabled() || documentObject?.visibilityState==='hidden' || !state.credential || busy || polls>=24 || state.phase==='payment')return;
+   if(!enabled() || documentObject?.visibilityState==='hidden' || !state.credential || busy || state.phase==='payment')return;
    const r=state.receipt;
-   if(r && (['cancelled','payment_review','expired'].includes(r.appointment_state) ||
-    (r.appointment_state==='confirmed' && (r.meeting_state==='ready' || ['internal','in_person','phone'].includes(r.meeting_mode)) &&
+   // The held time is over and nothing is decided: the engine is asking Razorpay now (docs/format-3-payments.md, "An order
+   // nobody paid"), so the page asks again until it says `choose_new_time`, also after a reload.
+   const late=!r?.next_actions.includes('choose_new_time');
+   if(r && (['cancelled','payment_review'].includes(r.appointment_state) || (r.appointment_state==='expired' && !late) ||
+    (r.appointment_state==='confirmed' && (r.meeting_state==='ready' || ['internal','in_person','phone','chat'].includes(r.meeting_mode)) &&
      !['pending','processing'].includes(r.email_copy?.state))))return;
-   if(clock()<state.retryAt)return;polls++;void checkOnce();
+   if(clock()<state.retryAt)return;
+   if(late && ['held','expired'].includes(r?.appointment_state) && ended!==r.request_id && left?.()<=0){ended=r.request_id;polls=0;}
+   // Every 5 seconds for two minutes, and again from the end of the held time; then, while it is not settled, every 30
+   // seconds for about half an hour.
+   const turn=polls++;
+   if(turn>=24 && (['confirmed','cancelled'].includes(state.outcome) || turn>=400 || turn%6))return;
+   void checkOnce();
   },5000);return stop;
  }
  return Object.freeze({getSnapshot:()=>state,subscribe:listener=>{listeners.add(listener);return()=>listeners.delete(listener);},

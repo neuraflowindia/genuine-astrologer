@@ -15,6 +15,8 @@ member's key (070, security review 03 S-2 and S-7), which carries neither.
   review 03 S-7).
 - `without_history`: no answer says who changed a booking, or that it was changed (RD-49): a booking's history is
   left out for every role, the master's included.
+- `without_meaning`, `cancel_without_meaning` (088): what a cancellation means, or meant, and that the customer
+  cancelled online, are the master's; a client's key learns only what its customer may still do.
 """
 
 AGENCY_RESOURCE = 'agency_sheet'
@@ -28,6 +30,13 @@ UNRESOLVED = 'unresolved_payments'
 # (`payment_method`), the amount to collect (`amount_due_paise`) and the direct note are the booking's own facts and stay.
 RECEIPT_PAYMENTS = ('payment_state', 'captured_paise', 'refunded_paise', 'payment_checked_at', 'order_state',
                     'attempted_at', 'provider_order_id', 'resolution', 'resolved_at', 'paid_at', 'payment_reference')
+
+# What a client's key may read of a booking's cancellation rule, by name: anything else a booking's answer ever says of
+# it is the master's.
+CANCELLATION = ('rule', 'hours', 'full_until', 'free_move')
+# The members that are the master's alone (088): of a booking's answer, and of a cancel's answer.
+ONLINE = 'cancelled_online'
+MEANING = ('verdict', 'refund_paise', 'email')
 
 
 def _is_agency(item):
@@ -84,3 +93,23 @@ def without_history(answer):
     if not isinstance(answer, dict) or 'history' not in answer:
         return answer
     return {name: value for name, value in answer.items() if name != 'history'}
+
+
+def without_meaning(answer):
+    """A booking's answer for a client's key (RD-49): the cancellation rule as its customer may still use it, nothing of
+    it once the booking is cancelled, and never that the customer cancelled online. The database gives a client's key
+    none of this either (`staff_appointment_answer`, 088)."""
+    if not isinstance(answer, dict) or not ('cancellation' in answer or ONLINE in answer):
+        return answer
+    left = {name: value for name, value in answer.items() if name not in ('cancellation', ONLINE)}
+    rule = answer.get('cancellation')
+    if isinstance(rule, dict) and answer.get('state') == 'confirmed':
+        left['cancellation'] = {name: rule[name] for name in CANCELLATION if name in rule}
+    return left
+
+
+def cancel_without_meaning(answer):
+    """A cancel's answer for a client's key: without what it meant and whether the customer gets an email."""
+    if not isinstance(answer, dict) or not any(name in answer for name in MEANING):
+        return answer
+    return {name: value for name, value in answer.items() if name not in MEANING}

@@ -1,6 +1,6 @@
 ---
 /* ContactMessage — was pages/contact/20-message.html.
-   Contact 2 · "Send a message" (owner: page builder D). 05-other-pages.md §7.3: textured sand; the form sits straight on the
+   Contact 2 · "Send a message". textured sand; the form sits straight on the
    sand (no card). Send composes the message, laid out in blocks (opening line, blank line, the message, blank line, one fact
    per line), and opens WhatsApp or the visitor's own email app with it ready; nothing is stored or sent by this website.
    Lead move: the fields arrive in reading order (each usable as it lands). A framed still life of
@@ -35,8 +35,8 @@ const wa = site.on('whatsapp');
     <form class="ct-form" id="ct-form" action="#" method="post" novalidate>
       <div class="ct-field" data-sc-hide>
         <label class="ct-label" for="ct-name">Your name<span class="ct-req" aria-hidden="true">*</span></label>
-        <input class="ct-input" id="ct-name" name="name" type="text" required maxlength="80" autocomplete="name" autocapitalize="words" enterkeyhint="next" aria-describedby="ct-name-err" data-error="Please enter your name.">
-        <p class="ct-err" id="ct-name-err" hidden><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-warning-circle"/></svg><span>Please enter your name.</span></p>
+        <input class="ct-input" id="ct-name" name="name" type="text" required maxlength="80" autocomplete="name" autocapitalize="words" enterkeyhint="next" aria-describedby="ct-name-err" data-error="Enter your name.">
+        <p class="ct-err" id="ct-name-err" hidden><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-warning-circle"/></svg><span>Enter your name.</span></p>
       </div>
 
       {site.on('whatsapp') && site.on('email') && (
@@ -63,8 +63,8 @@ const wa = site.on('whatsapp');
       <div class="ct-field" data-sc-hide>
         <label class="ct-label" for="ct-message">Your message<span class="ct-req" aria-hidden="true">*</span></label>
         <p class="ct-hint" id="ct-message-hint">A few lines is plenty.</p>
-        <textarea class="ct-input ct-textarea" id="ct-message" name="message" required minlength="10" maxlength="1000" rows="5" aria-describedby="ct-message-hint ct-message-err" data-error="Please write your message."></textarea>
-        <p class="ct-err" id="ct-message-err" hidden><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-warning-circle"/></svg><span>Please write your message.</span></p>
+        <textarea class="ct-input ct-textarea" id="ct-message" name="message" required minlength="10" maxlength="1000" rows="5" aria-describedby="ct-message-hint ct-message-err" data-error="Write your message."></textarea>
+        <p class="ct-err" id="ct-message-err" hidden><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-warning-circle"/></svg><span>Write your message.</span></p>
       </div>
 
       <div class="ct-send" data-sc-hide>

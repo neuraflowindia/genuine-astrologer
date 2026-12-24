@@ -5,12 +5,11 @@
    (appointment-settings/business-settings.json, `site_catalogue`) hold every entry with its `on`, and the website
    reads them back through the public read (src/lib/settings-source.ts).
 
-   `off_text` is 2.0's single "words for off". This website's off-wording differs from place to place (the table of
-   the other pages' plan, §0.13), so every place's words live in src/lib/switches.ts and
-   `off_text` stays null here. The labels are the room's words (1–80 characters, never shown on the website).
+   `off_text` is 2.0's single "words for off". This website's off-wording differs from place to place, so every
+   place's words live in src/lib/switches.ts and `off_text` stays null here. The labels are the room's words (1–80 characters, never shown on the website).
 
    The readings and the ways to talk are not switches here: they are 2.0's services and meetings
-   (the settings document's `readings`), and the booking switches are 2.0's own booking members (`booking`). */
+   (the settings document's `readings`), and the booking switches and rules are 2.0's own members (`booking`). */
 
 export const CATALOGUE_GROUPS = ['booking', 'contact', 'content', 'offers', 'other'] as const;
 export type CatalogueGroup = (typeof CATALOGUE_GROUPS)[number];
@@ -50,8 +49,9 @@ export const READING_SLUGS = [
 ] as const;
 export type ReadingSlug = (typeof READING_SLUGS)[number];
 
-/** The ways to talk (2.0's meetings). */
-export const MEETINGS = ['phone', 'video', 'in-person'] as const;
+/** The ways to talk (2.0's meetings), in the order every page names them. The booking system calls them chat, phone,
+    google_meet and in_person (src/lib/settings-source.ts); their words are in src/lib/format.ts. */
+export const MEETINGS = ['chat', 'phone', 'video', 'in-person'] as const;
 export type Meeting = (typeof MEETINGS)[number];
 
 /** 2.0's key pattern for a switch, and its id pattern for a review. */

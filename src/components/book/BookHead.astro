@@ -1,29 +1,21 @@
 ---
-/* BookHead.astro — Book's heading block (was pages/book/10-book.html): the title, the Hindi line, the lede (its "pay" or
-   "confirm" wording is chosen by public/js/page-book.js from the online-payment switch), the phones' slim progress strip
-   (in the page, never sticky) and the no-JavaScript line. */
-export interface Props {
-  /** one way to talk: five steps instead of six (BookForm.astro) */
-  oneWay: boolean;
-}
-const { oneWay } = Astro.props;
+/* BookHead.astro — Book's heading block: the title, the Hindi line, the phones' slim progress strip (five steps and the
+   seal's centre; in the page, never sticky) and the no-JavaScript line. */
 ---
       <div class="bk-head">
         <h1 class="bk-h1 t-title" id="bk-title" data-sc-hide>Book a reading</h1>
         <p class="bk-hindi" data-sc-hide><svg class="star4" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 0c.6 3.7 1.6 5.6 3 6.4C12.2 7.1 14 7.6 16 8c-2 .4-3.8.9-5 1.6-1.4.8-2.4 2.7-3 6.4-.6-3.7-1.6-5.6-3-6.4C3.8 8.9 2 8.4 0 8c2-.4 3.8-.9 5-1.6C6.4 5.6 7.4 3.7 8 0z"/></svg><span lang="hi">परामर्श बुक करें</span></p>
-        <p class="bk-lede" data-sc-hide><span class="bk-paid-online">You can change anything before you pay.</span><span class="bk-paid-later" hidden>You can change anything before you confirm.</span></p>
 
         <div class="bk-strip" data-loop data-sc-hide>
-          <svg class="bk-strip__svg" viewBox={oneWay ? '0 0 174 34' : '0 0 200 34'} style={oneWay ? 'width: 9.375rem' : undefined} aria-hidden="true" focusable="false">
+          <svg class="bk-strip__svg" viewBox="0 0 174 34" aria-hidden="true" focusable="false">
             <g transform="translate(12 19)"><circle class="bk-sock" r="9"/><circle class="bk-glow" data-n="1" r="10.5"/><g class="bk-pl bk-pl--s" data-n="1" style="--wx:0px;--wy:-5px"><use href="#bk-p-ink" transform="scale(.54)"/></g></g>
             <g transform="translate(38 19)"><circle class="bk-sock" r="9"/><circle class="bk-glow" data-n="2" r="10.5"/><g class="bk-pl bk-pl--s" data-n="2" style="--wx:0px;--wy:-5px"><use href="#bk-p-char" transform="scale(.54)"/></g></g>
             <g transform="translate(64 19)"><circle class="bk-sock" r="9"/><circle class="bk-glow" data-n="3" r="10.5"/><g class="bk-pl bk-pl--s" data-n="3" style="--wx:0px;--wy:-5px"><use href="#bk-p-saff" transform="scale(.54)"/></g></g>
             <g transform="translate(90 19)"><circle class="bk-sock" r="9"/><circle class="bk-glow" data-n="4" r="10.5"/><g class="bk-pl bk-pl--s" data-n="4" style="--wx:0px;--wy:-5px"><use href="#bk-p-char" transform="scale(.54)"/></g></g>
             <g transform="translate(116 19)"><circle class="bk-sock" r="9"/><circle class="bk-glow" data-n="5" r="10.5"/><g class="bk-pl bk-pl--s" data-n="5" style="--wx:0px;--wy:-5px"><use href="#bk-p-ink" transform="scale(.54)"/></g></g>
-            {!oneWay && <g transform="translate(142 19)"><circle class="bk-sock" r="9"/><circle class="bk-glow" data-n="6" r="10.5"/><g class="bk-pl bk-pl--s" data-n="6" style="--wx:0px;--wy:-5px"><use href="#bk-p-sand" transform="scale(.54)"/></g></g>}
-            <g transform={`translate(${oneWay ? 154 : 180} 19)`}><circle class="bk-sock bk-sock--centre" r="11"/><g class="bk-centre-pl"><use href="#bk-p-tan" transform="scale(.42)"/></g></g>
+            <g transform="translate(154 19)"><circle class="bk-sock bk-sock--centre" r="11"/><g class="bk-centre-pl"><use href="#bk-p-tan" transform="scale(.42)"/></g></g>
           </svg>
-          <p class="bk-strip__text" id="bk-strip-text">Step 1 of {oneWay ? 5 : 6}&nbsp;· Your reading</p>
+          <p class="bk-strip__text" data-step-text>Step 1 of 5</p>
         </div>
       </div>
 

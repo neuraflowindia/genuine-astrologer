@@ -3,12 +3,10 @@
    - Menu sheet: <dialog class="sheet sheet--menu" closedby="any">, with a fallback for browsers without closedby.
    - Action bar (phones): stands in for the page's own buttons. It hides only while a group of buttons marked
      [data-hide-action-bar] (the first screen's, a reading's own, the closing invitation's) is fully on screen, and while
-     the footer shows; a group still below the screen, or cut by its foot or top, keeps the bar (fit review 19: the
-     first screen ended with half-cut buttons and no bar).
-   - Shine: one glinting button per view (the owner's "a shine that keeps on rotating around the
-     button"). Every .btn--shine that is at least 60 % on screen is a candidate; the first in page order glints;
+     the footer shows; a group still below the screen, or cut by its foot or top, keeps the bar.
+   - Shine: one glinting button per view (a shine that keeps turning around the button). Every .btn--shine that is at least 60 % on screen is a candidate; the first in page order glints;
      the header's button glints only when no other shining button is on screen. Stops on a hidden tab and under
-     reduced motion. Owner: the main agent. */
+     reduced motion. */
 (function () {
   'use strict';
   var mqReduce = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -51,7 +49,7 @@
         if (g.tagName === 'FOOTER' ? e.isIntersecting : e.isIntersecting && e.intersectionRatio > 0.97) show = false;
       });
       bar.classList.toggle('is-shown', show);
-      bar.inert = !show;   // parked off-screen: not reachable by Tab (craft review 16)
+      bar.inert = !show;   // parked off-screen: not reachable by Tab
     }, { threshold: [0, 0.01, 0.98, 1] });
     bar.inert = !bar.classList.contains('is-shown');
     gates.forEach(function (g) { io.observe(g); });

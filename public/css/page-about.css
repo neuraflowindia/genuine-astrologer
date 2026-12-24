@@ -1,5 +1,4 @@
-/* Genuine Astrologer — About Vinay (/about/), 05-other-pages.md §5 ( Impeccable's Persuade and Read
-   modes). Owner: page builder D. Markup pages/about/ (10-top … 50-close); script js/page-about.js. Loaded after the shared
+/* Genuine Astrologer — About Vinay (/about/). Markup pages/about/ (10-top … 50-close); script js/page-about.js. Loaded after the shared
    styles (tokens, base, home-frame, finish). The page runs from morning (his reading room) to night (a moon
    rises in the same window at the close). Grounds: paper → textured sand → pale indigo wash → mist → night panel on paper.
    Type scale in px (rule 10.6; laptop / phone): h1 .t-title (base.css: 54 at 1440 / 32–38) · h2 .t-h2 (capped on inner pages: 40 / 28) · Hindi line 24 / 21 ·
@@ -18,6 +17,7 @@
 .ab-top__lede { margin-top: 1.375rem; max-width: 30rem; font-size: 1.25rem; line-height: 1.5; color: var(--ink-2); }
 .ab-top__actions { margin-top: 2.125rem; }
 .ab-top__wa .icon { color: var(--primary); }
+.ab-top__wa-short { display: none; }
 .ab-facts { display: flex; flex-wrap: wrap; gap: 0.625rem 1.625rem; margin: 1.625rem 0 0; padding: 0; list-style: none; font-size: 1rem; font-weight: 500; line-height: 1.45; color: var(--ink-2); }
 .ab-facts li { display: inline-flex; align-items: center; gap: 0.5625rem; }
 .ab-facts__i { width: 1.125rem; height: 1.125rem; flex: none; color: var(--primary); }
@@ -106,7 +106,7 @@
   background-image: var(--grain), image-set(url("../img/textures/texture-handmade-paper-800w.avif") type("image/avif"), url("../img/textures/texture-handmade-paper-800w.webp") type("image/webp"));
   background-size: auto, 32.5rem;
 }
-.ab-panel {                     /* fix round 2: warmed to the desk room's pearl and sand light (fit review 15) */
+.ab-panel {                     /* warmed to the desk room's pearl and sand light */
   position: relative; isolation: isolate; overflow: hidden; display: grid; place-items: center;
   aspect-ratio: 3 / 4; border-radius: var(--r-lg);
   background: linear-gradient(180deg, #F8F1E5 0%, #F2E7D6 56%, #EADCC6 100%);
@@ -154,7 +154,7 @@
 @media (max-width: 1199.98px) { .ab-promise > .fk-place--saptarishi { width: 10.25rem; top: calc(var(--section-pad) - 4.75rem); } }
 
 /* 4. "Readings with Vinay": mist; six rows, each planet named ---------------------------------------------------------- */
-.ab-readings { --ink-2: var(--ink-2-on-grey); }   /* secondary words a shade deeper on the grained mist (craft review 12, #7) */
+.ab-readings { --ink-2: var(--ink-2-on-grey); }   /* secondary words a shade deeper on the grained mist */
 .ab-readings__top { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--s-5); align-items: center; }
 .ab-readings__head { grid-column: 1 / span 5; }
 .ab-readings__line { margin-top: 1.125rem; max-width: 24rem; font-size: 1.0625rem; line-height: 1.55; color: var(--ink-2); }
@@ -282,7 +282,8 @@
   .ab-top__lede { font-size: 1.09375rem; margin-top: 1.125rem; }
   .ab-top__actions { margin-top: 1.75rem; flex-wrap: nowrap; gap: 0.625rem; width: 100%; }
   .ab-top__actions .btn { --btn-h: 3rem; flex: 1 1 auto; padding: 0 1rem; font-size: 1rem; }
-  .ab-top__wa-pre { display: none; }
+  .ab-top__wa-long { display: none; }
+  .ab-top__wa-short { display: inline; }
   .ab-facts { font-size: 0.96875rem; gap: 0.5rem 1.25rem; }
   .ab-way__body { font-size: 1.0625rem; }
   .ab-list__h { font-size: 1.375rem; }
@@ -291,7 +292,7 @@
   .ab-row__name { font-size: 1.125rem; }
   .ab-row__meta { font-size: 0.9375rem; }
   .ab-close__line { font-size: 1.125rem; }
-  .ab-close__copy { grid-template-columns: minmax(0, 1fr); }   /* keeps to the panel's width at 320 px (fit review 19) */
+  .ab-close__copy { grid-template-columns: minmax(0, 1fr); }   /* keeps to the panel's width at 320 px */
   .ab-close__actions { flex-direction: column; align-self: stretch; justify-self: stretch; width: 100%; gap: 0.625rem; }
   .ab-close__actions .btn { width: 100%; --btn-h: 3.5rem; }
   .ab-close__timings { font-size: 0.96875rem; color: var(--on-night); }
@@ -299,5 +300,5 @@
 @media (forced-colors: active) { .ab-arch__band, .ab-arch__motes, .ab-arch__veil, .ab-arch__depth { display: none; } }
 /* end of page-about.css */
 
-/* 320–359 px: the timings may wrap, so the line keeps to the panel's width (fit review 19) */
+/* 320–359 px: the timings may wrap, so the line keeps to the panel's width */
 @media (max-width: 359.98px) { .ab-close__timings .nowrap { white-space: normal; } }

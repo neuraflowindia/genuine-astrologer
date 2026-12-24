@@ -221,13 +221,16 @@ def add_checkout_routes(app, store, settings, accounts, browser_request, limit, 
                 # Chunk 04: the route when the provider offers both (A1, RD-88), and a child's booking (B4, RD-79).
                 'payment_choice_required': 'Choose how you want to pay.',
                 'guardian_required': 'A parent or guardian must book for a child and agree.',
+                # rc.3 (085, 090): the way, the number and how it is reached do not fit together.
+                'contact_unavailable': 'We cannot reach you this way on this number. Please check it, or choose another way.',
             }
             if code not in messages:
                 raise StorageUnavailable('Reservation outcome unavailable.')
             answer = dict(code=code, message=messages[code])
-            # Chunk 04 (B4): the one field the database names for a missing age, so the page can mark it.
-            if code == 'invalid_details' and result.get('fields') == ['age_years']:
-                answer['fields'] = ['age_years']
+            # The one field the database names, so the page can mark it: a missing age (chunk 04, B4), or a missing email
+            # while the website's `email_required` is on (rc.3, 090).
+            if code == 'invalid_details' and result.get('fields') in (['age_years'], ['email']):
+                answer['fields'] = result['fields']
             if code == 'payment_not_configured' and body.promise is not None:
                 # Her account is named for the mark only; it never reaches the visitor.
                 if note_missing_host_keys(store, accounts, webhook_account, mode_rule, result) and wake is not None:
@@ -245,7 +248,8 @@ def add_checkout_routes(app, store, settings, accounts, browser_request, limit, 
                     raise StorageUnavailable('Reservation outcome unavailable.')
                 answer.update(promise=promise, promise_digest=digest)
             return JSONResponse(answer, 422 if code in ('invalid_details','preparation_required','meeting_required','invalid_request',
-                                                        'payment_choice_required','guardian_required') else 503 if code in ('payment_not_configured','turnstile_unavailable') else 429 if code == 'rate_limited' else 409)
+                                                        'payment_choice_required','guardian_required',
+                                                        'contact_unavailable') else 503 if code in ('payment_not_configured','turnstile_unavailable') else 429 if code == 'rate_limited' else 409)
         saved = store.receipt_snapshot(body.request_id)
         receipt = receipt_view(saved, body.request_id, secret, settings.receipt_key, sending_ready=sending_ready)
         row = saved['booking']

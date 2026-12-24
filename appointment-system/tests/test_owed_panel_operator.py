@@ -17,14 +17,16 @@ import json
 import os
 from pathlib import Path
 import re
+import shutil
 import subprocess
+import sys
 import tempfile
 import unittest
 from unittest import mock
 
 from appointment_system import runtime, site_purge
 from tools.install import package
-from tools.install.package import PackageError, build, install, verify
+from tools.install.package import PackageError, build, install, inventory, verify
 from .fixtures import installation
 from .format_3_twin import business_3
 from .test_owed_panel_development_hosting import FORMS, HOST, NAME, Layout, facts
@@ -49,6 +51,14 @@ def development_release(root):
     return type(name) is str and re.fullmatch(package.DEVELOPMENT, name) is not None
 
 
+def copy_of_this_release(folder):
+    """This release's own files (its manifest left out) in a new folder, for the caller to build under another name."""
+    for name in inventory(RELEASE):
+        (folder / name).parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(RELEASE / name, folder / name)
+    return folder
+
+
 class Reached(Exception):
     """The tool got as far as opening its database connection."""
 
@@ -65,7 +75,7 @@ def strict_verify(calls):
 class SetupRefusesTheValue(unittest.TestCase):
     """F3: `tools/setup.py main`, each action, with the copy's root moved to a project folder."""
 
-    ACTIONS = ('install-schema', 'initialize', 'register-logins', 'enroll-company', 'bind-worker')
+    ACTIONS = ('install-schema', 'initialize', 'register-logins', 'enroll-company', 'bind-worker', 'check')
 
     def setUp(self):
         from tools import setup
@@ -232,11 +242,25 @@ class PackageRefusesTheValue(unittest.TestCase):
 
 
 class OtherCallersRefuse(unittest.TestCase):
-    """F5: with the value present and naming this installation, every other caller still refuses the development
-    build this release is, and never connects."""
+    """F5: with the value present and naming this installation, every other caller still refuses a development build of
+    this release, and never connects.
+
+    2.0.0-rc.3 (F-2 of rc.2's full test run): the build is the class's own copy of this folder, built under a development
+    name, so the class proves the same on a sealed folder as on a development one."""
+
+    @classmethod
+    def setUpClass(cls):
+        temporary = tempfile.TemporaryDirectory(prefix='owed-panel-development-')
+        cls.addClassCleanup(temporary.cleanup)
+        cls.development = copy_of_this_release(Path(temporary.name).resolve() / 'appointment-system')
+        build(cls.development, release='2.0.0-dev.1')
 
     def setUp(self):
-        self.assertTrue(development_release(RELEASE), 'this suite runs from a development build')
+        self.assertTrue(development_release(self.development))
+        verify(self.development, development=True)
+        patcher = mock.patch.object(runtime, '_package_root', lambda: self.development)
+        patcher.start()
+        self.addCleanup(patcher.stop)
         self.connections = []
 
         def blocked(*arguments, **keywords):
@@ -330,7 +354,7 @@ class OtherCallersRefuse(unittest.TestCase):
 
     def test_verify_itself_is_unchanged_by_the_value(self):
         with self.assertRaisesRegex(PackageError, 'Development builds'):
-            verify(RELEASE)
+            verify(self.development)
         self.assertEqual(verify.__kwdefaults__, {'development': False})
 
     def test_the_automation_steps_refuse(self):
@@ -345,10 +369,28 @@ class OtherCallersRefuse(unittest.TestCase):
         self.assertEqual(Path(monitor.ROOT), RELEASE)
         self.assertEqual(Path(trigger.ROOT), RELEASE)
         self.assertEqual(Path(backup.ROOT), RELEASE)
-        with mock.patch.object(backup, 'settings', return_value=('keys', 'keys')), \
+        with mock.patch.object(backup, 'ROOT', self.development), \
+                mock.patch.object(backup, 'settings', return_value=('keys', 'keys')), \
                 self.assertRaisesRegex(PackageError, 'Development builds'):
             backup.main(['export'], source={'BOOKING_PROFILE': '{}', NAME: value()})
         self.assertEqual(self.connections, [])
+
+
+class SealedFolder(unittest.TestCase):
+    """F-2: `OtherCallersRefuse` holds in a sealed copy of this release too, run there as the full test run runs it."""
+
+    def test_the_other_callers_class_passes_in_a_sealed_copy_of_this_release(self):
+        with tempfile.TemporaryDirectory(prefix='owed-panel-sealed-') as temporary:
+            sealed = copy_of_this_release(Path(temporary).resolve() / 'appointment-system')
+            build(sealed, release='2.0.0-rc.3', test_copy=True)
+            self.assertFalse(development_release(sealed))
+            environment = {name: item for name, item in os.environ.items() if not name.startswith(('BOOKING_', 'COVERAGE_'))}
+            environment.update(PYTHONPATH=os.pathsep.join((str(sealed), str(sealed / 'engine'))), PYTHONDONTWRITEBYTECODE='1')
+            result = subprocess.run([sys.executable, '-W', 'ignore', '-m', 'unittest',
+                                     'tests.test_owed_panel_operator.OtherCallersRefuse'],
+                                    cwd=sealed, env=environment, capture_output=True, text=True, timeout=300)
+        self.assertEqual(result.returncode, 0, result.stderr[-3000:])
+        self.assertIn('Ran 4 tests', result.stderr)
 
 
 class InstallToolsRefuse(unittest.TestCase):

@@ -1,10 +1,10 @@
-/* content.config.ts — the website's prose (chunk 04 plan §3).
+/* content.config.ts — the website's prose.
    readings   src/content/readings.json: the words and art direction of the six readings, prose only. Whether a reading
               is on, its fee, its length and its ways to talk live in the booking system's settings, read through the public read (src/lib/settings-source.ts),
               and are joined in by src/lib/site-state.ts. Each reading names its questions (`question_ids`, the questions
               collection) by id; its reviews are listed in src/data/review-places.json. Nothing is copied.
    questions  src/content/questions.json: the one question bank (Home, Readings, the reading pages, Questions). Each
-              answer may have `variants` per switch (§0.13); null hides the question while that switch is off.
+              answer may have `variants` per switch; null hides the question while that switch is off.
    Values may contain HTML (`&nbsp;`, `<span lang="hi">`, links); draw them with set:html. */
 
 import { defineCollection } from 'astro:content';

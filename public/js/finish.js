@@ -1,4 +1,4 @@
-/* Genuine Astrologer — finish kit script (session 3). Owner: the finish-kit helper. Guide: notes/finish-kit.md.
+/* Genuine Astrologer — finish kit script.
    [data-fk-draw] dividers draw in once when a third is in view (drawn as-is without scripts or under reduced motion).
    [data-fk-motif] motifs are drawn here in a page-specific variant (section 3), arrive after their section's
    'scene:done' (or soon after first view) and loop only on screen on a visible tab (.is-live); a still frame under

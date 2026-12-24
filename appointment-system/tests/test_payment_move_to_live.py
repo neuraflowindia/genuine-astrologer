@@ -496,8 +496,9 @@ class Child:
         context = client.post('/api/checkout-context', json={}, headers=headers)
         if context.status_code != 200:
             raise AssertionError(('context', context.status_code, context.text))
+        # A new website asks an email of everyone since 2.0.0-rc.3 (`initialize`, RD-207).
         body = {'request_id': str(uuid4()), 'full_name': 'Synthetic Visitor', 'phone': '+919876543212',
-                'service_id': service, 'starts_at': offered['slots'][0]['starts_at'], 'questions': 1,
+                'email': 'visitor@example.com', 'service_id': service, 'starts_at': offered['slots'][0]['starts_at'], 'questions': 1,
                 'birth_date': '1990-04-12', 'birth_time': '06:30', 'birth_place': 'Example town', 'notes': '',
                 'normalization_version': 3, 'promise': promise, 'booking_for': 'self', 'language': 'en'}
         if payment is not None:

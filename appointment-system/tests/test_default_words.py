@@ -153,14 +153,18 @@ class DefaultWords(unittest.TestCase):
     def test_every_kind_channel_language_and_state_is_in_the_pack(self):
         kinds = {k['id']: k for k in self.pack['kinds']}
         self.assertEqual(tuple(kinds), KINDS)
-        self.assertEqual(kinds['reminder']['grid'], 'booking_reminder')
+        self.assertEqual((kinds['reminder']['grid'], kinds['cancelled']['grid']), ('booking_reminder', 'booking_cancelled'))
         self.assertEqual((kinds['lookupCode']['grid'], kinds['lookupCode']['channels']), ('security', ['sms', 'email']))
         self.assertIn('booker', kinds['booking']['states'])
         self.assertEqual(kinds['bookingTeacher']['states'], ['booker', 'minor', 'q', 'birth'])
         for kind_id, entry in kinds.items():
             kind = mp.Kind(kind_id, entry['to'], tuple(entry['channels']), entry['grid'], tuple(entry['states']))
             languages = ['en'] if kind_id == 'teamNotice' else ['en', 'hi', 'hi-Latn']
-            for state in pb.states_of(entry['states']):
+            # With the text chat among the ways: without it this test passed with no chat message at all (minor 12 of the
+            # review of 23 December 2026).
+            states = pb.states_of(entry['states'], chat='meeting' in entry['states'])
+            self.assertEqual(any(s.get('meeting') == 'chat' for s in states), kind_id in ('booking', 'moved', 'reminder'))
+            for state in states:
                 for channel in entry['channels']:
                     for language in languages:
                         self.assertIn('|'.join((kind_id, channel, language, mp.state_key(kind, state))), self.pack['index'])
@@ -207,11 +211,81 @@ class DefaultWords(unittest.TestCase):
         self.assertIn('Kahan: Garden Clinic, 12 Lake Road, Sector 4', text)
         self.assertTrue(text.endswith('par sampark karein.'))
 
-    def test_a_visitor_s_change_points_to_her_number_and_promises_no_refund(self):
+    def test_a_visitor_s_change_points_to_her_number_and_only_a_full_refund_owed_is_promised(self):
+        # RD-203 (the cancellation rule, 23 December 2026): a cancellation that owes a full refund says so, in one
+        # sentence, and only in the state `fullrefund`. Every other message still promises nothing.
         texts = [t['text'] for t in self.pack['templates'].values() if t['kind'] in ('booking', 'moved', 'cancelled', 'reminder')]
-        joined = '\n'.join(texts)
-        self.assertIn('please contact {astroShort} at {herPhone}', joined)
-        self.assertNotRegex(joined, re.compile(r'refund|money back|रिफ़ंड|paisa wapas', re.IGNORECASE))
+        self.assertIn('please contact {astroShort} at {herPhone}', '\n'.join(texts))
+        money = re.compile(r'refund|money back|रिफ़ंड|paisa wapas', re.IGNORECASE)
+        said = {'en': 'You will get a full refund.', 'hi': 'आपको पूरा रिफ़ंड मिलेगा।', 'hi-Latn': 'Aapko poora refund milega.'}
+        owed = 0
+        for key, keys in self.pack['index'].items():
+            kind, channel, language, state = key.split('|')
+            if kind not in ('booking', 'moved', 'cancelled', 'reminder'):
+                continue
+            body = '\n'.join(self.pack['templates'][k]['text'] for k in keys)  # every part, the subject and button too
+            if 'fullrefund' in state.split('+'):
+                self.assertEqual(kind, 'cancelled')
+                self.assertIn(said[language], body, key)
+                self.assertNotRegex(body.replace(said[language], ''), money, key)
+                owed += 1
+            else:
+                self.assertNotRegex(body, money, key)
+        self.assertEqual(owed, 27)
+        self.assertNotRegex('\n'.join(texts), re.compile('refunded', re.IGNORECASE))
+
+    def test_every_way_is_named_and_an_audio_call_by_how_the_customer_is_reached(self):
+        pack = mp.parse(registered(self.pack))
+        cases = {('phone', None): 'Phone call. Asha ji will call you.', ('phone', 'phone'): 'Phone call. Asha ji will call you.',
+                 ('phone', 'whatsapp'): 'WhatsApp call. Asha ji will call you.',
+                 ('chat', 'whatsapp'): 'WhatsApp chat. Asha ji will message you.'}
+        for (way, channel), said in cases.items():
+            for kind_id in ('booking', 'moved', 'reminder'):
+                for medium in ('whatsapp', 'email'):
+                    job = job_for(pack.kinds[kind_id], medium, 'en', way + '+self', {'meeting': way})
+                    if channel:
+                        job['snapshot']['booking']['contact_channel'] = channel
+                    self.assertIn('How: ' + said, mp.render(pack, job)['text'], (way, channel, kind_id, medium))
+            job = job_for(pack.kinds['bookingTeacher'], 'email', 'en', 'nobirth', {'meeting': way})
+            if channel:
+                job['snapshot']['booking']['contact_channel'] = channel
+            text = mp.render(pack, job)['text']
+            self.assertIn('How: ' + said.split('.')[0] + '\n', text)
+            self.assertIn('+91 98', text.split('Contact: ')[1].split('\n')[0].replace('\u00a0', ' '))
+
+    def test_a_website_whose_customers_cancel_by_themselves_says_so_beside_the_link(self):
+        # The review of 23 December 2026 (minor 10): with `self_cancel` on, the messages still sent every customer who wants
+        # to cancel to the phone. One member of the words file changes those lines, and nothing else.
+        plain = mp.parse(registered(self.pack))
+        chosen = pb.build(dict(words(), selfCancel=True), SITE).pack
+        self.assertEqual(pb.limit_problems(chosen), [])
+        own = mp.parse(registered(chosen))
+        self.assertEqual(set(own.index), set(plain.index))
+        said = {'en': ('To cancel, open My booking. To change the time, please contact Asha ji at ',
+                       'To cancel, use the link below. To change the time, please contact Asha ji at '),
+                'hi': ('रद्द करने के लिए “मेरी बुकिंग” खोलें। समय बदलने के लिए कृपया आशा जी से ',
+                       'रद्द करने के लिए नीचे का लिंक खोलें। समय बदलने के लिए कृपया आशा जी से '),
+                'hi-Latn': ('Cancel ke liye Meri booking kholein. Samay badalne ke liye kripya Asha ji se ',
+                            'Cancel ke liye neeche ka link kholein. Samay badalne ke liye kripya Asha ji se ')}
+        changed = 0
+        for key in sorted(plain.index):
+            kind_id, channel, language, state_key = key.split('|')
+            if kind_id not in ('booking', 'moved', 'reminder') or channel == 'sms':
+                self.assertEqual(chosen['index'][key], self.pack['index'][key], key)
+                continue
+            job = job_for(own.kinds[kind_id], channel, language, state_key, mp.state_from_key(own.kinds[kind_id], state_key))
+            before, after = (mp.render(pack, job)['text'].replace('\u00a0', ' ') for pack in (plain, own))
+            sentence = said[language][channel == 'email']
+            self.assertIn(sentence, after, key)
+            self.assertNotIn(sentence, before, key)
+            other = [line for line in before.split('\n') if line not in after.split('\n')]
+            self.assertEqual(len(other), 1, (key, other))
+            changed += 1
+        self.assertEqual(changed, 3 * 2 * 3 * 15)
+        buttons = [t['items'] for t in chosen['templates'].values() if t['kind'] in ('booking', 'moved', 'reminder')
+                   and (t['channel'], t['part']) in (('whatsapp', 'buttons'), ('email', 'links'))]
+        self.assertTrue(buttons and all(any(x['u'] == 'myBooking' for x in items) for items in buttons), 'the link it names is there')
+        self.assertEqual(pb.build(dict(words(), selfCancel=False), SITE).files, self.built.files)
 
     def test_no_unfinished_wording_and_no_names(self):
         patterns = names()

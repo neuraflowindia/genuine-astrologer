@@ -1,15 +1,54 @@
 # Booking a time under settings format 3
 
-Migrations 043 (version 2.0, part P2, chunk 02), 048 (P2's end: the day answer and the next openings), 050 (part P3: checkout on her own account, and the booking paid at the consultation), 052 (part P4: the booking number, the language, her seller details, the second person) 054 (part P4: the visitor's phone code at a direct checkout; latest copy of `entry_reserve_checkout_v3`) 056 (the first installation's booking panel: her whole window in one free-times answer, the launch's `mode`, the read's `site.message_channels`; the receipt's new facts are in [format-3-records.md](format-3-records.md)), and chunk 04's 076 (the format: both routes, the website's account, `ages`, Hinglish), 077 (the read's routes, leave and closed days, the effective phone code, the lookup and age switches) and 078 (the visitor's route, the booker, the age and the guardian; no per-number limit), with the effective-times helpers of 041 and 043. Specification (the team's format 3 specification, outside this package): S1, S5, S6, S10, S12, S13a, S16 and S18. The public read itself stays defined in 042 (spec S13–S17; her readiness in 050). Her account, her readiness, the marks and the direct route are in [format-3-payments.md](format-3-payments.md); the phone code and Turnstile in [format-3-phone-code.md](format-3-phone-code.md); the booking's own facts in [format-3-records.md](format-3-records.md).
+Migrations 043 (version 2.0, part P2, chunk 02), 048 (P2's end: the day answer and the next openings), 050 (part P3: checkout on her own account, and the booking paid at the consultation), 052 (part P4: the booking number, the language, her seller details, the second person) 054 (part P4: the visitor's phone code at a direct checkout; latest copy of `entry_reserve_checkout_v3`) 056 (the first installation's booking panel: her whole window in one free-times answer, the launch's `mode`, the read's `site.message_channels`; the receipt's new facts are in [format-3-records.md](format-3-records.md)), and chunk 04's 076 (the format: both routes, the website's account, `ages`, Hinglish), 077 (the read's routes, leave and closed days, the effective phone code, the lookup and age switches) and 078 (the visitor's route, the booker, the age and the guardian; no per-number limit), with the effective-times helpers of 041 and 043 (latest copies in 086, with a second notice for some hours and hours round the clock). Specification (the team's format 3 specification, outside this package): S1, S5, S6, S10, S12, S13a, S16 and S18. The public read itself stays defined in 042 (spec S13–S17; her readiness in 050). Her account, her readiness, the marks and the direct route are in [format-3-payments.md](format-3-payments.md); the phone code and Turnstile in [format-3-phone-code.md](format-3-phone-code.md); the booking's own facts in [format-3-records.md](format-3-records.md).
 
 Under a saved format 3 document a visitor's booking works end to end: free times come from her own row (`provider_profiles.hours`) and her own booking times, checkout carries the **promise hash** of the service instead of v1/v2's whole-document `quote_version`, and every booking switch is refused by the database itself when it is off. v1 and v2 answers, requests and request fingerprints are unchanged.
 
 ## Her times and her hours
 
-- **Her own notice, window and gap** (spec S5, the first installation's decisions D-100 and D-103). A provider may carry `timing: {"notice_minutes", "horizon_days", "buffer_after_minutes"}`, each `null` ("same as the website") or her own whole number; absent means all three are the website's. Her effective values come from `provider_timing(spec, provider)` (041), and every format 3 path uses them: free times, the day answer and the openings (below), checkout and its notice re-check, and the staff move. The gap **before** a booking stays one value for the whole website (`buffer_before_minutes`).
+- **Her own notice, window and gap** (spec S5, the first installation's decisions D-100 and D-103). A provider may carry `timing: {"notice_minutes", "horizon_days", "buffer_after_minutes"}`, each `null` ("same as the website") or her own whole number; absent means all three are the website's. Beside a notice of her own she may have a second notice for some hours ("A second notice for some hours", below). Her effective values come from `provider_timing(spec, provider)` (041, latest copy 086), and every format 3 path uses them: free times, the day answer and the openings (below), checkout and its notice re-check, and the staff move. The gap **before** a booking stays one value for the whole website (`buffer_before_minutes`).
 - **The window of N days is today and the next N − 1 days** (call C11), in the document's time zone: with 21 days, a booking can be made today and on the next 20 days, and day 21 has no times. The read publishes N.
-- **Her hours mean "from start until she stops"** (call C1, spec S10). A window `10:00–12:00` offers a 30-minute consultation at 10:00, 10:30, 11:00 and 11:30 (with 30-minute steps), never at 12:00; a 45-minute one at 10:00, 10:30 and 11:00. Her grace minutes (none in the first installation) let the last consultation run over by that much; an extra start is kept only when it ends by the stop plus grace. Built by `provider_windows(hours, length)` (043) in front of the shared window algorithm.
+- **Her hours mean "from start until she stops"** (call C1, spec S10). A window `10:00–12:00` offers a 30-minute consultation at 10:00, 10:30, 11:00 and 11:30 (with 30-minute steps), never at 12:00; a 45-minute one at 10:00, 10:30 and 11:00. Her grace minutes (none in the first installation) let the last consultation run over by that much; an extra start is kept only when it ends by the stop plus grace. Built by `provider_windows(hours, length)` (043, latest copy 086) in front of the shared window algorithm. Hours may close at `24:00` ("Hours round the clock", below).
 - **A changed gap applies to bookings made afterwards.** A booking's claim stores the occupied range with the gap in force when it was made, so a booking already made keeps its gap; a staff move re-places the booking with her gap at the time of the move.
+
+### A second notice for some hours (086)
+
+**What it does.** Some hours can ask for more notice, or less, than the rest of the day: night consultations a full day ahead, day ones an hour ahead. The setting is `notice_bands`, a list of up to three bands, beside `notice_minutes`:
+
+```json
+"notice_minutes": 60,
+"notice_bands": [{"start": "22:00", "end": "06:00", "notice_minutes": 1440}]
+```
+
+- **`start` and `end`** are clock times (`HH:MM`) in the website's time zone. The start belongs to the band and the end does not: above, 22:00 is a night start and 06:00 a day one. An `end` earlier than its `start` runs across midnight. Two bands may touch, never overlap; `start` and `end` may not be equal.
+- **`notice_minutes`** is 0 to 10080 (seven days), and **replaces** the ordinary notice inside the band, whether longer or shorter. It is never added to it.
+- **No bands** (the setting left out): the one ordinary notice, exactly as before.
+- **Where it is saved:** `website.save`; the team, or a key with `website.change`. A person's own bands are in her `timing`: the team only.
+- **One person's own.** A person with a notice of her own (`timing.notice_minutes` a number) has her own bands (`timing.notice_bands`) or none; the website's bands then never apply to her. A person without one has the website's notice and the website's bands.
+
+**What the customer meets.** With the settings above, at 21:00 on Monday: Monday 21:30 is not offered (30 minutes ahead, an hour is asked), Monday 22:00 is not (a night start, a day is asked), Tuesday 06:00 is, Tuesday 20:00 is, Tuesday 22:00 is (25 hours ahead). A start exactly its notice ahead is offered; one a moment less is not. The notice looks at when the consultation **starts**: one from 21:30 to 22:30 is a day one. When the clocks change, a band follows the clock on the wall.
+
+**Where it counts.** In every place that judges a start: free times (a day, the range, the next openings), checkout, checkout's last look before the booking is written, and the times and the save of a staff move. All ask one function, `start_notice(timing, local start)`. A start inside its own notice counts as `passed` in the day's state. Closing days off asks for no notice.
+
+**On the page.** The read carries the values that count for each person in `providers[].timing` (`notice_bands` only while there are any). `format-3-notice.mjs` explains a time that is not offered: `startWait(timing, {starts_at, now, timezone})` answers `null` when the notice allows it, else the `reason` (`passed`, `notice` or `band`), the minutes asked and the band, so a page can say "Between 22:00 and 06:00, please book a day ahead". `now` is the answer's `server_now`, never the visitor's clock. The engine always judges again; the shared cases are in `tests/fixtures/ways-to-talk/start-notices.json`.
+
+### Hours round the clock (086)
+
+**What it does.** A person's hours may close at `24:00`, so a day can be open from midnight to midnight:
+
+```json
+"hours": [{"weekday": 0, "start": "00:00", "end": "24:00", "start_grace_minutes": 0, "extra_starts": []}]
+```
+
+- With 30-minute steps such a day offers **48 starts**, 00:00 to 23:30, for a consultation of any length, while the next day opens at 00:00 too. Nothing is offered twice: 00:00 belongs to the day it begins.
+- **A consultation runs past midnight only into open hours.** When the next day's hours do not begin at 00:00 (closed, or opening at 09:00), the last consultation ends at midnight: 23:30 for 30 minutes, 23:00 for 60. When they do begin at 00:00 it may run on, as far as that window stays open.
+- **No grace.** A window closing at 24:00 has `start_grace_minutes` 0; any other value is refused (`P0422 invalid provider profile`), as is a grace that carries an earlier closing to midnight or past it.
+- **Weekday 0 is Monday**, and Sunday's next day is Monday. For the whole week, save seven such windows.
+- **A day off the next day** closes the late starts that would run into it, and a gap after each consultation counts too: with a 15-minute gap, the 23:30 start of 30 minutes is closed when the next day is a day off, because its gap would lie in it. A booking or a private busy time past midnight closes the next day's first starts in the same way.
+- **The last day of the booking window** still offers its late starts, although they end on the day after.
+- **When the clocks change**, a start whose own time does not exist that night, or whose consultation would cross the change, is not offered, as before.
+- The read carries the hours as saved, so a page that shows them meets `"end": "24:00"`; contact hours could already end so.
+- **Where they are saved:** the person's profile, `hours.save`; the team, or a key with `hours.change`.
 
 ## Free times: `GET /api/availability?service_id=…&day=YYYY-MM-DD&questions=1`
 
@@ -25,7 +64,7 @@ Answered with `Cache-Control: no-store`. On a format 3 document the answer is:
 
 - `promise` is `settings_digest(booking_promise(provider, service))`, the same hash the public read carries for this service (since 077 the default route's; for a person offering both routes the other route's digest is in the read's `promises`). The page echoes the chosen route's at checkout.
 - `amount_paise` is the fee for this number of questions (× questions for `per_question` pricing).
-- The slots are the starts of her weekly hours that fit before she stops (grace and extra starts included, above), within her notice and her window, in the document's timezone, minus every start whose occupied range (the consultation plus the website's gap before and her gap after) meets a live claim on **her** time (another astrologer's claim never blocks her). A held booking whose hold has run out no longer counts.
+- The slots are the starts of her weekly hours that fit before she stops (grace and extra starts included, above), outside her notice (each start by the notice of its own hour, above) and inside her window, in the document's timezone, minus every start whose occupied range (the consultation plus the website's gap before and her gap after) meets a live claim on **her** time (another astrologer's claim never blocks her). A held booking whose hold has run out no longer counts.
 - **Refusals:** the service is unknown, not hers or switched off, her booking is off, she is hidden, archived or a draft, she has no hours, her Meet cannot be made (her Google calendar is not connected or must be reconnected: [format-3-meet.md](format-3-meet.md), "Her booking follows her Google connection"), no payment route is offered (online needs the account that serves her ready, her own or since chunk 04 the website's; [format-3-payments.md](format-3-payments.md), "Her readiness"; since 054 a direct route is ready whenever her Meet can be made), or `questions` does not fit the service: `422 invalid_request` (the database answers `service_unavailable`). The big switch off: `404 booking_disabled`. A database failure: `503 temporarily_unavailable`.
 
 ### The day's state: `taken` and `day` (048)
@@ -43,7 +82,7 @@ The format 3 answer also carries two fields, so a booking panel can say "Taken",
   - `passed` — no free start, and every start she did not close has passed or is inside her notice;
   - `full` — no free start, and at least one start ahead of her notice is closed by a booking or by the gap beside one.
   A day closed only by days off, leave or time is **never** `full` (the fairness rule of the first installation's control room).
-- `slots`, `taken` and `day` come from **one** query over one listing of the day, so the three always agree. The listing is `provider_day_starts(spec, provider, length, day, now)` (048, STABLE): the unchanged window algorithm on her effective times and `provider_windows`, with the day's own local midnight as "now", a zero notice and the day's local end as the deadline, so every start of the day is listed once; a day before today or past her window (C11) lists nothing. Each start is then classed against the real time, her notice and her live claims, in this order: **booked** (as `taken` above), **closed** (its occupied time, with the gaps, meets a claim with a close reason: her leave or close time), **passed** (passed, or inside her notice), **gap** (only a gap beside a booking closes it), **free** (exactly the starts in `slots`).
+- `slots`, `taken` and `day` come from **one** query over one listing of the day, so the three always agree. The listing is `provider_day_starts(spec, provider, length, day, now)` (048, latest copy 086, STABLE): the shared window algorithm on her effective times and `provider_windows`, with the day's own local midnight as "now", every notice off (the ordinary one and the bands) and the day's local end as the deadline, so every start of the day is listed once; a day before today or past her window (C11) lists nothing. Each start is then classed against the real time, the notice of its own hour and her live claims, in this order: **booked** (as `taken` above), **closed** (its occupied time, with the gaps, meets a claim with a close reason: her leave or close time), **passed** (passed, or inside her notice), **gap** (only a gap beside a booking closes it), **free** (exactly the starts in `slots`).
 - 048 holds the latest copy of `entry_available_times_v3` (re-made there with every check of 043's copy unchanged); it runs under `available_times`' existing locks.
 - The two code answers (`service_unavailable`, `booking_disabled`) are unchanged and carry neither field. Python passes the answer through untouched (`availability.py`, `application.py`).
 
@@ -107,12 +146,12 @@ The format 3 request, from the free-times answer:
  "normalization_version": 3, "promise": "<64 hex>", "booking_for": "self", "language": "hi"}
 ```
 
-A service that offers more than one meeting kind (its `meetings`, chunk 02 G1, below) also sends `"meeting": "google_meet" | "phone" | "in_person"`, the visitor's choice. A provider offering both payment routes (chunk 04 A1, below) also sends `"payment": "online" | "direct"`; someone booking for another person may send `"booker_name"` and `"relation"`, and a website that asks the patient's age sends `"age_years"` and, for a child, `"guardian": true` (chunk 04 B4, below). A direct booking also sends `"phone_grant": "<64 hex>"` (from `POST /api/phone-code/check`) while the direct promise's `phone_code` is `true` (the effective phone code, 077), or `"turnstile_token": "<Cloudflare's token>"` while it is `false`; a service that asks for a second person (`second_person` in its preparation) also sends `"person2": {"name": "…", "birth_date": "…", "birth_time": "…", "birth_place": "…"}` (the birth fields only while birth details are on).
+A service that offers more than one meeting kind (its `meetings`, chunk 02 G1, below) also sends `"meeting": "google_meet" | "phone" | "in_person" | "chat"`, the visitor's choice. A website with a rule for how calls are made ("How the customer is reached", below) may send `"contact_channel": "whatsapp" | "phone"` with an audio call, only when the customer picked another than the default. A provider offering both payment routes (chunk 04 A1, below) also sends `"payment": "online" | "direct"`; someone booking for another person may send `"booker_name"` and `"relation"`, and a website that asks the patient's age sends `"age_years"` and, for a child, `"guardian": true` (chunk 04 B4, below). A direct booking also sends `"phone_grant": "<64 hex>"` (from `POST /api/phone-code/check`) while the direct promise's `phone_code` is `true` (the effective phone code, 077), or `"turnstile_token": "<Cloudflare's token>"` while it is `false`; a service that asks for a second person (`second_person` in its preparation) also sends `"person2": {"name": "…", "birth_date": "…", "birth_time": "…", "birth_place": "…"}` (the birth fields only while birth details are on).
 
 - `promise` replaces `quote_version`; exactly one of the two is sent. With `promise`: `normalization_version` is 3, there is no `payment_method`, `booking_for` is `self` or `other`, and `declaration: true` (the permission tick, exactly the JSON value `true`) is sent exactly when `booking_for` is `other`. Anything else is refused `422 invalid_request` before the database is asked.
-- `email` may be left out (normalization version 3) while email verification is off.
+- `email` may be left out (normalization version 3) while email verification is off and the website does not ask an email of everyone ("An email from everyone", below).
 - `language` (`en`, `hi` or, since chunk 04, `hi-Latn`, the page's language) is required with a `promise` and must be one of the document's languages (`invalid_details` otherwise); it is kept on the booking and its messages use it. `phone_grant`, `turnstile_token`, `language` and `person2` are refused without a `promise` (422), and `turnstile` itself is never accepted from a request (422): Python adds its own verdict after checking `turnstile_token` ([format-3-phone-code.md](format-3-phone-code.md), "Cloudflare Turnstile").
-- `meeting` (065) is refused without a `promise` and outside the three kinds (422 `invalid_request`, Python's request model); which kinds a service offers is the database's to judge (below).
+- `meeting` (065) is refused without a `promise` and outside the four kinds (422 `invalid_request`, Python's request model); which kinds a service offers is the database's to judge (below). `contact_channel` (rc.3) is refused without a `promise` and outside its two values in the same way; the way, the number and the channel are judged together by the database.
 - `payment`, `booker_name`, `relation`, `age_years` and `guardian` (chunk 04) are refused without a `promise` (422); their values and pairings are Python's request model's (below), the rest the database's. The database counts any of them only when it holds a value (a JSON `null` is no member).
 - Fields not used (`quote_version`, `payment_method`, `promise`, `booking_for`, `declaration`, `phone_grant`, `language`, `person2`, `meeting`, and since chunk 04 `payment`, `booker_name`, `relation`, `age_years`, `guardian`) never enter the stored payload or its fingerprint, so v1 and v2 requests keep their exact fingerprints. `turnstile_token` never does; `phone_grant` is forwarded only as its keyed digest; Python's Turnstile verdict is added after the fingerprint is made, and SQL compares the request without it, so a retried booking answers `existing` whatever Cloudflare answers later ([format-3-phone-code.md](format-3-phone-code.md)). The panel sends `turnstile_token` at checkout only when `promise.phone_code` is `false`.
 - The route is the one the visitor chose among those offered, or the one offered (online or direct, [format-3-payments.md](format-3-payments.md), "Her route"; chunk 04 A1, below); `payment_method` is never accepted. **Online:** Python sends the host's ready accounts (`ready_accounts`: every provider's active record that fits the mode rule, has its merchant's webhook secret and the provider journal), and the database reserves only when the account that serves her (her own, or since chunk 04 the website's, named `*` in the list) is ready and is one of them ("Checkout on her account" there). **Direct:** no account and no Razorpay value are needed, but the visitor's phone must be proved (below).
@@ -135,7 +174,7 @@ Every answer has `Cache-Control: no-store`. Every refusal marks the request's ad
 | `service_unavailable` | 409 | unknown service, or her booking closed for any reason (promise `null`) |
 | `invalid_time` | 409 | a `starts_at` that is not a time with an offset |
 | `time_unavailable` | 409 | not one of her free starts now (by her own times and hours, above), her notice passed while waiting, or the time was just taken |
-| `checkout_in_progress` | 409 | this context already holds an unresolved booking |
+| `checkout_in_progress` | 409 | this context already holds an unresolved booking. An unpaid one is let go about half a minute after its hold ended (091; [format-3-payments.md](format-3-payments.md), "An order nobody paid") |
 | `context_expired` | 409 | the context has expired |
 | `request_conflict` | 409 | the request id was used with other details |
 | `request_rejected` | 409 | the request was already refused |
@@ -145,11 +184,12 @@ Every answer has `Cache-Control: no-store`. Every refusal marks the request's ad
 | `meeting_required` | 422 | (065) the service offers more than one meeting kind and the body names none; message "Please choose how you would like to meet." |
 | `invalid_request` | 422 | (065) the body names a kind for a service offering one kind (its own one, or the website's), or a kind the service does not offer; (chunk 04) a `payment` other than `online` or `direct` |
 | `meeting_unavailable` | 409 | (065) the chosen kind is offered but cannot be booked now (a Google Meet while her calendar needs reconnecting); message "This way of meeting is not available just now. Please choose another." |
+| `contact_unavailable` | 422 | (rc.3) the number given cannot be reached the way the website reaches people, or `contact_channel` names a channel the rule does not allow for this way and number; message "We cannot reach you this way on this number. Please check it, or choose another way." |
 | `payment_not_configured` | 503 | online: the account that serves her is not ready, or the host's ready list does not carry it (her account is then marked `host_keys_missing` when the host has no usable record for it) |
 | `rate_limited` | 429 | the context's seventh admission within an hour |
 | `booking_disabled` | 404 | the big switch is off |
 
-Every answer other than `promise_changed` carries only `code` and `message` (and an asked age left out also `"fields": ["age_years"]`, chunk 04). Since chunk 04 there is no per-number limit on bookings paid at the visit (RD-89): `direct_limit_reached` is gone.
+Every answer other than `promise_changed` carries only `code` and `message` (and an asked age left out also `"fields": ["age_years"]`, chunk 04; an asked email left out `"fields": ["email"]`, rc.3). Since chunk 04 there is no per-number limit on bookings paid at the visit (RD-89): `direct_limit_reached` is gone.
 
 **The payment launch** of a format 3 online booking (`checkout.py` `resume_checkout`, for `POST /api/checkout` and `POST /api/checkout/resume`) is `{"key_id", "order_id", "amount_paise", "currency", "mode"[, "email_optional"]}`: since 056 `mode` is the payment order's own mode, `"test"` (a practice order, an `rzp_test_` key) or `"live"`, so the panel's browser module accepts a practice key only for a practice order and a live key only for a live one, never deciding from the page. Versions 1 and 2 launches carry no `mode` and are unchanged (the key is added only when the receipt carries a format 3 booking number); a saved order whose mode is neither value makes the launch refuse (`503`).
 
@@ -218,6 +258,70 @@ route's promise.
   and so does the room's booking detail ([room-plug.md](room-plug.md)); their removal at erasure is in
   [format-3-records.md](format-3-records.md).
 
+## Cancelling: `refund_then_move`, `self_cancel` and `booking_cancelled` (rc.3; migration 088)
+
+### The rule `refund_then_move`
+
+**What it does.** One more value of an astrologer's `cancellation`, beside `free_until`, `one_change` and `talk`:
+
+```json
+"cancellation": {"rule": "refund_then_move", "hours": 24}
+```
+
+`hours` is 12, 24 or 48. Until that many hours before the start the customer who cancels gets the whole fee back. After
+that the money is not returned, but the customer may move the booking once, free, before it starts. Once that free move is
+used there is no refund for good.
+
+| Who asked to cancel | Before the start | After the start |
+| --- | --- | --- |
+| the customer | in time: the whole fee; later: one free move or nothing; the free move used: nothing | nothing (the customer did not come) |
+| the astrologer or the team | the whole fee, or a new time if the customer prefers | the whole fee |
+
+- **Frozen with the booking.** A booking keeps the rule it was made under; changing the rule touches new bookings only.
+- **Moves.** A move the customer asks for in time leaves the refund open until the same hours before the new start. A
+  move by the astrologer or the team (or one nobody noted who asked for) never counts against the customer: the refund is
+  open again, at least until that many hours after the move (never past the new start).
+- **Who asked** is stored with the move and with the cancel (`asked_by`, [room-plug.md](room-plug.md) §15.2). The room
+  shows the master what a cancel would mean before it is pressed; the customer and the client's keys never see who asked.
+- **The team decides.** Moves and cancels of such a booking follow the team's own judgment, whatever
+  `appointment_changes` says; the rule says what the customer was promised. Money goes back only when the owner sends it.
+- **A booking paid at the consultation** always says `talk`: nothing was paid that could be returned.
+- **Where it is saved:** the person's `cancellation`, with `website.save`; the team only.
+- **The day-before reminder should still help.** It leaves 24 hours before the start unless the settings say otherwise.
+  With `"hours": 24` that is the very minute the full refund ends. Set `messages.reminder_hours_before` higher, for example
+  30 (2 to 72), also with `website.save` by the team; with `"hours": 48`, for example 54.
+
+**What the customer meets.** The page says the rule once, before paying, in its own words; the public read carries it with
+the astrologer (`cancellation`), and the promise the customer accepts freezes it. When cancelling, the money is one line.
+
+### Customers cancel by themselves: `self_cancel`
+
+```json
+"self_cancel": true
+```
+
+`false` or left out: nobody cancels online, as before. It needs `lookup: "code"`. The customer opens the booking with the
+private link or a one-time code and presses "Cancel booking"; it works for every rule, and stays open while booking is
+switched off ([format-3-lookup.md](format-3-lookup.md), "Cancelling a booking").
+
+- **Where it is saved:** `website.save`; the team, or a key with `website.change`. It is refused (`invalid_input`, field `self_cancel`) without `"lookup": "code"`, which is saved the
+  same way and changes how every customer finds her booking.
+- **First the refund rule, and first the words.** Set the rule above before this one. And the starting words still tell
+  customers to contact the person to cancel: build the message pack with `"selfCancel": true` first
+  ([format-3-messages.md](format-3-messages.md), "When customers cancel by themselves").
+
+### The cancellation email's own switch: `booking_cancelled`
+
+```json
+"messages": {"grid": {"booking_cancelled": {"email": true, "whatsapp": true, "sms": false}}}
+```
+
+A row of its own for the customer's "Your booking is cancelled", on every channel. Left out: the row `booking_changed`
+decides WhatsApp and SMS and the email always goes, as before. `"email": false`: a customer whose booking is cancelled
+gets no email, whoever cancelled. The provider's own copy, the calendar and the records never change.
+
+**Where it is saved:** `website.save`; the team only.
+
 ## The read's message channels: `site.message_channels` (056)
 
 Beside `site.channels` (what will really be sent: the switch, the grid cell, the channel connected and every template registered, and email's allowance; [format-3-messages.md](format-3-messages.md)), the read carries, for the same three visitor-facing kinds `booking_confirmation`, `booking_changed`, `enquiry_received`, **the channels the owner's switches and grid turn on, whether or not they are connected**: `message_channels[k]` lists, in the order `whatsapp`, `sms`, `email`, each channel whose `messages.channels.<channel>` and `messages.grid.<k>.<channel>` are both `true` (`public_read_message_channels(spec, kind)`, 056, IMMUTABLE). It never reads a connection, the pack, a registration or the mail allowance, so `channels[k] ⊆ message_channels[k]` always. The website's finished sentences about channels ("Your confirmation has been sent … by WhatsApp and SMS") follow `message_channels`, so they change with the owner's switches and never with what happens to be connected (the first installation's D-122, call C5); the website does not read `channels`. `public_read_body` (re-made in 056 from 053's copy) adds only this key; 056 refreshes the read last (S16). The website's strict read check lists the key.
@@ -240,20 +344,21 @@ model) and by SQL (`validate_business_v3`, `settings_service_valid`, the checkou
 `tests/fixtures/format-3-gains/` (`meetings.json`, `direct-per-phone.json`). A document without the new members answers
 exactly as before: the same read, the same promise, the same checkout.
 
-**The settings.** A service may carry `meetings`, an ordered list of one to three different kinds of `google_meet`
-(video on her Google calendar), `phone` (she calls the visitor's mobile at the booked time) and `in_person` (at a place);
+**The settings.** A service may carry `meetings`, an ordered list of one to four different kinds of `google_meet`
+(video on her Google calendar), `phone` (she calls the visitor's mobile at the booked time), `in_person` (at a place)
+and, since rc.3, `chat` (a text chat on WhatsApp, "A chat on WhatsApp", below);
 `internal` stays the website's own value only. Without `meetings` a service offers the website's `meeting`. A service
 offering `in_person` may carry its own `location` (`{name, address, maps_url}`, the website's place rules); without one
 the website's `location` must exist, and a place on a service that does not offer `in_person` is refused. The website's
 `location` is now allowed while its own `meeting` is `in_person` (still required then) **or** any service's `meetings`
-lists `in_person`. A document in which any service offers `phone` must list `phone` in `required_contacts`. G3's
+lists `in_person`. A document in which any service offers `phone` or `chat` must list `phone` in `required_contacts`. G3's
 top-level `direct_per_phone` and its hook `direct_open_limit` are gone since chunk 04 (RD-89: a document carrying the
 member is refused, 076; 078 dropped the hook). The plug saves `meetings` and `location` with `fees.save`, master only
 (room map section 9.3).
 
 **Readiness per kind** (`meeting_ready(provider, kind)`): `google_meet` needs her calendar grant current, on her
 calendar `provider_calendar_resource(her id)` (`calendar` for a converted website's `default`, G7,
-[format-3-meet.md](format-3-meet.md)); `phone` and `in_person` need nothing beyond what she needs today. A service is
+[format-3-meet.md](format-3-meet.md)); `phone`, `in_person` and `chat` need nothing beyond what she needs today. A service is
 bookable while one of its kinds is; she is bookable while one of her enabled services has a bookable kind
 (`public_read_provider_ready`, `public_read_promise`).
 
@@ -267,14 +372,95 @@ answers `promise_changed` with the new promise and redraws its choice.
 **Checkout.** After the promise matches, the kinds are the service's `meetings` or the website's `meeting`. Several: the
 body must name one of them (`meeting_required`, `invalid_request`); one: the body names none (`invalid_request`). The
 chosen kind must be bookable now (`meeting_unavailable`). It is frozen as the snapshot's one `meeting` value, with
-`meeting_platform` ("Google Meet", the place's name, "Phone call" or "Arrange directly") and `location` (the service's
+`meeting_platform` ("Google Meet", the place's name, "Phone call", "WhatsApp chat" or "Arrange directly") and `location` (the service's
 place, else the website's, for `in_person`; `null` for every other kind), so every reader of
 `service_snapshot->>'meeting'` (the Meet lane, cancel, move, receipts, the lookup, the calendar files) stays correct
-unchanged: `phone` takes every branch `internal` takes. A move keeps the booking's kind.
+unchanged: `phone` and `chat` take every branch `internal` takes. A move keeps the booking's kind.
 
-**Receipts and the lookup** carry the kind as `meeting_mode` (now also `phone`), with `meeting_state` `not_created` for a
-phone booking as for `internal` and `in_person` (`booking_receipt_facts`, 065). Python's `receipt_view.py` and the
-lookup's PDF rule (`booking_lookup.py`) accept `phone`.
+**Receipts and the lookup** carry the kind as `meeting_mode` (now also `phone` and `chat`), with `meeting_state`
+`not_created` for a phone booking or a chat as for `internal` and `in_person` (`booking_receipt_facts`, 085), and
+`contact_channel` where the booking has one (below). Python's `receipt_view.py` and the lookup's PDF rule
+(`booking_lookup.py`) accept both.
+
+### A chat on WhatsApp (rc.3; migration 085)
+
+**What it does.** The customer and the provider write to each other on WhatsApp at the booked time. It is one more
+kind a service may offer, chosen, priced and booked like the others:
+
+```json
+"meetings": ["google_meet", "phone", "chat"]
+```
+
+- **Where it is saved:** the service's `meetings`, with `fees.save`; the team only.
+- **First the words:** load a message pack that has the words of a chat ([format-3-messages.md](format-3-messages.md),
+  "What to change in a website's own words"). Until then the save that offers a chat is refused, `way_words_missing`: "Load
+  the message words for this way first."
+- The engine makes no link and sends nothing into the chat. The provider starts it, from the number in her own email,
+  her message and her list of bookings.
+
+**What the customer meets.** One more choice under the ways to talk, "WhatsApp chat", and no new field: the number she
+gives anyway is the one written to. Her confirmation, her reminder and "My booking" say "WhatsApp chat", never a number
+or a link.
+
+### How the customer is reached (`contact_rule`, rc.3; migration 085)
+
+**What it does.** An audio call can be an ordinary phone call or a call on WhatsApp. `contact_rule`, a top-level member of
+the settings, lists the ways the website calls people, the preferred one first:
+
+```json
+"contact_rule": {"phone": ["phone_in", "whatsapp"]}
+```
+
+| Value | The call | Fits |
+| --- | --- | --- |
+| `whatsapp` | on WhatsApp | every number |
+| `phone` | an ordinary call | every number |
+| `phone_in` | an ordinary call | Indian numbers (`+91`) only |
+
+One or two different values; `phone` and `phone_in` never together (`P0422 invalid contact_rule`). The example calls an
+Indian number by phone and any other on WhatsApp.
+
+- **Left out:** the provider calls the customer, as before. Nothing is asked, stored or shown, and every word stays the same.
+- **Where it is saved:** `website.save`; the team, or a key with `website.change`.
+- **First the words:** while a service offers `phone`, a rule that newly allows `whatsapp` is refused (`way_words_missing`)
+  until the message pack in use has the words of a call on WhatsApp.
+- **The answer** is made once, at checkout, by `contact_channel_answer(rule, way, number, asked)`: the first value the
+  number fits, or the one the customer picked when the rule allows it for this number. It is kept on the booking
+  (`bookings.contact_channel`, `whatsapp` or `phone`), with the rule it was made under (in the booking's promise).
+- **A chat** is always on WhatsApp, whatever the rule says. A video call and a visit have no channel.
+- **No value fits** (a rule of `phone_in` alone and a foreign number): `contact_unavailable`; nothing is booked.
+- **A changed rule** changes the promise of every service that offers a call, so an open page is shown the new terms
+  (`promise_changed`). Bookings already made keep theirs.
+- **A corrected number** is judged by the booking's own rule: the channel stays where the new number allows it, else
+  becomes the rule's default, else the correction is refused (`contact_unavailable`). A booking made without a rule
+  stays without one.
+
+**What the customer meets.** With one possible way for her number: nothing to choose. With two: one choice, the preferred
+one already picked, "How should we call you?". Afterwards every message, "My booking" and the calendar file say "WhatsApp
+call" or "Phone call". The number itself is shown only to the provider and the team, where it was shown before.
+
+**On the page.** The read carries `site.contact_rule`; `contactChoice` of `format-3-contact.mjs` answers what to ask
+([format-3-browser.md](format-3-browser.md), "How the customer is reached"). The database judges again. Both run the shared cases of
+`tests/fixtures/ways-to-talk/contact-channels.json`.
+
+### An email from everyone (`email_required`, rc.3)
+
+**What it does.** With `"email_required": true` in the settings nobody books without an email address, whatever the
+way, the route or the code switch:
+
+```json
+"email_required": true
+```
+
+- `false` or left out: as before (the email is asked only where the website's verification needs it).
+- **Where it is saved:** `website.save`; the team, or a key with `website.change`.
+- The address is only asked for; a code to prove it stays `booking_verification.email`, a separate switch.
+- **It cannot be lost on the way:** a settings save that leaves the member out keeps it, the code switch does not touch
+  it, and a contact correction that would blank a booking's email is refused (`invalid_details`) while it is on. A
+  booking made earlier without an email can still have its number corrected.
+
+**What the customer meets.** The email field carries a star like the others. Pressing the button without it marks the
+field: "Please enter your email address." A checkout without it answers `422 invalid_details` with `"fields": ["email"]`.
 
 ### The browser module's chosen kind (`browser/booking/format-3.mjs`)
 
@@ -282,12 +468,12 @@ What a booking page (and lane W's version 1/2-shaped interface over format 3) re
 
 | Export | Shape |
 | --- | --- |
-| `MEETING_KINDS` | `['google_meet', 'phone', 'in_person']` (frozen) |
+| `MEETING_KINDS` | `['google_meet', 'phone', 'in_person', 'chat']` (frozen) |
 | `serviceMeetings(service)` | a read's service entry → its `meetings` checked and copied (`[{kind, bookable}]`, frozen), or `null` when the service carries none; a malformed list throws `Format3Error('invalid_response')` |
 | `meetingChoice(service)` | `{required, kinds}`: `required` while the service offers more than one kind; `kinds` the ones bookable now |
-| `checkedPromise(value)` | also accepts a promise carrying `meetings` (1-3 different kinds) |
+| `checkedPromise(value)` | also accepts a promise carrying `meetings` (1-4 different kinds), `fees` and `contact_rule` |
 | `createFormat3Booking(...).checkout(form, proof)` | `form.meeting` (optional): one of `MEETING_KINDS`, else `invalid_request` with the field `meeting`; `meeting_required` and `meeting_unavailable` are definite refusals (nothing booked, the credential cleared) |
-| `checkedReceipt3(data, ...)` | `meeting_mode` may be `phone` (`location` is `null` unless `in_person`) |
+| `checkedReceipt3(data, ...)` | `meeting_mode` may be `phone` or `chat` (`location` is `null` unless `in_person`); `contact_channel` may stand beside either: `whatsapp` for a chat, `whatsapp` or `phone` for a call |
 
 The page asks the visitor to choose only when `meetingChoice(service).required`; it sends no `meeting` otherwise.
 

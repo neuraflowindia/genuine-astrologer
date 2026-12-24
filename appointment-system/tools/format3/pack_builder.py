@@ -9,7 +9,13 @@ hold; a fact row, a button or a link may carry the same conditions in `if`. `[br
 language. The builder makes every state of every kind (the product of its state keys, less the states the booking's
 own rules never allow), resolves the words of each, and writes each distinct part once as a template keyed by its words,
 exactly as `message_pack.parse` recomputes them; the email's plain text keeps the words file's blocks. A words file
-without `links.myBooking` gets no line, fact or button that uses the private link.
+without `links.myBooking` gets no line, fact or button that uses the private link. The optional member
+`"selfCancel": true` (customers cancel by themselves, `self_cancel` in the settings) keeps the lines marked `?selfcancel|`
+instead of those marked `?!selfcancel|`: the builder's own mark, for the whole website. The optional member `look` dresses
+the emails in the website's own colours, letters and corners (docs/format-3-messages.md, "The look of the emails").
+
+A words file that holds a way's line (`formats.<language>.forms.meetingChat`, `meetingWhatsapp`) is refused while a
+message still says something else for that way: `<kind>.<channel>.<language>.meetingChat`.
 
 Then it checks every message against the pack's limits (WhatsApp 700 characters to a visitor and 1,024 to her, its
 header, footer and buttons; SMS parts by encoding, at most `smsGaps` values; the email preview), and that no WhatsApp or
@@ -33,16 +39,20 @@ from appointment_system import message_pack as mp
 FORMAT = 'words-1'
 WORDS_KEYS = frozenset(('format', 'notes', 'languages', 'brand', 'officer', 'people', 'courses', 'links', 'smsLinks',
                         'limits', 'vars', 'samples', 'formats', 'cal', 'foot', 'mailFoot', 'kinds'))
+SELF_CANCEL = 'selfCancel'  # optional
+LOOK = 'look'  # optional
 KIND_KEYS = frozenset(('to', 'grid', 'channels', 'states', 'languages', 'whatsapp', 'sms', 'email'))
 EMAIL_PARTS = ('subject', 'preview', 'heading', 'lead', 'facts', 'button', 'after', 'links', 'attach', 'foot')
 WHATSAPP_PARTS = ('header', 'body', 'footer', 'buttons')
-# The names each state key can take; `meeting` also has none (the website's own arrangement).
+# The names each state key can take; `meeting` also has none (the website's own arrangement), and `chat` where the words
+# hold its line (`formats.<language>.forms.meetingChat`, without which the database refuses a website that offers it).
 CHOICES = {'pay': ('online', 'direct'), 'other': ('self', 'other'), 'birth': ('birth', 'nobirth'),
            'course': ('course', 'nocourse'), 'meeting': ('meet', 'phone', 'visit', ''),
            'form': ('account+refused', 'account+nokeys', 'account+mismatch', 'meetwait', 'daylimit')}
 # States the booking's and the interest's own rules never make (build map §3.2: the booker and the guardian only when
 # the booking is for someone else; topics only with a course): (name, the name it needs), when both keys are listed.
 IMPLIES = (('booker', 'other'), ('minor', 'other'), ('topics', 'course'))
+CHAT_LINE, CALL_LINE = mp.MEETING_LINES['chat'], mp.MEETING_LINES['whatsapp']
 # Meta's template language per pack language. Meta has no Hinglish code; Hinglish is Hindi written in Latin letters,
 # so its templates are submitted as Hindi (`hi`), Meta's one Hindi code (supported-languages page, read 15 Dec 2026).
 META_LANGUAGE = {'en': 'en', 'hi': 'hi', 'hi-Latn': 'hi'}
@@ -162,11 +172,12 @@ def _links(raw, languages, origin):
 
 
 # ---------- states ----------
-def states_of(kind_states) -> list:
-    """Every state a kind's messages can be in, as the booleans `message_pack.holds` reads."""
+def states_of(kind_states, chat=False) -> list:
+    """Every state a kind's messages can be in, as the booleans `message_pack.holds` reads; with `chat`, a text chat
+    among the ways of `meeting`. `call` (an audio call on WhatsApp) stands only beside the way it belongs to."""
     combos = [{}]
     for key in kind_states:
-        options = CHOICES.get(key, (key, ''))
+        options = CHOICES.get(key, (key, '')) + (('chat',) if chat and key == 'meeting' else ())
         combos = [dict(done, **{key: option}) for done in combos for option in options]
     out = []
     for combo in combos:
@@ -183,7 +194,7 @@ def states_of(kind_states) -> list:
             else:
                 state[key] = option == key
         if all(not (name in kind_states and needed in kind_states and state.get(name) and not state.get(needed))
-               for name, needed in IMPLIES):
+               for name, needed in IMPLIES) and not (state.get('call') and state.get('meeting', 'phone') != 'phone'):
             out.append(state)
     return out
 
@@ -234,6 +245,12 @@ class _Maker:
         self.linked = 'myBooking' in self.links
         self.brand = _per_language(words['brand'], self.languages, 'brand')
         self.templates, self.index = {}, {}
+        self.self_cancel = words.get(SELF_CANCEL, False)
+        # Without the private link there is nothing for the customer to cancel with.
+        _need(type(self.self_cancel) is bool and (self.linked or not self.self_cancel), SELF_CANCEL)
+        self.forms = {lang: words['formats'][lang].get('forms') for lang in self.languages}
+        self.forms = {lang: lines if isinstance(lines, Mapping) else {} for lang, lines in self.forms.items()}
+        self.chat = all(CHAT_LINE in lines for lines in self.forms.values())
 
     def add(self, key, item):
         self.templates[key] = item
@@ -315,6 +332,31 @@ class _Maker:
             put('plain', '\n\n'.join(block for block in blocks if block))
         return keys
 
+    def ways_said(self, spec, channel, language):
+        """A chat, and a call on WhatsApp, are named in the message once the words hold their lines: by `{meeting}`, or by
+        words of the website's own for that way. Otherwise a chat reads as the visit nobody arranged yet, and a call on
+        WhatsApp as a phone call. Messages that say nothing about any way (a button to join is no such words) pass: they
+        confirm nothing wrong."""
+        for state in states_of(spec.states):
+            if state['meeting'] is not None or state.get('call'):
+                continue
+
+            def said(way, **more):
+                key = '|'.join((spec.id, channel, language, mp.state_key(spec, dict(state, meeting=way, **more))))
+                return [item['text'] for item in (self.templates[k] for k in self.index[key])
+                        if item['part'] not in ('buttons', 'button', 'links', 'plain')]
+
+            def named(texts):
+                return any('{meeting}' in text for text in texts)
+            none, call = said(None), said('phone')
+            if all(said(way) == none for way in ('google_meet', 'phone', 'in_person')):
+                continue
+            where = '.'.join((spec.id, channel, language, ''))
+            if self.chat:
+                _need(named(said('chat')) or said('chat') != none, where + CHAT_LINE)
+            if CALL_LINE in self.forms[language]:
+                _need(named(call) or ('call' in spec.states and said('phone', call=True) != call), where + CALL_LINE)
+
     def kind(self, kind_id, entry):
         where = 'kinds.' + kind_id
         _need(isinstance(entry, Mapping) and set(entry) <= KIND_KEYS
@@ -335,7 +377,8 @@ class _Maker:
             _need(isinstance(words, Mapping), where + '.' + channel)
             for language in [lang for lang in self.languages if lang in languages]:
                 _need(language in words, where + '.' + channel + '.' + language)
-                for state in states_of(states):
+                for state in states_of(states, self.chat):
+                    state['selfcancel'] = self.self_cancel
                     key = '|'.join((kind_id, channel, language, mp.state_key(spec, state)))
                     if channel == 'whatsapp':
                         self.index[key] = self.whatsapp(kind_id, language, words[language], state)
@@ -343,6 +386,8 @@ class _Maker:
                         self.index[key] = self.sms(kind_id, language, words[language], state)
                     else:
                         self.index[key] = self.email(kind_id, language, words[language], state, reply)
+                if 'meeting' in states and channel != 'sms':  # an SMS never says how the visit is held
+                    self.ways_said(spec, channel, language)
         return {'id': kind_id, 'to': entry['to'], 'channels': list(channels), 'grid': entry['grid'],
                 'states': list(states)}
 
@@ -360,10 +405,12 @@ def _vars(raw):
 def make_pack(words: Mapping, site: str) -> dict:
     """The pack (format 1) for one website, from its words file and its origin."""
     origin = site_origin(site)
-    _need(isinstance(words, Mapping) and set(words) == WORDS_KEYS and words['format'] == FORMAT, 'keys')
+    _need(isinstance(words, Mapping) and set(words) - {SELF_CANCEL, LOOK} == WORDS_KEYS and words['format'] == FORMAT, 'keys')
     languages = words['languages']
     _need(isinstance(languages, list) and languages and len(set(languages)) == len(languages)
           and all(lang in mp.LANGUAGES for lang in languages) and 'en' in languages, 'languages')
+    formats = words['formats']
+    _need(isinstance(formats, Mapping) and all(isinstance(formats.get(lang), Mapping) for lang in languages), 'formats')
     maker = _Maker(words, origin)
     kinds = words['kinds']
     _need(isinstance(kinds, Mapping) and kinds, 'kinds')
@@ -381,8 +428,6 @@ def make_pack(words: Mapping, site: str) -> dict:
     _need(isinstance(officer, Mapping) and set(officer) == {'name', 'email'}, 'officer')
     mail_foot = words['mailFoot']
     _need(isinstance(mail_foot, Mapping) and all(lang in mail_foot for lang in languages), 'mailFoot')
-    formats = words['formats']
-    _need(isinstance(formats, Mapping) and all(lang in formats for lang in languages), 'formats')
     body = {'format': 1, 'site': origin, 'brand': maker.brand, 'languages': list(languages), 'kinds': made,
             'templates': dict(sorted(maker.templates.items())), 'index': dict(sorted(maker.index.items())),
             'vars': _vars(words['vars']), 'formats': {lang: formats[lang] for lang in languages},
@@ -397,6 +442,8 @@ def make_pack(words: Mapping, site: str) -> dict:
             'mailFoot': {lang: {k: v.replace('[brand]', maker.brand[lang]) for k, v in mail_foot[lang].items()}
                          for lang in languages},
             'registered': {}}
+    if LOOK in words:
+        body[LOOK] = words[LOOK]
     known = {item['name'] for item in body['vars']}
     for key, item in body['templates'].items():
         for name in item['gaps']:
@@ -409,16 +456,13 @@ def _longest(pack, kind, template_text, channel, language, state, *, cut_wa=Fals
     """The message at its longest: every value at the length the renderer allows it in this state and channel."""
     fill = FILLER[language]
     small = pack['limits']['smsValue']
-    variables = {v['name']: v for v in pack['vars']}
+    variables = {v['name']: mp.Var(v['name'], v['len'], v['waCut'], tuple(v['alt'].items())) for v in pack['vars']}
 
     def size(name):
         var = variables[name]
-        length = var['len']
-        for names, alt in var['alt'].items():
-            if mp.all_hold(names, state):
-                length = alt
-        if cut_wa and var['waCut']:
-            length = min(length, var['waCut'])
+        length = var.length(state)
+        if cut_wa and var.wa_cut:
+            length = min(length, var.wa_cut)
         if channel == 'sms':
             length = min(length, small)
         return length

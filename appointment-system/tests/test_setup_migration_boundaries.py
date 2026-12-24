@@ -79,13 +79,17 @@ class SetupMigrationBoundaries(unittest.TestCase):
         self.assertEqual(errors.getvalue(),'')
         self.assertNotIn('synthetic-private-connection',output.getvalue())
 
-    def bind_connection(self,profile,row,*,stored=None):
-        """A connection double for `bind_worker`: the owner check passes; `row` is what `worker_release` holds."""
+    def bind_connection(self,profile,row,*,stored=None,applied=None):
+        """A connection double for `bind_worker`: the owner check passes; `row` is what `worker_release` holds, `applied` the
+        migrations the database has (this release's own unless given)."""
+        if applied is None:applied={name:checksum for name,_,checksum in migrate.migration_sources()}
         target=profile.installation.document['database_targets']['migration']
         connection=Mock(autocommit=True);connection.transaction.return_value=nullcontext()
         def execute(query,values=None):
             if 'current_database()' in query:return Mock(fetchone=lambda:(target['database'],target['role'],True))
             if 'SELECT specification' in query:return Mock(fetchone=lambda:((stored or profile.installation.document),))
+            if 'to_regclass' in query:return Mock(fetchone=lambda:(bool(applied),))
+            if query.startswith('SELECT version'):return Mock(fetchall=lambda:list(applied.items()))
             if 'FROM appointment_system.worker_release' in query:return Mock(fetchone=lambda:row)
             if 'site_purge' in query or 'public_read_state' in query:return Mock(fetchone=lambda:None)
             return Mock(fetchone=lambda:None)
@@ -123,11 +127,21 @@ class SetupMigrationBoundaries(unittest.TestCase):
             with self.assertRaisesRegex(setup.SetupError,'setup_release_invalid'):setup.bind_worker(connection,profile.installation,wrong)
             connection.execute.assert_not_called();connection.transaction.assert_not_called()
 
+    def test_bind_worker_refuses_a_database_without_exactly_this_release_s_migrations(self):
+        profile=self.profile();digest='d'*64
+        ours={name:checksum for name,_,checksum in migrate.migration_sources()};last=max(ours)
+        for applied in ({},{name:value for name,value in ours.items() if name!=last},ours|{last:'0'*64},ours|{'999_foreign.sql':'0'*64}):
+            connection=self.bind_connection(profile,('e'*64,),applied=applied)
+            with patch('appointment_system.site_purge.pending',return_value=None),patch('appointment_system.site_purge.committed') as committed:
+                with self.assertRaisesRegex(setup.SetupError,'^setup_schema_missing$'):setup.bind_worker(connection,profile.installation,digest)
+            committed.assert_not_called()
+            self.assertFalse(any('worker_release' in call.args[0] for call in connection.execute.call_args_list))
+
     def test_setup_schema_wrong_database_is_refused_before_migration(self):
         profile=self.profile();connection=Mock();connection.execute.return_value.fetchone.return_value=('wrong','wrong')
         with patch('appointment_system.runtime.contained_release',return_value=(Path('/synthetic/appointment-system'),{})),patch('appointment_system.configuration.load',return_value=profile),\
              patch('tools.install.connections.migration_connection',return_value=nullcontext(connection)),patch.object(migrate,'apply') as apply,redirect_stderr(io.StringIO()) as output:
-            self.assertEqual(setup.main(['install-schema'],environment={}),1);self.assertIn('setup_target_invalid',output.getvalue());apply.assert_not_called()
+            self.assertEqual(setup.main(['install-schema'],environment={'BOOKING_MIGRATION_DATABASE_URL':'synthetic-private-connection'}),1);self.assertIn('setup_target_invalid',output.getvalue());apply.assert_not_called()
 
     def test_setup_owner_and_registration_refusals_cannot_silently_provision_a_login(self):
         profile=self.profile();connection=Mock(autocommit=False)

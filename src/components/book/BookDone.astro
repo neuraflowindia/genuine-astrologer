@@ -1,7 +1,8 @@
 ---
-/* BookDone.astro — the confirmation (was pages/book/10-book.html): it replaces the steps and focus moves to its heading;
-   the seal's ringed centre sets. The line on where the copy goes is written by public/js/page-book.js; the closing line's
-   phone number and address are drawn by the server from the settings. */
+/* BookDone.astro — the confirmation: it replaces the steps and focus moves to its heading; the seal's ringed centre sets.
+   The one line on what happens next and the rows are written by public/js/page-book.js from the booking system's receipt;
+   the closing line (My booking, while customers can cancel by themselves, else how to reach Vinay) is drawn by the server
+   from the settings. */
 import type { SiteState } from '../../lib/site-state.ts';
 
 export interface Props {
@@ -9,26 +10,27 @@ export interface Props {
 }
 const { site } = Astro.props;
 const d = site.details;
-/* "Need to change something?" names only the ways that are on: the number as a call link while calls are on, WhatsApp
-   while calls are off and WhatsApp is on, the email while email is on; with none of them, the Contact page. */
-const call = site.on('call');
-const wa = site.on('whatsapp') && !call;
-const mail = site.on('email');
+const own = site.on('self-cancel');
+/* Vinay is reached on WhatsApp; while that is off by a call, then by email, and with none of them on the Contact page. */
+const way = (['whatsapp', 'call', 'email'] as const).find((k) => site.on(k));
 ---
       <section class="bk-done" id="bk-done" aria-labelledby="bk-done-h" hidden>
         <div class="bk-done__card">
           <div class="bk-done__seal" aria-hidden="true"></div>
           <h2 class="bk-done__h" id="bk-done-h" tabindex="-1">Your reading is booked</h2>
-          <p class="bk-done__line">Thank you, <span data-bk="first-name"></span>. Vinay looks forward to talking with you.</p>
-          <p class="bk-done__sent" data-sent hidden></p>
-          <p class="bk-done__ref"><span>Booking number: <span class="tnum" data-bk="ref"></span></span><button type="button" class="bk-copy" data-copy><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg><span data-copy-label>Copy</span></button></p>
+          <p class="bk-done__line" data-next></p>
+          <p class="bk-done__ref"><span>Booking number: <span class="tnum nowrap" data-bk="ref"></span></span><button type="button" class="bk-copy" data-copy><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg><span data-copy-label>Copy</span></button></p>
           <dl class="bk-done__rows" id="bk-done-rows"></dl>
           <div class="bk-done__actions">
             <button type="button" class="btn btn--primary" data-ics><svg class="icon" aria-hidden="true"><use href="#i-calendar-blank"/></svg>Add to my calendar</button>
-            <button type="button" class="btn btn--ghost" data-receipt>{site.on('online-payment') ? 'Download receipt' : 'Print or save'}</button>
-            <a class="link bk-done__view" href="/my-booking/">View my booking</a>
+            <button type="button" class="btn btn--ghost" data-receipt>Print or save</button>
+            {!own && <a class="link bk-done__view" href="/my-booking/">View my booking</a>}
           </div>
           <div class="bk-done__print" data-bk="print"></div>
         </div>
-        <p class="bk-done__last">Need to change something? Please {call ? 'contact Vinay at ' : wa ? 'contact Vinay ' : mail ? 'contact Vinay at ' : ''}{call && <a class="link" data-tel href={d.telHref}><span class="nowrap" data-setting="phoneDisplay">{d.phoneDisplay}</span></a>}{wa && <a class="link" data-wa href={d.waHref()} rel="noopener" target="_blank">on WhatsApp</a>}{(call || wa) && mail && (wa ? ' or at ' : ' or ')}{mail && <a class="link" data-mail href={d.mailHref}><span data-setting="email">{d.email}</span></a>}{!call && !wa && !mail && <a class="link" href="/contact/">contact Vinay</a>}.</p>
+        <p class="bk-done__last">{own ? <>Cancel or move it in <a class="link" href="/my-booking/">My booking</a>.</> : <>Need to change something?{' '}
+          {way === 'whatsapp' ? <a class="link" data-wa href={d.waHref()} rel="noopener" target="_blank">Message Vinay on WhatsApp</a>
+            : way === 'call' ? <>Call Vinay on <a class="link" data-tel href={d.telHref}><span class="nowrap" data-setting="phoneDisplay">{d.phoneDisplay}</span></a></>
+            : way === 'email' ? <>Write to Vinay at <a class="link" data-mail href={d.mailHref}><span data-setting="email">{d.email}</span></a></>
+            : <a class="link" href="/contact/">Contact Vinay</a>}.</>}</p>
       </section>

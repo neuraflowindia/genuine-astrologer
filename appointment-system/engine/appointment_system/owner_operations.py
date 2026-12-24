@@ -216,12 +216,15 @@ def read_settings_for(company, session):
 # two members (`site_catalogue.client_members`, `merge_client`: the website's switches and reviews, whole, with
 # `website.see`); a test proves the two layers equal.
 CLIENT_TOP = {'identity': ('version', 'timezone', 'languages', 'provider_word', 'offer_word', 'meeting'),
-              # Chunk 04 (081, build map 11 section 7, request G-1): `lookup` and `ages` with the Website screen.
+              # Chunk 04 (081, build map 11 section 7, request G-1): `lookup` and `ages` with the Website screen; rc.3
+              # (090) the last four.
               'website.see': ('slot_step_minutes', 'notice_minutes', 'horizon_days', 'buffer_before_minutes',
                               'buffer_after_minutes', 'location', 'site', 'booking_verification', 'required_contacts',
-                              'lookup', 'ages')}
+                              'lookup', 'ages', 'contact_rule', 'email_required', 'notice_bands', 'self_cancel')}
 CLIENT_PROVIDER = {'identity': ('id', 'names', 'status'), 'fees.see': ('shown',), 'website.see': ('timing',)}
-CLIENT_SERVICE = {'identity': ('id', 'provider_id', 'names'), 'fees.see': ('enabled', 'duration_minutes', 'pricing')}
+CLIENT_SERVICE = {'identity': ('id', 'provider_id', 'names'), 'fees.see': ('enabled', 'duration_minutes', 'pricing', 'fees')}
+# rc.3 (090): beside a service's own fees a client also reads which ways it offers, to name each fee; never merged back.
+WAYS_BESIDE_FEES = 'meetings'
 CHANNELS_SCREEN = 'website.see'
 CLIENT_LISTS = (('providers', CLIENT_PROVIDER), ('services', CLIENT_SERVICE))
 
@@ -247,7 +250,8 @@ def settings_projection(document, screens=None):
     for name, table in CLIENT_LISTS:
         if isinstance(document.get(name), list):
             keys = _visible(table, screens)
-            result[name] = [{key: deepcopy(value) for key, value in item.items() if key in keys}
+            result[name] = [{key: deepcopy(value) for key, value in item.items() if key in keys
+                             or key == WAYS_BESIDE_FEES and 'fees' in keys and 'fees' in item}
                             if isinstance(item, dict) else {} for item in document[name]]
     return result
 
@@ -257,7 +261,8 @@ def merge_settings(saved, sent, *, whole):
     document (`whole`) is taken as sent. A client role sends what it was shown: each member a client may be shown is
     taken from what it sent, everything else from the saved document; providers and services are matched by `id` in
     the order sent (an unknown id is a new item, an id left out is removed: changes only the master may make). Either
-    way the email membership of `required_contacts` follows `booking_verification.email`, as
+    way a service sent with `fees` null has none of its own any more (a client that leaves `fees` out keeps them, so only a
+    null can take them off), and the email membership of `required_contacts` follows `booking_verification.email`, as
     `settings.canonical_business_contacts` writes it."""
     if not isinstance(sent, dict):
         return sent
@@ -285,6 +290,10 @@ def merge_settings(saved, sent, *, whole):
                 base.update({key: deepcopy(value) for key, value in item.items() if key in keys})
                 items.append(base)
             merged[name] = items
+    if isinstance(merged.get('services'), list):
+        for item in merged['services']:
+            if isinstance(item, dict) and 'fees' in item and item['fees'] is None:
+                del item['fees']
     verification, contacts = merged.get('booking_verification'), merged.get('required_contacts')
     if isinstance(verification, dict) and type(verification.get('email')) is bool and isinstance(contacts, list):
         merged['required_contacts'] = (['email'] if verification['email'] else []) + [item for item in contacts if item != 'email']

@@ -1,8 +1,12 @@
 /* "My booking": the name and number as the booking system takes them, the field errors, the list lines, one booking's
-   rows and the refusal lines (src/lib/my-booking.ts). */
+   rows, what cancelling gives back (before, after and opened again later), what can still be done, and the refusal
+   lines (src/lib/my-booking.ts). */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import {
+  actions,
+  askHref,
+  cancelledLine,
   cleanName,
   clock,
   dayLong,
@@ -10,9 +14,15 @@ import {
   fieldError,
   lengthText,
   listLine,
+  moneyBefore,
+  ownTime,
   phoneE164,
   refusalText,
   rupees,
+  sentLine,
+  wayName,
+  type CancelledMoney,
+  type CancelOffer,
   type LookupRow,
   type Receipt,
 } from '../src/lib/my-booking.ts';
@@ -30,6 +40,8 @@ const ROW: LookupRow = {
 };
 const RECEIPT: Receipt = {
   ...ROW,
+  server_now: '2026-12-18T00:00:00Z',
+  booking_revision: 1,
   payment_method: 'direct',
   amount_paise: 210000,
   amount_due_paise: 210000,
@@ -38,9 +50,9 @@ const RECEIPT: Receipt = {
   meeting_mode: 'phone',
   meet_url: null,
   location: null,
-  direct_note: { en: 'At the reading, by UPI or cash' },
   receipt_number: null,
 };
+const NOW = Date.parse(RECEIPT.server_now);
 
 test('the mobile number is read as Book reads it', () => {
   assert.equal(phoneE164('98765 43210'), '+919876543210');
@@ -65,13 +77,13 @@ test('the name is trimmed and checked; the field errors are a few words', () => 
   assert.equal(cleanName('  Priya   Sharma '), 'Priya Sharma');
   assert.equal(cleanName('P'), '');
   assert.equal(cleanName('x'.repeat(101)), '');
-  assert.equal(fieldError('name', ''), 'Please enter your name.');
-  assert.equal(fieldError('name', 'P'), 'Please enter your name as you gave it when booking.');
+  assert.equal(fieldError('name', ''), 'Enter the name on the booking.');
+  assert.equal(fieldError('name', 'P'), 'Enter the name exactly as on the booking.');
   assert.equal(fieldError('name', 'Priya'), '');
-  assert.equal(fieldError('phone', ' '), 'Please enter your mobile number.');
-  assert.equal(fieldError('phone', '98765'), 'Please enter a 10-digit mobile number, for example 98765 43210.');
-  assert.equal(fieldError('phone', '+44 12'), 'Please check the number.');
-  assert.equal(fieldError('phone', '12', '44'), 'Please check the number.');
+  assert.equal(fieldError('phone', ' '), 'Enter the number you booked with.');
+  assert.equal(fieldError('phone', '98765'), 'Enter a 10-digit mobile number, for example 98765 43210.');
+  assert.equal(fieldError('phone', '+44 12'), 'Check the number.');
+  assert.equal(fieldError('phone', '12', '44'), 'Check the number.');
   assert.equal(fieldError('phone', '98765 43210'), '');
 });
 
@@ -85,13 +97,25 @@ test('days, times, lengths and amounts read as the rest of the website writes th
   assert.equal(rupees(11000050), '₹1,10,000.5');
 });
 
+test('the visitor’s own time, only where her clock shows another one', () => {
+  assert.equal(ownTime(ROW.starts_at, 'Asia/Kolkata', 'Asia/Calcutta'), '', 'an older name of the same zone');
+  assert.equal(ownTime(ROW.starts_at, 'Asia/Kolkata', 'Asia/Colombo'), '');
+  assert.equal(ownTime(ROW.starts_at, 'Asia/Kolkata', ''), '');
+  assert.equal(ownTime(ROW.starts_at, 'Asia/Kolkata', 'Europe/London'), `5:30${NB}am`);
+  assert.equal(ownTime(ROW.starts_at, 'Asia/Kolkata', 'America/New_York'), `12:30${NB}am`);
+  assert.equal(ownTime(ROW.starts_at, 'Asia/Kolkata', 'America/Los_Angeles'), `Fri 9:30${NB}pm`);
+});
+
 test('a list line names the reading, its day and time and number; the state shows only when it is not simply booked', () => {
   const before = Date.parse('2026-12-18T00:00:00Z'), after = Date.parse('2026-12-20T00:00:00Z');
   assert.deepEqual(listLine(ROW, before), {
-    id: ROW.request_id, reading: 'Marriage matching', when: `Saturday 19${NB}December 2026, 11:00${NB}am`, number: '40217385',
+    id: ROW.request_id, reading: 'Marriage matching', when: `Saturday 19${NB}December 2026, 11:00${NB}am`, own: '', number: '4021 7385',
     state: 'Booked', quiet: true, past: false,
   });
   assert.equal(listLine(ROW, after).past, true);
+  assert.equal(listLine(ROW, before, 'Asia/Kolkata').own, '', 'nothing about time zones on Indian time');
+  const far = listLine(ROW, before, 'America/Los_Angeles');
+  assert.deepEqual([far.when, far.own], [`Saturday 19${NB}December 2026, 11:00${NB}am`, `Fri 9:30${NB}pm your time`]);
   const states: [LookupRow['appointment_state'], string][] = [['cancelled', 'Cancelled'], ['held', 'Being booked'], ['expired', 'Not completed'], ['payment_review', 'Payment being checked']];
   for (const [s, word] of states) {
     const l = listLine({ ...ROW, appointment_state: s }, before);
@@ -100,40 +124,134 @@ test('a list line names the reading, its day and time and number; the state show
   }
 });
 
-test('one booking’s rows: day and time, length, way to talk, payment (the reading is the heading)', () => {
-  assert.deepEqual(detailRows(RECEIPT), [
-    { label: 'Day and time', value: `Saturday 19${NB}December 2026, 11:00${NB}am`, sub: 'Indian time' },
-    { label: 'Length', value: `60${NB}minutes` },
-    { label: 'Way to talk', value: 'Phone call', sub: 'Vinay will call you on the number you booked with.' },
+test('one booking’s rows: day and time, way to talk, payment (the reading and its length are the heading)', () => {
+  assert.deepEqual(detailRows(RECEIPT, NOW), [
+    { label: 'Day and time', value: `Saturday 19${NB}December 2026, 11:00${NB}am` },
+    { label: 'Way to talk', value: 'Audio call', sub: 'Vinay will call you on the number you booked with.' },
     { label: 'Payment', value: '₹2,100', sub: 'Vinay sends you the payment details.' },
   ]);
-  const away = detailRows({ ...RECEIPT, timezone: 'Europe/London', display_duration: false });
-  assert.equal(away[0].sub, undefined, 'another time zone is not called Indian time');
-  assert.ok(!away.some((r) => r.label === 'Length'), 'no length while the booking system hides it');
+  assert.equal(detailRows(RECEIPT, NOW, 'Europe/London')[0].sub, `Indian time${NB}· 5:30${NB}am your time`);
+  assert.equal(detailRows(RECEIPT, NOW, 'Asia/Kolkata')[0].sub, undefined, 'nothing about time zones on Indian time');
+  const elsewhere = detailRows({ ...RECEIPT, timezone: 'Europe/London' }, NOW, 'Europe/Paris');
+  assert.equal(elsewhere[0].sub, `6:30${NB}am your time`, 'another time zone is not called Indian time');
 });
 
-test('every way to talk and every payment reads as it should', () => {
-  const meetLater = detailRows({ ...RECEIPT, meeting_mode: 'google_meet' }).find((r) => r.label === 'Way to talk');
-  assert.deepEqual(meetLater, { label: 'Way to talk', value: 'Video call', sub: 'Vinay sends you the Google Meet link before the reading.' });
-  const meet = detailRows({ ...RECEIPT, meeting_mode: 'google_meet', meet_url: 'https://meet.google.com/abc-defg-hij' }).find((r) => r.label === 'Way to talk');
-  assert.deepEqual(meet?.link, { href: 'https://meet.google.com/abc-defg-hij', text: 'Join on Google Meet' });
+test('every way to talk, in the pages’ own words', () => {
+  const way = (over: Partial<Receipt>, now = NOW) => detailRows({ ...RECEIPT, ...over }, now).find((r) => r.label === 'Way to talk');
+  assert.deepEqual(way({ meeting_mode: 'chat', contact_channel: 'whatsapp' }), { label: 'Way to talk', value: 'Text chat on WhatsApp', sub: 'Vinay will write to you on the number you booked with.' });
+  assert.equal(way({ contact_channel: 'whatsapp' })?.value, 'WhatsApp call');
+  assert.equal(way({ contact_channel: 'phone' })?.value, 'Phone call');
+  assert.deepEqual(way({ meeting_mode: 'google_meet' }), { label: 'Way to talk', value: 'Video call', sub: 'The Google Meet link comes before your reading.' });
+  assert.deepEqual(way({ meeting_mode: 'google_meet', meet_url: 'https://meet.google.com/abc-defg-hij' })?.link, { href: 'https://meet.google.com/abc-defg-hij', text: 'Join on Google Meet' });
   const place = { name: 'Genuine Astrologer', address: 'Lajpat Nagar II, New Delhi 110024', maps_url: 'https://maps.google.com/?q=x' };
-  const visit = detailRows({ ...RECEIPT, meeting_mode: 'in_person', location: place }).find((r) => r.label === 'Way to talk');
-  assert.equal(visit?.sub, 'Genuine Astrologer, Lajpat Nagar II, New Delhi 110024');
-  assert.equal(visit?.link?.href, place.maps_url);
-  assert.ok(!detailRows({ ...RECEIPT, meeting_mode: 'internal' }).some((r) => r.label === 'Way to talk'));
-  const pay = (over: Partial<Receipt>) => detailRows({ ...RECEIPT, ...over }).at(-1);
-  assert.deepEqual(pay({ appointment_state: 'cancelled', amount_due_paise: 0 }), { label: 'Payment', value: 'Nothing to pay' });
-  assert.equal(pay({ appointment_state: 'cancelled', payment_method: 'online', captured_paise: 210000, refunded_paise: 210000 })?.value, 'Refunded ₹2,100');
-  assert.deepEqual(pay({ payment_method: 'online', captured_paise: 210000, receipt_number: 'GA/2026-27/0042' }), { label: 'Payment', value: 'Paid ₹2,100', sub: 'Receipt GA/2026-27/0042' });
-  assert.deepEqual(pay({ payment_method: 'online', captured_paise: 0 }), { label: 'Payment', value: '₹2,100, payment being checked', sub: undefined });
-  assert.equal(pay({ direct_note: undefined })?.sub, 'Vinay sends you the payment details.', 'the line is the website’s own, whatever note the booking system keeps');
+  const visit = way({ meeting_mode: 'in_person', location: place });
+  assert.deepEqual([visit?.value, visit?.sub, visit?.link?.href], ['In person', 'Genuine Astrologer, Lajpat Nagar II, New Delhi 110024', place.maps_url]);
+  assert.equal(way({ meeting_mode: 'internal' }), undefined);
+  assert.equal(wayName({ meeting_mode: 'internal' }), '');
+  // a booking that is over or cancelled promises nothing any more
+  assert.deepEqual(way({ meeting_mode: 'google_meet', meet_url: 'https://meet.google.com/abc-defg-hij', appointment_state: 'cancelled' }), { label: 'Way to talk', value: 'Video call', over: true });
+  assert.deepEqual(way({}, Date.parse(ROW.ends_at)), { label: 'Way to talk', value: 'Audio call' });
+});
+
+const ONLINE = { payment_method: 'online', captured_paise: 210000 } as const;
+const CANCELLED = { appointment_state: 'cancelled' } as const;
+
+test('the payment, in every state', () => {
+  const pay = (over: Partial<Receipt>, now = NOW, money?: CancelledMoney) => detailRows({ ...RECEIPT, ...over }, now, '', money).at(-1);
+  assert.deepEqual(pay({ ...ONLINE, receipt_number: 'GA/2026-27/0042' }), { label: 'Payment', value: 'Paid ₹2,100', sub: 'Receipt GA/2026-27/0042' });
+  assert.equal(pay({ ...ONLINE, refunded_paise: 50000 })?.value, 'Paid ₹2,100, ₹500 returned');
+  assert.equal(pay({ payment_method: 'online' })?.value, '₹2,100, payment being checked');
+  assert.equal(pay({ payment_method: 'online', appointment_state: 'expired' })?.value, 'Nothing to pay');
+  assert.deepEqual(pay({ ...CANCELLED, amount_due_paise: 0 }), { label: 'Payment', value: 'Nothing more to pay' });
+  assert.deepEqual(pay({}, Date.parse(ROW.ends_at)), { label: 'Payment', value: '₹2,100' });
+  // cancelled: what comes back, never "Paid" while the money returns
+  assert.deepEqual(pay({ ...ONLINE, ...CANCELLED, receipt_number: 'GA/2026-27/0042' }, NOW, { refund: 'full', amount_paise: 210000 }), { label: 'Refund', value: '₹2,100', sub: 'Receipt GA/2026-27/0042' });
+  assert.deepEqual(pay({ ...ONLINE, ...CANCELLED, refunded_paise: 50000 }, NOW, { refund: 'full', amount_paise: 160000 }), { label: 'Refund', value: '₹1,600 to come, ₹500 returned' });
+  assert.deepEqual(pay({ ...ONLINE, ...CANCELLED }, NOW, { refund: 'full', amount_paise: 0 }), { label: 'Refund', value: '₹2,100 returned' });
+  assert.deepEqual(pay({ ...ONLINE, ...CANCELLED, refunded_paise: 210000 }), { label: 'Refund', value: '₹2,100 returned' });
+  assert.deepEqual(pay({ ...ONLINE, ...CANCELLED }, NOW, { refund: 'none', amount_paise: 0 }), { label: 'Payment', value: 'Paid ₹2,100' });
+  assert.deepEqual(pay({ ...ONLINE, ...CANCELLED }), { label: 'Payment', value: 'Paid ₹2,100' });
+});
+
+test('the day and time and the way to talk of a cancelled booking are over', () => {
+  assert.deepEqual(detailRows({ ...RECEIPT, ...CANCELLED }, NOW).map((r) => r.over), [true, true, undefined]);
+  assert.ok(detailRows(RECEIPT, NOW).every((r) => r.over === undefined));
+});
+
+test('what cancelling gives back, said before the press', () => {
+  const offer = (refund: CancelOffer['refund'], amount_paise = 0): CancelOffer => ({ refund, amount_paise, full_until: null, free_move: false });
+  assert.equal(moneyBefore(offer('full', 150000), 150000), 'You’ll get your ₹1,500 back in full.');
+  assert.equal(moneyBefore(offer('full', 100000), 150000), 'You’ll get ₹1,000 back.', 'a part was returned before');
+  assert.equal(moneyBefore(offer('full'), 150000), 'Your payment was already returned.');
+  assert.equal(moneyBefore(offer('none'), 150000), 'No refund now.');
+  assert.equal(moneyBefore(offer('talk'), 150000), 'Vinay will talk to you about your payment.');
+  assert.equal(moneyBefore(offer('nothing_paid'), 0), 'If you have already paid, contact Vinay about your fee.');
+});
+
+test('a cancelled booking says what happens to its money, whatever the booking system answers', () => {
+  const paid: Receipt = { ...RECEIPT, ...ONLINE, ...CANCELLED };
+  const line = (money?: CancelledMoney, over: Partial<Receipt> = {}) => cancelledLine({ ...paid, ...over }, money);
+  assert.equal(line({ refund: 'full', amount_paise: 210000 }), `Your ₹2,100 comes back within 7${NB}working days of cancelling.`);
+  assert.equal(line({ refund: 'full', amount_paise: 160000 }, { refunded_paise: 50000 }), `₹1,600 comes back within 7${NB}working days of cancelling.`);
+  assert.equal(line({ refund: 'full', amount_paise: 0 }), 'Your ₹2,100 has been returned.');
+  assert.equal(line({ refund: 'none', amount_paise: 0 }), 'There is no refund.');
+  assert.equal(line({ refund: 'talk', amount_paise: 0 }), 'Vinay will talk to you about your payment.');
+  const direct = 'If you have already paid, contact Vinay about your fee.';
+  assert.equal(line({ refund: 'nothing_paid', amount_paise: 0 }, { payment_method: 'direct', captured_paise: 0 }), direct);
+  // the booking system says nothing of it: the receipt does
+  assert.equal(line(undefined, { payment_method: 'direct', captured_paise: 0 }), direct);
+  assert.equal(line(undefined, { refunded_paise: 210000 }), 'Your ₹2,100 has been returned.');
+  assert.equal(line(undefined, { refunded_paise: 50000 }), '₹500 of your ₹2,100 has been returned.');
+  assert.equal(line(), 'Contact Vinay about your payment.');
+});
+
+test('what can still be done: cancel or move, moving first when cancelling gives nothing back', () => {
+  const offer = (refund: CancelOffer['refund']): CancelOffer => ({ refund, amount_paise: 0, full_until: null, free_move: true });
+  assert.deepEqual(actions(RECEIPT, offer('full')), ['cancel', 'move']);
+  assert.deepEqual(actions(RECEIPT, offer('nothing_paid')), ['cancel', 'move']);
+  assert.deepEqual(actions(RECEIPT, offer('none')), ['move', 'cancel']);
+  assert.deepEqual(actions(RECEIPT), ['change'], 'customers cannot cancel by themselves: Vinay does both');
+  assert.deepEqual(actions({ ...RECEIPT, ...CANCELLED }), []);
+  assert.deepEqual(actions({ ...RECEIPT, appointment_state: 'payment_review' }), []);
+  assert.deepEqual(actions({ ...RECEIPT, server_now: RECEIPT.starts_at }), [], 'it has started');
+});
+
+test('a message to Vinay already holds the booking number', () => {
+  assert.equal(decodeURIComponent(askHref('919999999999', 'move', '40217385')), 'https://wa.me/919999999999?text=Namaste Vinay ji, I would like to move my reading. Booking number: 4021 7385.');
+  assert.match(decodeURIComponent(askHref('919999999999', 'change', '40217385')), /change or cancel my reading\. Booking number: 4021 7385\.$/);
+  assert.match(decodeURIComponent(askHref('919999999999', 'fee', '40217385')), /question about my fee\. Booking number: 4021 7385\.$/);
+  assert.equal(askHref('', 'move', '40217385'), '/contact/', 'without WhatsApp, Contact shows the ways to reach him');
+});
+
+test('where the code went, without saying whether the number has a booking', () => {
+  assert.equal(sentLine('email', '+91 98765 43210'), 'If there’s a booking on +91 98765 43210, the code is on its way to the email you booked with.');
+  assert.equal(sentLine('sms', '+91 98765 43210'), 'If there’s a booking on +91 98765 43210, the code is on its way to it by text message.');
 });
 
 test('a refusal is one line that says what to do', () => {
-  assert.equal(refusalText('please_wait', ''), 'Too many tries in a short time. Please wait a minute, then try again.');
-  assert.equal(refusalText('invalid_name', ''), 'Please enter your name as you gave it when booking.');
-  assert.equal(refusalText('booking_unavailable', '+91 99999 99999'), 'Bookings can’t be looked up here just now. Please contact Vinay at +91 99999 99999.');
+  const reach = 'message Vinay on WhatsApp at +91 99999 99999';
+  const contact = ' Message Vinay on WhatsApp at +91 99999 99999.';
+  const lines: [string, string][] = [
+    ['please_wait', 'Too many tries. Wait a minute, then try again.'],
+    ['invalid_name', 'Enter the name exactly as on the booking.'],
+    ['code_wrong', 'That code isn’t right. Check it and try again.'],
+    ['code_expired', 'That code has expired. Ask for a new one.'],
+    ['context_expired', 'That code has expired. Ask for a new one.'],
+    ['code_tries_used', 'Too many tries. Ask for a new code.'],
+    ['code_wait', 'Wait a moment before asking for a new code.'],
+    ['code_sends_used', 'We’ve sent several codes already. Try again later.'],
+    ['code_limit_reached', 'We’ve sent several codes already. Try again later.'],
+    ['lookup_unavailable', `We can’t send a code just now.${contact}`],
+    ['lookup_expired', 'Ask for a new code to see your bookings.'],
+    ['booking_not_found', 'Ask for a new code to see your bookings.'],
+    ['link_unavailable', 'This link no longer opens a booking. Look it up here.'],
+    ['cancel_closed', 'This booking can no longer be cancelled here.'],
+    ['turnstile', 'The security check didn’t finish. Try again.'],
+    ['turnstile_required', 'The security check didn’t finish. Try again.'],
+    ['booking_unavailable', `Bookings can’t be looked up here just now.${contact}`],
+    ['page_unavailable', `Bookings can’t be looked up here just now.${contact}`],
+    ['temporarily_unavailable', 'We couldn’t reach the booking system. Try again.'],
+  ];
+  for (const [code, line] of lines) assert.equal(refusalText(code, reach), line, code);
   assert.equal(refusalText('access_unavailable', ''), 'Bookings can’t be looked up here just now.');
-  assert.equal(refusalText('temporarily_unavailable', ''), 'We couldn’t reach the booking system. Please try again.');
 });

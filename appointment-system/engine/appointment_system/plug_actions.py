@@ -29,7 +29,7 @@ from .appointment_facts import PAID_OUTSIDE
 from .errors import Rejected
 from .contact_correction import SupportChange
 from .google_oauth import provider_calendar_resource
-from .plug_filters import names_agency, payments_only_with_payments, without_history
+from .plug_filters import cancel_without_meaning, names_agency, payments_only_with_payments, without_history, without_meaning
 from .plug_token import PlugRefused
 from .serialization import text as bounded_text
 from .service_control import ControlError
@@ -79,7 +79,7 @@ SHAPES = {
     'bookings.find': ({'number': ('text', True)}, {'reference': ('uuid', True)}),
     'bookings.detail': {'claim_id': ('uuid', True)},
     'bookings.move': WRITE | {'claim_id': ('uuid', True), 'expected_revision': ('int', True),
-                              'starts_at': ('time', True), 'reason': REASON},
+                              'starts_at': ('time', True), 'reason': REASON, 'asked_by': ('text', False)},
     'bookings.cancel': WRITE | {'claim_id': ('uuid', True), 'expected_revision': ('int', True), 'reason': REASON,
                                 'asked_by': ('text', False)},
     'bookings.correct_contact': WRITE | {'reference': ('uuid', True), 'expected_revision': ('int', True),
@@ -188,8 +188,18 @@ class CalendarRange(BaseModel):
 
 class Cancel(CancelAppointment):
     """`bookings.cancel`: the master may say who asked for the cancellation (071, build map 10 section 7.3); stored on
-    the cancel's own record and never answered (RD-49)."""
+    the cancel's own record and answered to the master alone (RD-49)."""
     asked_by: Literal['visitor', 'client', 'provider', 'support'] | None = None
+
+
+class Move(RescheduleAppointment):
+    """`bookings.move`: who asked for the new time (088). Stored on the move's own record, where it decides what the
+    customer may still do under the rule `refund_then_move`; no answer to a client's key ever says it."""
+    asked_by: Literal['visitor', 'client', 'provider', 'support'] | None = None
+
+
+# Whom a client's key may name as the one who asked for a move: its customer, or the person booked.
+CLIENT_ASKERS = frozenset({'visitor', 'provider'})
 
 
 class BookingNumber(BaseModel):
@@ -281,10 +291,14 @@ def _no_agency(ctx, action):
         raise PlugRefused('not_allowed', 403)
 
 
-def _booking_read(answer):
-    """A booking's answer for every role: never who changed it, or that it was changed (RD-49)."""
+def _booking_read(answer, master=False):
+    """A booking's answer for every role: never who changed it, or that it was changed (RD-49); and unless the reader is
+    the master, never what cancelling it means to the team, or meant (088)."""
     status, body = answer
-    return status, without_history(body) if status == 200 else body
+    if status != 200:
+        return status, body
+    body = without_history(body)
+    return status, body if master else without_meaning(body)
 
 
 def _checked(action):
@@ -362,11 +376,11 @@ def find(ctx):
     reference (owner scope only; the booking's payment observations only with `payments.see`)."""
     if 'number' in ctx.body:
         body = _model(BookingNumber, ctx.body)
-        status, answer = _booking_read(_engine(_staff_call(ctx, 'studio_booking_by_number', body.number), {'ok'}))
+        status, answer = _booking_read(_engine(_staff_call(ctx, 'studio_booking_by_number', body.number), {'ok'}), not _client_role(ctx))
         return status, payments_only_with_payments(answer, _payment_features(ctx)) if status == 200 else answer
     _company(ctx)
     body = _model(BookingLookup, ctx.body)
-    status, answer = _booking_read(_engine(_staff_call(ctx, 'studio_booking_lookup', body.reference), {'ok'}))
+    status, answer = _booking_read(_engine(_staff_call(ctx, 'studio_booking_lookup', body.reference), {'ok'}), not _client_role(ctx))
     return status, payments_only_with_payments(answer, ctx.features) if status == 200 else answer
 
 
@@ -375,15 +389,23 @@ def detail(ctx):
     """One booking, in the key's own scope: the receipt's payment facts only with `payments.see` (security review 03
     S-7; the way of paying stays)."""
     body = _model(AppointmentDetail, ctx.body)
-    status, answer = _booking_read(_engine(_staff_call(ctx, 'studio_appointment_detail', body.claim_id), {'ok'}))
+    status, answer = _booking_read(_engine(_staff_call(ctx, 'studio_appointment_detail', body.claim_id), {'ok'}), not _client_role(ctx))
     return status, payments_only_with_payments(answer, _payment_features(ctx)) if status == 200 else answer
 
 
 @_checked('bookings.move')
 def move(ctx):
-    body = _model(RescheduleAppointment, ctx.body)
+    """A new time. `asked_by` (088) from the master names anyone, from a client's key only its customer or the person
+    booked; anything else is refused before the database, which refuses it too. It is passed on only when given, so the
+    eight-argument call stays the same."""
+    if ctx.body.get('asked_by') is not None and _client_role(ctx) and ctx.body['asked_by'] not in CLIENT_ASKERS:
+        raise PlugRefused('not_allowed', 403)
+    body = _model(Move, ctx.body)
+    asked = () if body.asked_by is None else (body.asked_by,)
     value = _staff_call(ctx, 'studio_appointment_reschedule', body.operation_id, body.claim_id, body.expected_revision,
-                        body.reason, body.starts_at)
+                        body.reason, body.starts_at, *asked)
+    if isinstance(value, dict) and value.get('code') == 'not_allowed':
+        raise PlugRefused('not_allowed', 403)
     return _woken(ctx, _engine(value, {'rescheduled'}))
 
 
@@ -401,7 +423,8 @@ def cancel(ctx):
                         body.reason, *asked)
     if isinstance(value, dict) and value.get('code') == 'not_allowed':
         raise PlugRefused('not_allowed', 403)
-    return _woken(ctx, _engine(value, {'cancelled'}))
+    status, answer = _woken(ctx, _engine(value, {'cancelled'}))
+    return status, cancel_without_meaning(answer) if status == 200 and _client_role(ctx) else answer
 
 
 @_checked('bookings.correct_contact')

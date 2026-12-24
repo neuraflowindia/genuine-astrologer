@@ -1,5 +1,5 @@
 ---
-/* ReadingsGallery — was pages/readings/10-gallery.html (05-other-pages.md §2). Section 1, "the frames are drawn, then
+/* ReadingsGallery — was pages/readings/10-gallery.html. Section 1, "the frames are drawn, then
    filled": the heading block (sticky on laptops) and the gallery of the readings that are on, staggered like pictures on
    a wall. Opening (first view of /readings/ in a visit, about 2.4 s): the words rise; the frames' brass hairlines draw
    from their top centre both ways round; the pictures slide up into their frames; a planet drops onto each frame. Tiles
@@ -12,7 +12,6 @@ import BookButton from '../site/BookButton.astro';
 import World from '../site/World.astro';
 import { PLANET_OF } from '../../lib/planets.ts';
 import { NBSP, numberWord } from '../../lib/format.ts';
-import { MEETINGS } from '../../data/site-catalogue.ts';
 import type { SiteState } from '../../lib/site-state.ts';
 
 export interface Props {
@@ -21,9 +20,9 @@ export interface Props {
 const { site } = Astro.props;
 const wa = site.on('whatsapp');
 const bc = site.on('reading:birth-chart');
-const waHref = site.details.waHref();
+const waHref = site.details.waHref({ contact: true });
 const tiles = site.readingsOn;
-const ways = MEETINGS.filter((m) => site.on(`format:${m}`)).length;   // with only one, the tiles do not repeat it
+const ways = site.meetings.length;   // with only one, the tiles do not repeat it
 /* the count follows the readings that are on ("Five readings, …"; one: "One reading, …") */
 const n = tiles.length;
 const lede = n === 1
@@ -48,7 +47,7 @@ const lede = n === 1
 
     <ul class="rg-gallery" role="list">
       {tiles.map((r, i) => {
-        const a = site.book({ label: 'Book this reading', kind: 'this', reading: r.reading_name, slug: r.slug });
+        const a = site.book({ label: 'Book this reading', reading: r.reading_name, slug: r.slug });
         return (<><li class="rg-tile" data-reading={r.slug} data-planet={r.planet.colour}>
         <div class="rg-frame">
           <svg class="rg-line" aria-hidden="true" focusable="false"><path class="rg-line__a" d=""/><path class="rg-line__b" d=""/></svg>
@@ -66,7 +65,7 @@ const lede = n === 1
           </div>
           <p class="rg-q" data-sc-hide set:html={r.question}></p>
           <p class="rg-meta tnum" data-sc-hide>{site.on('fees') && <span data-feature="fees">{r.fee}&nbsp;· </span>}{r.length}</p>
-          {ways > 1 && r.meetingsLine && <p class="rg-meta" data-formats={r.meetingKeys} data-sc-hide>{r.meetingsLine}</p>}
+          {ways > 1 && r.meetingsLine && <p class="rg-meta" data-sc-hide>{r.meetingsLine}</p>}
           <p class="rg-acts" data-sc-hide>{a && <a class="rg-book" href={a.href} data-book data-feature="booking" data-wa-reading={r.reading_name} target={a.external ? '_blank' : undefined} rel={a.external ? 'noopener' : undefined}>{a.whatsappIcon && <svg class="icon" aria-hidden="true"><use href="#i-whatsapp-logo"/></svg>}<span class="btn__label">{a.label}</span><svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg></a>}<a class="rg-more" href={r.path}>More about it<span class="visually-hidden">: {r.reading_name}</span></a></p>
         </div>
       </li>

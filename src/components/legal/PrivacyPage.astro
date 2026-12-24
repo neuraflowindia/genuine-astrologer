@@ -1,13 +1,14 @@
 ---
 /* PrivacyPage — was pages/privacy/10-page.html.
-   Privacy (owner: page builder A). A quiet page (05-other-pages.md §8): the first screen (words, the date, the Saptarishi
-   motif; the "In short" card), then the text with its sticky "On this page" list. Words: 00004-legal/02-privacy-draft.md
-   (owner marks published with their recommended words; notes/builder-A.md lists them). Styles css/page-legal.css; script
-   js/page-legal.js. */
+   Privacy. A quiet page: the first screen (words, the date, the Saptarishi motif; the "In short" card), then the text
+   with its sticky "On this page" list. WhatsApp, Google and Razorpay are named for their part only while it is in use
+   (the ways to talk and online payment, read each time); the agreement is quoted in Book's own words (book-words.ts).
+   Styles css/page-legal.css; script js/page-legal.js. */
 import RulePetal from './RulePetal.astro';
 import StillPhoto from '../site/StillPhoto.astro';
-import { legalFormats, messageCarriers } from './legal.ts';
-import { agreedMessages } from '../../lib/booking-messages.ts';
+import { messageCarriers } from './legal.ts';
+import { agreement } from '../../lib/book-words.ts';
+import { meetingWords } from '../../lib/format.ts';
 import { orList, writtenWays } from '../../lib/switches.ts';
 import type { SiteState } from '../../lib/site-state.ts';
 
@@ -26,7 +27,7 @@ const ways = [...written, ...(site.on('call') ? ['by phone'] : [])];
     <div class="lg-intro">
       <h1 class="t-title lg-h1" id="lg-title" data-sc-hide>Privacy</h1>
       <p class="lg-lede" data-sc-hide>How Genuine Astrologer collects, uses, keeps and protects your details, and how to use your rights.</p>
-      <p class="lg-date" data-sc-hide><svg class="icon" aria-hidden="true"><use href="#i-calendar-blank"/></svg><span>Last updated: <time datetime="2026-12-22">22&nbsp;December 2026</time></span></p>
+      <p class="lg-date" data-sc-hide><svg class="icon" aria-hidden="true"><use href="#i-calendar-blank"/></svg><span>Last updated: <time datetime="2026-12-24">24&nbsp;December 2026</time></span></p>
       <StillPhoto class="lg-still" names={['sealed']} sizes="(min-width: 1680px) 690px, (min-width: 1024px) 570px, 92vw" data-sc-hide />
     </div>
     <aside class="lg-short" aria-labelledby="lg-short-title" data-sc-hide>
@@ -79,11 +80,11 @@ const ways = [...written, ...(site.on('call') ? ['by phone'] : [])];
       <section class="lg-sec" id="what-we-collect-and-why" aria-labelledby="what-we-collect-and-why-h" tabindex="-1">
         <h2 id="what-we-collect-and-why-h">What we collect, and why</h2>
         <p>We ask only for what each step needs.</p>
-        <p><strong>To book your reading and keep you informed about it.</strong> Your name, mobile number and email address, the reading you choose, how you want to talk (<span data-legal-formats="phone|video|in person">{legalFormats(site, 'phone|video|in person', 'phone, video or in person')}</span>) and your time. We use these to confirm your booking{site.on('format:video') && ', send you the video link'} and reach you if anything changes.{site.on('code-step') && <span data-feature="verifyCode"> We send a short code to your mobile to check that the number is yours.</span>}</p>
+        <p><strong>To book your reading and keep you informed about it.</strong> Your name, mobile number and email address, the reading you choose, how you want to talk ({meetingWords(site.meetings)}) and your time. We use these to confirm your booking{site.on('format:video') && ', send you the video link'} and reach you if anything changes.{site.on('code-step') && <span data-feature="verifyCode"> We send a short code to your mobile to check that the number is yours.</span>}{site.on('lookup-code') && ' When you look up your booking, we send you a short code, so that only you can open it.'}</p>
         <p><strong>To prepare your reading.</strong> Your date, time and place of birth, and your question. For marriage matching, the same birth details for the other person. For a Children and family reading, the child’s name and birth details. Vinay uses these only to prepare and give your reading, and to write your summary.</p>
         <p>Please do not send medical reports or other health records. Readings do not cover medical matters.</p>
         <p><strong>To take your payment.</strong> The amount, the reading paid for, and the payment’s reference and status.{site.on('online-payment') && <span data-feature="onlinePayment"> Your card, bank or UPI details go straight to our payment company, Razorpay. We never see or keep them.</span>}</p>
-        <p><strong>To give your reading and send your summary.</strong> Your reading takes place <span data-legal-formats="by phone|by video call on Google Meet|in person">{legalFormats(site, 'by phone|by video call on Google Meet|in person', 'by phone, by video call on Google Meet, or in person')}</span>. Vinay does not record readings. Your written summary comes to you <span data-off-whatsapp="by email">{site.phrase('legal.on-whatsapp')}</span>.</p>
+        <p><strong>To give your reading and send your summary.</strong> Your reading takes place {site.waysFull}.{site.reachedBy.any && ` Vinay reaches you on the number you give, ${site.reachedBy.any}.`} Vinay does not record readings. Your written summary comes to you <span data-off-whatsapp="by email">{site.phrase('legal.on-whatsapp')}</span>.</p>
         <p><strong>To answer your messages and requests.</strong> What you send or tell us{ways.length > 0 && ` ${orList(ways)}`}, and our replies.</p>
         <p><strong>To keep the website working and safe.</strong> Our website host automatically records basic technical details of each visit, such as the internet address, the browser and the time. These help us find faults and stop misuse.</p>
         <p>We do not send offers or marketing messages, we do not show advertising, and we do not use cookies that track you.</p>
@@ -103,7 +104,7 @@ const ways = [...written, ...(site.on('call') ? ['by phone'] : [])];
 
       <section class="lg-sec" id="your-agreement" aria-labelledby="your-agreement-h" tabindex="-1">
         <h2 id="your-agreement-h">Your agreement, and changing your mind</h2>
-        <p>When you book, we ask you to agree, with a box that is never ticked for you, that Vinay may use your details for your reading and {agreedMessages(site.confirmationBy, site.on('whatsapp'), 'your')}.{written.length > 0 && <> If you send your details {orList(written)} instead, we use them in the same way, only for your reading.</>}</p>
+        <p>When you book, we ask you to tick a box that is never ticked for you: “{agreement(site.confirmationBy, site.on('whatsapp'))}”{written.length > 0 && <> If you send your details {orList(written)} instead, we use them in the same way, only for your reading.</>}</p>
         <p>You can withdraw your agreement at any time, just as easily: send a message to {phone && <><a class="link" data-tel href={d.telHref}><span class="nowrap" data-setting="phoneDisplay">{d.phoneDisplay}</span></a></>}{phone && mail && ' or '}{mail && <a class="link" data-mail href={d.mailHref}><span data-setting="email">{d.email}</span></a>}. We then stop using your details and delete them, apart from anything the law requires us to keep. What was done before stays valid. If you withdraw before your reading, Vinay cannot prepare it; please contact him about your booking.</p>
       </section>
 
@@ -126,8 +127,8 @@ const ways = [...written, ...(site.on('call') ? ['by phone'] : [])];
           {site.on('online-payment') && <li data-feature="onlinePayment">our payment company, Razorpay, to take payments and send refunds;</li>}
           <li>the companies that host this website and our booking records;</li>
           <li>the services that carry our messages: {messageCarriers(site)};</li>
-          <li>Cloudflare, to check that each booking is made by a person, not a program;</li>
-          <li>Google, for {site.on('format:video') && 'video readings on Google Meet, for '}Vinay’s calendar and to store the encrypted backups;</li>
+          <li>Cloudflare, to check that each booking is made{site.on('lookup-code') && ' or looked up'} by a person, not a program;</li>
+          <li>Google, {site.on('format:video') && 'for video readings on Google Meet, for Vinay’s calendar and '}to store the encrypted backups;</li>
           <li>the people who build and look after this website for us, under a written agreement.</li>
         </ul>
         <p>Some of these companies keep data on servers outside India, in Singapore and the United States. Indian law allows this. We choose well-established companies that protect data with strong security.</p>
@@ -157,7 +158,7 @@ const ways = [...written, ...(site.on('call') ? ['by phone'] : [])];
 
       <section class="lg-sec" id="cookies-and-your-browser" aria-labelledby="cookies-and-your-browser-h" tabindex="-1">
         <h2 id="cookies-and-your-browser-h">Cookies and your browser</h2>
-        <p>We do not use cookies for tracking or advertising. While you browse, your browser remembers, for that visit only, that a page’s opening animation has played, so it does not play again.</p>
+        <p>We do not use cookies for tracking or advertising. While you browse, your browser remembers, for that visit only, that a page’s opening animation has played, so it does not play again.{(site.on('booking') || site.on('my-booking')) && ' While you book or look up a booking, a cookie and a small record in your browser keep it together, for up to a day.'}</p>
       </section>
 
       <section class="lg-sec" id="changes-to-this-policy" aria-labelledby="changes-to-this-policy-h" tabindex="-1">

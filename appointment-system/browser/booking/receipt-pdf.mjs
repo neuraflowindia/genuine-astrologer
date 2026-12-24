@@ -1,10 +1,12 @@
 import {isV2,showDuration,locationLabel} from './experience-contract.mjs';
 import {checkedReceiptFacts,appointmentLabel,money} from './protocol.mjs';
+import {wayName} from './messages.mjs';
 
 /** Only the facts printed in the document participate in its freshness check. */
 export const pdfFacts=receipt=>JSON.stringify(['request_id','booking_revision','appointment_state','service_name',
  'starts_at','ends_at','timezone','amount_paise','captured_paise','refunded_paise','currency','meeting_mode','meeting_state','meet_url']
- .map(key=>receipt[key]??null).concat(isV2(receipt)?[receipt.facts_version,receipt.resource_id,receipt.resource_name,receipt.payment_method,receipt.amount_due_paise,receipt.display_duration,receipt.location?.name??null,receipt.location?.address??null,receipt.location?.maps_url??null]:[]));
+ .map(key=>receipt[key]??null).concat(isV2(receipt)?[receipt.facts_version,receipt.resource_id,receipt.resource_name,receipt.payment_method,receipt.amount_due_paise,receipt.display_duration,receipt.location?.name??null,receipt.location?.address??null,receipt.location?.maps_url??null]:[])
+ .concat(receipt.contact_channel?[receipt.contact_channel]:[]));
 
 export async function buildAppointmentPDF(receipt,{brand,load,contacts=[],generatedAt=new Date()}){
  const r=checkedReceiptFacts(receipt,receipt.request_id);
@@ -24,7 +26,9 @@ export async function buildAppointmentPDF(receipt,{brand,load,contacts=[],genera
   ['Agreed fee: '+money(r.amount_paise),12],
   ...(r.payment_method==='at_clinic'?[['Payment method: Pay at the clinic',12],['Amount to pay at the clinic: '+money(r.amount_due_paise),12]]:
    [...(isV2(r)?[['Payment method: Online',12]]:[]),['Payment recorded: '+money(r.captured_paise),12],['Refund recorded: '+money(r.refunded_paise),12]]),['Booking reference: '+r.request_id,10],
-  ...(r.meeting_mode==='in_person'?[['Clinic: '+locationLabel(r),12],['Directions: Open map',12]]:[[r.meeting_mode==='internal'?'Meeting: contact the practice for the arrangements.':r.meet_url?
+  ...(r.meeting_mode==='in_person'?[['Clinic: '+locationLabel(r),12],['Directions: Open map',12]]:
+   // A chat or a call has no link to wait for; it is named, never the customer's number.
+   ['chat','phone'].includes(r.meeting_mode)?[['How: '+wayName(r.meeting_mode,r.contact_channel),12]]:[[r.meeting_mode==='internal'?'Meeting: contact the practice for the arrangements.':r.meet_url?
    'Google Meet: '+r.meet_url:r.meeting_state==='needs_attention'?
    'Meeting link needs attention. Please contact the practice.':'Meeting link is being prepared. Download again later for the link.',12]]),
   ...(isV2(r)?[['For cancellations or changes, contact the clinic.',12],...contacts.map(c=>[c.label+': '+c.phone,12])]:[]),

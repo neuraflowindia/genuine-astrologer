@@ -1,8 +1,8 @@
 ---
-/* BookPanel.astro — the seal panel (laptop: columns 1–4, sticky; was pages/book/10-book.html): Vinay's seal with a socket
-   for each step's planet, and the "Your booking" summary, both filled by public/js/page-book.js (the steps themselves
-   stand beside it: no second list of them, fit review 23). Phones
-   show the slim strip under the lede instead (BookHead). The summary stays hidden until there is a choice to show. */
+/* BookPanel.astro — the seal panel (laptop: columns 1–4, sticky): Vinay's seal with a socket for each step's planet (the
+   last step's two light together: its own and the booking's), which step this is, and the "Your booking" summary, all kept
+   by public/js/page-book.js. Phones show the slim strip under the title instead (BookHead). The summary stays hidden until
+   there is a choice to show, and on the last step, whose rows say the same. */
 ---
     <aside class="bk-panel" aria-label="Your booking">
       <div class="bk-seal" data-loop aria-hidden="true">
@@ -36,6 +36,7 @@
           <g class="bk-seal__glint"><circle class="bk-glint bk-glint--wide" r="112" pathLength="1"/><circle class="bk-glint" r="112" pathLength="1"/></g>
         </svg>
       </div>
+      <p class="bk-panel__step" data-step-text data-sc-hide>Step 1 of 5</p>
 
       <div class="bk-sum" data-sc-hide hidden>
         <dl class="bk-sum__list">
@@ -43,7 +44,6 @@
           <div class="bk-sum__row" data-sum="talk" hidden><dt>Way to talk:</dt><dd></dd></div>
           <div class="bk-sum__row" data-sum="when" hidden><dt>Day and time:</dt><dd></dd></div>
           <div class="bk-sum__row" data-sum="fee" hidden><dt>Fee:</dt><dd class="tnum"></dd></div>
-          <div class="bk-sum__row" data-sum="ref" hidden><dt>Booking number:</dt><dd class="tnum"></dd></div>
         </dl>
       </div>
     </aside>

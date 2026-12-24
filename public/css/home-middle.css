@@ -1,12 +1,9 @@
 /* Genuine Astrologer — Home, middle sections: Meet Vinay (#about), Kind words (#reviews), How a reading works (#how).
-   Owners (BUILD-CONTRACT.md §2b): builder 2 for Meet Vinay and Kind words; the Sky-and-How helper (session 3) for How a
-   reading works. Specification: ../00003-website-ideation/04-home-page.md §4–§6, with fix rounds 1 and 2
-   (../00003-website-ideation/reviews/05- and 08-fix-round-…-decisions.md) and chunk 03's session 3 refresh (H7).
    Tokens only from css/tokens.css; brass only as fine lines and rims (never fills or text). Motion lives in
    js/home-middle.js (scenes) and here (the two calm living layers). Order: 0 photographic grounds · 1 Meet Vinay ·
    2 Kind words · 3 How a reading works · 4 living layers and reduced motion. */
 
-/* 0. Photographic grounds (image helper, round 2). Each band shows its texture photograph over a finished drawn
+/* 0. Photographic grounds. Each band shows its texture photograph over a finished drawn
    ground; if a file is missing the drawn ground is what shows. */
 .kind { --kind-ground: none; }
 .how { --how-smoke: none; }
@@ -138,7 +135,7 @@
 .kind__head { grid-column: 1 / span 4; align-self: center; }
 .kind__titles { position: relative; padding-right: 7rem; }
 .kind__line { margin-top: 0.875rem; font-size: 1.0625rem; line-height: 1.5; color: color-mix(in srgb, var(--ink-2) 72%, var(--ink)); max-width: 22em; }   /* ≥ 7:1 on the fibred paper */
-.kind__mark { display: none; }   /* session 3: the moons motif now carries the pattern; the "66" read as a stray glyph (craft review 12, #8) */
+.kind__mark { display: none; }   /* the moons motif carries the pattern */
 
 /* The letters photograph, in a rounded frame with a pale-brass hairline 8 px outside it */
 .kind__photo { position: relative; margin-top: 2.5rem; }
@@ -266,7 +263,7 @@
   .kind__tabs { gap: 0.875rem; }
 }
 @media (max-width: 599.98px) {
-  .kind__photo { display: none; }      /* phones: the words come at once (fit review 23) */
+  .kind__photo { display: none; }      /* phones: the words come at once */
   .kind__body { margin-top: 2.5rem; }
   .kind__wisp { display: none; }
   .letter__quote p { text-indent: 0; }
@@ -280,7 +277,7 @@
   .kind__arrows { gap: 0.5rem; }
 }
 
-/* 3. How a reading works: the page's one deep indigo band (session 3: the Sky-and-How helper) ------------------- */
+/* 3. How a reading works: the page's one deep indigo band ------------------- */
 /* The planet's journey through the night: a night ground with a very soft smoke and a few still pearl stars; the steps
    are pearl fine-line drawings drawn like the site's other line art, each with one pale-brass accent, standing on one baseline
    in four even columns under a pale-brass thread hung between four pearl pins. Text in --on-night and --on-night-2 (at least

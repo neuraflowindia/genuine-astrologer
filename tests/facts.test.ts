@@ -15,11 +15,6 @@ test('the facts file holds what the pages need, and any photograph it names is t
     assert.ok(v && v.trim() === v, JSON.stringify(v));
   }
   for (const k of ['avif', 'webp'] as const) for (const f of roomSet(k).split(', ')) assert.ok(existsSync(join(root, 'public', f.split(' ')[0])), f);
-  if (facts.night) {
-    assert.match(facts.night.from, /^\d\d:\d\d$/);
-    assert.match(facts.night.to, /^\d\d:\d\d$/);
-    assert.ok(facts.night.notice_hours > 0);
-  }
   if (facts.portrait) {
     assert.ok(facts.portrait.alt);
     for (const w of PORTRAIT_WIDTHS) for (const k of ['avif', 'webp']) assert.ok(existsSync(join(root, `public/img/about/${facts.portrait.base}-${w}w.${k}`)));

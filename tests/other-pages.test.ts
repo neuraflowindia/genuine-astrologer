@@ -1,13 +1,15 @@
 /* The other pages' own helpers (About, Questions, Contact, the legal pages): the answers' contact links, the FAQ
-   structured data, and the quiet pages' way-to-talk wording and office line. */
+   structured data, and the quiet pages' lines for the ways to talk and the office. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { fillLinks } from '../src/components/questions/fill-links.ts';
 import { faqJsonLd, plain } from '../src/components/questions/faq.ts';
-import { legalFormats, legalRemote, officeLine } from '../src/components/legal/legal.ts';
-import { applyOff, deriveBoard, makeOn } from '../src/lib/switches.ts';
-import type { QuestionView, SiteState } from '../src/lib/site-state.ts';
-import { everythingOn } from './helpers.ts';
+import { officeLine, placeLine, wayLines } from '../src/components/legal/legal.ts';
+import questionFile from '../src/content/questions.json' with { type: 'json' };
+import readingFile from '../src/content/readings.json' with { type: 'json' };
+import { joinSite, type QuestionView, type SiteState } from '../src/lib/site-join.ts';
+import { applyOff } from '../src/lib/switches.ts';
+import { changed, everythingOn } from './helpers.ts';
 
 const details = {
   telHref: 'tel:+911234567890',
@@ -17,7 +19,9 @@ const details = {
   email: 'vinay@example.in',
   office: { line1: 'Lajpat Nagar II', line2: 'New Delhi 110024', mapsQuery: 'Lajpat Nagar II, New Delhi' },
 } as unknown as SiteState['details'];
-const site = (...off: string[]) => ({ on: makeOn(deriveBoard(applyOff(everythingOn(), off).settings)) }) as unknown as SiteState;
+const joined = (settings = everythingOn()): SiteState =>
+  joinSite({ settings, readings: readingFile as any, questions: questionFile as any, origin: 'https://example.org', dev: { enabled: false, off: [], unknown: [] } });
+const site = (...off: string[]) => joined(applyOff(everythingOn(), off).settings);
 
 test('fillLinks fills only an answer’s data-tel and data-mail links from the settings', () => {
   const html =
@@ -52,18 +56,20 @@ test('plain() and the FAQ structured data', () => {
   });
 });
 
-test('the quiet pages’ ways to talk (js/page-legal.js §1, now on the server)', () => {
-  const spec = 'by phone|by video call on Google Meet|in person in Delhi';
-  const text = 'by phone, by video call on Google Meet, or in person in Delhi';
-  assert.equal(legalFormats(site(), spec, text), text);
-  assert.equal(legalFormats(site('in-person'), spec, text), 'by phone or by video call on Google Meet');
-  assert.equal(legalFormats(site('video'), spec, text), 'by phone or in person in Delhi');
-  assert.equal(legalFormats(site('phone', 'video'), spec, text), 'in person in Delhi');
-  assert.equal(legalFormats(site('phone', 'video', 'in-person'), spec, text), text);
-  assert.equal(legalRemote(site()), 'For phone and video readings, choose a quiet place with a good network.');
-  assert.equal(legalRemote(site('video')), 'For phone readings, choose a quiet place with a good network.');
-  assert.equal(legalRemote(site('phone')), 'For video readings, choose a quiet place with a good network.');
-  assert.equal(legalRemote(site('phone', 'video')), null);
+test('one line for each way to talk that is on', () => {
+  const lines = (s: SiteState) => Object.fromEntries(wayLines(s).map((x) => [x.key, x.text]));
+  assert.deepEqual(wayLines(site()).map((x) => x.label), ['Text chat', 'Audio call', 'Video call', 'In person']);
+  assert.deepEqual(wayLines(site('video', 'in-person')).map((x) => x.key), ['chat', 'phone']);
+  assert.equal(lines(site()).phone, 'Vinay calls you at the booked time, by phone or on WhatsApp.');
+  assert.equal(lines(site()).video, 'The Google Meet link comes to you by email before your reading. Open it at the booked time on your phone or computer.');
+  assert.match(lines(joined(changed((d) => { d.booking.confirmation_channels = []; d.readings['birth-chart'].meetings = ['video']; }))).video, /comes to you on WhatsApp before/);
+  assert.equal(lines(joined(changed((d) => { d.booking.contact_rule = null; }))).phone, 'Vinay calls you at the booked time, by phone.');
+});
+
+test('a quiet place, for every reading that is not a visit', () => {
+  assert.equal(placeLine(site('in-person')), 'Choose a quiet place with a good network.');
+  assert.equal(placeLine(site()), 'Unless you come in person, choose a quiet place with a good network.');
+  assert.equal(placeLine(site('chat', 'phone', 'video')), null);
 });
 
 test('the office line keeps the PIN with its city', () => {

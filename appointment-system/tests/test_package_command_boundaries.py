@@ -25,6 +25,21 @@ class PackageCommandBoundaries(unittest.TestCase):
   installed=self.command('install',self.source,'--target',self.target,'--expected-root',self.target,'--installation-id',self.options['installation_id'],'--project-id',self.options['project_id'])
   self.assertEqual(installed['status'],'installed')
   same=self.command('identical',self.source,'--target',self.target/'appointment-system');self.assertEqual(same['content_digest'],release['content_digest'])
+ def test_every_refusal_is_one_line_and_no_traceback(self):
+  # 2.0.0-rc.3: a wrong project id used to end in a traceback, whose last line alone said why.
+  package.build(self.source,release='2.0.0-rc.1',test_copy=True)
+  identity=('--expected-root',self.target,'--installation-id',self.options['installation_id'])
+  cases=((('install',self.source,'--target',self.target,*identity,'--project-id','another-project'),
+          'Installation refused. Target project settings differ from the intended installation.'),
+         (('upgrade',self.source,'--target',self.target,*identity,'--project-id',self.options['project_id']),
+          'Installation refused. Cannot upgrade a missing package.'),
+         (('verify',self.source/'engine'),'Package refused. Release manifest is required.'),
+         (('build',self.source,'--release','no release'),'Package refused. Invalid release name.'))
+  for arguments,words in cases:
+   with self.subTest(arguments[0]):
+    with self.assertRaises(SystemExit) as stopped:self.command(*arguments)
+    self.assertEqual(stopped.exception.code,words);self.assertIsNone(stopped.exception.__cause__)
+    self.assertTrue(stopped.exception.__suppress_context__)
  def test_upgrade_command_retains_previous_package_and_missing_target_is_refused(self):
   self.command('install',self.source,'--target',self.target,'--expected-root',self.target,'--installation-id',self.options['installation_id'],'--project-id',self.options['project_id'])
   (self.source/'engine/appointment_system/application.py').write_text('VALUE=2\n');package.build(self.source,release='2.0.0-rc.2',test_copy=True)

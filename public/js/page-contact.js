@@ -1,5 +1,5 @@
 /* Genuine Astrologer — Contact (/contact/): its three scenes, the office details from settings, and the short form
-   (05-other-pages.md §7). Owner: page builder D. Markup pages/contact/; styles css/page-contact.css.
+  . Markup pages/contact/; styles css/page-contact.css.
    The form is a real, working path that stores and sends nothing itself: Send checks the fields, lays the message out in
    blocks (opening line, blank line, the message, blank line, one fact per line) and opens WhatsApp (a new tab on laptops)
    or the visitor's own email app with it ready; a calm note and a "Copy message" button follow, in case nothing opened.
@@ -123,7 +123,7 @@
       el.setAttribute('aria-invalid', good ? 'false' : 'true');
       if (err) {
         err.hidden = good;
-        if (el === msgEl && !good) err.lastElementChild.textContent = el.value.trim() ? 'Please write a little more.' : el.getAttribute('data-error');
+        if (el === msgEl && !good) err.lastElementChild.textContent = el.value.trim() ? 'Write a little more.' : el.getAttribute('data-error');
       }
       return good;
     }

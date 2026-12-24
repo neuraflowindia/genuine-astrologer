@@ -1,10 +1,10 @@
 ---
 /* BookButton.astro — a Book button (today's `data-book`), drawn final by the server (switches.ts → bookAction):
-   booking on → its own label, to /book/ (or /book/?reading=<slug>); booking off with WhatsApp on → "Chat on WhatsApp"
-   (or "Ask on WhatsApp" for kind="this"), the WhatsApp logo first, opening WhatsApp in a new tab; both off → nothing.
+   booking on → its own label, to /book/ (or /book/?reading=<slug>); booking off with WhatsApp on → "Ask on WhatsApp",
+   the WhatsApp logo first, opening WhatsApp in a new tab; both off → nothing.
    Usage:  <BookButton site={site} class="btn btn--shine" label="Book a reading" />
            <BookButton site={site} class="btn btn--primary" label="Book a reading" attrs={{ 'data-close': '' }} />
-           <BookButton site={site} class="btn btn--shine" label="Book this reading" kind="this"
+           <BookButton site={site} class="btn btn--shine" label="Book this reading"
                        slug="muhurat" reading="muhurat reading" /> */
 import type { ReadingSlug } from '../../data/site-catalogue.ts';
 import type { SiteState } from '../../lib/site-state.ts';
@@ -13,7 +13,6 @@ export interface Props {
   site: SiteState;
   class: string;
   label: string;
-  kind?: 'book' | 'this';
   /** the reading's lower-case name for the WhatsApp line ("muhurat reading"); also written as data-wa-reading */
   reading?: string;
   slug?: ReadingSlug;
@@ -21,8 +20,8 @@ export interface Props {
   attrs?: Record<string, string>;
 }
 
-const { site, class: cls, label, kind = 'book', reading, slug, attrs = {} } = Astro.props;
-const a = site.book({ label, kind, reading, slug });
+const { site, class: cls, label, reading, slug, attrs = {} } = Astro.props;
+const a = site.book({ label, reading, slug });
 ---
 {a && (
   <a

@@ -54,3 +54,17 @@ class PaymentPolicyBoundaries(TestCase):
         ready=replace(self.held,order=Order.READY,order_attempted_at=self.now-timedelta(minutes=1),order_id='order_saved')
         self.assertEqual(customer_actions(ready,self.now)['next_actions'],['resume_payment','check_status'])
         self.assertNotIn('resume_payment',customer_actions(ready,ready.hold_expires_at)['next_actions'])
+
+    def test_a_closed_order_lets_the_customer_choose_again_unless_a_payment_of_it_moves(self):
+        """091: `provider_terminal` is the company's own word that nobody paid; money that moves after all is never talked over."""
+        closed=replace(self.held,appointment=Appointment.EXPIRED,order=Order.READY,order_attempted_at=self.now-timedelta(minutes=12),order_id='order_saved',
+            hold_expires_at=self.now-timedelta(minutes=1),resolution=Resolution.TERMINAL,resolved_at=self.now)
+        for payment,code,actions in ((Payment.UNOBSERVED,'choose_new_time',['choose_new_time']),(Payment.FAILED,'choose_new_time',['choose_new_time']),
+                (Payment.PENDING,'checking_payment',['check_status','contact_support']),
+                (Payment.CAPTURED,'payment_needs_review',['contact_support','check_status'])):
+            with self.subTest(payment):
+                self.assertEqual(customer_actions(replace(closed,payment=payment),self.now),{'customer_message_code':code,'next_actions':actions})
+                still=replace(closed,payment=payment,resolution=None,resolved_at=None)
+                self.assertNotIn('choose_new_time',customer_actions(still,self.now)['next_actions'])
+        late=replace(closed,appointment=Appointment.REVIEW)
+        self.assertEqual(customer_actions(late,self.now)['customer_message_code'],'payment_needs_review')

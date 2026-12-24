@@ -1,5 +1,12 @@
-"""Website guard with fresh signed reads; ordinary site and enquiries do not depend on Neon."""
+"""Website guard with fresh signed reads; ordinary site and enquiries do not depend on Neon.
+
+While booking is off every booking address answers 404. One exception (088): where customers cancel by themselves
+(`self_cancel`), "My booking" stays open, because a customer must be able to cancel in time whatever the website sells
+today. `MyBooking` asks the database whether it does; a website without the setting, a reader that is missing and a read
+that fails all answer the same 404 as before.
+"""
 import re
+import time
 from fastapi.responses import JSONResponse
 from .service_control import ControlError
 from .surfaces import classify
@@ -8,9 +15,34 @@ HEADERS={"Cache-Control":"private, no-store","Referrer-Policy":"no-referrer",
          "X-Content-Type-Options":"nosniff","X-Robots-Tag":"noindex, nofollow"}
 
 
+# "My booking", by its exact addresses: the private link, the one-time code, the cancel, and the page's own context.
+MY_BOOKING=frozenset({"/api/booking/link","/api/booking/lookup/start","/api/booking/lookup/resend","/api/booking/lookup/check",
+                      "/api/booking/lookup/list","/api/booking/cancel","/api/checkout-context"})
+# The activation a page context made while booking is off belongs to: none (088's api_create_context).
+NO_ACTIVATION="00000000-0000-0000-0000-000000000000"
+
+
+class MyBooking:
+    """Whether "My booking" stays open while booking is off (`my_booking_open`, 088), read at most once every `seconds`
+    per process. It only opens the address: the database admits every request again under its own locks."""
+    def __init__(self,store,*,seconds=5,clock=time.monotonic):
+        self.store=store;self.seconds=seconds;self.clock=clock;self.value=False;self.until=None
+
+    async def open(self):
+        if self.until is None or self.clock()>=self.until:
+            from starlette.concurrency import run_in_threadpool
+            try:value=await run_in_threadpool(self.store.my_booking_open) is True
+            except Exception:value=False  # unreadable is closed, as before this setting existed
+            self.value=value;self.until=self.clock()+self.seconds
+        return self.value
+
+
 class BookingVisibility:
-    def __init__(self,app,reader):
-        self.app=app;self.reader=reader
+    def __init__(self,app,reader,my_booking=None):
+        self.app=app;self.reader=reader;self.my_booking=my_booking
+
+    async def still_open(self,path):
+        return path in MY_BOOKING and self.my_booking is not None and await self.my_booking.open()
 
     async def __call__(self,scope,receive,send):
         if scope["type"]!="http":return await self.app(scope,receive,send)
@@ -36,9 +68,12 @@ class BookingVisibility:
             return await JSONResponse({"code":code,"enabled":False},status,headers=HEADERS)(scope,receive,send)
         if state_path:
             return await JSONResponse({"enabled":state["enabled"],"activation_epoch":state["activation_epoch"]},headers=HEADERS)(scope,receive,send)
-        if state["enabled"] is not True:
+        off=state["enabled"] is not True
+        if off and not await self.still_open(path):
             return await JSONResponse({"code":"page_unavailable"},404,headers=HEADERS)(scope,receive,send)
-        scope.setdefault("state",{})["booking_activation_epoch"]=state["activation_epoch"]
+        # Off: no activation admits it; the mark is this guard's own, and only "My booking" reads it.
+        scope.setdefault("state",{}).update(booking_activation_epoch=None if off else state["activation_epoch"],
+                                            my_booking_while_off=off)
         denied=False
         async def current_send(message):
             nonlocal denied
@@ -48,7 +83,8 @@ class BookingVisibility:
                 # booking response must not escape after that transition.
                 try:
                     latest=await self.reader.read()
-                    visible=latest["enabled"] is True and latest["activation_epoch"]==state["activation_epoch"]
+                    visible=((not off and latest["enabled"] is True and latest["activation_epoch"]==state["activation_epoch"])
+                             or await self.still_open(path))
                 except (ControlError,UnicodeError):visible=False
                 if not visible:
                     denied=True

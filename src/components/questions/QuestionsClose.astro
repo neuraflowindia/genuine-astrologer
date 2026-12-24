@@ -26,7 +26,7 @@ const closeLine = site.questionsCloseLine();
           {closeLine && <p class="qp-close__line" data-sc-hide data-off-whatsapp="Ask Vinay by email. He replies himself.">{closeLine}</p>}
           <div class="actions qp-close__ways" data-hide-action-bar="over">
             <BookButton site={site} class="btn btn--shine btn--shine-pearl qp-close__mid" label="Book a reading" attrs={{ 'data-sc-hide': '' }} />
-            {site.on('wa-twin') && <a class="btn btn--ghost-pearl qp-close__side" data-wa data-wa-twin data-feature="whatsapp" href={d.waHref()} data-sc-hide rel="noopener" target="_blank"><svg class="icon" aria-hidden="true"><use href="#i-whatsapp-logo"/></svg>Chat on WhatsApp</a>}
+            {site.on('wa-twin') && <a class="btn btn--ghost-pearl qp-close__side" data-wa data-wa-twin data-feature="whatsapp" href={d.waHref({ contact: true })} data-sc-hide rel="noopener" target="_blank"><svg class="icon" aria-hidden="true"><use href="#i-whatsapp-logo"/></svg>Ask on WhatsApp</a>}
             {site.on('email') && <a class="link link--pearl qp-close__side qp-close__mail" data-mail href={d.mailHref} data-sc-hide><svg class="icon" aria-hidden="true"><use href="#i-envelope-simple"/></svg><span>Email Vinay</span></a>}
           </div>
         </div>

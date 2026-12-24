@@ -1,0 +1,419 @@
+{
+ "about": "How a way reaches the customer (rc.3): `rule` the website's `contact_rule` (null: none), `way` the chosen way, `number` the customer's, `asked` the channel the request names (null: none). SQL contact_channel_answer (085) and the browser module both answer every one. The numbers are invented.",
+ "cases": [
+  {
+   "name": "a chat needs no rule",
+   "rule": null,
+   "way": "chat",
+   "number": "+919876543210",
+   "asked": null,
+   "answer": {
+    "channel": "whatsapp"
+   }
+  },
+  {
+   "name": "a chat to a number abroad",
+   "rule": null,
+   "way": "chat",
+   "number": "+12025550123",
+   "asked": null,
+   "answer": {
+    "channel": "whatsapp"
+   }
+  },
+  {
+   "name": "a chat under a rule for calls is still WhatsApp",
+   "rule": {
+    "phone": [
+     "phone_in"
+    ]
+   },
+   "way": "chat",
+   "number": "+919876543210",
+   "asked": null,
+   "answer": {
+    "channel": "whatsapp"
+   }
+  },
+  {
+   "name": "a chat asked on WhatsApp",
+   "rule": null,
+   "way": "chat",
+   "number": "+919876543210",
+   "asked": "whatsapp",
+   "answer": {
+    "channel": "whatsapp"
+   }
+  },
+  {
+   "name": "a chat asked as a call",
+   "rule": null,
+   "way": "chat",
+   "number": "+919876543210",
+   "asked": "phone",
+   "answer": {
+    "code": "contact_unavailable"
+   }
+  },
+  {
+   "name": "a chat without a number",
+   "rule": null,
+   "way": "chat",
+   "number": null,
+   "asked": null,
+   "answer": {
+    "code": "contact_unavailable"
+   }
+  },
+  {
+   "name": "a call without a rule is what it was",
+   "rule": null,
+   "way": "phone",
+   "number": "+919876543210",
+   "asked": null,
+   "answer": {
+    "channel": null
+   }
+  },
+  {
+   "name": "a call abroad without a rule is what it was",
+   "rule": null,
+   "way": "phone",
+   "number": "+12025550123",
+   "asked": null,
+   "answer": {
+    "channel": null
+   }
+  },
+  {
+   "name": "a call without a rule cannot be asked on WhatsApp",
+   "rule": null,
+   "way": "phone",
+   "number": "+919876543210",
+   "asked": "whatsapp",
+   "answer": {
+    "code": "contact_unavailable"
+   }
+  },
+  {
+   "name": "a call without a rule cannot be asked as a call",
+   "rule": null,
+   "way": "phone",
+   "number": "+919876543210",
+   "asked": "phone",
+   "answer": {
+    "code": "contact_unavailable"
+   }
+  },
+  {
+   "name": "an Indian number: a phone call by default",
+   "rule": {
+    "phone": [
+     "phone_in",
+     "whatsapp"
+    ]
+   },
+   "way": "phone",
+   "number": "+919876543210",
+   "asked": null,
+   "answer": {
+    "channel": "phone"
+   }
+  },
+  {
+   "name": "an Indian number that picks WhatsApp",
+   "rule": {
+    "phone": [
+     "phone_in",
+     "whatsapp"
+    ]
+   },
+   "way": "phone",
+   "number": "+919876543210",
+   "asked": "whatsapp",
+   "answer": {
+    "channel": "whatsapp"
+   }
+  },
+  {
+   "name": "an Indian number that names the default",
+   "rule": {
+    "phone": [
+     "phone_in",
+     "whatsapp"
+    ]
+   },
+   "way": "phone",
+   "number": "+919876543210",
+   "asked": "phone",
+   "answer": {
+    "channel": "phone"
+   }
+  },
+  {
+   "name": "a number abroad: WhatsApp by default",
+   "rule": {
+    "phone": [
+     "phone_in",
+     "whatsapp"
+    ]
+   },
+   "way": "phone",
+   "number": "+12025550123",
+   "asked": null,
+   "answer": {
+    "channel": "whatsapp"
+   }
+  },
+  {
+   "name": "a number abroad on WhatsApp",
+   "rule": {
+    "phone": [
+     "phone_in",
+     "whatsapp"
+    ]
+   },
+   "way": "phone",
+   "number": "+12025550123",
+   "asked": "whatsapp",
+   "answer": {
+    "channel": "whatsapp"
+   }
+  },
+  {
+   "name": "a number abroad cannot ask for a phone call",
+   "rule": {
+    "phone": [
+     "phone_in",
+     "whatsapp"
+    ]
+   },
+   "way": "phone",
+   "number": "+12025550123",
+   "asked": "phone",
+   "answer": {
+    "code": "contact_unavailable"
+   }
+  },
+  {
+   "name": "WhatsApp named first is the default for all",
+   "rule": {
+    "phone": [
+     "whatsapp",
+     "phone_in"
+    ]
+   },
+   "way": "phone",
+   "number": "+919876543210",
+   "asked": null,
+   "answer": {
+    "channel": "whatsapp"
+   }
+  },
+  {
+   "name": "WhatsApp first, an Indian number picks a call",
+   "rule": {
+    "phone": [
+     "whatsapp",
+     "phone_in"
+    ]
+   },
+   "way": "phone",
+   "number": "+919876543210",
+   "asked": "phone",
+   "answer": {
+    "channel": "phone"
+   }
+  },
+  {
+   "name": "calls to India only: an Indian number",
+   "rule": {
+    "phone": [
+     "phone_in"
+    ]
+   },
+   "way": "phone",
+   "number": "+919876543210",
+   "asked": null,
+   "answer": {
+    "channel": "phone"
+   }
+  },
+  {
+   "name": "calls to India only: a number abroad",
+   "rule": {
+    "phone": [
+     "phone_in"
+    ]
+   },
+   "way": "phone",
+   "number": "+12025550123",
+   "asked": null,
+   "answer": {
+    "code": "contact_unavailable"
+   }
+  },
+  {
+   "name": "calls to India only: WhatsApp is not offered",
+   "rule": {
+    "phone": [
+     "phone_in"
+    ]
+   },
+   "way": "phone",
+   "number": "+919876543210",
+   "asked": "whatsapp",
+   "answer": {
+    "code": "contact_unavailable"
+   }
+  },
+  {
+   "name": "calls anywhere: a number abroad",
+   "rule": {
+    "phone": [
+     "phone",
+     "whatsapp"
+    ]
+   },
+   "way": "phone",
+   "number": "+12025550123",
+   "asked": null,
+   "answer": {
+    "channel": "phone"
+   }
+  },
+  {
+   "name": "calls anywhere: a number abroad picks WhatsApp",
+   "rule": {
+    "phone": [
+     "phone",
+     "whatsapp"
+    ]
+   },
+   "way": "phone",
+   "number": "+12025550123",
+   "asked": "whatsapp",
+   "answer": {
+    "channel": "whatsapp"
+   }
+  },
+  {
+   "name": "WhatsApp only: an Indian number",
+   "rule": {
+    "phone": [
+     "whatsapp"
+    ]
+   },
+   "way": "phone",
+   "number": "+919876543210",
+   "asked": null,
+   "answer": {
+    "channel": "whatsapp"
+   }
+  },
+  {
+   "name": "WhatsApp only: a phone call is not offered",
+   "rule": {
+    "phone": [
+     "whatsapp"
+    ]
+   },
+   "way": "phone",
+   "number": "+919876543210",
+   "asked": "phone",
+   "answer": {
+    "code": "contact_unavailable"
+   }
+  },
+  {
+   "name": "a call without a number",
+   "rule": {
+    "phone": [
+     "phone_in",
+     "whatsapp"
+    ]
+   },
+   "way": "phone",
+   "number": null,
+   "asked": null,
+   "answer": {
+    "code": "contact_unavailable"
+   }
+  },
+  {
+   "name": "a video call has no channel",
+   "rule": {
+    "phone": [
+     "phone_in",
+     "whatsapp"
+    ]
+   },
+   "way": "google_meet",
+   "number": "+919876543210",
+   "asked": null,
+   "answer": {
+    "channel": null
+   }
+  },
+  {
+   "name": "a video call cannot ask for one",
+   "rule": {
+    "phone": [
+     "phone_in",
+     "whatsapp"
+    ]
+   },
+   "way": "google_meet",
+   "number": "+919876543210",
+   "asked": "whatsapp",
+   "answer": {
+    "code": "contact_unavailable"
+   }
+  },
+  {
+   "name": "a video call without a number",
+   "rule": {
+    "phone": [
+     "phone_in",
+     "whatsapp"
+    ]
+   },
+   "way": "google_meet",
+   "number": null,
+   "asked": null,
+   "answer": {
+    "channel": null
+   }
+  },
+  {
+   "name": "a visit has no channel",
+   "rule": {
+    "phone": [
+     "phone_in",
+     "whatsapp"
+    ]
+   },
+   "way": "in_person",
+   "number": "+919876543210",
+   "asked": null,
+   "answer": {
+    "channel": null
+   }
+  },
+  {
+   "name": "a visit cannot ask for one",
+   "rule": {
+    "phone": [
+     "phone_in",
+     "whatsapp"
+    ]
+   },
+   "way": "in_person",
+   "number": "+919876543210",
+   "asked": "phone",
+   "answer": {
+    "code": "contact_unavailable"
+   }
+  }
+ ]
+}

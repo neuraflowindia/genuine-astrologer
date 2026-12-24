@@ -1,0 +1,22 @@
+---
+/* BookWays.astro — how to talk: the first thing Book asks. The ways that can be booked now stand as cards, in the
+   website's order; the readings below follow the one chosen (public/js/page-book.js, which also gives a visitor abroad
+   each card's own line). With a single way there is nothing to choose: one line says how the reading happens. Words:
+   src/lib/book-ways.ts. */
+import type { BookWay } from '../../lib/book-ways.ts';
+
+export interface Props {
+  /** the ways that can be booked now */
+  ways: BookWay[];
+}
+const { ways } = Astro.props;
+---
+{ways.length > 1 ? (
+  <fieldset class="bk-group" id="bk-format" data-err="Choose how you’d like to talk.">
+    <legend class="bk-label">How would you like to talk?<span class="bk-req" aria-hidden="true">*</span></legend>
+    <p class="bk-err" id="bk-format-err" hidden></p>
+    <div class="bk-cards">
+      {ways.map((w) => <label class="bk-card" data-format={w.key}><input type="radio" name="format" value={w.key} required><svg class="icon" aria-hidden="true"><use href={`#${w.icon}`}/></svg><span class="bk-card__text"><span class="bk-card__name">{w.name}</span><span class="bk-card__line">{w.line}</span></span><span class="bk-pickring" aria-hidden="true"><span class="bk-ldot bk-ldot--saff"></span></span></label>)}
+    </div>
+  </fieldset>
+) : ways.map((w) => <p class="bk-oneway">{w.alone}</p>)}

@@ -1,30 +1,31 @@
 ---
-/* My booking (/my-booking/) — a visitor sees her bookings with the full name and mobile number she booked with (the
-   booking system's name-and-number lookup, settings `lookup: "name_phone"`): 2 fields and 1 button show her bookings;
-   one tap opens a booking (with a single booking, it opens at once). Laid out as Book is: the heading column on the
-   left over a small framed night sky with a star line (tan, the planet of the confirmation), the card on the right; on
-   phones, one column without the sky.
-   Behaviour: src/scripts/my-booking.ts (the booking system's format 3 lookup module, bundled) with the wording of
-   src/lib/my-booking.ts. Styles css/page-book.css (fields, rows, alerts) and css/page-my-booking.css. It carries no
-   third-party script (docs/format-3-lookup.md: the page may one day read the private link from its address).
-   Switched off with booking: 302 to /contact/ (the lookup closes with booking). */
+/* My booking (/my-booking/) — a visitor opens her booking from the private link in an email, at once; or with the mobile
+   number she booked with and the code sent to her email; or, while the booking system still says so (settings `lookup:
+   "name_phone"`), with her name and number. With a single booking the list is skipped. An open booking can be cancelled
+   there while the booking system says so, or moved by a message to Vinay on WhatsApp. Laid out as Book is: the heading
+   column on the left over a small framed night sky with a star line (tan, the planet of the confirmation), the card on
+   the right; on phones, one column without the sky.
+   Behaviour: src/scripts/my-booking.ts with the wording of src/lib/my-booking.ts. Styles css/page-book.css (fields, rows,
+   alerts, the code box) and css/page-my-booking.css. The page loads no script of another company: Cloudflare's human check
+   comes only when a code is asked for, long after the private link has left the address (docs/format-3-lookup.md).
+   Switched off with booking (302 to /contact/) unless customers can cancel by themselves: then the booking system answers
+   it while booking is closed too, and so does this page. */
+import { cancelWords } from '../../../appointment-system/browser/booking/format-3-cancel.mjs';
 import Base from '../../layouts/Base.astro';
 import { getSiteState } from '../../lib/site-state.ts';
+import { ZONE_LINE } from '../../lib/my-booking.ts';
 import { offForward } from '../../lib/nav.ts';
+import { turnstileSiteKey } from '../../lib/turnstile-key.ts';
 
 const site = await getSiteState(Astro);
 const off = offForward(site.on, { page: 'my-booking' });
 if (off) return off;
 
-const d = site.details;
-const call = site.on('call');
-const wa = site.on('whatsapp') && !call;
-const mail = site.on('email');
-/* the ways to reach Vinay that are on, for the one-line refusals the script draws */
-const reach = [call || site.on('whatsapp') ? d.phoneDisplay : '', mail ? d.email : ''].filter(Boolean).join(' or ');
+const byCode = site.on('lookup-code');
+const words = cancelWords('en');
 ---
 <Base site={site} id="my-booking" title="My booking · Genuine Astrologer" description="See your booking with Vinay: your reading, its day and time, and how you will talk."
-  path="/my-booking/" robots="noindex, nofollow" nav="" pageFeature="booking" pageOff="/contact/" actionBar="off"
+  path="/my-booking/" robots="noindex, nofollow" nav="my-booking" navCurrent="page" actionBar="off"
   css={['/css/page-book.css', '/css/page-my-booking.css']} js={['/js/night-window.js']}>
 <main id="main" class="page" tabindex="-1">
 <section class="section mb" id="my-booking" data-ground="paper" aria-labelledby="mb-title">
@@ -32,7 +33,6 @@ const reach = [call || site.on('whatsapp') ? d.phoneDisplay : '', mail ? d.email
     <div class="mb-head">
       <h1 class="bk-h1 t-title" id="mb-title">My booking</h1>
       <p class="bk-hindi"><svg class="star4" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 0c.6 3.7 1.6 5.6 3 6.4C12.2 7.1 14 7.6 16 8c-2 .4-3.8.9-5 1.6-1.4.8-2.4 2.7-3 6.4-.6-3.7-1.6-5.6-3-6.4C3.8 8.9 2 8.4 0 8c2-.4 3.8-.9 5-1.6C6.4 5.6 7.4 3.7 8 0z"/></svg><span lang="hi">मेरी बुकिंग</span></p>
-      <p class="bk-lede">Your name and mobile number, as you gave them when booking.</p>
       <div class="nw nw--panel on-night mb-sky" data-nw-sky="d" data-nw-glow="0.66 0.7" data-nw-dawn="0.35" data-nw-depth="0.72" data-nw-stars="16" data-nw-sparkles="2" data-nw-stars-area="0.05 0.06 0.95 0.86" data-nw-stars-area-phone="0.05 0.06 0.95 0.86" data-nw-seed="41" aria-hidden="true">
         <div class="nw-ink"></div>
         <span class="brass-edge"></span>
@@ -43,49 +43,96 @@ const reach = [call || site.on('whatsapp') ? d.phoneDisplay : '', mail ? d.email
     <div class="mb-main">
       <noscript><p class="bk-noscript">Looking up a booking here needs JavaScript, which is switched off in your browser. Vinay’s details are at the foot of this page.</p></noscript>
 
-      <div class="mb-card" id="mb-card" data-reach={reach}>
+      <div class="mb-card" id="mb-card" data-reach={site.reachWords} data-wa={site.on('whatsapp') && site.details.whatsapp} data-site-key={byCode && turnstileSiteKey()}>
+        <div class="bk-alert mb-alert" role="alert" tabindex="-1" hidden><svg class="icon" aria-hidden="true"><use href="#i-warning-circle"/></svg><p class="mb-alert__text"></p></div>
+        <div class="mb-view mb-opening" data-view="opening" hidden>
+          <p data-opening>Opening your booking…</p>
+          <button type="button" class="btn btn--ghost" data-retry hidden>Try again</button>
+        </div>
         <form class="mb-view mb-form" id="mb-form" data-view="form" novalidate>
+          {!byCode && (
           <div class="bk-field">
-            <label class="bk-label" for="mb-name">Your name<span class="bk-req" aria-hidden="true">*</span></label>
+            <label class="bk-label" for="mb-name">The name on the booking<span class="bk-req" aria-hidden="true">*</span></label>
             <p class="bk-err" id="mb-name-err" hidden></p>
             <input class="bk-input" id="mb-name" name="full_name" type="text" required minlength="2" maxlength="100" autocomplete="name" autocapitalize="words" enterkeyhint="next" aria-describedby="mb-name-err">
           </div>
+          )}
           <div class="bk-field">
-            <label class="bk-label" for="mb-phone">Mobile number<span class="bk-req" aria-hidden="true">*</span></label>
+            <label class="bk-label" for="mb-phone">The number you booked with<span class="bk-req" aria-hidden="true">*</span></label>
             <p class="bk-err" id="mb-phone-err" hidden></p>
             <div class="bk-tel">
               <span class="bk-tel__cc"><span class="bk-tel__plus" aria-hidden="true">+</span><input class="bk-input bk-input--cc" id="mb-cc" name="country_code" type="text" value="91" maxlength="3" inputmode="numeric" autocomplete="tel-country-code" autocorrect="off" spellcheck="false" enterkeyhint="next" aria-label="Country code" aria-describedby="mb-phone-err"></span>
               <input class="bk-input bk-input--phone" id="mb-phone" name="phone" type="tel" required maxlength="20" autocomplete="tel-national" inputmode="tel" enterkeyhint="go" aria-describedby="mb-phone-err">
             </div>
           </div>
-          <div class="bk-alert mb-alert" role="alert" tabindex="-1" hidden><svg class="icon" aria-hidden="true"><use href="#i-warning-circle"/></svg><p class="mb-alert__text"></p></div>
-          <button type="submit" class="btn btn--primary bk-paybtn mb-go"><span class="bk-spin" aria-hidden="true"></span><span class="mb-go__label">Show my bookings</span></button>
+          <button type="submit" class="btn btn--primary bk-paybtn mb-go"><span class="bk-spin" aria-hidden="true"></span><span class="mb-go__label">{!byCode ? 'Show my bookings' : site.confirmationBy.includes('sms') ? 'Send me a code' : 'Email me a code'}</span></button>
         </form>
+
+        {byCode && (
+        <form class="mb-view mb-code" id="mb-code" data-view="code" novalidate hidden>
+          <h2 class="mb-h2" id="mb-code-h">Enter the code we sent</h2>
+          <div class="bk-field">
+            <label class="bk-label" for="mb-otp">6-digit code<span class="bk-req" aria-hidden="true">*</span></label>
+            <p class="bk-hint" id="mb-otp-hint"></p>
+            <p class="bk-err" id="mb-otp-err" role="alert" hidden></p>
+            <input class="bk-input bk-input--code" id="mb-otp" name="code" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="go" required aria-describedby="mb-otp-hint mb-otp-err">
+          </div>
+          <div class="bk-code__actions">
+            <button type="submit" class="btn btn--primary bk-paybtn"><span class="bk-spin" aria-hidden="true"></span><span>Show my bookings</span></button>
+            <button type="button" class="bk-linkbtn" data-resend aria-disabled="true"></button>
+            <button type="button" class="bk-linkbtn" data-back>Change number</button>
+          </div>
+        </form>
+        )}
+        {byCode && <div class="bk-turnstile" data-check hidden></div>}
 
         <div class="mb-view mb-list" data-view="list" hidden>
           <div class="mb-bar">
             <h2 class="mb-h2" id="mb-list-h" tabindex="-1">Your bookings</h2>
             <button type="button" class="bk-linkbtn" data-again>Search again</button>
           </div>
+          <p class="mb-zone" data-zone hidden>{ZONE_LINE}</p>
           <ul class="mb-items" id="mb-items" aria-labelledby="mb-list-h"></ul>
           <button type="button" class="btn btn--ghost mb-more" data-more hidden>Show more</button>
         </div>
 
         <div class="mb-view mb-none" data-view="none" hidden>
           <h2 class="mb-h2" id="mb-none-h" tabindex="-1">No bookings found</h2>
-          <p class="mb-none__line">Please check your name and number are as you gave them when booking.</p>
+          <p class="mb-none__line">{byCode ? 'Check that the number is the one you booked with.' : 'Check that the name and number are the ones you booked with.'}</p>
           <button type="button" class="btn btn--ghost" data-again>Try again</button>
         </div>
 
         <div class="mb-view mb-detail" data-view="detail" hidden>
           <button type="button" class="bk-linkbtn mb-back" data-back><svg class="icon" aria-hidden="true"><use href="#i-caret-left"/></svg>Your bookings</button>
           <h2 class="bk-done__h mb-detail__h" id="mb-detail-h" tabindex="-1"></h2>
-          <p class="bk-done__ref"><span>Booking number: <span class="tnum" data-ref></span></span><span class="mb-chip" data-state hidden></span></p>
+          <p class="mb-length" data-length hidden></p>
+          <div class="mb-gone" data-gone tabindex="-1" hidden>
+            <h3 class="mb-ask__h">Cancelled</h3>
+            <p class="mb-ask__money" data-gone-line></p>
+          </div>
+          <p class="bk-done__ref"><span>Booking number: <span class="tnum nowrap" data-ref></span></span><span class="mb-chip" data-state hidden></span></p>
           <dl class="bk-done__rows mb-rows" id="mb-rows"></dl>
+          <p class="mb-note" data-note tabindex="-1" hidden></p>
+          <div class="mb-acts" data-acts hidden></div>
+          <div class="mb-ask" data-ask hidden>
+            <h3 class="mb-ask__h" id="mb-ask-h" tabindex="-1">{words.ask}</h3>
+            <p class="mb-ask__money"><span data-money></span><span data-free hidden> You can <a class="link" data-free-link>move it once, free</a>.</span></p>
+            <div class="mb-ask__actions">
+              <button type="button" class="btn btn--primary bk-paybtn" data-cancel-yes><span class="bk-spin" aria-hidden="true"></span><span>Yes, cancel it</span></button>
+              <button type="button" class="btn btn--ghost" data-cancel-no>{words.keep}</button>
+            </div>
+          </div>
         </div>
       </div>
+      <script is:inline>
+        /* Opened from the private link in an email: the form is never seen first. The link itself is read by the page's own script. */
+        if (/^#k=/.test(location.hash)) {
+          var mb = document.getElementById('mb-card');
+          mb.querySelector('[data-view="form"]').hidden = true;
+          mb.querySelector('[data-view="opening"]').hidden = false;
+        }
+      </script>
 
-      <p class="bk-done__last mb-last">Need to change something? Please {call ? 'contact Vinay at ' : wa ? 'contact Vinay ' : mail ? 'contact Vinay at ' : ''}{call && <a class="link" data-tel href={d.telHref}><span class="nowrap" data-setting="phoneDisplay">{d.phoneDisplay}</span></a>}{wa && <a class="link" data-wa href={d.waHref()} rel="noopener" target="_blank">on WhatsApp</a>}{(call || wa) && mail && (wa ? ' or at ' : ' or ')}{mail && <a class="link" data-mail href={d.mailHref}><span data-setting="email">{d.email}</span></a>}{!call && !wa && !mail && <a class="link" href="/contact/">contact Vinay</a>}.</p>
       <p class="visually-hidden" id="mb-live" aria-live="polite"></p>
     </div>
   </div>

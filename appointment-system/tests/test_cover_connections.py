@@ -87,6 +87,20 @@ class MigrationConnection(unittest.TestCase):
                     raise psycopg.errors.QueryCanceled('statement timeout')
         # A database error raised by the step itself is reduced to the same fixed code, its text dropped.
         self.assertEqual(str(caught.exception), 'conversion_connection_unavailable')
+        self.assertFalse(hasattr(caught.exception, 'schema_file'))
+
+    def test_a_migration_that_stops_keeps_its_file_s_name_and_nothing_else(self):
+        failure = psycopg.errors.CheckViolation('a value of a row')
+        failure.schema_file = '086_notice_bands.sql'
+        with mock.patch.object(connections, 'configured_installation', return_value=DOCUMENT), \
+                mock.patch.object(connections, 'checked_config', return_value={}), \
+                mock.patch.object(connections.psycopg, 'connect', self.connect):
+            with self.assertRaises(connections.ConversionError) as caught:
+                with connections.migration_connection(DSN, Installation(DOCUMENT)):
+                    raise failure
+        self.assertEqual((str(caught.exception), caught.exception.schema_file),
+                         ('conversion_connection_unavailable', '086_notice_bands.sql'))
+        self.assertIsNone(caught.exception.__cause__)
 
 
 if __name__ == '__main__':

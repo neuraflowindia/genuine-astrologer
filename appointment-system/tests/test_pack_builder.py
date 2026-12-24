@@ -20,6 +20,8 @@ from tools import messages as tool
 from tools.format3 import pack_builder as pb
 from tools.format3 import words as converter_words
 
+from . import owed_message_pack as packs
+
 WORDS = Path(__file__).resolve().parents[1] / 'tools' / 'format3' / 'default-words.json'
 SITE = 'https://clinic.example.com'
 
@@ -160,6 +162,72 @@ class Words(unittest.TestCase):
         for where, words in cases:
             with self.subTest(where=where):
                 self.refused(words, where, site='http://plain.example.com' if where == 'site' else SITE)
+
+    def test_words_with_a_way_s_line_say_that_way_in_every_message(self):
+        # The review of 23 December 2026 (M2): a website's own words with the two new lines and nothing else confirmed a chat
+        # as "Asha ji will contact you to arrange it" and a call on WhatsApp as "Phone call", and every check let it through.
+        def own(*, whatsapp=True, email=True, chat=True, call=True):
+            words = small()
+            booking, forms = words['kinds']['booking'], words['formats']['en']['forms']
+            old = {'?phone|How: {meeting}. {astroShort} will call you.': '?phone|How: Phone call. {astroShort} will call you.',
+                   '\n?chat|How: {meeting}. {astroShort} will message you.': '', '?!meet,!phone,!visit,!chat|': '?!meet,!phone,!visit|'}
+            for line, before in old.items() if whatsapp else ():
+                self.assertIn(line, booking['whatsapp']['en']['body'])
+                booking['whatsapp']['en']['body'] = booking['whatsapp']['en']['body'].replace(line, before)
+            rows = booking['email']['en']['facts'][0]
+            if email:
+                rows[:] = [dict(row, **{'phone': {'v': 'Phone call. {astroShort} will call you.'},
+                                        '!meet,!phone,!visit,!chat': {'if': '!meet,!phone,!visit'}}.get(row.get('if'), {}))
+                           for row in rows if row.get('if') != 'chat']
+            if not chat:
+                del forms['meetingChat']
+            if not call:
+                del forms['meetingWhatsapp']
+            return words
+        for changes, where in (({}, 'booking.whatsapp.en.meetingChat'), ({'whatsapp': False}, 'booking.email.en.meetingChat'),
+                               ({'chat': False}, 'booking.whatsapp.en.meetingWhatsapp'),
+                               ({'chat': False, 'whatsapp': False}, 'booking.email.en.meetingWhatsapp'),
+                               ({'call': False}, 'booking.whatsapp.en.meetingChat')):
+            with self.subTest(changes=changes):
+                self.refused(own(**changes), where)
+        # Words from before both ways, and the starting words, build as ever.
+        self.assertEqual(pb.build(own(chat=False, call=False), SITE).pack['languages'], ['en'])
+        # A website may say a way in its own words instead of `{meeting}`: its own line for a chat, `wacall` for the call.
+        words = own()
+        booking = words['kinds']['booking']
+        booking['states'] = ['meeting', 'call', 'other', 'booker']
+        body = booking['whatsapp']['en']['body'].replace(
+            '?phone|How: Phone call.', '?chat|How: we will write to you on WhatsApp.\n?wacall|How: a call on WhatsApp.\n?phone,!wacall|How: Phone call.')
+        booking['whatsapp']['en']['body'] = body.replace('?!meet,!phone,!visit|', '?!meet,!phone,!visit,!chat|')
+        rows = booking['email']['en']['facts'][0]
+        rows += [{'k': 'How', 'v': 'We will write to you on WhatsApp.', 'if': 'chat'}, {'k': 'App', 'v': 'WhatsApp', 'if': 'wacall'}]
+        self.assertEqual(pb.build(words, SITE).pack['languages'], ['en'])
+        booking['email']['en']['facts'][0] = rows[:-1]
+        self.refused(words, 'booking.email.en.meetingWhatsapp')
+        # Messages that never say how a visit is held confirm nothing wrong.
+        silent = small()
+        silent['kinds']['booking']['whatsapp']['en']['body'] = 'Hello {name}, your booking {number} is confirmed.'
+        silent['kinds']['booking']['whatsapp']['en']['buttons'] = [{'t': 'My booking', 'u': 'myBooking'}]
+        silent['kinds']['booking']['email']['en']['facts'] = [[{'k': 'When', 'v': '{when}'}]]
+        del silent['kinds']['booking']['email']['en']['button']
+        self.assertEqual(pb.build(silent, SITE).pack['languages'], ['en'])
+
+    def test_the_words_for_customers_who_cancel_need_the_link(self):
+        words = dict(small(), selfCancel=True)
+        self.assertIn('To cancel, open My booking.', json.dumps(pb.build(words, SITE).pack))
+        self.refused(dict(words, selfCancel='yes'), 'selfCancel')
+        self.refused(dict(words, selfcancel=True), 'keys')
+        del words['links']['myBooking']
+        self.refused(words, 'selfCancel')
+
+    def test_the_look_of_the_emails_is_the_websites_own(self):
+        plain = pb.build(small(), SITE).pack
+        self.assertNotIn('look', plain)
+        dressed = pb.build(dict(small(), look=packs.look()), SITE).pack
+        self.assertEqual(dressed['look'], packs.look())
+        self.assertEqual({**dressed, 'digest': plain['digest']}, {**plain, 'look': packs.look()})
+        self.assertNotEqual(dressed['digest'], plain['digest'])
+        self.refused(dict(small(), look={'colours': {}}), 'pack: look')
 
     def test_a_message_over_its_limits_is_refused(self):
         changes = {'waVisitor': 100, 'waHead': 5, 'waHeadGaps': 0, 'waFoot': 3, 'waBtn': 4, 'smsGaps': 1,

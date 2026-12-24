@@ -40,7 +40,24 @@ VERSION_2_LEGACY = {key: value for key, value in VERSION_2.items() if key != 'ap
 # is a new review.
 ACTION_READERS = {'entry_studio_appointment_cancel', 'entry_studio_appointment_reschedule', 'message_previous',
                   'message_meeting_made', 'privacy_change_rows', 'privacy_remove_day', 'staff_appointment_answer',
-                  'studio_move_times'}
+                  'studio_move_times',
+                  # rc.3 (085; RD-204): only whether a full refund is owed, never who asked.
+                  'cancelled_refund',
+                  # rc.3 (088; the fix round). Under the older rule `one_change`: only whether the customer still has her one
+                  # change, from whether a move was made for her; that answer is a yes or a no.
+                  'booking_cancel_offer',
+                  # rc.3 (088; RD-204). The rule: who asked for each move decides what a cancel means, never answered.
+                  'cancellation_verdict',
+                  # The one cancel, which writes the record; its answer to the staff, read from that record (what the
+                  # cancel meant, for the master; never who asked); and the customer's own cancel, which finds its repeat.
+                  'cancel_confirmed_booking', 'staff_cancel_answer', 'api_booking_cancel',
+                  # The master's refunds to make: what the cancel meant, never who asked.
+                  'plug_money_to_do',
+                  # What a cancelled booking says about its money when it is opened again: what the cancel meant, never who
+                  # cancelled or asked.
+                  'booking_cancelled_money',
+                  # rc.3 (091). Whether money given back is exactly what the cancel owes: its verdict and its amount only.
+                  'cancellation_refunded'}
 # What changes from one booking to the next and is not a fact of the rule: ids, instants, numbers.
 VOLATILE = (re.compile(r'[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}'), re.compile(r'pay_[0-9a-f]{14}'),
             re.compile(r'\b[0-9a-f]{64}\b'),
@@ -578,10 +595,15 @@ class AskedBy(FrozenRulesFixture):
                 with self.subTest(asked_by=asked_by, when=when):
                     self.assertEqual(seen[asked_by], seen[None])
 
-    def test_only_the_cancel_names_it_and_the_action_records_have_known_readers(self):
+    def test_only_the_change_functions_name_it_and_the_action_records_have_known_readers(self):
         named = self.db.value("SELECT jsonb_agg(p.proname ORDER BY p.proname) FROM pg_proc p WHERE "
                               "p.pronamespace='appointment_system'::regnamespace AND p.prosrc ~ 'asked_by';")
-        self.assertEqual(named, ['entry_studio_appointment_cancel', 'studio_appointment_cancel'])
+        # rc.3 (088; RD-204): a move records it too, the rule reads it, and the master's detail of a cancelled booking under
+        # `refund_then_move` says it (`staff_appointment_answer`; never a client's key, `test_sql_cancellation_rule`).
+        # `booking_cancel_offer` counts the customer's own moves under the older rule `one_change` and answers yes or no.
+        self.assertEqual(named, ['booking_cancel_offer', 'cancel_confirmed_booking', 'cancellation_verdict', 'entry_studio_appointment_cancel',
+                                 'entry_studio_appointment_reschedule', 'staff_appointment_answer', 'studio_appointment_cancel',
+                                 'studio_appointment_reschedule'])
         readers = set(self.db.value("SELECT jsonb_agg(DISTINCT p.proname) FROM pg_proc p WHERE "
                                     "p.pronamespace='appointment_system'::regnamespace AND p.prosrc ~ 'staff_appointment_actions';"))
         self.assertLessEqual(readers, ACTION_READERS)

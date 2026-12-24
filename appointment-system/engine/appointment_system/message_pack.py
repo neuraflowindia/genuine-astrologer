@@ -27,16 +27,25 @@ CONDS = {'online': 'pay', 'direct': 'pay', 'self': 'other', 'other': 'other', 'b
          'account': 'form', 'refused': 'form', 'nokeys': 'form', 'mismatch': 'form', 'meetwait': 'form',
          'daylimit': 'form', 'course': 'course', 'nocourse': 'course',
          # Chunk 02 (G1): a booking's meeting kind; a pack kind listing the state key `meeting` picks its words by it.
-         'meet': 'meeting', 'phone': 'meeting', 'visit': 'meeting',
+         'meet': 'meeting', 'phone': 'meeting', 'visit': 'meeting', 'chat': 'meeting',
+         # rc.3 (SQL message_state, 085): `wacall` holds for an audio call on WhatsApp, `fullrefund` when the customer is
+         # owed a full refund for a cancelled booking. A pack lists the keys `call` and `refund` only where it wants them.
+         'wacall': 'call', 'fullrefund': 'refund',
          # Chunk 04 (B4, build map §3.5): `booker` holds when the booker's name is kept, `minor` when the guardian's
          # agreement is (SQL message_state, 080).
          'booker': 'booker', 'minor': 'minor'}
 STATE_KEYS = ('pay', 'other', 'birth', 'wa', 'pair', 'ask', 'email', 'q', 'topics', 'note', 'form', 'course', 'meeting',
-              'booker', 'minor')
-# G1: each condition of `meeting` and the kind it names (SQL message_state, 065); `internal` holds none.
-MEETING_NAMES = {'meet': 'google_meet', 'phone': 'phone', 'visit': 'in_person'}
+              'call', 'refund', 'booker', 'minor')
+# G1: each condition of `meeting` and the kind it names (SQL message_state, 085); `internal` holds none.
+MEETING_NAMES = {'meet': 'google_meet', 'phone': 'phone', 'visit': 'in_person', 'chat': 'chat'}
 # G1: the pack line that holds a kind's words, per language (formats.<language>.forms.<line>; SQL meeting_words_line).
-MEETING_LINES = {'google_meet': 'meetingMeet', 'phone': 'meetingPhone', 'in_person': 'meetingVisit'}
+# `whatsapp` is an audio call on WhatsApp: a `phone` booking whose `contact_channel` says so.
+MEETING_LINES = {'google_meet': 'meetingMeet', 'phone': 'meetingPhone', 'in_person': 'meetingVisit', 'chat': 'meetingChat',
+                 'whatsapp': 'meetingWhatsapp'}
+# How the customer is reached, as a calendar file's place names it: never the number, whatever a pack's own lines say.
+CALENDAR_WAYS = {'chat': {'en': 'WhatsApp chat', 'hi': 'व्हाट्सऐप चैट', 'hi-Latn': 'WhatsApp chat'},
+                 'whatsapp': {'en': 'WhatsApp call', 'hi': 'व्हाट्सऐप कॉल', 'hi-Latn': 'WhatsApp call'},
+                 'phone': {'en': 'Phone call', 'hi': 'फ़ोन कॉल', 'hi-Latn': 'Phone call'}}
 # Chunk 04 (B2): the optional line of a booking whose kind is the website's own `internal` arrangement. No service
 # lists `internal` in its `meetings`, so no pack is refused for lacking it; a pack without it gives such a booking
 # no `{meeting}`, as before.
@@ -48,7 +57,7 @@ ACCOUNT_FORMS = ('refused', 'nokeys', 'mismatch')
 LANGUAGES = ('en', 'hi', 'hi-Latn')  # chunk 04 (B1): Hinglish, Hindi in Latin letters (BCP 47)
 CHANNELS = ('whatsapp', 'sms', 'email')
 GRIDS = ('booking_confirmation', 'booking_new', 'booking_changed', 'enquiry_new', 'enquiry_received', 'security', 'team',
-         'booking_reminder')
+         'booking_reminder', 'booking_cancelled')
 PARTS = {'whatsapp': ('header', 'body', 'footer', 'buttons'), 'sms': ('body',),
          'email': ('subject', 'preview', 'heading', 'lead', 'facts', 'button', 'after', 'links', 'attach', 'sections',
                    'foot', 'plain'),
@@ -64,6 +73,9 @@ MY_BOOKING_FRAGMENT = '#k={linkKey}'
 TOP_KEYS = frozenset(('format', 'digest', 'site', 'brand', 'languages', 'kinds', 'templates', 'index', 'vars',
                       'formats', 'people', 'facts', 'courses', 'links', 'smsLinks', 'limits', 'cal', 'foot', 'mailFoot',
                       'registered'))
+# rc.3: the website's own look of its emails, optional (message_layout.py). Without it every email looks as before.
+LOOK_KEYS = frozenset(('colours', 'corners', 'text', 'titles', 'fonts'))
+LOOK_COLOURS = frozenset(('page', 'card', 'edge', 'facts', 'ink', 'ink2', 'ink3', 'button', 'line'))
 MAX_PACK = 1048576
 REASONS = ('channel_off', 'cell_off', 'not_connected', 'message_pack_missing', 'template_unregistered',
            'no_destination', 'daily_limit', 'message_mode_missing', 'practice_recipients_missing')
@@ -142,6 +154,8 @@ def holds(name: str, state: Mapping) -> bool:
         value = state.get('form') in ACCOUNT_FORMS
     elif bare in MEETING_NAMES:
         value = state.get('meeting') == MEETING_NAMES[bare]
+    elif bare in ('wacall', 'fullrefund'):
+        value = bool(state.get(CONDS[bare]))
     elif bare in FORMS:
         value = state.get('form') == bare
     else:
@@ -241,13 +255,10 @@ class Var:
     name: str
     len: int
     wa_cut: int | None
-    alt: tuple  # ((condition list, len), ...) — at most one entry (w.md §1.5)
+    alt: tuple  # ((condition list, len), ...): the shortest that holds counts (w.md §1.5; up to four since rc.3)
 
     def length(self, state: Mapping) -> int:
-        for names, size in self.alt:
-            if all_hold(names, state):
-                return size
-        return self.len
+        return min((size for names, size in self.alt if all_hold(names, state)), default=self.len)
 
 
 @dataclass(frozen=True)
@@ -296,6 +307,7 @@ class Pack:
     facts: Mapping = field(default_factory=dict)
     courses: Mapping = field(default_factory=dict)
     revision: int | None = None
+    look: Mapping | None = None
 
     def kind(self, kind_id: str) -> Kind:
         found = self.kinds.get(kind_id)
@@ -384,7 +396,7 @@ def _parse_vars(raw) -> dict:
         _need(isinstance(name, str) and re.fullmatch(r'[A-Za-z0-9_]{1,40}', name) and name not in found, 'vars[].name')
         _need(_int(item['len'], 1, 2000) and (item['waCut'] is None or _int(item['waCut'], 1, 2000)), 'vars[].len')
         alt = item['alt']
-        _need(isinstance(alt, Mapping) and len(alt) <= 1, 'vars[].alt')
+        _need(isinstance(alt, Mapping) and len(alt) <= 4, 'vars[].alt')
         for names, size in alt.items():
             _need(isinstance(names, str) and _int(size, 1, 2000)
                   and all(re.sub('^!', '', n) in CONDS for n in names.split(',')), 'vars[].alt')
@@ -485,8 +497,9 @@ def _parse_index(raw, kinds: Mapping, templates: Mapping, languages, links: Mapp
         kind_id, channel, language, state = pieces
         _need(language in languages, where)
         if kind_id == 'cal':
-            # G1: the calendar's words may differ by the booking's kind (`meet`, `phone`, `visit`); `-` is required.
-            _need(channel == 'calendar' and (state == '-' or state in MEETING_NAMES), where)
+            # G1: the calendar's words may differ by the booking's kind (`meet`, `phone`, `visit`, `chat`; `wacall` for an
+            # audio call on WhatsApp); `-` is required.
+            _need(channel == 'calendar' and (state in ('-', 'wacall') or state in MEETING_NAMES), where)
         else:
             _need(kind_id in kinds and channel in kinds[kind_id].channels, where)
             names = [] if state == '-' else state.split('+')
@@ -554,6 +567,36 @@ def _parse_registered(raw, templates: Mapping) -> dict:
     return raw
 
 
+def contrast(one: str, other: str) -> float:
+    """How well one colour reads on the other: 1 (not at all) to 21 (WCAG 2.2, relative luminance)."""
+    def light(colour):
+        parts = [int(colour[at:at + 2], 16) / 255 for at in (1, 3, 5)]
+        red, green, blue = (part / 12.92 if part <= 0.04045 else ((part + 0.055) / 1.055) ** 2.4 for part in parts)
+        return 0.2126 * red + 0.7152 * green + 0.0722 * blue
+    high, low = sorted((light(one), light(other)), reverse=True)
+    return (high + 0.05) / (low + 0.05)
+
+
+def _parse_look(raw) -> dict:
+    """The email's look: plain colours, corners in px, two rows of font names and the address the letters come from.
+    Every word must stay easy to read (4.5 to 1) on its own ground."""
+    _need(isinstance(raw, Mapping) and set(raw) == LOOK_KEYS, 'look')
+    colours, corners = raw['colours'], raw['corners']
+    _need(isinstance(colours, Mapping) and set(colours) == LOOK_COLOURS
+          and all(isinstance(v, str) and re.fullmatch('#[0-9A-Fa-f]{6}', v) for v in colours.values()), 'look.colours')
+    _need(isinstance(corners, Mapping) and set(corners) == {'card', 'facts', 'button'}
+          and all(_int(v, 0, 999) for v in corners.values()), 'look.corners')
+    for name in ('text', 'titles'):
+        _need(isinstance(raw[name], str) and re.fullmatch("[A-Za-z0-9 ,'-]{1,200}", raw[name])
+              and raw[name].count("'") % 2 == 0, 'look.' + name)
+    _need(isinstance(raw['fonts'], str)
+          and re.fullmatch(r'https://fonts\.googleapis\.com/css2\?[A-Za-z0-9=&+:;,.@_-]{1,300}', raw['fonts']), 'look.fonts')
+    for ground, words in (('page', ('ink', 'ink2')), ('card', ('ink', 'ink2', 'button')), ('facts', ('ink', 'ink3'))):
+        _need(all(contrast(colours[ground], colours[word]) >= 4.5 for word in words), 'look.colours.' + ground)
+    _need(contrast(colours['button'], '#FFFFFF') >= 4.5, 'look.colours.button')
+    return raw
+
+
 def my_booking_address(address, site: str) -> bool:
     """Security review 04, L2: `links.myBooking` is `<site>/<path>#k={linkKey}`: the pack's own origin, a path with no
     query, no other fragment and no other gap, the token only as the fragment, which no server, log, `Referer` header
@@ -567,7 +610,7 @@ def my_booking_address(address, site: str) -> bool:
 def parse(pack: Mapping, *, revision: int | None = None) -> Pack:
     """The whole pack checked (exact key sets, every index entry, every gap known); raises PackInvalid."""
     try:
-        _need(isinstance(pack, Mapping) and set(pack) == TOP_KEYS, 'keys')
+        _need(isinstance(pack, Mapping) and set(pack) - {'look'} == TOP_KEYS, 'keys')
         _need(len(canonical(dict(pack))) <= MAX_PACK, 'size')
         _need(type(pack['format']) is int and pack['format'] == 1, 'format')
         _need(isinstance(pack['digest'], str) and re.fullmatch('[0-9a-f]{64}', pack['digest'])
@@ -626,10 +669,11 @@ def parse(pack: Mapping, *, revision: int | None = None) -> Pack:
             isinstance(k, str) and re.fullmatch(r'[a-z0-9][a-z0-9-]{0,79}', k) and isinstance(v, Mapping)
             and set(v) == {'name', 'short'} and _pair(v['name'], 200, languages=languages)
             and _pair(v['short'], 200, languages=languages) for k, v in courses.items()), 'courses')
+        look = _parse_look(pack['look']) if 'look' in pack else None
         _need(revision is None or _int(revision, 1, 2147483647), 'revision')
         return Pack(pack['digest'], site, pack['brand'], languages, kinds, templates, index, variables, formats,
                     people, links, tuple(pack['smsLinks']), limits, cal, pack['foot'], mail_foot, registered,
-                    facts, courses, revision)
+                    facts, courses, revision, look)
     except PackInvalid:
         raise
     except (KeyError, TypeError, ValueError, AttributeError, RecursionError):
@@ -727,6 +771,8 @@ def state_from_key(kind: Kind, key: str) -> dict:
             chosen = names & set(MEETING_NAMES)
             _need(len(chosen) <= 1, 'state')
             state['meeting'] = MEETING_NAMES[next(iter(chosen))] if chosen else None
+        elif item in ('call', 'refund'):
+            state[item] = ('wacall' if item == 'call' else 'fullrefund') in names
         else:
             state[item] = item in names
     _need(state_key(kind, state) == key, 'state')
@@ -1023,7 +1069,7 @@ def booking_values(pack: Pack, facts: Mapping, language: str, channel: str, stat
             values['question'] = preparation['notes']
     values.update(_seller(pack, language, seller))
     values.update(_common(pack, language))
-    values.update(meeting_values(pack, language, service, values))
+    values.update(meeting_values(pack, language, service, values, booking.get('contact_channel')))
     values.update(people_values(pack, language, booking, values, zone))
     phone = her_phone(contact, seller)
     if phone:
@@ -1194,12 +1240,17 @@ def account_values(pack: Pack, facts: Mapping, language: str, opened: Mapping | 
 
 
 # ---------- making one message (S4 calls this; the email lanes call render_email) ----------
-def meeting_values(pack: Pack, language: str, service: Mapping, values: Mapping) -> dict:
-    """G1: how the booking's chosen kind happens, in the pack's words (`{meeting}`, from the kind's line) and, for a
-    visit, its place (`{venue}`, `{address}`, `{mapUrl}`). A pack without the kind's line gives no `{meeting}`: a
-    template naming it is then not made (`_need_values`), never sent with a bare gap."""
+def way_reached(meeting, channel):
+    """The words an audio call takes: `whatsapp` when its `contact_channel` says so, else its own kind."""
+    return 'whatsapp' if meeting == 'phone' and channel == 'whatsapp' else meeting
+
+
+def meeting_values(pack: Pack, language: str, service: Mapping, values: Mapping, channel=None) -> dict:
+    """G1: how the booking's chosen kind happens, in the pack's words (`{meeting}`, from the kind's line; an audio call
+    on WhatsApp has its own) and, for a visit, its place (`{venue}`, `{address}`, `{mapUrl}`). A pack without the line
+    gives no `{meeting}`: a template naming it is then not made (`_need_values`), never sent with a bare gap."""
     out: dict = {}
-    kind = service.get('meeting')
+    kind = way_reached(service.get('meeting'), channel)
     place = service.get('location')
     if kind == 'in_person' and isinstance(place, Mapping):
         for name, key in (('venue', 'name'), ('address', 'address'), ('mapUrl', 'maps_url')):
@@ -1215,13 +1266,18 @@ def meeting_values(pack: Pack, language: str, service: Mapping, values: Mapping)
 
 def meeting_words_missing(pack: Mapping, document: Mapping) -> str | None:
     """G1 (gains section 2): the first pack line missing for the kinds the document's services list (every service,
-    enabled or not), named `formats.<language>.forms.<line>`, kinds in the order google_meet, phone, in_person and
-    languages in the pack's order; None when every line is there. SQL message_pack_meeting_words (065), which refuses
-    the pack save; shared vectors `tests/fixtures/format-3-gains/meetings.json` (`pack_words`)."""
+    enabled or not), named `formats.<language>.forms.<line>`, kinds in the order google_meet, phone, in_person, chat,
+    then an audio call on WhatsApp (asked only when the document's `contact_rule` allows it), and languages in the pack's
+    order; None when every line is there. SQL message_pack_meeting_words (085), which refuses the pack save; shared
+    vectors `tests/fixtures/format-3-gains/meetings.json` and `tests/fixtures/ways-to-talk/pack-words.json`."""
     services = document.get('services') if isinstance(document, Mapping) else None
     offered = {kind for service in (services if type(services) is list else [])
                if isinstance(service, Mapping) and type(service.get('meetings')) is list
-               for kind in service['meetings'] if isinstance(kind, str)}
+               for kind in service['meetings'] if kind in MEETING_NAMES.values()}
+    rule = document.get('contact_rule') if isinstance(document, Mapping) else None
+    calls = rule.get('phone') if isinstance(rule, Mapping) else None
+    if 'phone' in offered and type(calls) is list and 'whatsapp' in calls:
+        offered.add('whatsapp')
     languages = pack.get('languages') if isinstance(pack, Mapping) else None
     formats = pack.get('formats') if isinstance(pack, Mapping) else None
     for kind, line_name in MEETING_LINES.items():
@@ -1236,10 +1292,12 @@ def meeting_words_missing(pack: Mapping, document: Mapping) -> str | None:
     return None
 
 
-def calendar_key(pack: Pack, language: str, meeting) -> str:
-    """The calendar words' index entry: the one for the booking's kind when the pack has it (G1), else `-`."""
-    names = {kind: name for name, kind in MEETING_NAMES.items()}
-    specific = 'cal|calendar|' + language + '|' + names[meeting] if meeting in names else None
+def calendar_key(pack: Pack, language: str, meeting, channel=None) -> str:
+    """The calendar words' index entry: the one for the booking's kind when the pack has it (G1; `wacall` for an audio
+    call on WhatsApp), else `-`."""
+    names = {'whatsapp': 'wacall', **{kind: name for name, kind in MEETING_NAMES.items()}}
+    way = way_reached(meeting, channel)
+    specific = 'cal|calendar|' + language + '|' + names[way] if way in names else None
     return specific if specific in pack.index else 'cal|calendar|' + language + '|-'
 
 
@@ -1325,13 +1383,17 @@ def _calendar_files(pack: Pack, kind_id: str, facts: Mapping, language: str, val
     number = values.get('bookingNo')
     words = {}
     snapshot = booking.get('service_snapshot') if isinstance(booking.get('service_snapshot'), Mapping) else {}
-    for key in pack.index[calendar_key(pack, language, snapshot.get('meeting'))]:
+    meeting, channel = snapshot.get('meeting'), booking.get('contact_channel')
+    for key in pack.index[calendar_key(pack, language, meeting, channel)]:
         template = pack.templates[key]
         words[template.part] = text(pack, template.text, 'other', language, values, state)
-    # G1: a visit's file names its place (the business's own, never a visitor's detail).
-    place = snapshot.get('location') if snapshot.get('meeting') == 'in_person' else None
+    # G1: a visit's file names its place (the business's own, never a visitor's detail). A chat's and an audio call's
+    # name how the customer is reached, where the booking says it, and never the number.
+    place = snapshot.get('location') if meeting == 'in_person' else None
     where = (place['name'] + ', ' + place['address'] if isinstance(place, Mapping) and isinstance(place.get('name'), str)
              and isinstance(place.get('address'), str) else None)
+    if channel is not None and meeting in ('phone', 'chat'):
+        where = CALENDAR_WAYS[way_reached(meeting, channel)][language]
 
     visitor = booking.get('email') if isinstance(booking.get('email'), str) and booking['email'] else None
 
@@ -1415,7 +1477,7 @@ def render_email(pack: Pack, templates: list, language: str, values: Mapping, st
     parts = email_parts(templates)
     fit = prep(pack, values, 'mail', language, state)
     html = email_html(language=language, brand=pack.brand[language], site=pack.site, parts=parts, values=fit,
-                      state=state, links=pack.links, fill=fill)
+                      state=state, links=pack.links, fill=fill, look=pack.look)
     subject = text(pack, parts['subject'], 'other', language, values, state)
     if not subject or len(subject) > 200 or any(c in subject for c in '\r\n'):
         raise NotSendable('message_pack_missing')
@@ -1467,7 +1529,7 @@ def render(pack: Pack, job: Mapping) -> dict:
         raise NotSendable('message_pack_missing') from None
 
 
-__all__ = ['calendar_key', 'meeting_values', 'people_values', 'link_values', 'my_booking_address', 'MY_BOOKING_FRAGMENT', 'her_phone', 'sms_parts_limit', 'sms_fits',
+__all__ = ['calendar_key', 'meeting_values', 'way_reached', 'CALENDAR_WAYS', 'people_values', 'link_values', 'my_booking_address', 'MY_BOOKING_FRAGMENT', 'her_phone', 'sms_parts_limit', 'sms_fits',
            'LANGUAGES', 'GRIDS', 'LIMIT_KEYS', 'STATE_KEYS', 'RELATIONS', 'INTERNAL_LINE', 'meeting_words_missing', 'MEETING_LINES', 'MEETING_NAMES',
            'from_store', 'render', 'render_email', 'render_sms', 'render_whatsapp', 'email_parts', 'booking_values', 'interest_values', 'team_values', 'account_values', 'state_from_key', 'her_contact', 'grouped_rupees',
            'time_words', 'moment_gaps', 'form', 'amount',

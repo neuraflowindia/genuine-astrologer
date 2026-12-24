@@ -20,6 +20,8 @@ const messages={
  invalid_response:'We could not safely read the response. Please try checking again.',
  payment_not_configured:'Online payment is not available for this booking. Your details are kept. Please choose another way to pay.',
  payment_method_unavailable:'That way of paying is not available. Please choose another.',
+ payment_checking:'We’re checking your payment. Please do not pay again.',
+ hold_ended:'The time held for you has run out. Please choose a time again.',
  payment_unavailable:'The payment window could not load. Your booking has been kept. Please check it before trying again.',
  verification_required:'Please verify your email address before continuing.',
  verification_incorrect:'That email code is not correct. Please check it and try again.',
@@ -43,4 +45,38 @@ const messages={
  lookup_by_code:'Find your booking with a one-time code.',
  option_unavailable:'This option is not available. Please review your choice.',
 };
-export const messageFor=error=>messages[error?.code] || 'We could not complete that check. Please try again shortly. If you started payment, check its status before paying again.';
+// In the three booking languages (2.0.0-rc.3): how the customer is reached, the email address a website needs, where a
+// payment stands, a change of terms, and what cancelling from the link or the code can meet. English stands above otherwise.
+const spoken={
+ en:{contact_unavailable:'We cannot reach you this way on this number. Please check it, or choose another way.',email:'Please enter your email address.'},
+ hi:{contact_unavailable:'इस नंबर पर हम आपसे इस तरह संपर्क नहीं कर सकते। कृपया नंबर जाँचें, या कोई और तरीका चुनें।',email:'कृपया अपना ईमेल पता लिखें।',
+  payment_checking:'हम आपका भुगतान जाँच रहे हैं। कृपया दोबारा भुगतान न करें।',hold_ended:'आपके लिए रखा गया समय खत्म हो गया है। कृपया फिर से समय चुनें।',
+  promise_changed:'जानकारी बदल गई है। कृपया फिर से देखें।',please_wait:'कृपया थोड़ी देर बाद फिर कोशिश करें।',
+  link_unavailable:'इस लिंक से अब बुकिंग नहीं खुलती। अपनी बुकिंग देखने के लिए कोड मँगाएँ।',lookup_expired:'अपनी बुकिंग देखने के लिए कृपया नया कोड मँगाएँ।'},
+ 'hi-Latn':{contact_unavailable:'Is number par hum aapse is tarah sampark nahin kar sakte. Kripya number check karein, ya koi aur tareeka chunein.',email:'Kripya apna email address likhein.',
+  payment_checking:'Hum aapka payment check kar rahe hain. Kripya dobara payment na karein.',hold_ended:'Aapke liye rakha gaya samay khatam ho gaya hai. Kripya phir se samay chunein.',
+  promise_changed:'Jaankari badal gayi hai. Kripya phir se dekhein.',please_wait:'Kripya thodi der baad phir koshish karein.',
+  link_unavailable:'Is link se ab booking nahin khulti. Apni booking dekhne ke liye code mangaein.',lookup_expired:'Apni booking dekhne ke liye kripya naya code mangaein.'},
+};
+/** `language`: the page's (`en`, `hi` or `hi-Latn`); a message without words in it is said in English. */
+export const messageFor=(error,language='en')=>{
+ const word=error?.code==='invalid_details' && error.fields?.length===1 && error.fields[0]==='email'?'email':error?.code;
+ const own=spoken[language] || spoken.en;
+ return (Object.prototype.hasOwnProperty.call(own,word)?own[word]:messages[word])
+  || 'We could not complete that check. Please try again shortly. If you started payment, check its status before paying again.';
+};
+// The names are those of the messages and the calendar file (message_pack.CALENDAR_WAYS).
+const ways={
+ en:{chat:'WhatsApp chat',whatsapp:'WhatsApp call',phone:'Phone call',ask:'How should we call you?',whatsapp_number:'WhatsApp number',phone_number:'Phone number'},
+ hi:{chat:'व्हाट्सऐप चैट',whatsapp:'व्हाट्सऐप कॉल',phone:'फ़ोन कॉल',ask:'हम आपको कैसे कॉल करें?',whatsapp_number:'व्हाट्सऐप नंबर',phone_number:'फ़ोन नंबर'},
+ 'hi-Latn':{chat:'WhatsApp chat',whatsapp:'WhatsApp call',phone:'Phone call',ask:'Hum aapko kaise call karein?',whatsapp_number:'WhatsApp number',phone_number:'Phone number'},
+};
+/** The words of a chat and an audio call: `chat`, `whatsapp` and `phone` name the way, `ask` stands over the choice of
+ * two channels, `whatsapp_number` and `phone_number` label the number field. */
+export const wayWords=(language='en')=>ways[language] || ways.en;
+/** A chat's or an audio call's name; '' for any other way (a website words those itself). `channel`: the booking's
+ * `contact_channel`, or the one chosen. */
+export const wayName=(meeting,channel,language)=>{
+ const names=wayWords(language);
+ return meeting==='chat'?names.chat:meeting==='phone'?channel==='whatsapp'?names.whatsapp:names.phone:'';
+};

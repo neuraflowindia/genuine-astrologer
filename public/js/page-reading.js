@@ -1,5 +1,4 @@
-/* Genuine Astrologer — a reading page (/readings/<slug>/), 05-other-pages.md §3 (owner: page builder B, session 3;
-   fix round 1 after reviews 13 and 14).
+/* Genuine Astrologer — a reading page (/readings/<slug>/)
    "The planet makes its round", in the first screen's composition (<section data-layout>, ReadingTop.astro):
      orbit — a flat ring (an ellipse turned −8°) passes through the picture's space. Its back half is drawn in an SVG
              under the photograph's frame, its front half in an SVG over it; the planet travels the ring, passes behind
@@ -22,8 +21,8 @@
    - Living layers (first screen): the window light drifts, the planet sways ±6° along its ring, and one small event at a
      time every 6–12 s (a glint on the ring, a sparkle by the planet, or the reading's own touch). Closing: the
      planet's light breathes and it drifts a little. All stop off-screen and on a hidden tab; none under reduced motion.
-   - Switch wording the shared switches cannot do alone: answers' variants, ways to talk in the closing line, the child
-     list item, "Ask on WhatsApp" for "Book this reading".
+   - Switch wording the shared switches cannot do alone: answers' variants, the child list item,
+     "Ask on WhatsApp" for "Book this reading".
    Classic script, no globals; loads after js/scene.js and js/switches.js (defer). */
 (function () {
   'use strict';
@@ -64,15 +63,6 @@
     else if (wo && !wa) p.innerHTML = wo;
   });
   if (!on('bookingForSomeoneElse')) all('[data-off-someone-else]').forEach(function (s) { s.textContent = s.getAttribute('data-off-someone-else'); });
-  var FMT = { phone: 'phone', video: 'video', 'in-person': 'in person' }, fmtOn = F.formats || {};
-  all('[data-formats]').forEach(function (el) {
-    var keys = el.getAttribute('data-formats').split(' '), list = keys.filter(function (f) { return fmtOn[f] !== false; });
-    if (list.length === keys.length) return;
-    if (!list.length) { el.hidden = true; return; }
-    var words = list.map(function (f) { return FMT[f] || f; });
-    var text = words.length > 1 ? words.slice(0, -1).join(', ') + ' or ' + words[words.length - 1] : words[0];
-    el.textContent = text.charAt(0).toUpperCase() + text.slice(1);
-  });
   if (!book && wa) all('.rp-actions [data-book] .btn__label, .close-panel__actions [data-book] .btn__label').forEach(function (l) { l.textContent = 'Ask on WhatsApp'; });
 
   /* ---------- 2. Ring geometry ---------- */
@@ -178,7 +168,7 @@
   }
   // The band's arc: an ellipse wider than the band, its centre below it (fractions of the band's width and height). The
   // planet rests where the arc reaches REST of the width. Muhurat's arc passes through the photograph's own half moon
-  // (MOON: its centre in the band file, 0–1; the moon was placed there in the picture, image-log "Session 4, round 3"; measured in reading-muhurat-v4-band).
+  // (MOON: its centre in the band file, 0–1; the moon was placed there in the picture; measured in reading-muhurat-v4-band).
   var BAND = { cx: 0.47, cy: 1.45, rx: 0.6, ry: 1.15, rest: 0.78 };
   var MOON = SLUG === 'muhurat' ? [0.7414, 0.3834] : null;
   var bandImg = LAYOUT === 'band' ? stage.querySelector('.rp-frame img') : null;
@@ -528,7 +518,7 @@
   if (close) { close.addEventListener('scene:done', refreshClose); close.addEventListener('scene:start', refreshClose); }
   document.addEventListener('visibilitychange', function () { refreshTop(); refreshClose(); });
   if (mqReduce.addEventListener) mqReduce.addEventListener('change', function () { refreshTop(); refreshClose(); });
-  // with fees switched off, the page's structured data carries no price either (craft review 16, finding 8)
+  // with fees switched off, the page's structured data carries no price either
   if (!on('fees')) all('script[type="application/ld+json"]').forEach(function (sc) {
     try {
       var j = JSON.parse(sc.textContent), list = j['@graph'] || [j];

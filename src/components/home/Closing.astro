@@ -7,7 +7,7 @@
    Server-drawn parts: the Book button, the WhatsApp twin (booking and WhatsApp both on), the phone number after the
    timings (WhatsApp and calls on, as today's `data-feature="whatsapp"` plus the new `call` switch), and the email and
    city after the timings (only while booking and WhatsApp are both off; the email only while email is on). The line is drawn only then:
-   otherwise the footer just below already gives the timings (fit review 21). */
+   otherwise the footer just below already gives the timings. */
 import BookButton from '../site/BookButton.astro';
 import type { SiteState } from '../../lib/site-state.ts';
 
@@ -41,7 +41,7 @@ const d = site.details;
           <p class="closing__hindi" lang="hi" data-sc-hide>आपकी कुंडली, सरल शब्दों में</p>
           <div class="actions closing__actions" data-hide-action-bar="over" data-sc-hide>
             <BookButton site={site} class="btn btn--shine btn--shine-pearl" label="Book a reading" />
-            {site.on('wa-twin') && <a class="btn btn--ghost-pearl" data-wa data-wa-twin data-feature="whatsapp" href={d.waHref()} rel="noopener" target="_blank"><svg class="icon" aria-hidden="true"><use href="#i-whatsapp-logo"/></svg>Chat on WhatsApp</a>}
+            {site.on('wa-twin') && <a class="btn btn--ghost-pearl" data-wa data-wa-twin data-feature="whatsapp" href={d.waHref({ contact: true })} rel="noopener" target="_blank"><svg class="icon" aria-hidden="true"><use href="#i-whatsapp-logo"/></svg>Ask on WhatsApp</a>}
           </div>
           {site.on('no-actions') && <p class="closing__timings" data-sc-hide><svg class="icon" aria-hidden="true"><use href="#i-clock"/></svg><span>Consultation timings: <span class="nowrap" data-setting="timings">{d.timings}</span>{site.on('whatsapp') && site.on('call') && <span class="closing__more" data-feature="whatsapp"><span class="closing__sep">&nbsp;· </span><a class="closing__link" data-tel href={d.telHref}><span class="nowrap" data-setting="phoneDisplay">{d.phoneDisplay}</span></a></span>}{site.on('no-actions') && <span class="closing__more" data-show-when-no-actions>{site.on('email') && <><span class="closing__sep">&nbsp;· </span><a class="closing__link" data-mail href={d.mailHref}><span data-setting="email">{d.email}</span></a></>}</span>}</span></p>}
         </div>

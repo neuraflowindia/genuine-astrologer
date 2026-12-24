@@ -1,5 +1,5 @@
 ---
-/* 08 Before you book (owner: builder 3; session 3: the main agent). Limestone ground (img/textures/texture-limestone-*).
+/* 08 Before you book. Limestone ground (img/textures/texture-limestone-*).
    Left: a photograph of an open notebook with a pencil on the ledge (img/art-photo/art-notebook-v2-*) in a rounded frame,
    with the WhatsApp line beside the foot of the list; until it has loaded the frame shows plain stone. Right: the
    heading and five plain answers (native exclusive accordion, base.css §12). Lead move: the photograph appears from its
@@ -37,7 +37,7 @@ const qs = [...site.questions('home')].sort((a, b) => (order.get(a.id) ?? 0) - (
       </details></>
       ))}
       </div>
-      <p class="questions__more" data-sc-hide><a class="link" href="/questions/">All questions</a>{site.on('whatsapp') && <span data-feature="whatsapp"> · Still unsure? <a class="link" data-wa href={site.details.waHref()} rel="noopener" target="_blank">Chat on WhatsApp</a></span>}</p>
+      <p class="questions__more" data-sc-hide><a class="link" href="/questions/">All questions</a>{site.on('whatsapp') && <span data-feature="whatsapp"> · Still unsure? <a class="link" data-wa href={site.details.waHref({ contact: true })} rel="noopener" target="_blank">Ask on WhatsApp</a></span>}</p>
     </div>
     <div class="questions__aside">
       <div class="questions__frame" data-sc-hide>

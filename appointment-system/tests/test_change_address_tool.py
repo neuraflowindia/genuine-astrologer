@@ -290,7 +290,8 @@ class Command(unittest.TestCase):
         self.assertEqual(self.project.document()['aliases'], [ALIAS])
 
     def test_a_refusal_prints_its_code_only(self):
-        code, output, errors, _, _ = self.run_main(['change-address', '--origin', MOVED], {},
+        code, output, errors, _, _ = self.run_main(['change-address', '--origin', MOVED],
+                                                   {'BOOKING_MAINTENANCE_DATABASE_URL': 'synthetic-private-maintenance'},
                                                    Connection(refusal=Refusal('installation changed')))
         self.assertEqual((code, output, json.loads(errors)), (1, '', {'status': 'failed', 'code': 'setup_installation_changed'}))
 

@@ -23,7 +23,9 @@ The examples on this page are invented. The project folder is the website's own 
    - the address the switch signs into its published state follows, and the switch's current request (on or off) is
      published again, so the worker can sign the state with the new address. While booking is on, the visitor's booking
      pauses by itself until the worker has published that state (normally within a quarter of an hour once step 3's
-     worker item is done) and then carries on; nothing is switched by hand;
+     worker item is done) and then carries on; nothing is switched by hand. Somebody who pays in that very minute goes to
+     the team's review instead of being confirmed by itself, and the command cannot look first (this login reads no
+     bookings), so choose a quiet hour;
    - the public read is refreshed, and the website is asked to clear its pages (when `BOOKING_SITE_PURGE_URL` and
      `BOOKING_SITE_PURGE_KEY` are in the terminal's environment).
 3. **The project file.** `appointment-settings/project.json` gets the same two members; everything else in it stays
@@ -42,8 +44,8 @@ Nothing here calls a provider, a hosting service or the room. Every item of `fol
   ([contained-setup.md](contained-setup.md)).
 - In that terminal's environment, never typed on the command line (for example `read -rs NAME` then `export NAME`):
   `BOOKING_MAINTENANCE_DATABASE_URL` (the maintenance login's address on the declared host; the same value the
-  backup workflow's removal step uses); and `BOOKING_TEAM_EMAIL` when the project file names no team address (it never
-  does since RD-41). Never `BOOKING_DEVELOPMENT_HOSTING`: since 2.0.0-rc.2 the command refuses it wherever it is present.
+  backup workflow's removal step uses); `BOOKING_TEAM_EMAIL` when the project file names no team address (it never
+  does since RD-41); and `BOOKING_PERSON_EMAILS` when it marks people with that word. Never `BOOKING_DEVELOPMENT_HOSTING`: since 2.0.0-rc.2 the command refuses it wherever it is present.
   Optional: `BOOKING_SITE_PURGE_URL` and `BOOKING_SITE_PURGE_KEY` (the page clearing).
 
 ## 2. Run it
@@ -60,6 +62,7 @@ python appointment-system/tools/setup.py change-address --origin https://www.exa
 | `setup_installation_changed` | the stored installation differs from this project file (another change happened first) | use the project file the website runs on now |
 | `setup_installation_mismatch` | the project file belongs to another installation or environment, or the process was bound to another one | use this website's own project folder |
 | `setup_installation_missing` | the database has no installation | the website was never set up: [contained-setup.md](contained-setup.md) |
+| `setup_value_missing` | the value named in `value` is not in this terminal's environment; no database was opened | set it and run again |
 | `setup_target_invalid`, `setup_connection_unavailable` | the project file declares no maintenance login, or its address was not accepted (host, database, login, TLS) | correct `BOOKING_MAINTENANCE_DATABASE_URL` |
 | `setup_project_file_unverified` | the database changed, but the rewritten project file did not read back | run the same command again: it answers `address_unchanged` and writes the file |
 | `setup_development_hosting_refused` | `BOOKING_DEVELOPMENT_HOSTING` is in the environment (since 2.0.0-rc.2 nothing accepts it) | remove it from the environment and run again |

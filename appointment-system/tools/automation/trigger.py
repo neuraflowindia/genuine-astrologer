@@ -16,8 +16,9 @@ def main(source=None):
     import httpx
     source=os.environ if source is None else source
     # RD-41: the repository variable and the team's address (a repository secret, so Actions masks it in the public
-    # run log; security review M2) are not credentials: no other BOOKING_ value may reach this step.
-    if any(name.startswith('BOOKING_') and value and name not in ('BOOKING_PROFILE','BOOKING_REPOSITORY','BOOKING_TEAM_EMAIL') for name,value in source.items()):raise BackupError('backup_trigger_private_authority_rejected')
+    # run log; security review M2) are not credentials, nor are the people's addresses (a secret too; masked as one
+    # whole line, so nothing here ever prints a part of it): no other BOOKING_ value may reach this step.
+    if any(name.startswith('BOOKING_') and value and name not in ('BOOKING_PROFILE','BOOKING_REPOSITORY','BOOKING_TEAM_EMAIL','BOOKING_PERSON_EMAILS') for name,value in source.items()):raise BackupError('backup_trigger_private_authority_rejected')
     verify(ROOT)
     config=public_settings(source.get('BOOKING_PROFILE',''),source);event=unique_json(bounded_file(source.get('GITHUB_EVENT_PATH',''),65536))
     branch=config.get('production_branch','main')

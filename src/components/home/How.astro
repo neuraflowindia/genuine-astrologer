@@ -12,22 +12,20 @@
 
    Drawn only while the `how-it-works` switch is on (index.astro). The first and last steps' lines follow the
    switches (switches.ts PHRASES 'how.send' and 'how.summary'); the third is made from the readings that are on:
-   their ways to talk and their shortest and longest length ("By phone, video or in person, for 30 to 60 minutes."). */
-import { MEETINGS } from '../../data/site-catalogue.ts';
-import { meetingsLine, NBSP } from '../../lib/format.ts';
+   their ways to talk and their shortest and longest length ("By text chat, audio call or video call, for 30 to 60 minutes."). */
+import { capital, NBSP } from '../../lib/format.ts';
 import type { SiteState } from '../../lib/site-state.ts';
 
 export interface Props {
   site: SiteState;
 }
 const { site } = Astro.props;
-const ways = meetingsLine(MEETINGS.filter((m) => site.on(`format:${m}`))).toLowerCase();
 const mins = site.readingsOn.map((r) => r.minutes);
 const lo = Math.min(...mins);
 const hi = Math.max(...mins);
-const span = lo === hi ? `${lo}${NBSP}minutes` : `${lo}${NBSP}to${NBSP}${hi}${NBSP}minutes`;
+const span = lo === hi ? `${lo}${NBSP}minutes` : `${lo} to ${hi}${NBSP}minutes`;
 /* null (the line goes) only when no reading is on at all */
-const talkLine = !mins.length ? null : ways ? `By ${ways}, for ${span}.` : `For ${span}.`;
+const talkLine = !mins.length ? null : site.ways ? `${capital(site.ways)}, for ${span}.` : `For ${span}.`;
 const steps = [
   { pic: 'details-v2', title: 'Send your birth details', line: site.phrase('how.send') },
   { pic: 'chart', title: 'Vinay draws your chart', line: `Your kundli is ready before you${NBSP}talk.` },

@@ -18,7 +18,7 @@ from appointment_system.request_budget import BudgetExpired
 from appointment_system.service_control import ControlError
 from appointment_system.settings import MESSAGE_KINDS, SELF_SERVICE_SWITCHES, BusinessSettings, Installation
 from .fixtures import business, installation
-from .settings_v3_cases import base as older_base
+from .settings_v3_cases import base as older_base, every_c12_member
 
 SESSION = 'a' * 64
 CSRF = 'b' * 64
@@ -490,11 +490,86 @@ def merge_vectors():
     added = deepcopy(shown)
     added['providers'].append({'id': 'meera', 'names': {'en': 'Meera'}})
     added['services'] = ['odd', {'names': {'en': 'No id'}}]
+    # rc.3 (090): a document with every new member; a client's save that changes them, one that leaves them all out (each
+    # stays as saved) and one that also sends what it may only read, the ways.
+    ways = every_c12_member()
+    shown_ways = owner.settings_projection(ways)
+    changed_ways = deepcopy(shown_ways) | {'email_required': False, 'self_cancel': False, 'notice_bands': [],
+                                           'contact_rule': {'phone': ['whatsapp']}}
+    changed_ways['services'][0] |= {'fees': {'phone': 90000}, 'meetings': ['phone']}
+    # `fees: null` takes a service's own fees off, for a client's key and the team alike; left out, they stay.
+    taken_off = deepcopy(shown_ways)
+    taken_off['services'][0]['fees'] = None
+    team_takes_off = deepcopy(ways)
+    team_takes_off['services'][0]['fees'] = None
+    never_had = deepcopy(shown)
+    never_had['services'][0]['fees'] = None
+    odd_items = deepcopy(ways) | {'services': ['odd', {'id': 'no-fees'}, {'id': 'null', 'fees': None}, {'id': 'odd-fees', 'fees': 'odd'}]}
+    older_room = {name: value for name, value in shown_ways.items()
+                  if name not in ('email_required', 'self_cancel', 'notice_bands', 'contact_rule')}
+    older_room['services'] = [{name: value for name, value in item.items() if name not in ('fees', 'meetings')}
+                              for item in shown_ways['services']]
     return [(saved, shown, False), (saved, changed, False), (saved, added, False), (saved, {'timezone': 'Asia/Dubai'}, False),
             (saved, {'messages': {'channels': {'sms': False}, 'grid': {}}, 'email_budget': None}, False),
             (saved, changed, True), (saved, 'not a document', False), (None, shown, False),
             (saved | {'messages': 'odd', 'providers': 'odd'}, changed, False),
-            ({'required_contacts': ['email', 'phone']}, {'booking_verification': {'email': False}}, False)]
+            ({'required_contacts': ['email', 'phone']}, {'booking_verification': {'email': False}}, False),
+            (ways, shown_ways, False), (ways, changed_ways, False), (ways, older_room, False), (ways, changed_ways, True),
+            (ways, taken_off, False), (ways, team_takes_off, True), (saved, never_had, False), (ways, odd_items, True),
+            (odd_items, {'timezone': 'Asia/Dubai'}, False), (ways, ways | {'services': None}, True)]
+
+
+class NewMembers(TestCase):
+    """rc.3 (090): the website's four new members and a service's fees, as a client's screens read and save them."""
+
+    def test_a_client_reads_the_new_members_with_their_screens(self):
+        document = every_c12_member()
+        website = owner.settings_projection(document, frozenset({'website.see'}))
+        fees = owner.settings_projection(document, frozenset({'fees.see'}))
+        for name in ('contact_rule', 'email_required', 'notice_bands', 'self_cancel'):
+            with self.subTest(name=name):
+                self.assertEqual(website[name], document[name])
+                self.assertNotIn(name, fees)
+        self.assertEqual((fees['services'][0]['fees'], fees['services'][0]['meetings']),
+                         (document['services'][0]['fees'], document['services'][0]['meetings']))
+        self.assertTrue({'fees', 'meetings'}.isdisjoint(website['services'][0]))
+        # The rest stays the master's: her payment switch, her rule, the message rows.
+        self.assertTrue({'payment', 'cancellation'}.isdisjoint(website['providers'][0]))
+        self.assertEqual(set(website['messages']), {'channels'})
+
+    def test_a_service_without_its_own_fees_shows_a_client_no_ways(self):
+        document = every_c12_member()
+        del document['services'][0]['fees']
+        self.assertNotIn('meetings', owner.settings_projection(document)['services'][0])
+
+    def test_a_save_that_leaves_the_new_members_out_drops_none_of_them(self):
+        document = every_c12_member()
+        sent = {name: value for name, value in owner.settings_projection(document).items()
+                if name in ('timezone', 'required_contacts', 'booking_verification')}
+        self.assertEqual(owner.merge_settings(document, sent, whole=False), document)
+        # The email-code switch owns only `required_contacts`: the compulsory email is a member of its own.
+        switched = owner.merge_settings(document, sent | {'booking_verification': {'email': True, 'sms': False}}, whole=False)
+        back = owner.merge_settings(switched, sent | {'booking_verification': {'email': False, 'sms': False}}, whole=False)
+        self.assertIs(switched['email_required'], True)
+        self.assertEqual(back, document)
+
+    def test_fees_null_takes_a_service_s_own_fees_off_and_nothing_else(self):
+        document = every_c12_member()
+        without = deepcopy(document)
+        del without['services'][0]['fees']
+        sent = owner.settings_projection(document)
+        sent['services'][0]['fees'] = None
+        self.assertEqual(owner.merge_settings(document, sent, whole=False), without)
+        self.assertEqual(owner.merge_settings(document, document | {'services': [document['services'][0] | {'fees': None}]}, whole=True), without)
+        # Nothing to take off changes nothing, and what was sent is never written into.
+        self.assertEqual(owner.merge_settings(without, sent, whole=False), without)
+        self.assertIsNone(sent['services'][0]['fees'])
+
+    def test_a_client_never_changes_which_ways_there_are(self):
+        document = every_c12_member()
+        sent = owner.settings_projection(document)
+        sent['services'][0]['meetings'] = ['chat']
+        self.assertEqual(owner.merge_settings(document, sent, whole=False), document)
 
 
 class ClientDocument(TestCase):

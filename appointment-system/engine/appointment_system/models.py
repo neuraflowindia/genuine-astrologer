@@ -8,8 +8,9 @@ import phonenumbers
 from pydantic import BaseModel, ConfigDict, EmailStr, Field, field_validator, model_serializer, model_validator
 
 
-# Chunk 04's request members (A1 and B4): left out of a request's dump while unset (`BookingRequest`).
-CHUNK_04_MEMBERS = ('payment', 'booker_name', 'relation', 'age_years', 'guardian')
+# Chunk 04's request members (A1 and B4) and rc.3's `contact_channel`: left out of a request's dump while unset
+# (`BookingRequest`).
+UNSET_LEFT_OUT = ('payment', 'booker_name', 'relation', 'age_years', 'guardian', 'contact_channel')
 
 
 class BookingInput(BaseModel):
@@ -112,7 +113,11 @@ class BookingRequest(BookingInput):
     phone_grant: str | None = Field(default=None, pattern=r'^[a-f0-9]{64}$')
     turnstile_token: str | None = Field(default=None, min_length=1, max_length=2048)
     # Chunk 02 (G1): the visitor's chosen meeting kind, for a service offering several; the database judges it.
-    meeting: Literal['google_meet', 'phone', 'in_person'] | None = None
+    # rc.3: also `chat`, a text chat on WhatsApp.
+    meeting: Literal['google_meet', 'phone', 'in_person', 'chat'] | None = None
+    # rc.3 (090): how an audio call reaches the visitor, sent only when the visitor picks another way than the default;
+    # the database judges the way, the number and this together (`contact_unavailable`).
+    contact_channel: Literal['whatsapp', 'phone'] | None = None
     # Chunk 04 (A1, RD-88): the visitor's route, sent when the provider offers both; the database judges whether it is
     # offered now (`option_unavailable`) and asks for it when two are offered and none is sent (`payment_choice_required`).
     payment: Literal['online', 'direct'] | None = None
@@ -126,11 +131,11 @@ class BookingRequest(BookingInput):
     guardian: Literal[True] | None = None
 
     @model_serializer(mode='wrap')
-    def without_unset_chunk_04_members(self, handler):
-        # A request that does not use chunk 04's members dumps exactly as before 078, so its fingerprint (computed by
+    def without_unset_members(self, handler):
+        # A request that does not use one of these members dumps exactly as before it, so its fingerprint (computed by
         # `storage.reserve` over this dump) is byte-identical: the rule the store keeps for every optional member.
         data = handler(self)
-        for name in CHUNK_04_MEMBERS:
+        for name in UNSET_LEFT_OUT:
             if data.get(name) is None:
                 data.pop(name, None)
         return data
@@ -206,6 +211,7 @@ class BookingRequest(BookingInput):
         elif (self.booking_for is not None or self.declaration is not None or self.language is not None
               or self.person2 is not None or self.phone_grant is not None or self.turnstile_token is not None
               or self.meeting is not None or self.payment is not None or self.booker_name is not None
-              or self.relation is not None or self.age_years is not None or self.guardian is not None):
+              or self.relation is not None or self.age_years is not None or self.guardian is not None
+              or self.contact_channel is not None):
             raise ValueError('Please refresh the booking page to use the current booking options.')
         return self

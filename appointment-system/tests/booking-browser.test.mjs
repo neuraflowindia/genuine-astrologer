@@ -137,7 +137,9 @@ test('a second click is ignored while the first operation is pending and browser
  const pending=deferred(),f=await fixture({overrides:{'/api/checkout':()=>pending.promise}});f.draft();
  const first=f.controller.checkout();await tick();await f.controller.checkout();assert.equal(f.calls.filter(c=>c.path==='/api/checkout').length,1);
  const id=f.controller.getSnapshot().credential.request_id;pending.resolve({receipt:receipt(id),checkout:null});await first;
- for(let n=0;n<40;n++){f.poll();await tick();}assert.equal(f.calls.filter(c=>c.path==='/api/checkout/status').length,24);f.controller.stop();
+ // Every 5 seconds for two minutes, then every 30 while the payment is open (S1 of 23 December 2026; it stopped at 24 before),
+ // never without end (tests/payment-window-outcomes.test.mjs).
+ for(let n=0;n<40;n++){f.poll();await tick();}assert.equal(f.calls.filter(c=>c.path==='/api/checkout/status').length,24+3);f.controller.stop();
 });
 
 test('start-over rereads the saved booking and refuses a stale permission to discard it',async()=>{
@@ -223,7 +225,8 @@ test('resume obeys provider retry delay and only a fresh permitted status can st
  f.setClock(now+30001);f.overrides['/api/checkout/status']=async({body})=>({...receipt(body.request_id),next_actions:['choose_new_time']});await f.controller.check();await f.controller.restart();assert.equal(f.controller.getSnapshot().credential,null);assert.equal(f.receipts.readReceipt(f.storage),null);assert.equal(f.controller.getSnapshot().phase,'draft');f.controller.stop();
 });
 test('settled receipt states stop automatic checks and OFF makes every new action inert',async()=>{
- for(const changes of [{appointment_state:'cancelled'},{appointment_state:'payment_review'},{appointment_state:'expired'},{appointment_state:'confirmed',meeting_state:'ready'}]){
+ // Since 2.0.0-rc.3 an ended reservation is settled only once the server lets go of it (payment-window-outcomes.test.mjs).
+ for(const changes of [{appointment_state:'cancelled'},{appointment_state:'payment_review'},{appointment_state:'expired',next_actions:['choose_new_time']},{appointment_state:'confirmed',meeting_state:'ready'}]){
   const f=await fixture({initialReceipt:true,overrides:{'/api/checkout/status':async({body})=>({...receipt(body.request_id),...changes})}});const count=f.calls.length;f.poll();await tick();assert.equal(f.calls.length,count);f.controller.stop();
  }
  const f=await fixture({initialEnabled:false});await f.controller.loadPolicy();await f.controller.checkout();await f.controller.resume();await f.controller.restart();await f.controller.startVerification();assert.equal(f.calls.length,0);f.controller.stop();

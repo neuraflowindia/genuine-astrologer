@@ -1,4 +1,4 @@
-/* Genuine Astrologer — the page frame's small script: tonight's moon in the footer (owner: the main agent).
+/* Genuine Astrologer — the page frame's small script: tonight's moon in the footer.
    The phase is computed in the browser from a known new moon (6 Jan 2000, 18:14 UTC) and the mean synodic month;
    accurate to about half a day, which is plenty for a small decorative mark and its name. */
 (function () {

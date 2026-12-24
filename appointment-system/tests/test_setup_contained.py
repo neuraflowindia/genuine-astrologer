@@ -64,6 +64,38 @@ with patch.object(connections,'migration_connection',isolated_connection):
     # 2.0.0-rc.2 (RD-176): the worker bound to this installed release, once; the second run changes nothing.
     assert module.main(['bind-worker'],environment)==0
     assert module.main(['bind-worker'],environment)==0
+    # 2.0.0-rc.3: the sending account, the one step still missing; the set-up's check says so, then that nothing is.
+    assert module.main(['check'],environment)==1
+    facts=profile.installation.document
+    environment['BOOKING_EMAIL_CONNECTION']=json.dumps({'version':1,'installation_id':facts['installation_id'],
+        'environment':facts['environment'],'provider':'resend','purpose':'email-send','account_id':'example-account',
+        'active_key_id':'k1','keys':[{'key_id':'k1','secret':'re_'+'a'*24}],'legacy_identities':[]})
+    for _ in range(2):assert module.main(['connect-email','--account','example-account','--key','k1'],environment)==0
+    assert module.main(['check'],environment)==0
+    # 2.0.0-rc.3: a person connected later: tried, then done (the project file too).
+    environment.update(dict.fromkeys(module.PERSON_VALUES,'person@example.test'))
+    person=['connect-person','--person',sys.argv[4]]
+    project_file=project/'appointment-settings/project.json';before=project_file.read_bytes()
+    assert module.main([*person,'--dry-run'],environment)==0
+    assert project_file.read_bytes()==before
+    assert module.main(person,environment)==0
+    for name in module.PERSON_MAPS:assert json.loads(project_file.read_text())[name]=={sys.argv[4]:'BOOKING_PERSON_EMAILS'}
+    assert 'person@' not in project_file.read_text()
+    # Then the same person's Google row, by a process that starts from the rewritten project file.
+    from appointment_system import configuration
+    configuration._profile=None
+    try:load(project_file)
+    except configuration.PersonEmailsRefused:pass
+    else:raise AssertionError('A marked file loaded without its value')
+    os.environ['BOOKING_PERSON_EMAILS']=json.dumps({sys.argv[4]:'person@example.test'});profile=load(project_file)
+    client='123456789-syntheticclient.apps.googleusercontent.com'
+    environment['BOOKING_GOOGLE_RESOURCES']=json.dumps({'version':1,'installation_id':facts['installation_id'],
+        'environment':facts['environment'],'purpose':'google-resource-connections',
+        'clients':[{'client_id':client,'client_secret':'synthetic.client.secret','kind':'web'}],
+        'resources':{'calendar_'+sys.argv[4]:{'owner_email':'person@example.test','active_client':client,'retained_clients':[client]}}})
+    google=['connect-google','--person',sys.argv[4]]
+    for arguments in ([*google,'--dry-run'],google,google):assert module.main(arguments,environment)==0
+    assert module.main(['check'],environment)==0
 from appointment_system.runtime import contained_release
 package,digest=contained_release()
 assert package==root
@@ -115,16 +147,23 @@ class ContainedSetup(unittest.TestCase):
             environment={key:value for key,value in os.environ.items()
                 if key not in ('PYTHONPATH','PYTHONHOME') and not key.startswith(('BOOKING_','PG','VERCEL'))}
             environment['PYTHONDONTWRITEBYTECODE']='1'
-            result=subprocess.run([sys.executable,'-c',CHILD,str(moved),db_socket,str(ROOT)],
+            result=subprocess.run([sys.executable,'-c',CHILD,str(moved),db_socket,str(ROOT),business_3()['providers'][0]['id']],
                 cwd=moved,env=environment,text=True,capture_output=True,timeout=45)
             self.assertEqual(result.returncode,0,result.stderr[-3000:])
             output=[json.loads(line) for line in result.stdout.splitlines()]
             self.assertEqual([row['status'] for row in output],
                 ['schema_verified','schema_verified','initialized','existing','registered','enrolled','enrolled',
-                 'bound','bound','contained_setup_passed'])
+                 'bound','bound','incomplete','connected','connected','complete',
+                 'would_connect','connected','would_connect','connected','unchanged','complete','contained_setup_passed'])
             self.assertEqual([row['changed'] for row in output[5:7]],[True,False])
             self.assertEqual([(row['before'],row['changed'],row['release_digest']) for row in output[7:9]],
                 [('absent',True,release['content_digest']),('same',False,release['content_digest'])])
+            self.assertEqual([output[index]['missing'] for index in (9,12)],[['connect-email'],[]])
+            self.assertEqual([row['changed'] for row in output[10:12]],[True,False])
+            self.assertIs(output[14]['project_file_written'],True)
+            self.assertNotIn('re_',result.stdout+result.stderr)
+            self.assertNotIn('person@',result.stdout+result.stderr)
+            for private in ('googleusercontent','synthetic.client.secret'):self.assertNotIn(private,result.stdout+result.stderr)
             self.assertEqual(output[-1]['release_digest'],release['content_digest'])
         with psycopg.connect(host=db_socket,dbname=DATABASE,user='postgres',autocommit=True) as connection:
             self.assertIs(connection.execute('SELECT enabled FROM appointment_system.control_product_state').fetchone()[0],False)

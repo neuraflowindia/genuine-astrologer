@@ -97,9 +97,9 @@ class RequestBoundary:
         if scope['path'].startswith('/api/plug/'):
             return await self.app(scope,receive,send)
         lookup=scope['path']=='/api/booking/details'
-        # Chunk 04 B3 (request K-2): the lookup and link routes answer privately too; they admit themselves
-        # (booking_lookup.guard), so the admission below stays the details route's.
-        private=lookup or scope['path']=='/api/booking/link' or scope['path'].startswith('/api/booking/lookup/')
+        # Chunk 04 B3 (request K-2): the lookup and link routes answer privately too, and 088's cancel; they admit
+        # themselves (booking_lookup.guard), so the admission below stays the details route's.
+        private=lookup or scope['path'] in ('/api/booking/link','/api/booking/cancel') or scope['path'].startswith('/api/booking/lookup/')
         async def protected_send(message):
             if message['type']=='http.response.start':
                 message=dict(message)
@@ -194,8 +194,8 @@ def create_application(store,settings,*,verified_client_address,webhook_account=
     app.add_middleware(RetiredSubmissions)
     # The last declared middleware is outermost: include slow body reception.
     app.add_middleware(BudgetMiddleware)
-    from .visibility import BookingVisibility
-    app.add_middleware(BookingVisibility,reader=projection_reader)
+    from .visibility import BookingVisibility,MyBooking,NO_ACTIVATION
+    app.add_middleware(BookingVisibility,reader=projection_reader,my_booking=MyBooking(store))
     # The plug (build map R1): its boundary is added last, so it is outermost and judges `/api/plug/*` first.
     from .plug_routes import PlugBoundary,add_plug_routes
     app.add_middleware(PlugBoundary,wiring=plug)
@@ -227,7 +227,7 @@ def create_application(store,settings,*,verified_client_address,webhook_account=
     @app.exception_handler(ControlError)
     async def controlled_error(request,error):
         message=error.message or ('Online booking is unavailable. Please use the contact page.' if error.code=='booking_disabled'
-                                  else 'Please refresh this page or sign in again to continue.')
+                                  else 'Please refresh this page to continue.')
         return JSONResponse({'code':error.code,'message':message},status_code=error.status,headers=PRIVATE_HEADERS)
 
     from .errors import Rejected
@@ -265,7 +265,7 @@ def create_application(store,settings,*,verified_client_address,webhook_account=
     # sends nothing, so no code is stored that could never arrive.
     from .phone_code import add_phone_code_routes
     add_phone_code_routes(app,store,settings,phone_code_keys,turnstile,browser_request,limit,wake_publisher,message_mode=message_mode)
-    # Chunk 04 B3 (request K-2): "My booking" by one-time code and by private link (079).
+    # Chunk 04 B3 (request K-2): "My booking" by one-time code and by private link (079), and cancelling there (088).
     from .booking_lookup import add_my_booking_routes
     add_my_booking_routes(app,store,settings,verified_client_address,phone_code_keys=phone_code_keys,link_keys=booking_link_keys,
         turnstile=turnstile,wake=wake_publisher,message_mode=message_mode)
@@ -345,11 +345,14 @@ def create_application(store,settings,*,verified_client_address,webhook_account=
     def checkout_context(request:Request):
         browser_request(request)
         limit(request,'context')
-        epoch=store.require_booking_admission()
+        # 088: while booking is off and "My booking" stays open, the page gets a context for that alone: the database
+        # makes it under no activation, so it can never book.
+        off=getattr(request.state,'my_booking_while_off',False) is True
+        epoch=NO_ACTIVATION if off else store.require_booking_admission()
         # Context issue follows schedule browsing, independently of payments. Existing
         # receipts retain independent recovery access through the status route.
         # The boolean read shows no settings document, so it serves every format.
-        if store.booking_browsing_open() is not True:
+        if not off and store.booking_browsing_open() is not True:
             raise IntakeClosed()
         token=request.cookies.get(COOKIE_NAME)
         if token:

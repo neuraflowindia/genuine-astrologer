@@ -1,0 +1,304 @@
+{
+ "about": "What a chosen way costs (rc.3): `service` as the settings hold it, `way` the chosen way (null: the service offers the website's one way), `questions` how many, `amount` in paise what the customer pays (null: refused). SQL service_for_way (087) with booking_terms_v3, and the browser module's wayFee, both answer every one.",
+ "cases": [
+  {
+   "name": "a service with one fee",
+   "service": {
+    "pricing": {
+     "kind": "fixed",
+     "amount_paise": 60000,
+     "maximum_questions": 1
+    }
+   },
+   "way": null,
+   "questions": 1,
+   "amount": 60000
+  },
+  {
+   "name": "ways without a fee of their own",
+   "service": {
+    "pricing": {
+     "kind": "fixed",
+     "amount_paise": 60000,
+     "maximum_questions": 1
+    },
+    "meetings": [
+     "chat",
+     "phone",
+     "google_meet"
+    ]
+   },
+   "way": "phone",
+   "questions": 1,
+   "amount": 60000
+  },
+  {
+   "name": "the way that has its own fee",
+   "service": {
+    "pricing": {
+     "kind": "fixed",
+     "amount_paise": 60000,
+     "maximum_questions": 1
+    },
+    "meetings": [
+     "chat",
+     "phone",
+     "google_meet"
+    ],
+    "fees": {
+     "chat": 150000,
+     "google_meet": 210000
+    }
+   },
+   "way": "google_meet",
+   "questions": 1,
+   "amount": 210000
+  },
+  {
+   "name": "another way that has its own fee",
+   "service": {
+    "pricing": {
+     "kind": "fixed",
+     "amount_paise": 60000,
+     "maximum_questions": 1
+    },
+    "meetings": [
+     "chat",
+     "phone",
+     "google_meet"
+    ],
+    "fees": {
+     "chat": 150000,
+     "google_meet": 210000
+    }
+   },
+   "way": "chat",
+   "questions": 1,
+   "amount": 150000
+  },
+  {
+   "name": "a way not named costs the fee of the service",
+   "service": {
+    "pricing": {
+     "kind": "fixed",
+     "amount_paise": 60000,
+     "maximum_questions": 1
+    },
+    "meetings": [
+     "chat",
+     "phone",
+     "google_meet"
+    ],
+    "fees": {
+     "chat": 150000,
+     "google_meet": 210000
+    }
+   },
+   "way": "phone",
+   "questions": 1,
+   "amount": 60000
+  },
+  {
+   "name": "a way may cost less than the service",
+   "service": {
+    "pricing": {
+     "kind": "fixed",
+     "amount_paise": 60000,
+     "maximum_questions": 1
+    },
+    "meetings": [
+     "chat",
+     "phone",
+     "google_meet"
+    ],
+    "fees": {
+     "chat": 1
+    }
+   },
+   "way": "chat",
+   "questions": 1,
+   "amount": 1
+  },
+  {
+   "name": "the only way with its own fee",
+   "service": {
+    "pricing": {
+     "kind": "fixed",
+     "amount_paise": 60000,
+     "maximum_questions": 1
+    },
+    "meetings": [
+     "phone"
+    ],
+    "fees": {
+     "phone": 45000
+    }
+   },
+   "way": "phone",
+   "questions": 1,
+   "amount": 45000
+  },
+  {
+   "name": "a visit with its own fee",
+   "service": {
+    "pricing": {
+     "kind": "fixed",
+     "amount_paise": 60000,
+     "maximum_questions": 1
+    },
+    "meetings": [
+     "in_person",
+     "phone"
+    ],
+    "fees": {
+     "in_person": 80000
+    }
+   },
+   "way": "in_person",
+   "questions": 1,
+   "amount": 80000
+  },
+  {
+   "name": "for each question, a way with its own fee",
+   "service": {
+    "pricing": {
+     "kind": "per_question",
+     "amount_paise": 20000,
+     "maximum_questions": 5
+    },
+    "meetings": [
+     "phone",
+     "google_meet"
+    ],
+    "fees": {
+     "google_meet": 35000
+    }
+   },
+   "way": "google_meet",
+   "questions": 3,
+   "amount": 105000
+  },
+  {
+   "name": "for each question, a way without one",
+   "service": {
+    "pricing": {
+     "kind": "per_question",
+     "amount_paise": 20000,
+     "maximum_questions": 5
+    },
+    "meetings": [
+     "phone",
+     "google_meet"
+    ],
+    "fees": {
+     "google_meet": 35000
+    }
+   },
+   "way": "phone",
+   "questions": 3,
+   "amount": 60000
+  },
+  {
+   "name": "one question",
+   "service": {
+    "pricing": {
+     "kind": "per_question",
+     "amount_paise": 20000,
+     "maximum_questions": 5
+    },
+    "meetings": [
+     "phone",
+     "google_meet"
+    ],
+    "fees": {
+     "google_meet": 35000
+    }
+   },
+   "way": "google_meet",
+   "questions": 1,
+   "amount": 35000
+  },
+  {
+   "name": "the most questions",
+   "service": {
+    "pricing": {
+     "kind": "per_question",
+     "amount_paise": 20000,
+     "maximum_questions": 5
+    },
+    "meetings": [
+     "phone",
+     "google_meet"
+    ],
+    "fees": {
+     "google_meet": 35000
+    }
+   },
+   "way": "google_meet",
+   "questions": 5,
+   "amount": 175000
+  },
+  {
+   "name": "more questions than the service takes",
+   "service": {
+    "pricing": {
+     "kind": "per_question",
+     "amount_paise": 20000,
+     "maximum_questions": 5
+    },
+    "meetings": [
+     "phone",
+     "google_meet"
+    ],
+    "fees": {
+     "google_meet": 35000
+    }
+   },
+   "way": "google_meet",
+   "questions": 6,
+   "amount": null
+  },
+  {
+   "name": "two questions of a service with one fee for all",
+   "service": {
+    "pricing": {
+     "kind": "fixed",
+     "amount_paise": 60000,
+     "maximum_questions": 1
+    },
+    "meetings": [
+     "chat",
+     "phone",
+     "google_meet"
+    ],
+    "fees": {
+     "chat": 150000
+    }
+   },
+   "way": "phone",
+   "questions": 2,
+   "amount": null
+  },
+  {
+   "name": "the largest payment",
+   "service": {
+    "pricing": {
+     "kind": "per_question",
+     "amount_paise": 1,
+     "maximum_questions": 10
+    },
+    "meetings": [
+     "chat",
+     "phone",
+     "google_meet"
+    ],
+    "fees": {
+     "chat": 214748364
+    }
+   },
+   "way": "chat",
+   "questions": 10,
+   "amount": 2147483640
+  }
+ ]
+}

@@ -6,7 +6,7 @@ from uuid import UUID
 
 from .access import authorize_receipt
 from .payment_policy import Appointment, CheckoutEvidence, Order, Payment, Resolution, customer_actions
-from .appointment_facts import PAID_OUTSIDE, appointment_facts, booking_facts
+from .appointment_facts import PAID_OUTSIDE, appointment_facts, booking_facts, contact_facts
 
 
 def timestamp(value):
@@ -94,9 +94,11 @@ def receipt_facts(snapshot, request_id):
             raise ValueError('Invalid saved booking revision.')
         result['booking_revision']=row['booking_revision']
     if 'meeting_mode' in row:
-        # Chunk 02 (G1, 065): a format 3 service may be a phone call.
-        if row['meeting_mode'] not in ('google_meet','internal','in_person','phone'):raise ValueError('Invalid saved meeting mode.')
+        # Chunk 02 (G1, 065): a format 3 service may be a phone call; rc.3 (085): a chat on WhatsApp.
+        if row['meeting_mode'] not in ('google_meet','internal','in_person','phone','chat'):raise ValueError('Invalid saved meeting mode.')
         result['meeting_mode']=row['meeting_mode']
+    # 085: how a chat or an audio call reaches the customer, only where the booking says it; never the number.
+    result.update(contact_facts(row))
     result.update(visit)
     # Format 3 (session 3.4, plan 4.16): the booking number, the receipt number and her seller details; and
     # (056, plan session-2-3 §4.2) the service, the payment's acceptance time and reference, the cancellation

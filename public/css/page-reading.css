@@ -1,6 +1,6 @@
-/* Genuine Astrologer — a reading page (/readings/<slug>/), 05-other-pages.md §3 (owner: page builder B, session 3).
+/* Genuine Astrologer — a reading page (/readings/<slug>/)
    1 ceramic planets · 2 the pale indigo wash · 3 the inner closing panel (1–3 as in css/page-readings.css; keep in step) ·
-   4 first screen: breadcrumbs, words, the picture with its 2.5D ring · 5 What this reading covers / What to send ·
+   4 first screen: breadcrumbs, words, the picture with its 2.5D ring · 5 What this reading covers / Have ready ·
    6 What people say · 7 Questions about this reading · 8 the closing's ring · 9 switch-off seams · 10 tablet ·
    11 phones · 12 reduced motion, forced colours.
    Type (laptop / phone, px): h1 52 / 36 · Hindi line 24 / 21 · lede 20 / 17.5 · fee 28 / 24 · length 20 / 18 ·
@@ -93,7 +93,7 @@
 @keyframes rp-light-drift { from { transform: translateX(-14px) skewX(-1deg); opacity: 0.62; } to { transform: translateX(46px) skewX(1deg); opacity: 0.8; } }
 @keyframes rp-light-breathe { from { opacity: 0.8; } to { opacity: 1; } }
 .rp-top > .rp-first-motif { left: max(var(--gutter), (100% - var(--container)) / 2); right: auto; top: auto; bottom: clamp(1.25rem, 4vh, 2.75rem); width: clamp(11.25rem, 15vw, 14.375rem); }
-/* only where the first screen has air below the buttons (≥ 48 px from the words, §0.5) */
+/* only where the first screen has air below the buttons (≥ 48 px from the words) */
 @media (max-width: 1279.98px), (max-height: 819.98px) { .rp-top > .rp-first-motif { display: none; } }
 .rp-top > .wrap { container-type: inline-size; }
 .rp-crumbs ol { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 0.625rem; margin: 0; padding: 0; list-style: none; font-size: 0.9375rem; line-height: 1.5; color: var(--ink-2); }
@@ -193,7 +193,7 @@ body[data-page-reading="muhurat"] .rp-top--band { --band-y: 58%; }
   .rp-top--band .rp-actions { margin-top: 1.5rem; }
   /* career (band): under the band one block, edge to edge between the band's insets (left space = right space): on the
      left the lede with the buttons under it, on the right the facts behind a brass hairline, so no dead gap opens in the
-     middle (fit reviews 18 and 19) */
+     middle */
   .rp-top--band:not(.rp-top--open) .rp-top__rest { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "lede facts" "acts facts"; column-gap: clamp(2.25rem, 4vw, 4rem); padding: 0 var(--band-in); }
   .rp-top--band:not(.rp-top--open) .rp-lede { grid-area: lede; max-width: 36rem; }
   .rp-top--band:not(.rp-top--open) .rp-top__do { display: contents; }
@@ -215,7 +215,7 @@ body[data-page-reading="muhurat"] .rp-top--band { --band-y: 58%; }
 
   /* the half-ring: the picture on the left in seven columns, the words on the right in five (as the orbit); the ring's
      tips reach --ring-x past the frame's sides, and the planet rests at the right tip, clear of the words. The picture
-     is as large as the orbit's card (fit review 19: birth chart's was 363 px wide against 458) */
+     is as large as the orbit's card */
   .rp-top--half .rp-top__grid {
     --ring-x: 5.25rem; --fig-ml: 6rem;
     --fig-w: min(min(64vh, 36rem) * 0.8, (100cqw - 16.5rem) * 7 / 12 + 9rem - var(--fig-ml) - var(--ring-x) - 3.75rem);
@@ -249,7 +249,7 @@ body[data-page-reading="muhurat"] .rp-top--band { --band-y: 58%; }
   .rp-top--half .rp-caption { margin-top: calc(var(--fig-w) * 0.125 + 1.375rem); }
 }
 
-/* 5. What this reading covers · What to send (textured sand) ---------------------------------------------------- */
+/* 5. What this reading covers · Have ready (textured sand) ---------------------------------------------------- */
 .rp-covers { --fk-prev: var(--paper); --fk-next: #DFE2EA; --ink-2: #4A433E; isolation: isolate; background-color: var(--fk-sand); background-image: var(--grain); }
 .rp-covers__grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--s-5); align-items: start; }
 .rp-covers__main { grid-column: 1 / span 7; }
@@ -287,7 +287,7 @@ body[data-page-reading="muhurat"] .rp-top--band { --band-y: 58%; }
 .rp-send__icon { width: 1.75rem; height: 1.75rem; flex: none; color: var(--primary); }
 .rp-send__note { margin-top: 1.25rem; font-size: 1rem; line-height: 1.55; color: var(--ink-2); max-width: 24em; }
 /* the motif sits in the air above the sheet's right end, clear of the heading and the sheet (mirrored pages: above the
-   sheet, at the content's right edge); on small laptops it moves under "What to send" */
+   sheet, at the content's right edge); on small laptops it moves under "Have ready" */
 .rp-covers > .fk-motif { top: calc(var(--section-pad) - 2.125rem); left: calc(max(var(--gutter), (100% - var(--container)) / 2) + min(100% - 2 * var(--gutter), var(--container)) * 0.575 - 12.25rem); width: 11.875rem; }
 .rp-covers--mirror > .fk-motif { left: auto; right: max(var(--gutter), (100% - var(--container)) / 2); }
 @media (min-width: 1024px) and (max-width: 1279.98px) {
@@ -368,7 +368,7 @@ body[data-page-reading="muhurat"] .rp-top--band { --band-y: 58%; }
 }
 @keyframes rp-twinkle { from { opacity: 0.55; } to { opacity: 1; } }
 
-/* 9. Switch-off seams (05-other-pages.md §3.1) -------------------------------------------------------------------- */
+/* 9. Switch-off seams -------------------------------------------------------------------- */
 #covers:has(+ #review[hidden]) { --fk-next: var(--paper); }
 #review[hidden] + #reading-questions > .fk-seam--rule { display: none; }
 #covers:has(+ #review[hidden] + #reading-questions[hidden]) { --fk-next: var(--mist); }
@@ -379,7 +379,7 @@ body[data-page-reading="muhurat"] .rp-top--band { --band-y: 58%; }
   .rp-top__grid { --ring-x: 4.5rem; --fig-mr: 5rem; }
 }
 /* small laptops: the words column is narrow, so the facts sit as Fee | Length, then Ways to talk (band-open keeps its
-   one row across the full width); "WhatsApp" short */
+   one row across the full width); the WhatsApp button's short words */
 @media (min-width: 1024px) and (max-width: 1279.98px) {
   .rp-top:not(.rp-top--open) .rp-facts { display: grid; grid-template-columns: auto 1fr; gap: 1rem 0; }
   .rp-top:not(.rp-top--open) .rp-fact:not([hidden]) ~ .rp-fact { margin-left: 0; }
@@ -387,6 +387,11 @@ body[data-page-reading="muhurat"] .rp-top--band { --band-y: 58%; }
   .rp-top:not(.rp-top--open) .rp-fact--ways { grid-column: 1 / -1; margin-left: 0 !important; padding-left: 0 !important; padding-top: 0.875rem; border-left: 0 !important; border-top: 1px solid var(--brass-hairline); }
   .rp-wa__long { display: none; }
   .rp-wa__short { display: inline; }
+}
+/* three ways to talk are too long for one row beside the picture: the same two rows on every laptop */
+@media (min-width: 1280px) {
+  .rp-top:not(.rp-top--band) .rp-facts:has(.rp-way + .rp-way + .rp-way) { display: grid; grid-template-columns: auto 1fr; gap: 1rem 0; }
+  .rp-top:not(.rp-top--band) .rp-fact--ways:has(.rp-way + .rp-way + .rp-way) { grid-column: 1 / -1; margin-left: 0 !important; padding-left: 0 !important; padding-top: 0.875rem; border-left: 0 !important; border-top: 1px solid var(--brass-hairline); }
 }
 @media (max-width: 1023.98px) {
   .rp-top__grid {
@@ -400,8 +405,8 @@ body[data-page-reading="muhurat"] .rp-top--band { --band-y: 58%; }
   .rp-figure { order: 4; }
   .rp-covers__main, .rp-covers--mirror .rp-covers__main { grid-column: 1 / span 12; grid-row: auto; }
   .rp-send, .rp-covers--mirror .rp-send { grid-column: 1 / span 12; grid-row: auto; padding-top: 3rem; max-width: 32.5rem; }
-  .rp-covers > .fk-motif, .rp-covers--mirror > .fk-motif { display: none; }     /* no clear air on tablets (§0.5) */
-  .rp-top > .rp-first-motif { display: none; }          /* no air beside the words on tablets (§0.5) */
+  .rp-covers > .fk-motif, .rp-covers--mirror > .fk-motif { display: none; }     /* no clear air on tablets */
+  .rp-top > .rp-first-motif { display: none; }          /* no air beside the words on tablets */
   .rp-review__in { grid-template-columns: minmax(0, 1fr); }
   /* tablets: the heading and the drawing side by side above the letter */
   .rp-review__side, .rp-review--mirror .rp-review__side { grid-column: 1; grid-row: auto; grid-template-columns: minmax(0, 1fr) auto; align-items: center; justify-items: start; }
@@ -437,7 +442,7 @@ body[data-page-reading="muhurat"] .rp-top--band { --band-y: 58%; }
   .rp-crumbs ol { font-size: 0.875rem; }
   .rp-top__grid { --ring-x: 2.75rem; --orb: 2.25rem; --clear: 1.375rem; --fig-w: 57cqw; margin-top: 1.375rem; }
   .rp-twin { margin-top: 0.625rem; font-size: 1.3125rem; }
-  /* the fee, the length and the ways to talk stand right under the title, before the picture (fit review 23) */
+  /* the fee, the length and the ways to talk stand right under the title, before the picture */
   .rp-top__rest, .rp-top__do, .rp-top--band .rp-top__rest, .rp-top--half .rp-top__rest { display: contents; }
   .rp-facts { order: 1; }
   .rp-figure { order: 2; margin: 1.75rem 0 0; }
@@ -478,11 +483,11 @@ body[data-page-reading="muhurat"] .rp-top--band { --band-y: 58%; }
   .rp-letter--second { width: calc(100% - 1.25rem); padding: 2rem 1.625rem 1.75rem; }
   .rp-letter--second .rp-letter__quote p { font-size: 1.1875rem; }
   .rp-review__all, .rp-review--mirror .rp-review__all { text-align: left; }
-  /* the closing words and buttons keep to the panel's own width (fit review 19: at 320 px they ran 18 px past its right inset) */
+  /* the closing words and buttons keep to the panel's own width */
   .close-panel__copy { grid-template-columns: minmax(0, 1fr); }
   .close-panel__actions { flex-direction: column; align-self: stretch; justify-self: stretch; gap: 0.625rem; }
   .close-panel__actions .btn { width: 100%; --btn-h: 3.25rem; }
-  /* no air of 180 px beside the questions' heading on phones: the motif rests (05-other-pages.md §0.5) */
+  /* no air of 180 px beside the questions' heading on phones: the motif rests */
   .rp-qs > .fk-motif { display: none; }
 }
 @media (max-width: 379.98px) {
@@ -504,9 +509,9 @@ body[data-page-reading="muhurat"] .rp-top--band { --band-y: 58%; }
 }
 /* end of page-reading.css */
 
-/* Final check (session 3): on phones the breadcrumbs sat 16 px under the header; give them the same air as the other
+/* Final check: on phones the breadcrumbs sat 16 px under the header; give them the same air as the other
    inner pages' first lines (about 28 px). */
 @media (max-width: 599.98px) { .rp-crumbs { margin-top: 0.75rem; } }
 
-/* 320–359 px: the timings may wrap, so the line keeps to the panel's width (fit review 19) */
+/* 320–359 px: the timings may wrap, so the line keeps to the panel's width */
 @media (max-width: 359.98px) { .close-panel__meta .nowrap { white-space: normal; } }

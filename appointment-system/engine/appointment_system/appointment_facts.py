@@ -21,6 +21,19 @@ SERVICE_ID = re.compile(r'[a-z0-9][a-z0-9-]{0,79}\Z')
 PAYMENT_REFERENCE = re.compile(r'pay_[A-Za-z0-9]{1,64}\Z')
 
 
+# How a chat (always WhatsApp) or an audio call reaches the customer (085); no other way has a channel.
+CONTACT_CHANNELS = {'chat': ('whatsapp',), 'phone': ('whatsapp', 'phone')}
+
+
+def contact_facts(row):
+    """`contact_channel` where the booking has one: never the number, and never for a way it cannot belong to."""
+    if 'contact_channel' not in row:
+        return {}
+    if row['contact_channel'] not in CONTACT_CHANNELS.get(row.get('meeting_mode'), ()):
+        raise ValueError('Contradictory contact channel.')
+    return {'contact_channel': row['contact_channel']}
+
+
 def location_facts(value):
     if value is None:
         return None

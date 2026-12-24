@@ -8,8 +8,8 @@ distinct (action, feature) pairs of the changed members: `feature` None is a mem
 when every changed member is the save's own (for every role: each button is one write and its Undo is exact) and, for
 a client key, each needs a feature the key holds.
 
-The same table runs inside the database (`plug_settings_sections`, last made in 081 with chunk 04's `lookup` and
-`ages`, and `plug_profile_sections`, 062); both layers answer the same for every vector in `tests/fixtures/plug/sections.json` and
+The same table runs inside the database (`plug_settings_sections`, last made in 090 with rc.3's members, and
+`plug_profile_sections`, 062); both layers answer the same for every vector in `tests/fixtures/plug/sections.json` and
 `tests/fixtures/format-3-gains/catalogue.json`. Members are compared as JSON values (a boolean is never equal to a
 number), and a shape this comparison cannot read belongs to `website.save`, master only (the engine then refuses it
 with its own code).
@@ -32,7 +32,10 @@ SAVES = frozenset({FEES, WEBSITE, HOURS})
 WEBSITE_MEMBERS = frozenset({'slot_step_minutes', 'notice_minutes', 'horizon_days', 'buffer_before_minutes',
                              'buffer_after_minutes', 'location', 'booking_verification', 'required_contacts',
                              # Chunk 04 (076, 081; plan B3, B4): how a visitor finds a booking, and whether ages are asked.
-                             'lookup', 'ages'})
+                             'lookup', 'ages',
+                             # rc.3 (090): how a call reaches the customer, the compulsory email, the second notice,
+                             # and whether customers cancel by themselves.
+                             'contact_rule', 'email_required', 'notice_bands', 'self_cancel'})
 SITE_SWITCHES = frozenset({'online_payment', 'offers', 'enquiry', 'booking_for_someone_else', 'birth_details'})
 # A person's members: the client's own (`fees.change`), the master's through `fees.save`, ignored, and the rest
 # (`website.save`, master only: timing, payment, seller, cancellation, message_language and anything else).
@@ -41,7 +44,7 @@ PERSON_MASTER_FEES = frozenset({'names', 'status', 'booking'})
 PERSON_IGNORED = frozenset({'self_service'})
 # A service's members: the client's own (`fees.change`) and the master's through `fees.save`; the rest is the
 # catch-all's (`website.save`, master only).
-SERVICE_FEES = frozenset({'enabled', 'duration_minutes', 'pricing'})
+SERVICE_FEES = frozenset({'enabled', 'duration_minutes', 'pricing', 'fees'})
 SERVICE_MASTER_FEES = frozenset({'names', 'provider_id', 'required_preparation', 'meetings', 'location'})
 PROFILE_HOURS = frozenset({'hours', 'contact_hours'})
 PROFILE_WEBSITE = frozenset({'contact', 'answering_phone'})
@@ -49,7 +52,13 @@ PROFILE_WEBSITE = frozenset({'contact', 'answering_phone'})
 PROFILE_FILLED = PROFILE_HOURS | PROFILE_WEBSITE
 # What this website's plug does beyond its actions, named in `plug.hello`'s `features` (contract §15.2): the room reads
 # them before relying on a behaviour a website of an older build lacks.
-PLUG_FEATURES = frozenset({'filled_profile'})
+PLUG_FEATURES = frozenset({
+    'filled_profile',
+    # 2.0.0-rc.3: the ways to talk, how a call reaches the customer and the compulsory email (085); the second notice and
+    # hours round the clock (086); a fee per way and `payment.online_only` (087); the cancellation rule, customers
+    # cancelling by themselves and the `booking_cancelled` row (088).
+    'meeting_chat', 'contact_rule', 'email_required', 'notice_bands', 'full_day', 'fee_per_way', 'online_only',
+    'refund_then_move', 'self_cancel', 'cancelled_row'})
 MISSING = object()
 
 

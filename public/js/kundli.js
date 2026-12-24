@@ -10,9 +10,8 @@
             data-kundli-houses="12 11 9 8 3 2" (houses for the logo's planets, in logo order:
             top ink, upper-right charcoal, lower-right saffron, bottom charcoal, lower-left ink, upper-left sand)
    API: Neelambar.kundli.replay(el) plays the sequence again (Effects tab).
-   v2.1 (fix round 1): in a window the square is inscribed in the inner rim (its corners touch the ring, never past
-   it); lines draw in screen pixels, so a chart takes the same time at every size; paper charts rest off-screen.
-   Owner: the lead builder. Classic script; load with <script defer>. */
+   v2.1: in a window the square is inscribed in the inner rim (its corners touch the ring, never past
+   it); lines draw in screen pixels, so a chart takes the same time at every size; paper charts rest off-screen. Classic script; load with <script defer>. */
 (function () {
   'use strict';
   var NS = (window.Neelambar = window.Neelambar || {});

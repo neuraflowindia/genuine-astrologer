@@ -1,11 +1,7 @@
-/* Genuine Astrologer — the quiet pages: Booking and cancellations, Privacy, Terms (05-other-pages.md §8). Owner: page
-   builder A. Classic script, loaded last (defer), after js/switches.js has applied the switches; no globals.
+/* Genuine Astrologer — the quiet pages: Booking and cancellations, Privacy, Terms. Classic script, loaded last (defer), after js/switches.js has applied the switches; no globals.
    1. Switch wording the shared switches do not cover (the shared ones — data-feature, data-format, data-off-whatsapp,
       data-setting, data-tel, data-mail — are applied by js/switches.js):
         data-legal-when-off="whatsapp|booking|onlinePayment|…"  shown only when that feature is switched off
-        data-legal-formats="by phone|by video|in person"        the ways to talk, rewritten when one is switched off
-                                                                 (in the order phone, video, in person)
-        data-legal-remote                                        "For phone and video readings", rewritten or hidden
       A part (section) that is switched off also leaves the "On this page" list.
    2. The quiet opening, scene "legal" (about 1 s; the first view of the address in a visit, js/scene.js):
         words  h1 0 → 450 ms, lede 180 → 600 ms, date 300 → 700 ms (rise 12 px, ease-out; readable by 600 ms)
@@ -25,20 +21,6 @@
 
   /* 1. Switch wording ---------------------------------------------------------------------------------------- */
   all('[data-legal-when-off]').forEach(function (el) { el.hidden = on(el.getAttribute('data-legal-when-off')); });
-
-  var fm = F.formats || {}, ways = ['phone', 'video', 'in-person'];
-  var offWays = ways.filter(function (k) { return fm[k] === false; });
-  if (offWays.length) {
-    all('[data-legal-formats]').forEach(function (el) {
-      var kept = el.getAttribute('data-legal-formats').split('|').filter(function (p, i) { return fm[ways[i]] !== false; });
-      if (kept.length) el.textContent = kept.length === 1 ? kept[0] : kept.slice(0, -1).join(', ') + ' or ' + kept[kept.length - 1];
-    });
-    all('[data-legal-remote]').forEach(function (el) {
-      var p = fm.phone !== false, v = fm.video !== false;
-      if (!p && !v) el.hidden = true;
-      else if (!p || !v) el.textContent = 'For ' + (p ? 'phone' : 'video') + ' readings, choose a quiet place with a good network.';
-    });
-  }
 
   // A switched-off part leaves the list too.
   all('.lg-toc__list a').forEach(function (a) {

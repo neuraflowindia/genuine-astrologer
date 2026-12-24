@@ -19,10 +19,9 @@
      data-nw-seed        integer, to vary star placement between windows
      data-nw-sky         a (default), b, c or d: which part of the clouds this window shows, so pages do not share one sky;
                          each has its own still frames (img/nw-still-panel-<sky>.webp and -phone-, css/base.css §13)
-   v2.1 (fix round 1): circles carry a crisp double rim (the logo's two rings: an outer hairline, an inner ring
+   v2.1: circles carry a crisp double rim (the logo's two rings: an outer hairline, an inner ring
    and two four-petal stars between them, CSS --nw-rim-gap); the feathered ink stays inside the inner ring, and the
-   rim draws itself once as the ink gathers.
-   Owner: the lead builder. Classic script; load with <script defer>. */
+   rim draws itself once as the ink gathers. Classic script; load with <script defer>. */
 (function () {
   'use strict';
   var NS = (window.Neelambar = window.Neelambar || {});

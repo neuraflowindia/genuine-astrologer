@@ -34,7 +34,8 @@ MESSAGE_CHANNELS = {"whatsapp", "sms", "email"}
 MESSAGE_KINDS = {"booking_confirmation", "booking_new", "booking_changed", "enquiry_new",
                  "enquiry_received"}
 # Chunk 04 (B5, RD-91): the day-before reminder's row, optional (absent: no reminder). SQL validate_business_v3 (076).
-OPTIONAL_MESSAGE_KINDS = {"booking_reminder"}
+# `booking_cancelled` (rc.3): present, this row alone decides the customer's "cancelled" message; absent, as before it. SQL (090).
+OPTIONAL_MESSAGE_KINDS = {"booking_reminder", "booking_cancelled"}
 # The messages object (S4; session 3.4, plan 4.8): whether the technical team gets an email copy of her
 # notices, the daily WhatsApp-and-SMS limit and the website's daily code limit. SQL validate_business_v3 (054).
 MESSAGE_FIELDS = {"channels", "grid", "team_copy", "daily_limit", "code_daily_limit"}
@@ -60,14 +61,25 @@ PROVIDER_TIMING = (("notice_minutes", 0, 10080), ("horizon_days", 1, 365),
 SERVICE_FIELDS = {"id", "provider_id", "enabled", "names", "duration_minutes", "pricing",
                   "required_preparation"}
 # Chunk 02 (gains section 2, G1): a service may offer its own meeting kinds, in its order, and its own place.
-MEETING_KINDS = ("google_meet", "phone", "in_person")
+# rc.3: `chat`, a text chat on WhatsApp.
+MEETING_KINDS = ("google_meet", "phone", "in_person", "chat")
 # Format 3's optional top-level members: G9's switches and reviews, judged by site_catalogue.validate_members (lane G3;
 # SQL hook settings_catalogue_valid, 065/067); chunk 04's "My booking" rule (B3) and age question (B4). G3's
 # `direct_per_phone` is gone (RD-89): a document carrying it is refused as an unknown member (SQL 076).
-FORMAT_3_OPTIONAL = {"appointment_changes", "site_catalogue", "reviews", "lookup", "ages"}
+# rc.3: how an audio call reaches the customer, the compulsory email, the second notice, cancelling online (SQL 090).
+FORMAT_3_OPTIONAL = {"appointment_changes", "site_catalogue", "reviews", "lookup", "ages",
+                     "contact_rule", "email_required", "notice_bands", "self_cancel"}
 LOOKUPS = ("name_phone", "code")
 # B4: the youngest age booked without a guardian, 12-21.
 ADULT_FROM = (12, 21)
+# How an audio call reaches the customer: on WhatsApp (any country), by an ordinary call (any country), or by an ordinary
+# call to an Indian number only. SQL contact_rule_valid (090).
+CONTACT_CHANNELS = {"whatsapp", "phone", "phone_in"}
+# A second notice: up to three bands of the day, each start inside one held to its own notice. SQL notice_bands_valid (090).
+NOTICE_BANDS = 3
+NOTICE_MINUTES = (0, 10080)
+CLOCK = re.compile(r"(?:[01][0-9]|2[0-3]):[0-5][0-9]\Z")
+LARGEST_AMOUNT = 2147483647
 # A person's payment (RD-88, RD-90): `direct` (absent: not online) and `account` (absent: own) are optional.
 PAYMENT_ACCOUNTS = ("own", "website")
 OFFER_FIELDS = {"id", "enabled", "names", "teachers"}
@@ -254,7 +266,7 @@ def _service_meetings(service, document):
     """G1's per-service rules, judged as SQL validate_business_v3 and settings_service_valid (065) judge them."""
     if "meetings" in service:
         kinds = service["meetings"]
-        if (type(kinds) is not list or not 1 <= len(kinds) <= 3
+        if (type(kinds) is not list or not 1 <= len(kinds) <= len(MEETING_KINDS)
                 or any(type(kind) is not str or kind not in MEETING_KINDS for kind in kinds)
                 or len(set(kinds)) != len(kinds)):
             raise invalid("meetings")
@@ -266,9 +278,60 @@ def _service_meetings(service, document):
     if ("location" in service and "in_person" not in kinds
             or "in_person" in kinds and "location" not in service and document["location"] is None):
         raise invalid("location")
-    # The provider calls the visitor's mobile at the booked time, so the mobile must be asked.
-    if "phone" in kinds and "phone" not in document["required_contacts"]:
+    # The provider calls or writes to the visitor's mobile at the booked time, so the mobile must be asked.
+    if {"phone", "chat"} & set(kinds) and "phone" not in document["required_contacts"]:
         raise invalid("required_contacts")
+
+
+def _service_fees(service):
+    """rc.3: a fee per way, only for ways in the service's own `meetings`, each within the limit its own fee has. SQL
+    service_fees_valid (090)."""
+    if "fees" not in service:
+        return
+    fees = service["fees"]
+    if type(fees) is not dict or not fees or set(fees) - set(service.get("meetings", ())):
+        raise invalid("fees")
+    for amount in fees.values():
+        if integer(amount, 1, LARGEST_AMOUNT, field="fees") * service["pricing"]["maximum_questions"] > LARGEST_AMOUNT:
+            raise invalid("fees")
+
+
+def _contact_rule(value):
+    """rc.3: how an audio call reaches the customer; the first way a number fits is the default. SQL
+    contact_rule_valid (090)."""
+    if "contact_rule" in value:
+        channels = _unique_list(object_fields(value["contact_rule"], {"phone"}, field="contact_rule")["phone"],
+                                2, CONTACT_CHANNELS, "contact_rule")
+        # An ordinary call is named once: `phone` already covers what `phone_in` narrows.
+        if not channels or {"phone", "phone_in"} <= set(channels):
+            raise invalid("contact_rule")
+
+
+def _notice_bands(bands, field):
+    """rc.3: `start` inside, `end` outside, across midnight where `end` is the smaller; no two bands share a minute.
+    SQL notice_bands_valid (090)."""
+    spans = []
+    for band in _sized_list(bands, NOTICE_BANDS, field, minimum=0):
+        object_fields(band, {"start", "end", "notice_minutes"}, field=field)
+        integer(band["notice_minutes"], *NOTICE_MINUTES, field=field)
+        if any(type(band[name]) is not str or not CLOCK.match(band[name]) for name in ("start", "end")):
+            raise invalid(field)
+        opens, closes = (int(band[name][:2]) * 60 + int(band[name][3:]) for name in ("start", "end"))
+        if opens == closes:
+            raise invalid(field)
+        spans.append((opens, (closes - opens) % 1440))
+    if any((other - opens) % 1440 < lasts for place, (opens, lasts) in enumerate(spans)
+           for index, (other, _) in enumerate(spans) if index != place):
+        raise invalid(field)
+
+
+def _website_switches(value):
+    """rc.3: the compulsory email, and cancelling online, which needs "My booking" by code: a name and a number alone
+    never cancel anything. SQL validate_business_v3 (090)."""
+    if "email_required" in value:
+        boolean(value["email_required"], "email_required")
+    if "self_cancel" in value and boolean(value["self_cancel"], "self_cancel") and value.get("lookup") != "code":
+        raise invalid("self_cancel")
 
 
 def _lookup(value):
@@ -351,14 +414,14 @@ def _cancellation(value):
     if value["rule"] == "talk":
         allowed = value["hours"] is None
     else:
-        allowed = (value["rule"] in ("free_until", "one_change")
+        allowed = (value["rule"] in ("free_until", "one_change", "refund_then_move")
                    and type(value["hours"]) is int and value["hours"] in (12, 24, 48))
     if not allowed:
         raise invalid("cancellation")
 
 
 def _provider_payment(value, languages):
-    object_fields(value, {"online", "direct_note"}, {"direct", "account"}, field="payment")
+    object_fields(value, {"online", "direct_note"}, {"direct", "account", "online_only"}, field="payment")
     boolean(value["online"], "payment")
     # Chunk 04 (RD-88): the visitor may also pay at the visit; absent means "not online", today's meaning. Direct is the
     # fallback whenever online is not offered, so a person offering neither route is meaningless and refused.
@@ -366,6 +429,10 @@ def _provider_payment(value, languages):
         boolean(value["direct"], "payment")
         if not value["online"] and not value["direct"]:
             raise invalid("payment")
+    # rc.3: no booking without payment; it needs online payment on and no direct route beside it. SQL (090).
+    if "online_only" in value and boolean(value["online_only"], "payment") and (
+            not value["online"] or value.get("direct") is True):
+        raise invalid("payment")
     # RD-90: her own payment account (absent) or the website's.
     if "account" in value and value["account"] not in PAYMENT_ACCOUNTS:
         raise invalid("payment")
@@ -398,13 +465,18 @@ def seller_details(value, languages):
 
 def _provider_timing(provider):
     """Absent means all three are the website's; present, exactly the three keys, each null
-    ("same as the website") or a whole number inside the website's own bounds."""
+    ("same as the website") or a whole number inside the website's own bounds. rc.3: also her own `notice_bands`, which
+    hold any only beside a notice of her own (without one, the website's notice and bands count)."""
     if "timing" not in provider:
         return
-    timing = object_fields(provider["timing"], {name for name, _, _ in PROVIDER_TIMING}, field="timing")
+    timing = object_fields(provider["timing"], {name for name, _, _ in PROVIDER_TIMING}, {"notice_bands"}, field="timing")
     for name, lo, hi in PROVIDER_TIMING:
         if timing[name] is not None:
             integer(timing[name], lo, hi, field="timing")
+    if "notice_bands" in timing:
+        _notice_bands(timing["notice_bands"], "timing")
+        if timing["notice_bands"] and timing["notice_minutes"] is None:
+            raise invalid("timing")
 
 
 def _provider(provider, languages, allow_default=False):
@@ -451,7 +523,7 @@ def _providers(value, languages, allow_default=False):
 def _services(value, provider_ids, languages, document):
     ids = set()
     for service in _sized_list(value, 200, "services"):
-        object_fields(service, SERVICE_FIELDS, {"meetings", "location"}, field="services")
+        object_fields(service, SERVICE_FIELDS, {"meetings", "location", "fees"}, field="services")
         if identifier(service["id"], "service_id") in ids:
             raise invalid("services")
         ids.add(service["id"])
@@ -460,6 +532,7 @@ def _services(value, provider_ids, languages, document):
         _words(service["names"], languages, 80, "names")
         _service_terms(service, FORMAT_3_PREPARATION_FIELDS)
         _service_meetings(service, document)
+        _service_fees(service)
 
 
 def _teachers(value, provider_ids):
@@ -660,7 +733,11 @@ class BusinessSettings:
         _appointment_changes(value)
         _lookup(value)
         _ages(value)
+        _contact_rule(value)
+        _website_switches(value)
         _timing(value)
+        if "notice_bands" in value:
+            _notice_bands(value["notice_bands"], "notice_bands")
         _presentation(value)
         _format_3_location(value)
         _map_address(value)

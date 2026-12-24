@@ -1,6 +1,6 @@
 ---
 /* AboutClose — was pages/about/50-close.html.
-   About 5 · Closing "Bring your question to me" (owner: page builder D). 05-other-pages.md §5.6: an inset night panel on
+   About 5 · Closing "Bring your question to me". an inset night panel on
    paper (the live sky of js/night-window.js). Lead move: the crescent moon, as
    NASA photographed it, rises large at the panel's lower right (site/NightGlobe.astro). Living layer: its light
    breathes, the stars twinkle. No gold on navy (pearl only; the Book button is the pearl
@@ -29,7 +29,7 @@ const d = site.details;
           <p class="ab-close__line" data-sc-hide>I read every message myself. <span class="ab-close__sign">— Vinay</span></p>
           <div class="actions ab-close__actions" data-hide-action-bar="over" data-sc-hide>
             <BookButton site={site} class="btn btn--shine btn--shine-pearl" label="Book a reading" />
-            {site.on('wa-twin') && <a class="btn btn--ghost-pearl" href={d.waHref()} data-wa data-wa-twin data-feature="whatsapp" rel="noopener" target="_blank"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-whatsapp-logo"/></svg>Chat on WhatsApp</a>}
+            {site.on('wa-twin') && <a class="btn btn--ghost-pearl" href={d.waHref({ contact: true })} data-wa data-wa-twin data-feature="whatsapp" rel="noopener" target="_blank"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-whatsapp-logo"/></svg>Ask on WhatsApp</a>}
             <FallbackButton site={site} class="btn btn--ghost-pearl" />
           </div>
         </div>

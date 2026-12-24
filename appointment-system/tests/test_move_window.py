@@ -244,12 +244,14 @@ class Window:
     @classmethod
     def wiring(cls):
         """The proof's wiring, its owner connection timing each migration the move's step 5 applies (plan 8.3 item 4:
-        chunk 10's times; `migrate.apply` itself holds every statement to 30 seconds and every lock to 2)."""
+        chunk 10's times; `migrate.apply` itself holds every statement to 30 seconds and every lock to 2). `migrate.apply`
+        sends the missing files as one text; here that text goes file by file, the same words in the same order and
+        transaction, so each has its own time."""
         from contextlib import contextmanager
         from appointment_system.migrate import migration_sources
         from tools.install.move import Wiring
         made = harness.Move.__dict__['wiring'].__func__(cls)
-        files = {text: name for name, text, _ in migration_sources()}
+        files = [(name, text) for name, text, _ in migration_sources()]
 
         class Timed:
             def __init__(self, connection):
@@ -259,12 +261,18 @@ class Window:
                 return getattr(self.connection, name)
 
             def execute(self, statement, *arguments, **options):
-                started = time.monotonic()
-                try:
+                missing = [item for item in files if isinstance(statement, str) and item[1] in statement]
+                if not missing:
                     return self.connection.execute(statement, *arguments, **options)
-                finally:
-                    if statement in files:
-                        cls.times[files[statement]] = round(time.monotonic() - started, 3)
+                if '\n'.join(text for _, text in missing) != statement:
+                    raise AssertionError('The migrations were not sent as one text, in order.')
+                for name, text in missing:
+                    started = time.monotonic()
+                    try:
+                        answer = self.connection.execute(text, *arguments, **options)
+                    finally:
+                        cls.times[name] = round(time.monotonic() - started, 3)
+                return answer
 
         @contextmanager
         def owner():

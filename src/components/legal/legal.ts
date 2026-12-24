@@ -1,41 +1,49 @@
-/* legal.ts — the quiet pages' switch wording that the shared helpers do not cover (was js/page-legal.js §1, now drawn
-   by the server; the script still runs and finds nothing left to change):
-     legalFormats   data-legal-formats="by phone|by video|in person": the ways to talk, in that order, rewritten when
-                    one is switched off ("a, b or c"); with all three on, the drafts' own wording stays
-     legalRemote    data-legal-remote: "For phone and video readings, …", rewritten for one way or left out for none
+/* legal.ts — the quiet pages' wording that follows the switches and the ways to talk:
+     wayLines         "How your reading is given": one line for each way to talk that is on
+     placeLine        "Before your reading": the place to talk from; null while readings are only in person
      messageCarriers  the Privacy page's list of the services that carry messages
-     officeLine     the address with a no-break space before its PIN; "" while there is none */
+     officeLine       the address with a no-break space before its PIN; "" while there is none */
 
-import { NBSP } from '../../lib/format.ts';
+import type { Meeting } from '../../data/site-catalogue.ts';
+import { sentBy } from '../../lib/booking-messages.ts';
+import { joinWords, NBSP, WAY_WORDS } from '../../lib/format.ts';
 import type { SiteState } from '../../lib/site-state.ts';
 
-const WAYS = ['phone', 'video', 'in-person'] as const;
-
-export function legalFormats(site: SiteState, spec: string, text: string): string {
-  const on = WAYS.map((w) => site.on(`format:${w}`));
-  if (on.every(Boolean)) return text;
-  const kept = spec.split('|').filter((_, i) => on[i]);
-  if (!kept.length) return text;
-  return kept.length === 1 ? kept[0] : `${kept.slice(0, -1).join(', ')} or ${kept[kept.length - 1]}`;
+export interface WayLine {
+  key: Meeting;
+  label: string;
+  text: string;
 }
 
-/** null: the line is not drawn (neither phone nor video readings). */
-export function legalRemote(site: SiteState): string | null {
-  const p = site.on('format:phone');
-  const v = site.on('format:video');
-  if (!p && !v) return null;
-  if (p && v) return 'For phone and video readings, choose a quiet place with a good network.';
-  return `For ${p ? 'phone' : 'video'} readings, choose a quiet place with a good network.`;
+export function wayLines(site: SiteState): WayLine[] {
+  /* the link travels with the booking's own messages; while none are sent, Vinay sends it himself */
+  const linkComes = sentBy(site.confirmationBy) || site.phrase('legal.on-whatsapp');
+  const text: Record<Meeting, string> = {
+    chat: 'Vinay writes to you on WhatsApp at the booked time. The chat ends when its time is over.',
+    phone: `Vinay calls you at the booked time, ${site.reachedBy.call}.`,
+    video: `The Google Meet link comes to you ${linkComes} before your reading. Open it at the booked time on your phone or computer.`,
+    'in-person': `At Vinay’s office, ${officeLine(site.details)}. Please arrive a few minutes early.`,
+  };
+  return site.meetings.map((key) => ({ key, label: WAY_WORDS[key].label, text: text[key] }));
+}
+
+export function placeLine(site: SiteState): string | null {
+  const away = site.meetings.filter((m) => m !== 'in-person');
+  if (!away.length) return null;
+  const place = 'hoose a quiet place with a good network.';
+  return away.length === site.meetings.length ? `C${place}` : `Unless you come in person, c${place}`;
 }
 
 /** "WhatsApp, text messages and email": the services that carry messages today, both ways. */
 export function messageCarriers(site: SiteState): string {
-  const list = [
-    (site.on('whatsapp') || site.confirmationBy.includes('whatsapp')) && 'WhatsApp',
-    (site.on('code-step') || site.confirmationBy.includes('sms')) && 'text messages',
-    'email',
-  ].filter((x): x is string => Boolean(x));
-  return list.length > 1 ? `${list.slice(0, -1).join(', ')} and ${list[list.length - 1]}` : list[0];
+  return joinWords(
+    [
+      (site.on('whatsapp') || site.confirmationBy.includes('whatsapp') || site.reachedBy.any.includes('WhatsApp')) && 'WhatsApp',
+      (site.on('code-step') || site.confirmationBy.includes('sms')) && 'text messages',
+      'email',
+    ].filter((x): x is string => Boolean(x)),
+    'and',
+  );
 }
 
 export function officeLine(d: SiteState['details']): string {

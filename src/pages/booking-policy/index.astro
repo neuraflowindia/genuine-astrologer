@@ -7,14 +7,14 @@ import PolicyEnd from '../../components/legal/PolicyEnd.astro';
 import { getSiteState } from '../../lib/site-state.ts';
 
 const site = await getSiteState(Astro);
-const description = 'How booking, payment, changes and cancellations work.';
+const description = 'What you pay, how readings are given, and how to change or cancel a booking.';
 const jsonld = {
   '@context': 'https://schema.org',
   '@type': 'WebPage',
   name: 'Booking and cancellations',
   description,
   url: `${site.origin}/booking-policy/`,
-  dateModified: '2026-12-22',
+  dateModified: '2026-12-24',
   inLanguage: 'en-IN',
   isPartOf: { '@type': 'WebSite', name: 'Genuine Astrologer', url: `${site.origin}/` },
 };

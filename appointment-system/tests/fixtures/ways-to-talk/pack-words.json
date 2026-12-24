@@ -1,0 +1,597 @@
+{
+ "about": "Words for the ways of talking (rc.3). `names`: how a chat and an audio call are named in each language, the same on the page (messages.mjs wayWords), in the calendar file (message_pack.CALENDAR_WAYS) and in the pack made from the starting words. `lines`: the pack line a document's services ask for and the pack lacks (SQL message_pack_meeting_words, message_pack.meeting_words_missing). `states`: the state a kind asking for `states` has for `facts` (SQL message_state; message_pack.state_from_key reads it back).",
+ "names": {
+  "en": {
+   "chat": "WhatsApp chat",
+   "whatsapp": "WhatsApp call",
+   "phone": "Phone call"
+  },
+  "hi": {
+   "chat": "व्हाट्सऐप चैट",
+   "whatsapp": "व्हाट्सऐप कॉल",
+   "phone": "फ़ोन कॉल"
+  },
+  "hi-Latn": {
+   "chat": "WhatsApp chat",
+   "whatsapp": "WhatsApp call",
+   "phone": "Phone call"
+  }
+ },
+ "lines": [
+  {
+   "name": "no kinds listed asks for nothing",
+   "document": {
+    "services": [
+     {
+      "id": "s1"
+     }
+    ],
+    "contact_rule": {
+     "phone": [
+      "whatsapp"
+     ]
+    }
+   },
+   "pack": {
+    "languages": [
+     "en"
+    ],
+    "formats": {
+     "en": {
+      "forms": {}
+     }
+    }
+   },
+   "missing": null
+  },
+  {
+   "name": "a chat asks for its line",
+   "document": {
+    "services": [
+     {
+      "id": "s1",
+      "meetings": [
+       "chat"
+      ]
+     }
+    ]
+   },
+   "pack": {
+    "languages": [
+     "en"
+    ],
+    "formats": {
+     "en": {
+      "forms": {
+       "meetingMeet": "Words for meetingMeet",
+       "meetingPhone": "Words for meetingPhone",
+       "meetingVisit": "Words for meetingVisit",
+       "meetingWhatsapp": "Words for meetingWhatsapp"
+      }
+     }
+    }
+   },
+   "missing": "formats.en.forms.meetingChat"
+  },
+  {
+   "name": "a chat asks for it in every language, in the pack's order",
+   "document": {
+    "services": [
+     {
+      "id": "s1",
+      "meetings": [
+       "chat"
+      ]
+     }
+    ]
+   },
+   "pack": {
+    "languages": [
+     "en",
+     "hi",
+     "hi-Latn"
+    ],
+    "formats": {
+     "en": {
+      "forms": {
+       "meetingMeet": "Words for meetingMeet",
+       "meetingPhone": "Words for meetingPhone",
+       "meetingVisit": "Words for meetingVisit",
+       "meetingChat": "Words for meetingChat",
+       "meetingWhatsapp": "Words for meetingWhatsapp"
+      }
+     },
+     "hi": {
+      "forms": {
+       "meetingMeet": "Words for meetingMeet",
+       "meetingPhone": "Words for meetingPhone",
+       "meetingVisit": "Words for meetingVisit",
+       "meetingChat": "Words for meetingChat",
+       "meetingWhatsapp": "Words for meetingWhatsapp"
+      }
+     },
+     "hi-Latn": {
+      "forms": {
+       "meetingMeet": "Words for meetingMeet",
+       "meetingPhone": "Words for meetingPhone",
+       "meetingVisit": "Words for meetingVisit",
+       "meetingWhatsapp": "Words for meetingWhatsapp"
+      }
+     }
+    }
+   },
+   "missing": "formats.hi-Latn.forms.meetingChat"
+  },
+  {
+   "name": "a chat never asks for the WhatsApp call line",
+   "document": {
+    "services": [
+     {
+      "id": "s1",
+      "meetings": [
+       "chat"
+      ]
+     }
+    ],
+    "contact_rule": {
+     "phone": [
+      "whatsapp"
+     ]
+    }
+   },
+   "pack": {
+    "languages": [
+     "en"
+    ],
+    "formats": {
+     "en": {
+      "forms": {
+       "meetingMeet": "Words for meetingMeet",
+       "meetingPhone": "Words for meetingPhone",
+       "meetingVisit": "Words for meetingVisit",
+       "meetingChat": "Words for meetingChat"
+      }
+     }
+    }
+   },
+   "missing": null
+  },
+  {
+   "name": "a call without a rule asks only for its own line",
+   "document": {
+    "services": [
+     {
+      "id": "s1",
+      "meetings": [
+       "phone"
+      ]
+     }
+    ]
+   },
+   "pack": {
+    "languages": [
+     "en"
+    ],
+    "formats": {
+     "en": {
+      "forms": {
+       "meetingMeet": "Words for meetingMeet",
+       "meetingPhone": "Words for meetingPhone",
+       "meetingVisit": "Words for meetingVisit"
+      }
+     }
+    }
+   },
+   "missing": null
+  },
+  {
+   "name": "an ordinary call by the rule asks only for its own line",
+   "document": {
+    "services": [
+     {
+      "id": "s1",
+      "meetings": [
+       "phone"
+      ]
+     }
+    ],
+    "contact_rule": {
+     "phone": [
+      "phone_in"
+     ]
+    }
+   },
+   "pack": {
+    "languages": [
+     "en"
+    ],
+    "formats": {
+     "en": {
+      "forms": {
+       "meetingMeet": "Words for meetingMeet",
+       "meetingPhone": "Words for meetingPhone",
+       "meetingVisit": "Words for meetingVisit",
+       "meetingChat": "Words for meetingChat"
+      }
+     }
+    }
+   },
+   "missing": null
+  },
+  {
+   "name": "a call the rule may place on WhatsApp asks for both lines",
+   "document": {
+    "services": [
+     {
+      "id": "s1",
+      "meetings": [
+       "phone"
+      ]
+     }
+    ],
+    "contact_rule": {
+     "phone": [
+      "phone_in",
+      "whatsapp"
+     ]
+    }
+   },
+   "pack": {
+    "languages": [
+     "en"
+    ],
+    "formats": {
+     "en": {
+      "forms": {
+       "meetingMeet": "Words for meetingMeet",
+       "meetingPhone": "Words for meetingPhone",
+       "meetingVisit": "Words for meetingVisit",
+       "meetingChat": "Words for meetingChat"
+      }
+     }
+    }
+   },
+   "missing": "formats.en.forms.meetingWhatsapp"
+  },
+  {
+   "name": "both lines are there",
+   "document": {
+    "services": [
+     {
+      "id": "s1",
+      "meetings": [
+       "phone"
+      ]
+     }
+    ],
+    "contact_rule": {
+     "phone": [
+      "phone_in",
+      "whatsapp"
+     ]
+    }
+   },
+   "pack": {
+    "languages": [
+     "en",
+     "hi"
+    ],
+    "formats": {
+     "en": {
+      "forms": {
+       "meetingMeet": "Words for meetingMeet",
+       "meetingPhone": "Words for meetingPhone",
+       "meetingVisit": "Words for meetingVisit",
+       "meetingChat": "Words for meetingChat",
+       "meetingWhatsapp": "Words for meetingWhatsapp"
+      }
+     },
+     "hi": {
+      "forms": {
+       "meetingMeet": "Words for meetingMeet",
+       "meetingPhone": "Words for meetingPhone",
+       "meetingVisit": "Words for meetingVisit",
+       "meetingChat": "Words for meetingChat",
+       "meetingWhatsapp": "Words for meetingWhatsapp"
+      }
+     }
+    }
+   },
+   "missing": null
+  },
+  {
+   "name": "the phone line is missed before the WhatsApp one",
+   "document": {
+    "services": [
+     {
+      "id": "s1",
+      "meetings": [
+       "phone"
+      ]
+     }
+    ],
+    "contact_rule": {
+     "phone": [
+      "whatsapp"
+     ]
+    }
+   },
+   "pack": {
+    "languages": [
+     "en"
+    ],
+    "formats": {
+     "en": {
+      "forms": {
+       "meetingMeet": "Words for meetingMeet",
+       "meetingVisit": "Words for meetingVisit",
+       "meetingChat": "Words for meetingChat"
+      }
+     }
+    }
+   },
+   "missing": "formats.en.forms.meetingPhone"
+  },
+  {
+   "name": "the chat line is missed before the WhatsApp one",
+   "document": {
+    "services": [
+     {
+      "id": "s1",
+      "meetings": [
+       "google_meet"
+      ]
+     },
+     {
+      "id": "s2",
+      "meetings": [
+       "chat",
+       "phone"
+      ]
+     }
+    ],
+    "contact_rule": {
+     "phone": [
+      "whatsapp"
+     ]
+    }
+   },
+   "pack": {
+    "languages": [
+     "en"
+    ],
+    "formats": {
+     "en": {
+      "forms": {
+       "meetingMeet": "Words for meetingMeet",
+       "meetingPhone": "Words for meetingPhone",
+       "meetingVisit": "Words for meetingVisit"
+      }
+     }
+    }
+   },
+   "missing": "formats.en.forms.meetingChat"
+  },
+  {
+   "name": "a rule on a website without calls asks for nothing",
+   "document": {
+    "services": [
+     {
+      "id": "s1",
+      "meetings": [
+       "google_meet",
+       "in_person"
+      ]
+     }
+    ],
+    "contact_rule": {
+     "phone": [
+      "whatsapp"
+     ]
+    }
+   },
+   "pack": {
+    "languages": [
+     "en"
+    ],
+    "formats": {
+     "en": {
+      "forms": {
+       "meetingMeet": "Words for meetingMeet",
+       "meetingPhone": "Words for meetingPhone",
+       "meetingVisit": "Words for meetingVisit"
+      }
+     }
+    }
+   },
+   "missing": null
+  },
+  {
+   "name": "an empty line counts as missing",
+   "document": {
+    "services": [
+     {
+      "id": "s1",
+      "meetings": [
+       "chat"
+      ]
+     }
+    ]
+   },
+   "pack": {
+    "languages": [
+     "en"
+    ],
+    "formats": {
+     "en": {
+      "forms": {
+       "meetingMeet": "Words for meetingMeet",
+       "meetingPhone": "Words for meetingPhone",
+       "meetingVisit": "Words for meetingVisit",
+       "meetingChat": "",
+       "meetingWhatsapp": "Words for meetingWhatsapp"
+      }
+     }
+    }
+   },
+   "missing": "formats.en.forms.meetingChat"
+  }
+ ],
+ "states": [
+  {
+   "name": "a chat",
+   "states": [
+    "meeting"
+   ],
+   "facts": {
+    "meeting": "chat",
+    "channel": "whatsapp"
+   },
+   "key": "chat"
+  },
+  {
+   "name": "a call on WhatsApp keeps the call's own state",
+   "states": [
+    "meeting",
+    "call"
+   ],
+   "facts": {
+    "meeting": "phone",
+    "channel": "whatsapp"
+   },
+   "key": "phone+wacall"
+  },
+  {
+   "name": "an ordinary call",
+   "states": [
+    "meeting",
+    "call"
+   ],
+   "facts": {
+    "meeting": "phone",
+    "channel": "phone"
+   },
+   "key": "phone"
+  },
+  {
+   "name": "a call whose channel is not known",
+   "states": [
+    "meeting",
+    "call"
+   ],
+   "facts": {
+    "meeting": "phone"
+   },
+   "key": "phone"
+  },
+  {
+   "name": "a chat is never a WhatsApp call",
+   "states": [
+    "meeting",
+    "call"
+   ],
+   "facts": {
+    "meeting": "chat",
+    "channel": "whatsapp"
+   },
+   "key": "chat"
+  },
+  {
+   "name": "a kind that does not ask how a call is made",
+   "states": [
+    "meeting"
+   ],
+   "facts": {
+    "meeting": "phone",
+    "channel": "whatsapp"
+   },
+   "key": "phone"
+  },
+  {
+   "name": "only the call",
+   "states": [
+    "call"
+   ],
+   "facts": {
+    "meeting": "phone",
+    "channel": "whatsapp"
+   },
+   "key": "wacall"
+  },
+  {
+   "name": "a full refund owed",
+   "states": [
+    "refund"
+   ],
+   "facts": {
+    "refund": true
+   },
+   "key": "fullrefund"
+  },
+  {
+   "name": "nothing owed",
+   "states": [
+    "refund"
+   ],
+   "facts": {
+    "refund": false
+   },
+   "key": "-"
+  },
+  {
+   "name": "nothing said of a refund",
+   "states": [
+    "refund"
+   ],
+   "facts": {},
+   "key": "-"
+  },
+  {
+   "name": "a refund in words is not a refund",
+   "states": [
+    "refund"
+   ],
+   "facts": {
+    "refund": "true"
+   },
+   "key": "-"
+  },
+  {
+   "name": "a kind that does not ask about refunds",
+   "states": [
+    "other"
+   ],
+   "facts": {
+    "refund": true
+   },
+   "key": "self"
+  },
+  {
+   "name": "cancelled for someone else, with a full refund",
+   "states": [
+    "other",
+    "refund"
+   ],
+   "facts": {
+    "other": true,
+    "refund": true
+   },
+   "key": "fullrefund+other"
+  },
+  {
+   "name": "an online chat",
+   "states": [
+    "pay",
+    "meeting",
+    "call",
+    "refund"
+   ],
+   "facts": {
+    "pay": "online",
+    "meeting": "chat",
+    "channel": "whatsapp"
+   },
+   "key": "chat+online"
+  }
+ ]
+}

@@ -1,6 +1,5 @@
-/* Genuine Astrologer — finish kit (session 3; the owner's notes of 20 Nov 2026): the header's body, the "brass thread"
-   dividers, four background motifs. Owner: the finish-kit helper. Scripts: js/finish.js. Full guide and copy-ready
-   markup: notes/finish-kit.md.
+/* Genuine Astrologer — finish kit: the header's body, the "brass thread"
+   dividers, four background motifs. Scripts: js/finish.js.
    REUSE (every page)
    · Header body: automatic on .site-header.is-scrolled; a header that is never transparent: add .site-header--solid.
    · Dividers (aria-hidden, data-fk-draw; drawn in once, fully drawn without scripts), first child of the section BELOW

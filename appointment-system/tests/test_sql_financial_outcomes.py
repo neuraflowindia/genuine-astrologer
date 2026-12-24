@@ -82,7 +82,9 @@ class PaymentOutcomes(StaffFixture):
         self.assertEqual(receipt['payment_state'], 'needs_attention')
         self.assertEqual(receipt['state'], 'confirmed')
         self.assertEqual(self.db.scalar('SELECT count(*) FROM appointment_system.payment_cases;'), '1')
-        self.assertEqual(self.db.scalar("SELECT count(*) FROM appointment_system.delivery_jobs WHERE kind='payment_review';"), '1')
+        # 091: two refunds are two emails, each naming the total it was seen by; until then the second one was never told.
+        self.assertEqual(self.db.value("SELECT jsonb_agg(event_key ORDER BY event_key) FROM appointment_system.delivery_jobs WHERE kind='payment_review';"),
+                         ['pay_synthetic:refund_observed:100000', 'pay_synthetic:refund_observed:210000'])
         self.assertEqual(self.db.scalar('SELECT count(*) FROM appointment_system.slot_claims WHERE released_at IS NULL;'), '1')
 
     def test_refund_before_confirmation_does_not_create_a_confirmed_appointment(self):

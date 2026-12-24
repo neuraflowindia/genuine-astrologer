@@ -57,7 +57,7 @@
       },
       {
         "icon": "slip",
-        "label": "Your questions (optional)"
+        "label": "Your questions"
       }
     ],
     "send_note": "Not sure of your birth time? Share what you know; Vinay will tell you which parts depend on&nbsp;it.",
@@ -149,7 +149,7 @@
         "label": "Their permission to share them"
       }
     ],
-    "send_note": "You can book even if only one of you will be on the&nbsp;call.",
+    "send_note": "You can book even if only one of you will talk to&nbsp;Vinay.",
     "question_ids": [
       "q-match-online",
       "q-both-join",
@@ -235,7 +235,7 @@
       },
       {
         "icon": "slip",
-        "label": "Your question about work or money (optional)"
+        "label": "Your question about work or money"
       }
     ],
     "send_note": "Vinay doesn’t give financial or investment advice; the decisions are always&nbsp;yours.",
@@ -416,7 +416,7 @@
       },
       {
         "icon": "sun-arc",
-        "label": "Birth details of the main people (optional)"
+        "label": "Birth details of the main people"
       }
     ],
     "send_note": "A few weeks’ notice gives the most good dates to choose&nbsp;from.",

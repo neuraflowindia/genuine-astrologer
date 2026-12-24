@@ -668,18 +668,18 @@ except Exception as error:
 
 
 def declared_installation(project, environment):
-    """The project file's installation, parsed alone (the team's address from BOOKING_TEAM_EMAIL once the file holds
-    none). Never `configuration.load`: that also parses the sibling business-settings.json through the running engine,
+    """The project file's installation, parsed alone (the addresses the file leaves out from their protected
+    values). Never `configuration.load`: that also parses the sibling business-settings.json through the running engine,
     which on a first run is still the 1.x document (step 4 rewrites it) and which 2.0's engine refuses (build map 09,
     survey review M2). The 1.x document is read only from the database, through the converter (`tools/format3`)."""
-    from appointment_system.configuration import with_team_email
+    from appointment_system.configuration import with_private_addresses
     from appointment_system.serialization import decode
     from appointment_system.settings import Installation
     path = Path(project) / 'appointment-settings' / 'project.json'
     if path.is_symlink() or not path.is_file() or path.stat().st_size > 131072:
         raise MoveError('move_settings_missing')
     try:
-        return Installation.parse(with_team_email(decode(path.read_bytes()), environment)).document
+        return Installation.parse(with_private_addresses(decode(path.read_bytes()), environment)).document
     except Exception:
         raise MoveError('move_settings_invalid') from None
 
@@ -709,7 +709,7 @@ def package_backup(environment):
     def run(stage, package, folder):
         child = {k: v for k, v in environment.items() if k in (
             'PATH', 'HOME', 'LANG', 'BOOKING_BACKUP_DATABASE_URL', 'BOOKING_BACKUP_AGE_RECIPIENT',
-            'BOOKING_BACKUP_AGE_IDENTITY', 'BOOKING_TEAM_EMAIL', 'BOOKING_AGE_BINARY')}
+            'BOOKING_BACKUP_AGE_IDENTITY', 'BOOKING_TEAM_EMAIL', 'BOOKING_PERSON_EMAILS', 'BOOKING_AGE_BINARY')}
         child.update(PYTHONDONTWRITEBYTECODE='1', PYTHONPATH=str(package) + os.pathsep + str(package / 'engine'))
         done = subprocess.run([sys.executable, '-c', BACKUP, str(folder), RUNS[stage]], cwd=package, env=child, text=True,
                               capture_output=True, timeout=1800)

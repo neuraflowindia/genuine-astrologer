@@ -7,8 +7,10 @@ Chunk 03's ledger rows P3 D1 (the online arm; the direct arm's `public_read_dire
 
 Chunk 04 (migration 078) re-makes `entry_reserve_checkout_v3` from 065's body: the visitor's route (A1, RD-78/RD-88),
 the account of her holder (A3), no per-number limit (A2, RD-80/RD-89) and the booker's fields (B4, RD-79). D2's diff
-054 -> 065 is kept as it was (now between the two migrations' texts), and the running body is 078's, whose diff against
-065 is exactly those changes.
+054 -> 065 is kept as it was (now between the two migrations' texts), and 078's diff against 065 is exactly those changes.
+
+rc.3 (migration 090) re-makes it from 078's body for the ways to talk (RD-203 to RD-206); the running body is 090's, whose
+diff against 078 is exactly those changes, none of them near the account, the locks or the order.
 """
 import difflib
 import re
@@ -140,12 +142,29 @@ DIFF_078 = [
                                                      'CASE WHEN minor THEN instant END']),
 ]
 
+# rc.3's changes to 078's body (090), the same way.
+DIFF_090 = [
+    ('replace', ['routes text[]; minor boolean:=false;'], ['minor boolean:=false; contact jsonb;']),
+    ('replace', ["'age_years','guardian'));"], ["'guardian','contact_channel'));"]),
+    ('replace', ["NOT IN ('google_meet','phone','in_person'))"], ["NOT IN ('google_meet','phone','in_person','chat'))",
+                                                                 "NOT IN ('whatsapp','phone')) THEN reason:='invalid_request'"]),
+    ('replace', ['booking_terms_v3(spec,service,quantity,promised)||'], ['service_for_way(service,chosen),quantity,promised)',
+                                                                         '||appointment_system.service_meeting_terms(spec,service,chosen);']),
+    # Before the details' own check, so a missing email is always named; how the way reaches the customer, after it.
+    ('insert', [], ["spec->'email_required'='true'::jsonb", "jsonb_build_array('email')"]),
+    ('insert', [], ["contact_channel_answer(spec->'contact_rule',chosen", "reason:=contact->>'code'"]),
+    ('replace', ["provider_timing(spec,provider)->>'notice_minutes'"], ['start_notice(appointment_system.provider_timing(spec,provider)',
+                                                                        "AT TIME ZONE(spec->>'timezone')"]),
+    ('replace', ['age_years,guardian_at)'], ['age_years,guardian_at,', 'contact_channel)']),
+    ('replace', ['CASE WHEN minor THEN instant END);'], ["CASE WHEN minor THEN instant END,contact->>'channel');"]),
+]
+
 
 class CheckoutSQL(HerAccountFixture):
     """D2: the online branch on her account; the diff against its running predecessor."""
 
     def test_065_s_body_differs_from_054_s_by_g1_and_g3_only(self):
-        # Chunk 04 (RD-80/RD-89): the running body is 078's (next test), so 065's is read from its migration.
+        # Chunk 04 (RD-80/RD-89) and rc.3 (090) re-made the body since, so 065's is read from its migration.
         before = body('entry_reserve_checkout_v3', '054').strip().splitlines()
         after = body('entry_reserve_checkout_v3', '065').strip().splitlines()
         hunks = [(tag, before[a:b], after[c:d]) for tag, a, b, c, d in difflib.SequenceMatcher(None, before, after, autojunk=False).get_opcodes()
@@ -161,21 +180,28 @@ class CheckoutSQL(HerAccountFixture):
                 for word in ('payment_accounts', 'merchant', 'p_expected', 'public_open', 'her_account'):
                     self.assertNotIn(word, '\n'.join(added))
 
-    def test_the_running_body_is_078_s_which_differs_from_065_s_by_chunk_04_only(self):
+    def test_078_s_body_differs_from_065_s_by_chunk_04_only(self):
+        # rc.3 (RD-203): the running body is 090's (next test), so 078's is read from its migration.
+        self.differs_by(body('entry_reserve_checkout_v3', '065'), body('entry_reserve_checkout_v3', '078'), DIFF_078)
+
+    def test_the_running_body_is_090_s_which_differs_from_078_s_by_the_ways_to_talk_only(self):
         running = self.db.scalar("SELECT prosrc FROM pg_proc WHERE oid='appointment_system.entry_reserve_checkout_v3(uuid,uuid,text,text,jsonb,jsonb)'::regprocedure;")
-        self.assertEqual(running.strip(), body('entry_reserve_checkout_v3', '078').strip())
-        before, after = body('entry_reserve_checkout_v3', '065').strip().splitlines(), running.strip().splitlines()
+        self.assertEqual(running.strip(), body('entry_reserve_checkout_v3', '090').strip())
+        self.differs_by(body('entry_reserve_checkout_v3', '078'), running, DIFF_090)
+
+    def differs_by(self, old, new, expected):
+        before, after = old.strip().splitlines(), new.strip().splitlines()
         hunks = [(tag, before[a:b], after[c:d]) for tag, a, b, c, d in difflib.SequenceMatcher(None, before, after, autojunk=False).get_opcodes()
                  if tag != 'equal']
-        self.assertEqual([tag for tag, _, _ in hunks], [tag for tag, _, _ in DIFF_078])
-        for (tag, removed, added), (_, removed_marks, marks) in zip(hunks, DIFF_078):
+        self.assertEqual([tag for tag, _, _ in hunks], [tag for tag, _, _ in expected])
+        for (tag, removed, added), (_, removed_marks, marks) in zip(hunks, expected):
             with self.subTest(hunk=(marks or removed_marks)[0]):
                 self.assertEqual(len(removed), len(removed_marks))
                 for line, mark in zip(removed, removed_marks):
                     self.assertIn(mark, line)
                 for mark in marks:
                     self.assertIn(mark, '\n'.join(added))
-                # Nothing 078 adds reads the installation's account or takes a lock or counts a number's bookings.
+                # Nothing added reads the installation's account or takes a lock or counts a number's bookings.
                 for word in ('public_open', 'intake_settings', 'advisory', 'count(*)', 'direct_limit'):
                     self.assertNotIn(word, '\n'.join(added))
 

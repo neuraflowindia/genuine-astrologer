@@ -5,6 +5,9 @@ completion if a slow provider outlasts it. The external
 scheduler repeats these calls. No appointment-date/receipt-expiry cutoff can
 silently discard unresolved money. Missing credentials leave work pending.
 
+An order nobody paid is closed here and nowhere else (`_unpaid`, 091): only on Razorpay's
+own answers, asked after the hold ended; anything uncertain leaves it open and is asked again.
+
 Every read for a saved booking goes through `accounts.reading` (her merchant's
 current key, also after the booking's own key was replaced; plan C14), and a
 verified event is read through its own merchant's reading record (a retired
@@ -15,6 +18,7 @@ the mix-up alarm (C16); an event about a payment that is not a website order is
 closed with its stored body erased (C15).
 """
 
+import math
 import re
 from uuid import UUID
 
@@ -28,6 +32,9 @@ from .financial_resources import fetch_resource,payment_fact,digest,recovery_del
 # any of them, in either mode, is the engine's, so its notice is never closed as foreign.
 RECEIPT_FORMATS=('provider-receipt-v1','astro-order-receipt-v1','sarsa-order-receipt-v1')
 RECEIPT_SHAPE=re.compile(r'[a-z0-9]{1,4}_[0-9a-f]{32}\Z')
+# The payment window closes itself when the hold ends, at the latest this many seconds after it
+# (browser/booking/razorpay.mjs); only an answer to a question asked later can close an order (091).
+WINDOW_CLOSES=5
 
 
 def engine_receipt(value):
@@ -86,14 +93,65 @@ def delay_for(attempt):
     return min(3600,15*(2**min(max(int(attempt)-1,0),8)))
 
 
+def _since_hold(job):
+    """Seconds since the hold ended, by the database's clock; negative while it runs."""
+    return (timestamp(job['server_now'])-timestamp(job['hold_expires_at'])).total_seconds()
+
+
+def _unpaid(adapter,job,order_id,items):
+    """Every payment's evidence when Razorpay says nobody paid this order and nobody is paying it; else None.
+
+    `items` is its list of the order's payments: all of them (a full page may hide another), each one
+    plainly failed. That list may leave out a payment only just made, so the order itself is asked after
+    it: its `attempts` counts every payment ever begun. A figure that is missing or unknown proves nothing.
+    """
+    if len(items)>=100:
+        return None
+    try:
+        evidence=[PaymentEvidence.model_validate(item) for item in items]
+    except ValueError:
+        return None
+    if (len({found.id for found in evidence})!=len(evidence)
+            or any(found.status!='failed' or found.captured or found.amount_refunded
+                   or (found.amount,found.currency)!=(job['amount_paise'],job['currency']) for found in evidence)):
+        return None
+    order=adapter.order(order_id)
+    if not _matching_order(order,job) or order['id']!=order_id:
+        raise RazorpayFailure('payment_order_mismatch')
+    attempts,paid,due=(order.get(name) for name in ('attempts','amount_paid','amount_due'))
+    if (any(type(figure) is not int for figure in (attempts,paid,due)) or not 0<=attempts<=len(evidence)
+            or paid!=0 or due!=job['amount_paise']
+            or not (order.get('status')=='created' or order.get('status')=='attempted' and evidence)):
+        return None
+    return evidence
+
+
+def _next_look(job,closed,moving):
+    """Seconds until this order is asked about again.
+
+    The first look after the hold's end decides whether the customer may choose a new time, so the look
+    before it is never later than that, and the ones after it start at half a minute and double up to the
+    usual rhythm. A closed order is asked about ever more rarely while its follow-up lasts (091), at the
+    usual rhythm while one of its payments is moving.
+    """
+    usual=recovery_delay(job)
+    if job.get('resolution')=='confirmed' or job.get('hold_expires_at') is None:
+        return usual
+    since=_since_hold(job)
+    if closed or job.get('resolution') is not None:
+        return usual if moving else int(max(900,min(86400,since)))
+    if since<WINDOW_CLOSES:
+        return max(15,min(usual,math.ceil(WINDOW_CLOSES-since)))
+    return int(max(30,min(usual,since)))
+
+
 def run_payment_recovery_once(store,accounts):
     jobs=store.claim_payment_recovery(limit=1)
     if not jobs:
         return {'processed':0}
     job=jobs[0]
     cursor,search_skip=job['recovery_cursor'],job['order_search_skip']
-    delay=recovery_delay(job) if job.get('server_now') else delay_for(job['attempts'])
-    error=None;adapter=None
+    error=None;adapter=None;closed=moving=False;delay=None
     try:
         if job['state']=='not_attempted':
             if timestamp(job['hold_expires_at'])<=timestamp(job['server_now']):
@@ -133,18 +191,30 @@ def run_payment_recovery_once(store,accounts):
                         payment_ids.append(identifier(item.get('id'),'pay'))
                     except ValueError:
                         raise RazorpayFailure('payment_response_invalid') from None
-                payment_ids=sorted(set(payment_ids))
-                if payment_ids:
+                # One that is not plainly failed may hold money: looked at before the failed ones.
+                unsettled=[item['id'] for item in items if item.get('status')!='failed']
+                moving=any(item.get('status') in ('created','authorized') for item in items)
+                payment_ids=sorted(set(unsettled or payment_ids))
+                if (not unsettled and job['state']=='ready' and job.get('resolution') is None and job.get('server_now')
+                        and _since_hold(job)>=WINDOW_CLOSES):
+                    evidence=_unpaid(adapter,job,order_id,items)
+                    # The database judges once more, under the booking's locks.
+                    closed=evidence is not None and store.close_unpaid_order(job,order_id,evidence) is True
+                if closed:
+                    cursor=0
+                elif payment_ids:
                     start=cursor%len(payment_ids)
                     selected=payment_ids[start:start+2]
                     for payment_id in selected:
                         fetch_and_record(store,adapter,job['context_id'],job['booking_id'],payment_id)
                     cursor=(start+len(selected))%len(payment_ids)
-                # Empty list is only an observation. Never abandon/re-create.
+                # An empty list alone is only an observation. Never abandon/re-create.
     except RazorpayFailure as exc:
         # Generic provider faults retain the durable job; no sensitive provider
         # response is written to a public message or log.
         error=exc.code
+    if delay is None:
+        delay=_next_look(job,closed,moving) if job.get('server_now') else delay_for(job['attempts'])
     saved=store.finish_payment_recovery(job,delay,cursor,search_skip,error=error)
     _refused(store,accounts,adapter,error)
     return {'processed':1 if saved is True else 0,'retry':saved is not True or error is not None}

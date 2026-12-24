@@ -1,7 +1,6 @@
 /* Genuine Astrologer — Home, middle sections: Meet Vinay (#about), Kind words (#reviews), How a reading works (#how).
-   Owners (BUILD-CONTRACT.md §2b): builder 2 (Meet Vinay, Kind words); the Sky-and-How helper (How a reading works). Specification: ../00003-website-ideation/04-home-page.md §4–§6.
    - Scenes (js/scene.js): 'about' (morning light crosses his desk),
-     'reviews' (the letters arrive as a stack and settle), 'how' (the night band, session 3: a pale-brass thread is
+     'reviews' (the letters arrive as a stack and settle), 'how' (the night band: a pale-brass thread is
      drawn out between four pins, the travelling planet glides along it and rests on each pin as its step comes
      forward, then becomes the letter's seal; on phones each step comes forward as it scrolls into view and the planet
      makes only the last leg). The How band's star-thread edges draw in from the centre as each comes into view.
@@ -203,7 +202,7 @@
   }
 
   /* ---------------------------------------------------------------------------------------------------------- */
-  /* How a reading works (session 3: the Sky-and-How helper)                                                     */
+  /* How a reading works                                                                              */
   /* ---------------------------------------------------------------------------------------------------------- */
   var how = document.getElementById('how');
   if (how) {

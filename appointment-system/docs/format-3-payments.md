@@ -14,9 +14,42 @@ Under a saved format 3 document each provider is offered one or two ways of bein
 `public_read_payment(p_spec, p_provider)` (051, IMMUTABLE; latest copy, moved from 042) answers `'online'` while `site.online_payment` **and** her `payment.online` are both true, otherwise `'direct'`; it is never null. It reads only the document, so it is a pure function of the switches. Because it is never null, `public_read_bookable`'s "a payment route" test (042) no longer closes anyone: **her readiness is the only gate** (next section).
 
 - The routes are the owner's choice: `payment.direct` (077) lets the visitor also pay at the visit. A person whose account stops being ready loses the online route; she stays bookable only where her settings allow `direct` (then paid at the visit), otherwise she is closed (fail closed, E6).
-- **The routes offered** (077, `public_read_routes(p_spec, p_provider) → text[]`, lane R's; build map 11 §4.1): online when the switch route above is online **and** the account of `payment_holder(<her entry>)` is ready; direct when `coalesce(payment.direct, NOT payment.online)` or the switch route is direct; online first, the default. `public_read_payment` keeps its meaning (the switch route), because the payment re-check's due row depends on it (below).
+- **The routes offered** (077, `public_read_routes(p_spec, p_provider) → text[]`, lane R's; build map 11 §4.1): online when the switch route above is online **and** the account of `payment_holder(<her entry>)` is ready; direct when `coalesce(payment.direct, NOT payment.online)` or the switch route is direct, and never while her `payment.online_only` is on (087, "Online only" below); online first, the default. `public_read_payment` keeps its meaning (the switch route), because the payment re-check's due row depends on it (below).
 - The visitor chooses only between the routes offered (chunk 04 A1, 078): with two offered, her request names `payment` (`online` or `direct`), checked in the database against the routes at that moment (`option_unavailable` when not offered, `payment_choice_required` when two are offered and none is named), and the route's own promise is recomputed and compared; with one offered nothing is asked. A format 3 request that names `payment_method` stays `upgrade_required` (043, D-123). The visitor's contract is [format-3-booking.md](format-3-booking.md), "Paying: one route, or the visitor's choice".
 - A booking's method never changes afterwards (`protect_booking_resource`, 043): a held online booking still completes its payment after she is switched to direct, and a direct booking stays direct after she is online again.
+
+## A fee for each way (version 2.0.0-rc.3, migration 087)
+
+A service that offers several ways of talking may ask its own fee for some of them. In the saved document, `services[].fees` names the way and the fee in paise; a way it does not name costs the service's own `pricing.amount_paise`. Only ways the service lists in `meetings` may be named, each with a whole amount from 1 paise up. A service without `fees` behaves as before.
+
+Example: `"meetings": ["google_meet", "phone", "chat"]`, `"pricing": {"kind": "fixed", "amount_paise": 90000, "maximum_questions": 1}`, `"fees": {"phone": 70000, "chat": 40000}`. Video costs Rs 900, a call Rs 700, a chat Rs 400.
+
+- **Where it is saved:** the service's `fees`, with `fees.save`; the team, or a key with `fees.change`. A save that leaves `fees` out keeps the saved ones; `"fees": null` takes them all off, and every way costs the service's own fee again. The ways themselves (`meetings`) are the team's.
+- **What the customer meets.** Before a way is chosen, the lowest fee of the ways that can be booked now, with "from" when they differ; once it is chosen, that way's fee. The amount shown is the amount of the payment, the booking, the receipt and every message. A fee for each question works the same way: the way's fee times the number of questions.
+- **A fee changed while the page was open** is never charged silently: the promise carries `fees`, so the checkout answers `promise_changed` with the new promise and books nothing; the page shows the new fee and the customer decides.
+- **How it is made.** `service_for_way(service, way)` puts the way's fee in the place of the service's before the checkout freezes the terms (090), so `bookings.amount_paise` is that fee and everything after it (the order, the exact-amount check on Razorpay's notice, the receipt, the emails, recovery) reads the one number. A booking already made keeps its own. The amounts in the free times stay the service's own fee; the page takes the way's from the read (`browser/booking/format-3-fees.mjs`: `wayFee`, `feeBeforeChoice`).
+- **Proof:** `tests/test_sql_fee_per_way.py`, `tests/format-3-fees.test.mjs`, both on `tests/fixtures/ways-to-talk/way-fees.json`.
+
+## Online only (version 2.0.0-rc.3, migration 087)
+
+`payment.online_only: true` on a person means: no booking without payment. It needs her `payment.online` on and her `payment.direct` not on; left out or `false`, nothing changes.
+
+Without it, a person whose online payment is switched off (hers or the website's) is booked and paid at the visit. With it she is not: while online payment is switched off, or the account that serves her is missing or not ready, **nobody can book her in any way**.
+
+Add it to the person's `payment` and keep what is there: `direct_note`, in every language of the website, is required, and without it the save is refused (`invalid_input`, field `payment`).
+
+```json
+"payment": {"online": true, "direct_note": {"en": "Pay by UPI or card after the consultation"}, "online_only": true}
+```
+
+**Where it is saved:** `website.save`; the team only.
+
+Example: her account stops working at noon: her page shows her contact lines instead of times, as for any person who cannot be booked; when the account works again, booking opens by itself.
+
+- **What the customer meets** while she is closed: `booking: false`, no promise, no free times; a checkout sent from an older page, for either route, answers `service_unavailable` and books nothing. Nothing says why.
+- **Untouched:** bookings already made (they are paid, moved and cancelled as before) and the other people of the website.
+- **How it is made.** `public_read_route_choices` (087) offers her no direct route, neither as a second one nor as the fallback; with no route left the read, the promise, the free times and the checkout close by themselves.
+- **Proof:** `tests/test_sql_online_only.py`.
 
 ## Her readiness
 
@@ -162,6 +195,41 @@ The visitor's contract (codes, HTTP statuses, the receipt) is in [format-3-booki
 
 Everything else (the promise, the time, the details, the capacity, the email-code step) is unchanged from 043.
 
+## Razorpay's window
+
+`browser/booking/razorpay.mjs` opens Razorpay's Standard Checkout with the launch's `key`, `order_id`, `amount` and `currency`, the website's name, description and colour, and (Razorpay's documentation, read 23 December 2026):
+
+- `prefill.contact` (`+`, country code and number) and `prefill.email`: the booking's own. One that does not have that form is left out, and the customer types it.
+- `timeout`: the whole seconds left of the ten-minute hold, from the engine's own `hold_expires_at` and `server_now`, less what has passed on the page since. Under 60 seconds no window opens, and the page is told `hold_ended`.
+- A caller that passes neither gets the window as it was before. Retry, language and the close button are Razorpay's defaults.
+
+Razorpay says that a browser may pause the countdown of a page in the background, so a payment can still arrive after the hold: the engine's late-payment rules decide it, as before, never the window. Its documentation does not say that the end of the countdown is reported as a close, so five seconds after it the module reports the close itself, once.
+
+After a close or a lost confirmation the page says "We're checking your payment". While the time is held it has one button, "Continue to payment": `resume()` makes the engine ask Razorpay first, and a second window opens only when nothing is being paid. The outcomes are in [format-3-browser.md](format-3-browser.md), "Where a payment stands".
+
+## An order nobody paid (version 2.0.0-rc.3, migration 091)
+
+A customer who opens Razorpay's window and does not pay is let go as soon as the held time is over and Razorpay says that nobody paid. Before 091 the unpaid order held that browser until its page context ended, 24 hours after it began.
+
+1. **When Razorpay is asked.** By the payment lane alone (`recovery.py`, `run_payment_recovery_once`). While the hold runs, its next look is never later than five seconds after the hold's end; the lane wakes by itself at that saved time. While the order stays open it asks again after half a minute, then ever more slowly up to the usual quarter of an hour. The status call never asks Razorpay, so nobody can make the engine ask more often.
+2. **What closes the order.** Asked after the hold ended, Razorpay lists the order's payments, then answers for the order itself. Every payment is `failed`, or there is none; the list is whole (under 100); and the order is `created` or `attempted`, with nothing paid, everything due and no more `attempts` than the list shows (the list may leave out a payment only just made). Anything else keeps the order open and is asked again: a payment that is `created`, `authorized`, `captured` or in a state the engine does not know, a missing figure, an error, a refused key, an order whose id is not known yet.
+3. **Closed in one transaction** (`close_unpaid_order`, the worker's login only): under the engine's usual locks the database judges once more, and a notice still to be read, a payment heard of meanwhile or an open review keeps the order open. Then the booking is `expired`, its time is free, the order's `resolution` is `provider_terminal`, the status says `choose_new_time` and the same browser may check out again.
+4. **Why nobody is told to pay twice.** Razorpay's window closes itself at the hold's end; only a question asked after that counts; and only Razorpay's own words close an order, never a missing notice.
+5. **Money that comes after all** (a bank may report a payment `failed` and pay it within three days) is what money after the hold always was: the booking is `payment_review`, the page says the payment is being checked, the payment is on the team's list as `late_payment` and one email goes out. It is found by Razorpay's notice, by the page's own proof and by the lane, which looks at a closed order for four days more: after every open order, first a quarter of an hour after the close and then ever more rarely, about eleven times in all; longer only while its review is open, or, for thirty days at most, while a payment is under way or Razorpay cannot be asked (an error, a key that is gone).
+
+An order that was never asked for (the website stopped between saving the booking and asking Razorpay) is let go in the same way after the hold, without asking anybody: no order exists, so nothing can have been paid. The lane always meant to do this; until 091 its login was not allowed to (`abandon_unattempted`).
+
+A pretend Razorpay in a website's own tests must answer the order with `status`, `attempts`, `amount_paid` and `amount_due`, as the real one does; without them the order stays open.
+
+## Money given back is told once (version 2.0.0-rc.3, migration 091)
+
+The engine hears of a refund on two roads, in either order: the refund itself (`rfnd_…`) and the payment's running total. One refund is one email ("Payment to check") at most, whichever road is first.
+
+- **The refund itself is what is told**, once Razorpay says how it ended (`processed` or `failed`); its item is on the list from the first word about it. The running total is told only for money that no known refund explains; that money's own refund, heard of later, is not told again.
+- **The refund a cancellation asked for sends nothing.** Where the engine's own rule owed exactly this amount and Razorpay says that with it the whole payment is back, the item on the list closes by itself (`refund_made`, `closed_by` `razorpay:<rfnd_… or pay_…>`).
+- **Every other refund is told:** a part, another amount, one of a booking that stands, one after a cancellation that a person had to judge, one after "no refund". Its item waits for a person.
+- **A refund that failed** gave nothing back: the cancellation's item is open again and says what is owed.
+
 ## Reading through her current key
 
 Razorpay can switch an old key off "immediately or within 24 hours" when keys are regenerated. So every read (GET) for a saved booking goes through her merchant's **current** key, and only order creation is pinned:
@@ -210,7 +278,7 @@ All of them run **inside the deployed app with the deployed host values** (`prov
 - `state(provider)` (`:312`): `provider_payment_account_state`.
 - `check(provider)` (`:319`), "Check again": the check above, at once. The local command refuses `check` when that terminal's host values hold no record of hers, absent or unparsed (`tools/payments.py:101-115`, `local_service`; `record_missing`, worded at `provider_payments.py:50`), reading and marking nothing, rather than marking her live account `host_keys_missing` from a terminal that simply lacks her value. Passed clears a re-checkable mark (`entry_finish_provider_payment_check`); refused or missing on an unmarked row marks it (`entry_note_provider_payment_problem`), which is how runbook step 9 closes anyone without usable keys; unavailable changes nothing; `account_mismatch` is left for `connect`, which clears it (049's `rechecked`).
 - `retire(provider)` (`:348`): `retire_provider_payment_account`.
-- `ready_for_live()` (`:287`; session 07, plan chunk 07 §6.1; runbook §9 step 0, run before the one-restart switch): reads the open practice work over the owner connection (`OwnerConnection.practice_work`: unresolved test-mode `payment_orders`, unresolved `payment_cases` of a test-mode order, unprocessed test-mode Razorpay `provider_inbox` rows) and answers `ready` with the three counts only when all are 0; otherwise it refuses `practice_work_open` (`PracticeWorkOpen`, its counts and one sentence naming the open work, `practice_sentence`), and an answer that is not three whole counts refuses `practice_work_unknown`. `connect` of a `live` record runs the same check after the mode rule and **before** Razorpay is asked, so no real record is connected over open practice work. The website itself never checks this (a refusal there could only stop it answering); the team's step is the lock.
+- `ready_for_live()` (`:287`; session 07, plan chunk 07 §6.1; runbook §9 step 0, run before the one-restart switch): reads the open practice work over the owner connection (`OwnerConnection.practice_work`: unresolved test-mode `payment_orders`, unresolved `payment_cases` of a test-mode order, unprocessed test-mode Razorpay `provider_inbox` rows; an unpaid practice order counts until it is closed, not while it is still looked at afterwards) and answers `ready` with the three counts only when all are 0; otherwise it refuses `practice_work_open` (`PracticeWorkOpen`, its counts and one sentence naming the open work, `practice_sentence`), and an answer that is not three whole counts refuses `practice_work_unknown`. `connect` of a `live` record runs the same check after the mode rule and **before** Razorpay is asked, so no real record is connected over open practice work. The website itself never checks this (a refusal there could only stop it answering); the team's step is the lock.
 
 The real control room session joins the room's "Connect her account", "Under review", "Check again" and the payment states to these through the owner's company area. **The local command** `python -m tools.payments connect|waiting|check|retire|state (--provider <id> | --website) [--version <label> | --merchant acc_…] [--hidden-value]`, or `python -m tools.payments ready-for-live` with no holder (`tools/payments.py`; a refusal of open practice work also prints its `practice_work` counts) calls the same service, for local work and emergencies only. It builds the host side with `payment_configuration.host_payments` from the environment (exactly what `hosting.py:112` builds); the owner's database address comes from `BOOKING_MIGRATION_DATABASE_URL` or a hidden prompt; `--hidden-value` asks for her host value at a hidden prompt; prompts refuse when there is no terminal; each step runs inside `tools.setup.owner` and `installed`; the output is filtered to ids, the last four characters and outcomes (`:72-80`). It refuses a development build (`runtime.contained_release()`), as every operator tool does since 2.0.0-rc.2 removed D-116's relaxation ([contained-setup.md](contained-setup.md), "A development build is never installed or hosted"): on a development copy the walk-through calls `tools.payments.run(ProviderPayments(OwnerConnection(connection), accounts, webhook, mode_rule=…), step, provider, …)` (`:83`) instead. The runbook says how its environment is cleared afterwards.
 

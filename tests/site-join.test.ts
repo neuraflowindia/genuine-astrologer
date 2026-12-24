@@ -8,9 +8,9 @@ import { collections } from '../src/content.config.ts';
 import { DEFAULT_ORIGIN, joinSite, originOf, type QuestionData, type ReadingProse, type SiteState } from '../src/lib/site-join.ts';
 import { NBSP } from '../src/lib/format.ts';
 import placeFile from '../src/data/review-places.json' with { type: 'json' };
-import type { SiteSettings } from '../src/lib/settings-source.ts';
+import { fromPublicRead, parseSettings, type SiteSettings } from '../src/lib/settings-source.ts';
 import { writtenWays } from '../src/lib/switches.ts';
-import { changed, today } from './helpers.ts';
+import { changed, publicRead, publicReadBefore, today } from './helpers.ts';
 
 const content = (name: string): any => JSON.parse(readFileSync(new URL(`../src/content/${name}.json`, import.meta.url), 'utf8'));
 /* The prose exactly as Astro hands it to the join: each entry checked by the collection's own schema. */
@@ -111,16 +111,46 @@ test('reviews switched off: no review anywhere', () => {
   assert.ok(noQuestions.readings.every((r) => r.questions.length === 0));
 });
 
-test('open day and night: the timings, the two notices and the night block follow his hours', () => {
+test('the timings and the notices follow his hours', () => {
   const site = join(today());
+  assert.equal(site.details.timings, `24${NBSP}hours, every day`);
   assert.equal(site.details.timingsZone, '');
-  assert.match(site.details.bookAhead, /night reading/);
-  assert.deepEqual(block(site).booking.night, content('../data/site-content').night);
+  assert.match(site.details.bookAhead, /24.hours ahead for a time between 10.pm and 6.am/);
   const days = join(changed((d) => { Object.assign(d.booking.rules, { days: [1, 2, 3], open: '10:00', close: '19:00' }); }));
   assert.equal(days.details.timingsZone, ', Indian time');
-  assert.doesNotMatch(days.details.bookAhead, /night/);
+  assert.equal(days.details.bookAhead, `Book at least 90${NBSP}minutes ahead.`, 'the night notice is outside these hours');
   assert.ok(site.questions('questions').every((q) => !/\{[a-z_]+\}/.test(q.answer)), 'every fact in the answers is filled in');
   assert.ok(!join(changed((d) => { d.booking.on = false; })).questions('questions').some((q) => q.id === 'q-abroad'));
+});
+
+test('the public block carries the booking system’s own members, null or false while it sends none', () => {
+  const { booking, features } = block(join(today()));
+  assert.deepEqual(Object.keys(booking), ['days', 'open', 'close', 'noticeMinutes', 'horizonDays', 'timezone', 'timing', 'contactRule', 'emailRequired', 'cancellation', 'selfCancel']);
+  assert.deepEqual(booking.timing, publicRead().providers[0].timing);
+  assert.deepEqual([booking.contactRule, booking.emailRequired, booking.selfCancel], [{ phone: ['phone_in', 'whatsapp'] }, true, true]);
+  assert.deepEqual(features.formats, { chat: true, phone: true, video: false, 'in-person': false });
+  const before = block(join(parseSettings(fromPublicRead(publicReadBefore()))));
+  assert.deepEqual([before.booking.contactRule, before.booking.emailRequired, before.booking.selfCancel, before.booking.close], [null, false, false, '23:59']);
+  assert.deepEqual(before.features.formats, { chat: false, phone: true, video: false, 'in-person': false });
+});
+
+test('the ways to talk, how a customer is reached and the fee that says “from”', () => {
+  const site = join(today());
+  assert.deepEqual([site.ways, site.waysFull], ['by text chat or audio call', 'by text chat on WhatsApp or audio call']);
+  assert.deepEqual(site.meetings, ['chat', 'phone']);
+  assert.deepEqual(site.reachedBy, { call: 'by phone or on WhatsApp', any: 'by phone or on WhatsApp' });
+  const before = join(parseSettings(fromPublicRead(publicReadBefore())));
+  assert.deepEqual(before.reachedBy, { call: 'by phone', any: 'by phone' }, 'no rule: an ordinary call');
+  const chats = join(changed((d) => { for (const r of Object.values<any>(d.readings)) r.meetings = ['chat']; }));
+  assert.equal(chats.reachedBy.any, 'on WhatsApp');
+  const video = join(changed((d) => { for (const r of Object.values<any>(d.readings)) r.meetings = ['video']; }));
+  assert.equal(video.reachedBy.any, '', 'a video call needs no number');
+
+  const r = site.reading('birth-chart');
+  assert.deepEqual([r.fee, r.feeLengthShort, r.meetingsLine, r.kinds], ['₹1,500', `₹1,500${NBSP}· 45${NBSP}min`, 'Text chat or audio call', 3]);
+  assert.match(r.promise ?? '', /^[a-f0-9]{64}$/);
+  const dearer = join(changed((d) => { Object.assign(d.readings['birth-chart'], { fee_rupees: 1000, fees: { chat: 1000, phone: 1500 } }); })).reading('birth-chart');
+  assert.deepEqual([dearer.fee, dearer.feeRupees, dearer.fees], [`from${NBSP}₹1,000`, 1000, { chat: 1000, phone: 1500 }]);
 });
 
 test('the repo’s own prose must be whole: a missing reading, question or group is an error', () => {
@@ -156,22 +186,24 @@ test('the public block leaves out every way to reach Vinay that is switched off 
   assert.equal(callOnly.features.call, true);
 });
 
-test('“Can I change or cancel?” names only the ways to reach Vinay that are on', () => {
+test('“Can I change or cancel?”: in My booking, or by a message to Vinay on the ways that are on', () => {
   const answer = (...off: string[]) => {
-    const site = join(changed((d) => { for (const k of off) d.switches[k] = false; }));
+    const site = join(changed((d) => { d.booking.self_cancel = off.includes('self'); for (const k of off) if (k !== 'self') d.switches[k] = false; }));
     return site.questions('questions').find((q) => q.id === 'q-change')?.answer ?? '';
   };
   assert.equal(
     answer(),
-    'Please contact Vinay at <a class="link" data-tel data-setting="phoneDisplay" href="tel:+918950575678">+91&nbsp;89505&nbsp;75678</a> or <a class="link" data-mail data-setting="email" href="mailto:email@email.com">email@email.com</a> as early as you can. The Booking and cancellations page has the&nbsp;details.',
-    'today’s words, unchanged',
+    'Please message Vinay on <a class="link" data-wa href="https://wa.me/918950575678?text=Namaste%20Vinay%20ji%2C%20I%20have%20a%20question." rel="noopener" target="_blank">WhatsApp</a> as early as you can. The Booking and cancellations page has the&nbsp;details.',
+    'while customers cannot cancel by themselves',
   );
+  assert.equal(answer('self'), 'Yes. Cancel or move it in <a class="link" href="/my-booking/">My booking</a>. The Booking and cancellations page has the&nbsp;details.');
   for (const off of [[], ['whatsapp'], ['email'], ['whatsapp', 'email'], ['call'], ['call', 'email'], ['call', 'whatsapp']]) {
     const a = answer(...off);
     assert.doesNotMatch(a, /\{reach\}/);
-    assert.equal(/data-tel/.test(a), !off.includes('call'), `${off}: the number only while calls are on`);
-    assert.equal(/data-mail/.test(a), !off.includes('email'), `${off}: the email only while email is on`);
-    assert.equal(/data-wa/.test(a), off.includes('call') && !off.includes('whatsapp'), `${off}: WhatsApp named when calls are off`);
+    const wa = !off.includes('whatsapp');
+    assert.equal(/data-wa/.test(a), wa, `${off}: WhatsApp while it is on`);
+    assert.equal(/data-tel/.test(a), !wa && !off.includes('call'), `${off}: the number only while WhatsApp is off and calls are on`);
+    assert.equal(/data-mail/.test(a), !wa && !off.includes('email'), `${off}: the email only while WhatsApp is off and email is on`);
   }
 });
 
@@ -195,7 +227,7 @@ test('details, links and wording helpers', () => {
   assert.equal(typeof site.contactFormLine(), 'string');
   assert.equal(typeof site.questionsCloseLine(), 'string');
   assert.equal(typeof site.legalPhoneLabel('contact'), 'string');
-  assert.equal(typeof site.policyReach('by'), 'string');
+  assert.equal(typeof site.policyReach(), 'string');
   assert.equal(site.legalPhoneShown(), true);
   assert.equal(typeof site.timingsMeta(), 'string');
   assert.equal(site.on('reviews'), true);
@@ -220,8 +252,7 @@ test('a WhatsApp number of its own: each line shows the number it opens', () => 
   assert.equal(both.details.phoneDisplay, `+91${NBSP}89505${NBSP}75678`);
   assert.equal(both.details.whatsappDisplay, `+91${NBSP}94460${NBSP}12345`);
   assert.equal(both.legalPhoneLabel('contact'), 'Call', 'the number for calls is not offered for WhatsApp');
-  assert.equal(both.policyReach('verb'), 'call');
-  assert.equal(both.policyReach('by'), 'by phone and WhatsApp');
+  assert.equal(both.policyReach(), 'by phone and WhatsApp');
   const noCalls = two('call');
   assert.equal(noCalls.details.phoneDisplay, noCalls.details.whatsappDisplay, 'with calls off the number is the WhatsApp one');
   assert.equal(noCalls.details.telHref, 'tel:+919446012345');

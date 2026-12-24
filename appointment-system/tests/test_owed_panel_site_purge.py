@@ -604,7 +604,7 @@ class OwnerHooks(Off):
 
         apply = mock.Mock(side_effect=lambda value: events.append(('apply',)))
         stored = mock.Mock(side_effect=lambda value: events.append(('stored',)) or revisions.pop(0))
-        environment = {sp.URL_NAME: URL, sp.KEY_NAME: KEY} if on else {}
+        environment = {'BOOKING_MIGRATION_DATABASE_URL': 'synthetic-private-migration'} | ({sp.URL_NAME: URL, sp.KEY_NAME: KEY} if on else {})
         with mock.patch('appointment_system.runtime.operator_release', return_value=(Path('release'), 'digest')), \
                 mock.patch('appointment_system.configuration.load', return_value=profile), \
                 mock.patch('tools.install.connections.migration_connection', migration_connection), \

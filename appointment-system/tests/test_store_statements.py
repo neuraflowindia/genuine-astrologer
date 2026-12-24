@@ -15,6 +15,7 @@ from uuid import uuid4
 from appointment_system.configuration import installation
 from appointment_system.connection import StorageUnavailable
 from appointment_system.job_authority import JobClaim
+from appointment_system.payment_evidence import PaymentEvidence
 from appointment_system.secret_configuration import booking_settings
 from appointment_system.storage import Store
 from tools.checks.sql_target import SQLTarget,literal
@@ -47,10 +48,16 @@ def argument(name):
     # before any statement is sent; one valid value of each reaches the statement this test checks.
     if name=='problem':return 'credentials_refused'
     if name=='passed':return True
+    # The customer's cancel (088) takes its proof as four values: the private link's two, or a code's two.
+    if name=='proof':return (str(uuid4()),1,None,None)
     if name=='intent':return {'merchant_id':'SyntheticMerchant','mode':'live','credential_version':'fixture'}
     if name=='evidence':
         return SimpleNamespace(id='pay_synthetic',order_id='order_synthetic',digest='d'*64,status='created',
                                amount=60000,currency='INR',amount_refunded=0,captured=False)
+    # An order nobody paid is closed with every one of its payments, each a checked record (091).
+    if name=='payments':
+        return [PaymentEvidence(id='pay_synthetic',order_id='order_synthetic',entity='payment',status='failed',amount=60000,
+                                currency='INR',amount_refunded=0,captured=False)]
     # Any other argument is passed through or read by field, so one invented row serves both.
     return Row(value='value-'+name)
 
@@ -78,6 +85,7 @@ def variant_calls():
     yield 'claim_google_delivery',lambda s:s.claim_google_delivery(resource='calendar')
     yield 'request_receipt_copy',lambda s:s.request_receipt_copy(request,secret,keys,str(uuid4()),1,'visitor@example.test',sending_ready=True)
     yield 'reserve',lambda s:s.reserve(str(uuid4()),v3(request_id=str(uuid4())),secret,keys)
+    yield 'studio_appointment_reschedule',lambda s:s.studio_appointment_reschedule('session','client','origin',request,request,1,'reason','start','visitor')
 
 
 def recorded():
@@ -122,6 +130,13 @@ class StoreStatements(unittest.TestCase):
             store.reserve(str(uuid4()),v3(),secret,'not-a-key-ring')
         draft=v3(email='Asha.Verma@Example.in',verification_grant='g'*64)
         with self.assertRaises(StorageUnavailable):store.reserve(str(uuid4()),draft,secret,keys)
+
+    def test_a_value_no_function_knows_never_reaches_the_database(self):
+        store=object.__new__(Store);store._call=lambda *a,**k:self.fail('An unsupported value was sent.')
+        account=('asha','SyntheticMerchant','live','v1')
+        for run in (lambda:store.message_pack_at('1'),lambda:store.note_provider_payment_problem(*account,'something'),
+                    lambda:store.finish_provider_payment_check(*account,1)):
+            with self.assertRaises(ValueError):run()
 
     def test_a_job_without_its_saved_claim_never_reaches_the_database(self):
         store=object.__new__(Store);store._call=lambda *a,**k:self.fail('A call was sent without a valid claim.')

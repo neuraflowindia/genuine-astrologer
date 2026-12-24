@@ -1,4 +1,4 @@
-/* site-state.ts — one call per page: `const site = await getSiteState(Astro);` (chunk 04 plan §4).
+/* site-state.ts — one call per page: `const site = await getSiteState(Astro);`.
    The middleware has already read and checked the settings (settings-source.ts) and, under `astro dev` only, applied
    ?off=a,b. This reads the prose collections and hands both to `joinSite` (site-join.ts, the pure part, where the
    list of what `site` offers is written). The types are re-exported here for the components. */

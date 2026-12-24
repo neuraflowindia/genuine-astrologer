@@ -20,9 +20,10 @@ from appointment_system.backup import pipeline
 from appointment_system.backup.retention import Policy
 
 # RD-41 (chunk 02 plan section 9.1): the repository's name comes from the repository variable BOOKING_REPOSITORY (the
-# workflows already require it), and the team's address from BOOKING_TEAM_EMAIL once the project file holds none.
+# workflows already require it), the team's address from BOOKING_TEAM_EMAIL once the project file holds none, and the
+# people's from BOOKING_PERSON_EMAILS where it holds that word (2.0.0-rc.3; a secret never set arrives empty).
 COMMON={'BOOKING_PROFILE','BOOKING_BACKUP_EXPORT_VERIFY_KEYS','BOOKING_BACKUP_VALIDATION_VERIFY_KEYS','BOOKING_REPOSITORY'}
-OPTIONAL={'BOOKING_TEAM_EMAIL'}
+OPTIONAL={'BOOKING_TEAM_EMAIL','BOOKING_PERSON_EMAILS'}
 PRIVATE={
  'export':{'BOOKING_BACKUP_DATABASE_URL','BOOKING_BACKUP_DRIVE_WRITER','BOOKING_BACKUP_AGE_RECIPIENT',
            'BOOKING_BACKUP_EXPORT_SIGNING_KEY','BOOKING_BACKUP_EXPORT_KEY_ID'},

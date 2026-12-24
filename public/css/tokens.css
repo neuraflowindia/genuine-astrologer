@@ -1,7 +1,7 @@
 /* Genuine Astrologer — the website's design tokens (source of truth for the site pages).
-   Direction "Neelambar", Indigo and Saffron (chosen by the owner and Vinay, 19 Nov 2026). Light mode only.
-   Session 2 additions (owner, 19 Nov 2026): the brass accent family ("a slight shine … metallic feel here and there"),
-   the wider page frame and gutters ("padding … to the viewport"), larger frame corners, scene timing. */
+   Direction "Neelambar", Indigo and Saffron. Light mode only.
+   The brass accent family,
+   the wide page frame and gutters, larger frame corners, scene timing. */
 
 /* Every size on the site is in rem, so the whole composition grows with one number. Up to 1679 px wide it is 16 px (the
    sizes as designed at 1440); on a full-size laptop or desktop screen it is a fifth larger (the 1200 px frame becomes
@@ -12,7 +12,7 @@
 :root {
   color-scheme: light;
 
-  /* Ground and text (same in both pairings). v2.1 (fix round 1): the ground is warmed a breath towards
+  /* Ground and text (same in both pairings). v2.1: the ground is warmed a breath towards
      sunlit pearl (hue 37°, Lab b* 2.7; cream would be b* 8 or more). Vinay's grey stays his logo's grey. */
   --paper: #F6F3EE;
   --paper-white: #FCFAF7;
@@ -35,8 +35,8 @@
 
   --on-night: #F4F3F1;
 
-  --success: #215238;        /* 8.2:1 on paper, 7.6:1 on mist (session 3: darkened to meet 7:1) */
-  --error: #86281F;          /* 8.1:1 on paper, 7.6:1 on mist (session 3: darkened to meet 7:1) */
+  --success: #215238;        /* 8.2:1 on paper, 7.6:1 on mist (darkened to meet 7:1) */
+  --error: #86281F;          /* 8.1:1 on paper, 7.6:1 on mist (darkened to meet 7:1) */
   --warning-ink: #8A5A0C;
 
   /* Vinay's logo colours (refined), with their thin night-side crescent tones */
@@ -102,7 +102,7 @@
   --shadow-planet: 0 0.375rem 0.875rem -0.375rem rgba(30, 26, 23, 0.35);
 
 
-  /* Brass (pital): the metallic accent (session 2): a pale, slightly green brass, never yellow gold (critique 01, must-fix 3). Fine lines, rims and one travelling glint per view; never
+  /* Brass (pital): the metallic accent: a pale, slightly green brass, never yellow gold. Fine lines, rims and one travelling glint per view; never
      gold leaf, never large metallic areas. --brass-1 shadow, --brass-2 body, --brass-3 highlight, --brass-4 glint. */
   --brass-1: #6E5530;
   --brass-2: #A8874E;

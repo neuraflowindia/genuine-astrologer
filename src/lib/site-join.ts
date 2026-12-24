@@ -25,27 +25,25 @@ import type { CollectionEntry } from 'astro:content';
 import groups from '../data/question-groups.json' with { type: 'json' };
 import places from '../data/review-places.json' with { type: 'json' };
 import questionFile from '../content/questions.json' with { type: 'json' };
-import { MEETINGS, READING_SLUGS, type Meeting, type ReadingSlug } from '../data/site-catalogue.ts';
+import { READING_SLUGS, type Meeting, type ReadingSlug } from '../data/site-catalogue.ts';
 import {
   bookAheadLine,
   byMeetings,
-  feeLength,
-  feeLengthShort,
+  feeText,
   initials,
+  joinWords,
   keepTogether,
   meetingItems,
-  meetingKeys,
   meetingsLine,
-  meetingsShort,
   minutesShort,
   minutesText,
   NBSP,
-  nightRuleFor,
   roundTheClock,
-  rupees,
   timingsLine,
 } from './format.ts';
-import { facts, fillFacts } from './facts.ts';
+import { contactChoice } from '../../appointment-system/browser/booking/format-3-contact.mjs';
+import { cancelRuleWords, type CancelRuleWords } from './cancellation.ts';
+import { fillFacts } from './facts.ts';
 import type { MessageChannel } from './booking-messages.ts';
 import { phoneDisplay as plainNumber, type Review, type SiteSettings } from './settings-source.ts';
 import {
@@ -64,11 +62,13 @@ import {
   phrase,
   policyReach,
   reachPhrase,
+  reachWords,
   remotePhrase,
   questionsCloseLine,
   telHref,
   timingsMeta,
   waHref,
+  waysOn,
   type Action,
   type Board,
   type OnKey,
@@ -113,32 +113,32 @@ export interface QuestionView {
 }
 
 export interface ReadingView extends Omit<ReadingProse, 'id' | 'send'> {
-  /** "What to send", switch wording applied */
+  /** "Have ready", switch wording applied */
   send: { icon: string; label: string }[];
   slug: ReadingSlug;
   path: string;
   bookHref: string;
   on: boolean;
+  /** the fee in rupees; the lowest one while its ways to talk cost different amounts */
   feeRupees: number;
+  /** null: one fee for every way to talk; otherwise each offered way's own, in rupees */
+  fees: Partial<Record<Meeting, number>> | null;
   minutes: number;
-  /** "₹1,500" */
+  /** "₹1,500"; "from ₹1,500" while its ways cost different amounts */
   fee: string;
   /** "45 minutes", "45 min" */
   length: string;
   lengthShort: string;
-  /** "₹1,500 · 45 minutes", "₹1,500 · 45 min" */
-  feeLength: string;
+  /** "₹1,500 · 45 min" */
   feeLengthShort: string;
   meetings: Meeting[];
+  /** the booking system's mark of the facts shown here (Book sends it with the booking); null while it cannot be booked */
+  promise: string | null;
   /** how many ways to talk the booking system lists for it (Book names the chosen one only when it lists several) */
   kinds: number;
   meetingItems: { key: Meeting; label: string }[];
-  /** "phone video in-person" */
-  meetingKeys: string;
-  /** "Phone, video or in person" */
+  /** "Text chat, audio call or video call" */
   meetingsLine: string;
-  /** "Phone · Video · In person" */
-  meetingsShort: string;
   inPerson: boolean;
   /** the first screen's picture preload (raw <link>) */
   preloads: string;
@@ -174,14 +174,27 @@ export interface SiteState {
     timings: string;
     /** ", Indian time" after the timings; "" while he is open day and night */
     timingsZone: string;
-    /** "Book a day reading at least 90 minutes ahead, and a night reading (10 pm to 6 am) at least 24 hours ahead." */
+    /** "Book at least 90 minutes ahead, or at least 24 hours ahead for a time between 10 pm and 6 am." */
     bookAhead: string;
     waHref: (opts?: { reading?: string; contact?: boolean }) => string;
     telHref: string;
     mailHref: string;
   };
-  /** the ways to talk that are on: "by phone, video or in person", "by phone" */
+  /** the ways to talk that are on: "by text chat, audio call or video call", "by audio call" */
   ways: string;
+  /** the same with what each is on: "by text chat on WhatsApp, audio call or video call on Google Meet" */
+  waysFull: string;
+  /** the ways to talk that at least one reading offers now, in order */
+  meetings: Meeting[];
+  /** how a customer's number is used at the booked time: `call` for an audio call ("by phone or on WhatsApp"), `any` for
+      every way that is on */
+  reachedBy: { call: string; any: string };
+  /** how to reach Vinay about a booking: "message Vinay on WhatsApp", with its link (HTML), and in plain words with the
+      number */
+  reach: string;
+  reachWords: string;
+  /** what a customer who cancels gets back, in words; null while the booking system names no rule for it */
+  cancelRule: CancelRuleWords | null;
   /** the channels that carry the booking confirmation; empty while nothing is sent */
   confirmationBy: readonly MessageChannel[];
   readings: ReadingView[];
@@ -191,14 +204,14 @@ export interface SiteState {
   reviewsFor: (place: 'home' | 'page') => ReviewView[];
   questions: (place: string) => QuestionView[];
   questionGroups: QuestionGroupView[];
-  book: (opts: { label: string; kind?: 'book' | 'this'; reading?: string; slug?: ReadingSlug }) => Action | null;
+  book: (opts: { label: string; reading?: string; slug?: ReadingSlug }) => Action | null;
   fallback: () => Action | null;
   phrase: (key: PhraseKey) => string;
   contactLede: () => string | null;
   contactFormLine: () => string | null;
   questionsCloseLine: () => string | null;
   legalPhoneLabel: (kind: 'contact' | 'grievance') => string | null;
-  policyReach: (kind: 'verb' | 'by') => string | null;
+  policyReach: () => string | null;
   legalPhoneShown: () => boolean;
   timingsMeta: () => string;
   publicJson: string;
@@ -260,7 +273,7 @@ export function joinSite(input: JoinInput): SiteState {
   const oneNumber: Board = d.phone === `+${d.whatsapp}` ? board : { ...board, whatsapp: false };
   const timings = timingsLine(settings.booking.rules);
   const timingsZone = roundTheClock(settings.booking.rules) ? '' : ', Indian time';
-  const bookAhead = bookAheadLine(settings.booking.rules, facts.night);
+  const bookAhead = bookAheadLine(settings.booking.rules);
 
   const prose = new Map(input.readings.map((p) => [p.id as string, p]));
   for (const slug of READING_SLUGS) if (!prose.has(slug)) throw new Error(`No prose for the reading "${slug}"`);
@@ -279,8 +292,8 @@ export function joinSite(input: JoinInput): SiteState {
   /* questions: answer variants applied, hidden ones gone */
   const groupName = new Map(groups.map((g) => [g.id, g.name]));
   const allQuestions = new Map<string, { data: QuestionData; view: QuestionView | null }>();
-  /* The collection does not promise an order: questions are drawn in the order of src/content/questions.json
-     (today's order; other builders' pages rely on it too). */
+  /* The collection does not promise an order: questions are drawn in the order of
+     src/content/questions.json. */
   const questionRank = new Map(questionFile.map((q, i) => [q.id, i]));
   const inFileOrder = [...input.questions].sort((x, y) => (questionRank.get(x.id) ?? 0) - (questionRank.get(y.id) ?? 0));
   for (const q of inFileOrder) {
@@ -313,11 +326,12 @@ export function joinSite(input: JoinInput): SiteState {
       if (!q) throw new Error(`The reading "${slug}" names an unknown question "${qid}"`);
       return q.view;
     });
-    /* "What to send": a line may have its own switch wording (Children and family's "A parent or guardian books for
+    /* "Have ready": a line may have its own switch wording (Children and family's "A parent or guardian books for
        a child" → "Readings are booked by the person they are for"); a line whose variant is null goes. */
     const send = p.send
       .map((item) => ({ icon: item.icon, label: answerFor({ answer: item.label, variants: item.variants }, board) }))
       .filter((item): item is { icon: string; label: string } => item.label !== null);
+    const fee = feeText(s.fee_rupees, s.fees !== null);
     const own = placesOf(slug).map((id) => shownById.get(id)).filter((x): x is Review => !!x);
     return {
       ...rest,
@@ -329,18 +343,17 @@ export function joinSite(input: JoinInput): SiteState {
       bookHref: `/book/?reading=${slug}`,
       on: s.on,
       feeRupees: s.fee_rupees,
+      fees: s.fees,
       minutes: s.minutes,
-      fee: rupees(s.fee_rupees),
+      fee,
       length: minutesText(s.minutes),
       lengthShort: minutesShort(s.minutes),
-      feeLength: feeLength(s.fee_rupees, s.minutes),
-      feeLengthShort: feeLengthShort(s.fee_rupees, s.minutes),
+      feeLengthShort: `${fee}${NBSP}· ${minutesShort(s.minutes)}`,
       meetings: s.meetings,
+      promise: s.promise,
       kinds: s.kinds,
       meetingItems: meetingItems(s.meetings),
-      meetingKeys: meetingKeys(s.meetings),
       meetingsLine: meetingsLine(s.meetings),
-      meetingsShort: meetingsShort(s.meetings),
       inPerson: s.meetings.includes('in-person'),
       preloads: `<link rel="preload" as="image" type="image/avif" imagesrcset="/img/readings/${p.picture.base}-480w.avif 480w, /img/readings/${p.picture.base}-720w.avif 720w, /img/readings/${p.picture.base}-960w.avif 960w" imagesizes="(min-width: 1680px) and (min-height: 860px) 552px, (min-width: 1024px) 460px, 64vw" fetchpriority="high">`,
       reviews: on('reviews') ? own.map((x) => reviewView(x, p)) : [],
@@ -357,13 +370,24 @@ export function joinSite(input: JoinInput): SiteState {
   const phoneDisplay = keepTogether(d.phone_display);
   const whatsappDisplay = keepTogether(plainNumber(`+${d.whatsapp}`));
   const office = { line1: d.office.line1, line2: d.office.line2, mapsQuery: d.office.maps_query };
-  const r = settings.booking.rules;
+  const booking = settings.booking;
+  const r = booking.rules;
+
+  const meetings = waysOn(board);
+  /* The package says which channels a way can use for the system's own rule; without a rule a call is an ordinary one. */
+  const reached = (ways: readonly Meeting[]): string => {
+    const channels = ways.flatMap((way) => {
+      const list: readonly string[] = contactChoice(booking.contact_rule, way).channels;
+      return way === 'phone' && !list.length ? ['phone'] : list;
+    });
+    return joinWords([channels.includes('phone') && 'by phone', channels.includes('whatsapp') && 'on WhatsApp'].filter((x) => x !== false), 'or');
+  };
 
   /* The public block: today's window.SITE shape, public values only (public/js/site-public.js turns it back into
      window.SITE and window.SITE_FEATURES for the page scripts). */
   const features = {
     readings: Object.fromEntries(READING_SLUGS.map((slug) => [slug, board[`reading:${slug}`]])),
-    formats: { phone: board['format:phone'], video: board['format:video'], 'in-person': board['format:in-person'] },
+    formats: { chat: board['format:chat'], phone: board['format:phone'], video: board['format:video'], 'in-person': board['format:in-person'] },
     fees: board.fees,
     whatsapp: board.whatsapp,
     booking: board.booking,
@@ -398,9 +422,14 @@ export function joinSite(input: JoinInput): SiteState {
       noticeMinutes: r.notice_minutes,
       horizonDays: r.horizon_days,
       timezone: r.time_zone,
-      night: nightRuleFor(r, facts.night),
+      /* the booking system's own members, for the parts of its browser package Book uses; null or false while it sends none */
+      timing: booking.timing,
+      contactRule: booking.contact_rule,
+      emailRequired: booking.email_required,
+      cancellation: booking.cancellation,
+      selfCancel: booking.self_cancel,
     },
-    confirmationBy: settings.booking.confirmation_channels,
+    confirmationBy: booking.confirmation_channels,
     waText: d.wa_text.book,
     waTextReading: d.wa_text.book_reading,
     waTextContact: d.wa_text.contact,
@@ -426,8 +455,14 @@ export function joinSite(input: JoinInput): SiteState {
       telHref: telHref(d),
       mailHref: mailHref(d),
     },
-    ways: byMeetings(MEETINGS.filter((m) => on(`format:${m}`))),
-    confirmationBy: settings.booking.confirmation_channels,
+    ways: byMeetings(meetings),
+    waysFull: byMeetings(meetings, 'full'),
+    meetings,
+    reachedBy: { call: reached(['phone']), any: reached(meetings) },
+    reach: reachPhrase(board, d),
+    reachWords: reachWords(board, d, whatsappDisplay),
+    cancelRule: cancelRuleWords(booking.cancellation),
+    confirmationBy: booking.confirmation_channels,
     readings,
     readingsOn: readings.filter((x) => x.on),
     reading: (slug) => {
@@ -450,7 +485,7 @@ export function joinSite(input: JoinInput): SiteState {
     contactFormLine: () => contactFormLine(board),
     questionsCloseLine: () => questionsCloseLine(board),
     legalPhoneLabel: (kind) => legalPhoneLabel(oneNumber, kind),
-    policyReach: (kind) => policyReach(kind === 'verb' ? oneNumber : board, kind),
+    policyReach: () => policyReach(board),
     legalPhoneShown: () => legalPhoneShown(board),
     timingsMeta: () => timingsMeta(board, timings, d.email),
     publicJson: JSON.stringify(publicSite).replace(/</g, '\\u003c'),

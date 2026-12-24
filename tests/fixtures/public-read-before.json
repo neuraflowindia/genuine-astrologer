@@ -1,0 +1,504 @@
+{
+ "contract": 1,
+ "offers": [],
+ "providers": [
+  {
+   "answering_phone": true,
+   "booking": true,
+   "cancellation": {
+    "hours": null,
+    "rule": "talk"
+   },
+   "contact": {
+    "email": "email@email.com",
+    "map": null,
+    "phone": "+918950575678",
+    "phone_2": null,
+    "whatsapp": "+918950575678"
+   },
+   "contact_hours": [],
+   "direct_note": {
+    "en": "In advance, before the reading"
+   },
+   "hours": [
+    {
+     "end": "23:59",
+     "start": "00:00",
+     "weekday": 0
+    },
+    {
+     "end": "23:59",
+     "start": "00:00",
+     "weekday": 1
+    },
+    {
+     "end": "23:59",
+     "start": "00:00",
+     "weekday": 2
+    },
+    {
+     "end": "23:59",
+     "start": "00:00",
+     "weekday": 3
+    },
+    {
+     "end": "23:59",
+     "start": "00:00",
+     "weekday": 4
+    },
+    {
+     "end": "23:59",
+     "start": "00:00",
+     "weekday": 5
+    },
+    {
+     "end": "23:59",
+     "start": "00:00",
+     "weekday": 6
+    }
+   ],
+   "id": "vinay",
+   "names": {
+    "en": "Vinay"
+   },
+   "offers": [],
+   "payment": "direct",
+   "services": [
+    {
+     "duration_minutes": 45,
+     "id": "birth-chart",
+     "meetings": [
+      {
+       "bookable": true,
+       "kind": "phone"
+      },
+      {
+       "bookable": false,
+       "kind": "google_meet"
+      }
+     ],
+     "names": {
+      "en": "Birth chart reading"
+     },
+     "preparation": [],
+     "pricing": {
+      "amount_paise": 150000,
+      "kind": "fixed",
+      "maximum_questions": 1
+     },
+     "promise": "d552232975f948f710a30cf3f02124627aa271a39b6e7a16c22894bf4cd7f1fb"
+    },
+    {
+     "duration_minutes": 60,
+     "id": "marriage-matching",
+     "meetings": [
+      {
+       "bookable": true,
+       "kind": "phone"
+      },
+      {
+       "bookable": false,
+       "kind": "google_meet"
+      }
+     ],
+     "names": {
+      "en": "Marriage matching"
+     },
+     "preparation": [],
+     "pricing": {
+      "amount_paise": 210000,
+      "kind": "fixed",
+      "maximum_questions": 1
+     },
+     "promise": "a19492a44ec080028030a5a3fb0702e78a071839360a04979d89ec2483b290bf"
+    },
+    {
+     "duration_minutes": 45,
+     "id": "career-and-money",
+     "meetings": [
+      {
+       "bookable": true,
+       "kind": "phone"
+      },
+      {
+       "bookable": false,
+       "kind": "google_meet"
+      }
+     ],
+     "names": {
+      "en": "Career and money"
+     },
+     "preparation": [],
+     "pricing": {
+      "amount_paise": 150000,
+      "kind": "fixed",
+      "maximum_questions": 1
+     },
+     "promise": "3aa63b1d53d4810bddca2e75aaacc0c875152497ccc3339b5086a9111ed79197"
+    },
+    {
+     "duration_minutes": 45,
+     "id": "children-and-family",
+     "meetings": [
+      {
+       "bookable": true,
+       "kind": "phone"
+      },
+      {
+       "bookable": false,
+       "kind": "google_meet"
+      }
+     ],
+     "names": {
+      "en": "Children and family"
+     },
+     "preparation": [],
+     "pricing": {
+      "amount_paise": 150000,
+      "kind": "fixed",
+      "maximum_questions": 1
+     },
+     "promise": "071b71757f6e7c3e264e65873fc55a0f8ae323df7b0f14b193ba67cc4196ad13"
+    },
+    {
+     "duration_minutes": 30,
+     "id": "muhurat",
+     "meetings": [
+      {
+       "bookable": true,
+       "kind": "phone"
+      },
+      {
+       "bookable": false,
+       "kind": "google_meet"
+      }
+     ],
+     "names": {
+      "en": "Muhurat"
+     },
+     "preparation": [],
+     "pricing": {
+      "amount_paise": 110000,
+      "kind": "fixed",
+      "maximum_questions": 1
+     },
+     "promise": "3f2ddfcdcdfbf3b3bfb68a106556c58995cb4d4db1358fb56872e15b1da64539"
+    },
+    {
+     "duration_minutes": 30,
+     "id": "one-question",
+     "meetings": [
+      {
+       "bookable": true,
+       "kind": "phone"
+      },
+      {
+       "bookable": false,
+       "kind": "google_meet"
+      }
+     ],
+     "names": {
+      "en": "One question"
+     },
+     "preparation": [],
+     "pricing": {
+      "amount_paise": 110000,
+      "kind": "fixed",
+      "maximum_questions": 1
+     },
+     "promise": "6adaa623c690634cec9dda1fb5f93a7a1c4b16d12195e668f61f35105b2a7954"
+    }
+   ],
+   "timing": {
+    "horizon_days": 21,
+    "notice_minutes": 90
+   }
+  }
+ ],
+ "reviews": [
+  {
+   "id": "r1",
+   "name": "Sunita M.",
+   "place": "Jaipur",
+   "stars": null,
+   "text": {
+    "en": "Got my daughters kundli matched with two rishtas. He told us clearly which one suits her better and why, and what to keep in mind later on. No long list of poojas or stones to buy. Very patient with my 100 questions 🙏"
+   }
+  },
+  {
+   "id": "r2",
+   "name": "Rohit K.",
+   "place": "Delhi",
+   "stars": null,
+   "text": {
+    "en": "Was stuck between staying in my job and joining a friends startup. He didnt tell me what to do, he showed me what this year and next year look like in my chart and then I decided. Much better than the random predictions i got elsewhere."
+   }
+  },
+  {
+   "id": "r3",
+   "name": "Meena S.",
+   "place": "Lucknow",
+   "stars": null,
+   "text": {
+    "en": "Bahut hi shaant tareeke se samjhaya. Maine pehli baar apni kundli ko samjha, warna sab log bas darate hi the. Remedies bhi simple si batayi, kuch kharidne ko nahi bola."
+   }
+  },
+  {
+   "id": "r4",
+   "name": "Kavita R.",
+   "place": "Gurugram",
+   "stars": null,
+   "text": {
+    "en": "My son is 9 and very restless, we were worried. He spoke about his nature so gently, what he is good at, how to handle the anger. My husband who doesnt believe in all this also sat through the full call."
+   }
+  },
+  {
+   "id": "r5",
+   "name": "Arvind T.",
+   "place": "Noida",
+   "stars": null,
+   "text": {
+    "en": "Griha pravesh ke liye 3 dates di thi, saath me reason bhi. We took the second one, sab kuch ache se ho gaya. Quick and to the point."
+   }
+  },
+  {
+   "id": "r6",
+   "name": "Neha P.",
+   "place": "Bhopal",
+   "stars": null,
+   "text": {
+    "en": "I had one question only, about a job offer in Pune. He answered that and didn’t try to sell me a bigger reading. Also told me honestly what the chart can not say. Respect."
+   }
+  },
+  {
+   "id": "r7",
+   "name": "Harpreet G.",
+   "place": "Brampton, Canada",
+   "stars": null,
+   "text": {
+    "en": "We are in Canada and the boys family is in Ludhiana so everything was on phone. Vinay ji spoke to my mother in Hindi and to me in English lol. Both of us got our answers. Highly recomended."
+   }
+  },
+  {
+   "id": "r8",
+   "name": "Priya N.",
+   "place": "New Jersey, USA",
+   "stars": null,
+   "text": {
+    "en": "Took the reading on video call from the US, he was on time even though it was early morning for him. Explained each house slowly and showed me my chart while talking. I had my notebook out the whole time!"
+   }
+  },
+  {
+   "id": "r9",
+   "name": "Sandeep Y.",
+   "place": "Indore",
+   "stars": null,
+   "text": {
+    "en": "Business me 2 saal se loss chal raha tha. Unhone bataya kaunsa time theek hai aur kaunsa nahi, aur seedha bola ki karz lekar expand mat karo abhi. Achha laga ki koi jhoothi umeed nahi di."
+   }
+  },
+  {
+   "id": "r10",
+   "name": "Anjali D.",
+   "place": "Leicester, UK",
+   "stars": null,
+   "text": {
+    "en": "I was born here so I know very little about kundli. He never made me feel silly for asking basic things. Really clear English, lovely manner. The bit about my 7th house was spot on, abit spooky actually"
+   }
+  },
+  {
+   "id": "r11",
+   "name": "R. K. Gupta",
+   "place": "Kanpur",
+   "stars": null,
+   "text": {
+    "en": "बहुत सरल भाषा में समझाया। मन हल्का हो गया।"
+   }
+  },
+  {
+   "id": "r12",
+   "name": "Vikram S.",
+   "place": "Dubai, UAE",
+   "stars": null,
+   "text": {
+    "en": "Good experience overall. Call started maybe 10 mins late because of network but he gave the full time. He told me not to rush the job switch and explained why. Waiting was hard but i am glad i did :)"
+   }
+  },
+  {
+   "id": "r13",
+   "name": "Pooja and Nikhil",
+   "place": "Pune",
+   "stars": null,
+   "text": {
+    "en": "36 me se 19 gun mile the aur ghar me sab tension me the. Vinay ji ne baki cheezein bhi dekhi aur calmly samjhaya ki sirf number hi sab kuch nahi hota. Shaadi February me hai, thank you so much!"
+   }
+  },
+  {
+   "id": "r14",
+   "name": "Lakshmi V.",
+   "place": "Singapore",
+   "stars": null,
+   "text": {
+    "en": "Booked for my daughter’s education and which direction suits her. He gave practical suggestions, not only planets planets planets. Wish the call was a little longer, otherwise very good."
+   }
+  },
+  {
+   "id": "r15",
+   "name": "Deepak J.",
+   "place": "Faridabad",
+   "stars": null,
+   "text": {
+    "en": "1 question poocha, 1 clear answer mila. Bas. Time waste nahi kiya."
+   }
+  },
+  {
+   "id": "r16",
+   "name": "Shalini B.",
+   "place": "Melbourne, Australia",
+   "stars": null,
+   "text": {
+    "en": "My parents found him. I was the sceptical one... he was very respectful about it and didnt push anything. He explained what the match shows and what it doesnt. Mum is happy, I am less stressed, win win."
+   }
+  },
+  {
+   "id": "r17",
+   "name": "Manju Devi",
+   "place": "Varanasi",
+   "stars": null,
+   "text": {
+    "en": "विनय जी ने धैर्य से सब सुना और सही सलाह दी। धन्यवाद।"
+   }
+  },
+  {
+   "id": "r18",
+   "name": "Aman B.",
+   "place": "Chandigarh",
+   "stars": null,
+   "text": {
+    "en": "Pehle laga tha phone pe kya hi pata chalega, but he was so detailed. Career ke liye next 2 yrs ka clear picture mil gaya. Only thing, kabhi kabhi thoda fast bolte hai, but repeat kar dete hai if you ask."
+   }
+  },
+  {
+   "id": "r19",
+   "name": "Thomas W.",
+   "place": "Stuttgart, Germany",
+   "stars": null,
+   "text": {
+    "en": "My wife is Indian and gifted me this reading. I went in curious and came out with a lot to think about. He took time to explain the words (dasha, lagna) which I didn’t know at all. Thank you Vinay."
+   }
+  },
+  {
+   "id": "r20",
+   "name": "Geeta A.",
+   "place": "Ahmedabad",
+   "stars": null,
+   "text": {
+    "en": "Shop opening ka muhurat nikalwaya tha. Exact time tak bataya, with reason and what to avoid. Genuine aadmi hai, faltu baat nahi karte."
+   }
+  },
+  {
+   "id": "r21",
+   "name": "Suresh P.",
+   "place": "Nagpur",
+   "stars": null,
+   "text": {
+    "en": "I messaged at night around 11 thinking reply will come next day. he replied, booked me for the next evening and my doubt was cleared in 20 min. Genuinly nice person to talk to."
+   }
+  },
+  {
+   "id": "r22",
+   "name": "Ritu C.",
+   "place": "Kolkata",
+   "stars": null,
+   "text": {
+    "en": "Married 6 years, lot of fights, I was almost done with everything. He didnt scare me with dosh and all. He listened first, then told what is temporary and what we have to work on ourselves. We are doing better now, slowly."
+   }
+  }
+ ],
+ "revision": "9c6aac1e1f810ca71d97d1769ea8924b4547a8b428ba3285f55b89bc51a9dbe2",
+ "site": {
+  "birth_details": true,
+  "booking": true,
+  "booking_for_someone_else": true,
+  "channels": {
+   "booking_changed": [],
+   "booking_confirmation": [],
+   "enquiry_received": []
+  },
+  "display_duration": true,
+  "enquiry": false,
+  "horizon_days": 21,
+  "languages": [
+   "en"
+  ],
+  "location": null,
+  "lookup": "name_phone",
+  "meeting": "google_meet",
+  "message_channels": {
+   "booking_changed": [],
+   "booking_confirmation": [],
+   "enquiry_received": []
+  },
+  "notice_minutes": 120,
+  "offer_word": {
+   "en": "Course"
+  },
+  "offers": false,
+  "online_payment": false,
+  "phone_code": false,
+  "provider_word": {
+   "en": "Astrologer"
+  },
+  "timezone": "Asia/Kolkata"
+ },
+ "site_catalogue": {
+  "about": {
+   "off_text": null,
+   "on": true
+  },
+  "action-bar": {
+   "off_text": null,
+   "on": true
+  },
+  "call": {
+   "off_text": null,
+   "on": true
+  },
+  "chart": {
+   "off_text": null,
+   "on": true
+  },
+  "contact-form": {
+   "off_text": null,
+   "on": true
+  },
+  "email": {
+   "off_text": null,
+   "on": true
+  },
+  "fees-shown": {
+   "off_text": null,
+   "on": true
+  },
+  "how-it-works": {
+   "off_text": null,
+   "on": true
+  },
+  "moon": {
+   "off_text": null,
+   "on": true
+  },
+  "questions": {
+   "off_text": null,
+   "on": true
+  },
+  "reviews": {
+   "off_text": null,
+   "on": true
+  },
+  "whatsapp": {
+   "off_text": null,
+   "on": true
+  }
+ }
+}

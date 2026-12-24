@@ -1,0 +1,327 @@
+{
+ "about": "The notice that counts for one start (rc.3): `timing` what provider_timing answers for the person, `start` the start's website time; a band holds its `start` and not its `end`, and its notice replaces the other. SQL start_notice (086) and the browser module both answer every one.",
+ "cases": [
+  {
+   "name": "no bands: the notice",
+   "timing": {
+    "notice_minutes": 90
+   },
+   "start": "2027-01-15T22:00:00",
+   "notice_minutes": 90
+  },
+  {
+   "name": "an empty list: the notice",
+   "timing": {
+    "notice_minutes": 90,
+    "notice_bands": []
+   },
+   "start": "2027-01-15T22:00:00",
+   "notice_minutes": 90
+  },
+  {
+   "name": "night at 21:30",
+   "timing": {
+    "notice_minutes": 90,
+    "notice_bands": [
+     {
+      "start": "22:00",
+      "end": "06:00",
+      "notice_minutes": 1440
+     }
+    ]
+   },
+   "start": "2027-01-15T21:30:00",
+   "notice_minutes": 90
+  },
+  {
+   "name": "night at 21:59",
+   "timing": {
+    "notice_minutes": 90,
+    "notice_bands": [
+     {
+      "start": "22:00",
+      "end": "06:00",
+      "notice_minutes": 1440
+     }
+    ]
+   },
+   "start": "2027-01-15T21:59:00",
+   "notice_minutes": 90
+  },
+  {
+   "name": "night at 22:00",
+   "timing": {
+    "notice_minutes": 90,
+    "notice_bands": [
+     {
+      "start": "22:00",
+      "end": "06:00",
+      "notice_minutes": 1440
+     }
+    ]
+   },
+   "start": "2027-01-15T22:00:00",
+   "notice_minutes": 1440
+  },
+  {
+   "name": "night at 23:30",
+   "timing": {
+    "notice_minutes": 90,
+    "notice_bands": [
+     {
+      "start": "22:00",
+      "end": "06:00",
+      "notice_minutes": 1440
+     }
+    ]
+   },
+   "start": "2027-01-15T23:30:00",
+   "notice_minutes": 1440
+  },
+  {
+   "name": "night at 23:59",
+   "timing": {
+    "notice_minutes": 90,
+    "notice_bands": [
+     {
+      "start": "22:00",
+      "end": "06:00",
+      "notice_minutes": 1440
+     }
+    ]
+   },
+   "start": "2027-01-15T23:59:00",
+   "notice_minutes": 1440
+  },
+  {
+   "name": "night at 00:00",
+   "timing": {
+    "notice_minutes": 90,
+    "notice_bands": [
+     {
+      "start": "22:00",
+      "end": "06:00",
+      "notice_minutes": 1440
+     }
+    ]
+   },
+   "start": "2027-01-15T00:00:00",
+   "notice_minutes": 1440
+  },
+  {
+   "name": "night at 05:30",
+   "timing": {
+    "notice_minutes": 90,
+    "notice_bands": [
+     {
+      "start": "22:00",
+      "end": "06:00",
+      "notice_minutes": 1440
+     }
+    ]
+   },
+   "start": "2027-01-15T05:30:00",
+   "notice_minutes": 1440
+  },
+  {
+   "name": "night at 05:59",
+   "timing": {
+    "notice_minutes": 90,
+    "notice_bands": [
+     {
+      "start": "22:00",
+      "end": "06:00",
+      "notice_minutes": 1440
+     }
+    ]
+   },
+   "start": "2027-01-15T05:59:00",
+   "notice_minutes": 1440
+  },
+  {
+   "name": "night at 06:00",
+   "timing": {
+    "notice_minutes": 90,
+    "notice_bands": [
+     {
+      "start": "22:00",
+      "end": "06:00",
+      "notice_minutes": 1440
+     }
+    ]
+   },
+   "start": "2027-01-15T06:00:00",
+   "notice_minutes": 90
+  },
+  {
+   "name": "night at 12:00",
+   "timing": {
+    "notice_minutes": 90,
+    "notice_bands": [
+     {
+      "start": "22:00",
+      "end": "06:00",
+      "notice_minutes": 1440
+     }
+    ]
+   },
+   "start": "2027-01-15T12:00:00",
+   "notice_minutes": 90
+  },
+  {
+   "name": "two bands that touch: the first",
+   "timing": {
+    "notice_minutes": 90,
+    "notice_bands": [
+     {
+      "start": "22:00",
+      "end": "06:00",
+      "notice_minutes": 1440
+     },
+     {
+      "start": "06:00",
+      "end": "07:30",
+      "notice_minutes": 600
+     }
+    ]
+   },
+   "start": "2027-01-15T05:59:00",
+   "notice_minutes": 1440
+  },
+  {
+   "name": "two bands that touch: the second",
+   "timing": {
+    "notice_minutes": 90,
+    "notice_bands": [
+     {
+      "start": "22:00",
+      "end": "06:00",
+      "notice_minutes": 1440
+     },
+     {
+      "start": "06:00",
+      "end": "07:30",
+      "notice_minutes": 600
+     }
+    ]
+   },
+   "start": "2027-01-15T06:00:00",
+   "notice_minutes": 600
+  },
+  {
+   "name": "two bands: after both",
+   "timing": {
+    "notice_minutes": 90,
+    "notice_bands": [
+     {
+      "start": "22:00",
+      "end": "06:00",
+      "notice_minutes": 1440
+     },
+     {
+      "start": "06:00",
+      "end": "07:30",
+      "notice_minutes": 600
+     }
+    ]
+   },
+   "start": "2027-01-15T07:30:00",
+   "notice_minutes": 90
+  },
+  {
+   "name": "a band may shorten the notice",
+   "timing": {
+    "notice_minutes": 240,
+    "notice_bands": [
+     {
+      "start": "22:00",
+      "end": "06:00",
+      "notice_minutes": 1440
+     },
+     {
+      "start": "12:00",
+      "end": "13:00",
+      "notice_minutes": 0
+     }
+    ]
+   },
+   "start": "2027-01-15T12:30:00",
+   "notice_minutes": 0
+  },
+  {
+   "name": "a band that ends at midnight",
+   "timing": {
+    "notice_minutes": 60,
+    "notice_bands": [
+     {
+      "start": "20:00",
+      "end": "00:00",
+      "notice_minutes": 300
+     }
+    ]
+   },
+   "start": "2027-01-15T23:59:00",
+   "notice_minutes": 300
+  },
+  {
+   "name": "a band that ends at midnight: midnight itself",
+   "timing": {
+    "notice_minutes": 60,
+    "notice_bands": [
+     {
+      "start": "20:00",
+      "end": "00:00",
+      "notice_minutes": 300
+     }
+    ]
+   },
+   "start": "2027-01-15T00:00:00",
+   "notice_minutes": 60
+  },
+  {
+   "name": "a band that starts at midnight",
+   "timing": {
+    "notice_minutes": 60,
+    "notice_bands": [
+     {
+      "start": "00:00",
+      "end": "05:00",
+      "notice_minutes": 300
+     }
+    ]
+   },
+   "start": "2027-01-15T00:00:00",
+   "notice_minutes": 300
+  },
+  {
+   "name": "the whole day but one minute: inside",
+   "timing": {
+    "notice_minutes": 60,
+    "notice_bands": [
+     {
+      "start": "00:01",
+      "end": "00:00",
+      "notice_minutes": 300
+     }
+    ]
+   },
+   "start": "2027-01-15T23:59:00",
+   "notice_minutes": 300
+  },
+  {
+   "name": "the whole day but one minute: outside",
+   "timing": {
+    "notice_minutes": 60,
+    "notice_bands": [
+     {
+      "start": "00:01",
+      "end": "00:00",
+      "notice_minutes": 300
+     }
+    ]
+   },
+   "start": "2027-01-15T00:00:00",
+   "notice_minutes": 60
+  }
+ ]
+}

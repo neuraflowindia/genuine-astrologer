@@ -83,6 +83,25 @@ class ProofTargetSafety(unittest.TestCase):
                 with patch.object(target,'check_owned'),patch.object(module,'command',return_value=reply(json.dumps(mounts))):
                     with self.assertRaisesRegex(ValueError,'missing'):target.native_socket()
 
+    def test_the_entrypoint_s_temporary_server_is_never_taken_for_the_target(self):
+        # F-4 (2.0.0-rc.2's full test run): the image's temporary initdb server answers pg_isready, then stops; the next
+        # statement landed in the gap. The wait's own command runs here in a real shell, with process 1 and pg_isready
+        # played by files: the temporary server's answer does not count, the real server's does, once it is ready.
+        ran=[]
+        with tempfile.TemporaryDirectory() as directory:
+            folder=Path(directory);process=folder/'comm';ready=folder/'pg_isready'
+            # What process 1 is and what pg_isready answers at each look: temporary server up, gap, real one starting, ready.
+            stages=[('docker-entrypoi',0),('docker-entrypoi',2),('postgres',2),('postgres',0),('postgres',0)]
+            def docker(arguments,*,body=None):
+                if arguments[0]!='exec':return reply(code=1) if arguments==['inspect',self.target().name] else reply(module.LABEL if 'Labels' in str(arguments) else 'none|{}')
+                name,code=stages[len(ran)];process.write_text(name+'\n')
+                ready.write_text('#!/bin/sh\nexit '+str(code)+'\n');ready.chmod(0o755)
+                words=[word.replace('/proc/1/comm',str(process)) for word in arguments[4:]]
+                result=module.subprocess.run(words,env={'PATH':directory+':/usr/bin:/bin'},capture_output=True,text=True,timeout=10)
+                ran.append((name,code,result.returncode));return result
+            with patch.object(module,'command',side_effect=docker),patch.object(module.time,'sleep'):self.target().start()
+        self.assertEqual([answer==0 for *_,answer in ran],[False,False,False,True])
+
     def test_migration_rejects_unknown_and_changed_history_and_applies_only_missing_files(self):
         target=self.target()
         with tempfile.TemporaryDirectory() as temporary:

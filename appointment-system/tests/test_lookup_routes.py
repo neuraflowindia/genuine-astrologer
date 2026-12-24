@@ -346,6 +346,13 @@ class Listing(Harness):
         body = answer.json()
         self.assertEqual((answer.status_code, body['kind'], body['receipt']['request_id']), (200, 'detail', str(selected)))
         self.assertFalse(any(key in body['receipt'] for key in PRIVATE))
+        self.assertEqual(sorted(body), ['capabilities', 'kind', 'receipt', 'version'])
+        # Beside the facts, and only where the database says it: what comes back of a cancelled booking's money.
+        store.answers['booking_lookup_list']['cancelled'] = {'refund': 'full', 'amount_paise': 45000}
+        self.assertEqual(self.listing(client, request_id=str(selected)).json(), body | {'cancelled': {'refund': 'full', 'amount_paise': 45000}})
+        store.answers['booking_lookup_list']['cancelled'] = {'refund': 'full', 'amount_paise': 45000, 'closed_by': 'somebody'}
+        with self.assertRaises(StorageUnavailable):
+            self.listing(client, request_id=str(selected))
         store.answers['booking_lookup_list'] = {'server_now': NOW.isoformat(), 'booking': None}
         self.assertEqual(self.listing(client, request_id=str(selected)).status_code, 404)
 

@@ -10,8 +10,9 @@ import unittest
 from pathlib import Path
 
 from appointment_system.plug_catalogue import FEATURES, PAIRS
-from appointment_system.plug_features import (SAVES, Changes, allowed, as_json, filled_profile, profile_changes,
-                                              require, same, settings_changes)
+from appointment_system.plug_features import (FEES, HOURS, PERSON_FEES, PLUG_FEATURES, PROFILE_HOURS, SAVES, SERVICE_FEES,
+                                              WEBSITE, WEBSITE_MEMBERS, Changes, allowed, as_json,
+                                              filled_profile, profile_changes, require, same, settings_changes)
 from appointment_system.plug_token import PlugRefused
 
 SECTIONS = json.loads((Path(__file__).parent / 'fixtures/plug/sections.json').read_text(encoding='utf-8'))
@@ -47,6 +48,35 @@ class Vectors(unittest.TestCase):
         found = {tuple(member) for vector in VECTORS for member in vector['expect']['members']}
         self.assertEqual(found, {(None, None), ('fees.save', None), ('fees.save', 'fees.change'), ('website.save', None),
                                  ('website.save', 'website.change'), ('hours.save', 'hours.change')})
+
+
+class Announced(unittest.TestCase):
+    """What `plug.hello` names: exactly the behaviours this release has whole. A room draws a control only for a name."""
+    def test_the_names_are_these(self):
+        self.assertEqual(PLUG_FEATURES, {'filled_profile', 'meeting_chat', 'contact_rule', 'email_required', 'online_only',
+                                         'notice_bands', 'full_day', 'fee_per_way', 'refund_then_move', 'self_cancel',
+                                         'cancelled_row'})
+
+    def test_the_contract_s_table_gives_a_client_every_member_the_code_does(self):
+        """Section 7's table is what the room is built from: a member without a row reads as the master's alone (rc.3's S3)."""
+        contract = (Path(__file__).parents[1] / 'docs' / 'room-plug.md').read_text(encoding='utf-8')
+        rows = [[cell.strip() for cell in line.strip('|').split('|')] for line in contract.splitlines() if line.startswith('| ')]
+        for save, feature, members in ((FEES, 'fees.change', SERVICE_FEES | PERSON_FEES), (WEBSITE, 'website.change', WEBSITE_MEMBERS),
+                                       (HOURS, 'hours.change', PROFILE_HOURS)):
+            named = ' '.join(row[0] for row in rows if len(row) == 3 and row[1:] == ['`' + save + '`', '`' + feature + '`'])
+            for member in sorted(members):
+                with self.subTest(save=save, member=member):
+                    self.assertIn('`' + member + '`', named)
+        # And the master's own among rc.3's members are named in the master's rows.
+        masters = ' '.join(row[0] for row in rows if len(row) == 3 and row[1:] == ['`website.save`', 'master only'])
+        for member in ('`notice_bands`', '`online_only`', '`refund_then_move`', '`booking_cancelled`'):
+            self.assertIn(member, masters)
+
+    def test_the_contract_lists_every_name(self):
+        contract = (Path(__file__).parents[1] / 'docs' / 'room-plug.md').read_text(encoding='utf-8')
+        hello = next(line for line in contract.splitlines() if line.startswith('| `plug.hello` |'))
+        for name in PLUG_FEATURES:
+            self.assertIn('`%s`' % name, hello)
 
 
 class Filling(unittest.TestCase):

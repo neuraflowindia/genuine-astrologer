@@ -1,5 +1,5 @@
 ---
-/* 02 First screen (owner: the hero helper, session 3). The "Neelambar niche" photograph: a window of night in a morning
+/* 02 First screen. The "Neelambar niche" photograph: a window of night in a morning
    wall, with a jharokha's lattice shadow drifting softly on the wall and a deeper field of stars inside the niche; a sharp
    tulsi whose leaves sway a little; morning sun through a neem branch on the left and centre of the wall (its shadows
    move in the same breeze, a faint beam, drifting motes); the logo's seven planets seated in the kundli's houses, one of them moving on now and then; sparkles and an
@@ -11,8 +11,7 @@
    the ways line (the ways to talk offered by the readings that are on), and the quiet timings line (only while
    booking and WhatsApp are both off; its email only while email is on). */
 import BookButton from '../site/BookButton.astro';
-import { MEETINGS } from '../../data/site-catalogue.ts';
-import { meetingsLine, NBSP } from '../../lib/format.ts';
+import { capital, meetingsLine } from '../../lib/format.ts';
 import type { SiteState } from '../../lib/site-state.ts';
 import { facts } from '../../lib/facts.ts';
 
@@ -21,10 +20,10 @@ export interface Props {
 }
 const { site } = Astro.props;
 const d = site.details;
-const wa = d.waHref();
-/* "Phone, video or in person" (no-break space inside "in person", as today) */
-const ways = MEETINGS.filter((m) => site.on(`format:${m}`));
-const waysLine = ways.length === 1 && ways[0] !== 'in-person' ? `By ${ways[0]}` : meetingsLine(ways).replace(/in person$/, `in${NBSP}person`);
+const wa = d.waHref({ contact: true });
+/* "Text chat, audio call or video call"; one way is said with the language, "By audio call, in English or Hindi" */
+const oneWay = site.meetings.length === 1;
+const waysLine = oneWay ? capital(site.ways) : meetingsLine(site.meetings);
 ---
 <section class="hero" id="top" data-scene="hero" data-scene-trigger="load" data-scene-once="visit" aria-labelledby="hero-title">
   <div class="hero__scene" aria-hidden="true" data-loop>
@@ -195,9 +194,9 @@ const waysLine = ways.length === 1 && ways[0] !== 'in-person' ? `By ${ways[0]}` 
       <p class="hero__lede" data-sc-hide>Vinay reads your birth chart and explains it in plain, calm words.</p>
       <div class="hero__actions" data-hide-action-bar data-sc-hide>
         <BookButton site={site} class="btn btn--shine" label="Book a reading" />
-        {site.on('wa-twin') && <a class="btn btn--ghost hero__wa" href={wa} data-wa data-wa-twin data-feature="whatsapp" rel="noopener" target="_blank"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-whatsapp-logo"/></svg><span><span class="hero__wa-pre">Chat on </span>WhatsApp</span></a>}
+        {site.on('wa-twin') && <a class="btn btn--ghost hero__wa" href={wa} data-wa data-wa-twin data-feature="whatsapp" rel="noopener" target="_blank"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-whatsapp-logo"/></svg><span class="hero__wa-long">Ask on WhatsApp</span><span class="hero__wa-short">Ask Vinay</span></a>}
       </div>
-      <p class="hero__meta" data-sc-hide>{ways.length === 1 ? <span>{waysLine}, in {facts.languagesOr.replace(/ (\S+)$/, '\u00a0$1')}</span> : <>{waysLine && <><span class="nowrap">{waysLine}</span><span class="hero__sep">&nbsp;· </span></>}<span class="nowrap">{facts.languagesOr}</span></>}</p>
+      <p class="hero__meta" data-sc-hide>{oneWay ? <span>{waysLine}, in {facts.languagesOr.replace(/ (\S+)$/, '\u00a0$1')}</span> : <>{waysLine && <><span class="nowrap">{waysLine}</span><span class="hero__sep">&nbsp;· </span></>}<span class="nowrap">{facts.languagesOr}</span></>}</p>
       {site.on('no-actions') && <p class="hero__meta hero__meta--quiet" data-show-when-no-actions>Consultation timings: <span data-setting="timings">{d.timings}</span>{site.on('email') && <>&nbsp;· <a class="link" data-mail href={d.mailHref}><span data-setting="email">{d.email}</span></a></>}</p>}
     </div>
   </div>

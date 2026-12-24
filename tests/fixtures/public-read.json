@@ -18,41 +18,41 @@
    },
    "contact_hours": [],
    "direct_note": {
-    "en": "In advance, before the reading"
+    "en": "Vinay sends you the payment details"
    },
    "hours": [
     {
-     "end": "23:59",
+     "end": "24:00",
      "start": "00:00",
      "weekday": 0
     },
     {
-     "end": "23:59",
+     "end": "24:00",
      "start": "00:00",
      "weekday": 1
     },
     {
-     "end": "23:59",
+     "end": "24:00",
      "start": "00:00",
      "weekday": 2
     },
     {
-     "end": "23:59",
+     "end": "24:00",
      "start": "00:00",
      "weekday": 3
     },
     {
-     "end": "23:59",
+     "end": "24:00",
      "start": "00:00",
      "weekday": 4
     },
     {
-     "end": "23:59",
+     "end": "24:00",
      "start": "00:00",
      "weekday": 5
     },
     {
-     "end": "23:59",
+     "end": "24:00",
      "start": "00:00",
      "weekday": 6
     }
@@ -68,6 +68,10 @@
      "duration_minutes": 45,
      "id": "birth-chart",
      "meetings": [
+      {
+       "bookable": true,
+       "kind": "chat"
+      },
       {
        "bookable": true,
        "kind": "phone"
@@ -86,12 +90,16 @@
       "kind": "fixed",
       "maximum_questions": 1
      },
-     "promise": "d552232975f948f710a30cf3f02124627aa271a39b6e7a16c22894bf4cd7f1fb"
+     "promise": "ff0c82e1028a1d67dcb5e80048f8ceb9ea0ae79efef658811d14e0b5a20b42df"
     },
     {
      "duration_minutes": 60,
      "id": "marriage-matching",
      "meetings": [
+      {
+       "bookable": true,
+       "kind": "chat"
+      },
       {
        "bookable": true,
        "kind": "phone"
@@ -110,12 +118,16 @@
       "kind": "fixed",
       "maximum_questions": 1
      },
-     "promise": "a19492a44ec080028030a5a3fb0702e78a071839360a04979d89ec2483b290bf"
+     "promise": "263854aec1a8d400695498af2cbcad6450860a9783400e658f8c44a969ca3730"
     },
     {
      "duration_minutes": 45,
      "id": "career-and-money",
      "meetings": [
+      {
+       "bookable": true,
+       "kind": "chat"
+      },
       {
        "bookable": true,
        "kind": "phone"
@@ -134,12 +146,16 @@
       "kind": "fixed",
       "maximum_questions": 1
      },
-     "promise": "3aa63b1d53d4810bddca2e75aaacc0c875152497ccc3339b5086a9111ed79197"
+     "promise": "e15b4cccf19e39fe388016d6cafca594e0740a967f5ddab5f1301cbd23368bee"
     },
     {
      "duration_minutes": 45,
      "id": "children-and-family",
      "meetings": [
+      {
+       "bookable": true,
+       "kind": "chat"
+      },
       {
        "bookable": true,
        "kind": "phone"
@@ -158,12 +174,16 @@
       "kind": "fixed",
       "maximum_questions": 1
      },
-     "promise": "071b71757f6e7c3e264e65873fc55a0f8ae323df7b0f14b193ba67cc4196ad13"
+     "promise": "d348e909bf67456cb9d5768b167da8c45d716f1e6657627bbc7cc6ea2ad5967a"
     },
     {
      "duration_minutes": 30,
      "id": "muhurat",
      "meetings": [
+      {
+       "bookable": true,
+       "kind": "chat"
+      },
       {
        "bookable": true,
        "kind": "phone"
@@ -182,12 +202,16 @@
       "kind": "fixed",
       "maximum_questions": 1
      },
-     "promise": "3f2ddfcdcdfbf3b3bfb68a106556c58995cb4d4db1358fb56872e15b1da64539"
+     "promise": "d8cc5adf4aeb3508fcde64c46518a100b620a3bdfb1373b54457a26f297d53b1"
     },
     {
      "duration_minutes": 30,
      "id": "one-question",
      "meetings": [
+      {
+       "bookable": true,
+       "kind": "chat"
+      },
       {
        "bookable": true,
        "kind": "phone"
@@ -206,11 +230,18 @@
       "kind": "fixed",
       "maximum_questions": 1
      },
-     "promise": "6adaa623c690634cec9dda1fb5f93a7a1c4b16d12195e668f61f35105b2a7954"
+     "promise": "0601206594cf6fb4f4a15ab1b3fb5f11ccb9c7c8c6d74b7aa57202fa2dd40a58"
     }
    ],
    "timing": {
     "horizon_days": 21,
+    "notice_bands": [
+     {
+      "end": "06:00",
+      "notice_minutes": 1440,
+      "start": "22:00"
+     }
+    ],
     "notice_minutes": 90
    }
   }
@@ -415,31 +446,53 @@
    }
   }
  ],
- "revision": "9c6aac1e1f810ca71d97d1769ea8924b4547a8b428ba3285f55b89bc51a9dbe2",
+ "revision": "87d271f60bc445d14e57d31b687bda91e05bf17151c07b5d11225b8d2a9f9cba",
  "site": {
   "birth_details": true,
   "booking": true,
   "booking_for_someone_else": true,
   "channels": {
-   "booking_changed": [],
-   "booking_confirmation": [],
-   "enquiry_received": []
+   "booking_changed": [
+    "email"
+   ],
+   "enquiry_received": [],
+   "booking_confirmation": [
+    "email"
+   ]
+  },
+  "contact_rule": {
+   "phone": [
+    "phone_in",
+    "whatsapp"
+   ]
   },
   "display_duration": true,
+  "email_required": true,
   "enquiry": false,
   "horizon_days": 21,
   "languages": [
    "en"
   ],
   "location": null,
-  "lookup": "name_phone",
+  "lookup": "code",
   "meeting": "google_meet",
   "message_channels": {
-   "booking_changed": [],
-   "booking_confirmation": [],
-   "enquiry_received": []
+   "booking_changed": [
+    "email"
+   ],
+   "enquiry_received": [],
+   "booking_confirmation": [
+    "email"
+   ]
   },
-  "notice_minutes": 120,
+  "notice_bands": [
+   {
+    "end": "06:00",
+    "notice_minutes": 1440,
+    "start": "22:00"
+   }
+  ],
+  "notice_minutes": 90,
   "offer_word": {
    "en": "Course"
   },
@@ -449,6 +502,7 @@
   "provider_word": {
    "en": "Astrologer"
   },
+  "self_cancel": true,
   "timezone": "Asia/Kolkata"
  },
  "site_catalogue": {

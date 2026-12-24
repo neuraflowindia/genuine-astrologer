@@ -1,8 +1,8 @@
 ---
-/* ReadingCovers.astro — "What this reading covers" and "What to send" on textured sand, the deckled edge (rosette) above
+/* ReadingCovers.astro — "What this reading covers" and "Have ready" on textured sand, the deckled edge (rosette) above
    and its lower edge (bead) below (was section 2 of pages/reading/reading.html). Mirrored on three readings
    (`mirror`). Scene "rp-covers".
-   "What to send": a line may have its own switch wording (`variants`, for example Children and family's "A parent or
+   "Have ready": a line may have its own switch wording (`variants`, for example Children and family's "A parent or
    guardian books for a child" while booking for someone else is off) and keeps today's data-off-someone-else
    attribute; a line whose variant is null is not drawn. */
 import { getEntry } from 'astro:content';
@@ -42,7 +42,7 @@ const send = entry.data.send
       </div>
     </div>
     <div class="rp-send">
-      <h3 class="rp-send__h" data-sc-hide>What to send</h3>
+      <h3 class="rp-send__h" data-sc-hide>Have ready</h3>
       <ul class="rp-sends" role="list">
         {send.map((s) => (<><li class="rp-send__item" data-sc-hide><svg class="rp-send__icon" aria-hidden="true" focusable="false"><use href={`#rp-i-${s.icon}`}/></svg><span data-off-someone-else={s.offAttr} set:html={s.label}></span></li>{'\n        '}</>))}
       </ul>

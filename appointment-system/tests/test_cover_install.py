@@ -1,7 +1,8 @@
 """Chunk 03 lane T4 (plan section 9, whole-file coverage): the install tools' refusals and command lines.
 
 `tools/install/worker.py`: an impossible compatibility date, a migration history that is not a list, and the
-command line (success prints the result; every refusal is one fixed sentence that names no file or value).
+command line (success prints the result; every refusal is one fixed sentence that names no file and no content, only a
+protected value that is not there by its name).
 (`tools/install/host.py`'s development-hosting rule left with D-116's relaxation in 2.0.0-rc.2; the value's refusal
 there is proved in tests/test_sealed_line_development_hosting.py.)
 """
@@ -9,6 +10,7 @@ from contextlib import redirect_stdout
 import hashlib
 from io import StringIO
 import json
+import os
 import runpy
 import sys
 import unittest
@@ -66,6 +68,19 @@ class WorkerCommand(unittest.TestCase):
                 self.command(*args)
             self.assertEqual(str(caught.exception), 'Worker preparation refused. Review the owned project, queue and migration history.')
             self.assertEqual(config.read_bytes(), saved)
+
+    def test_a_protected_value_that_is_not_there_is_named(self):
+        """The review of 23 December 2026 (S7): the fixed sentence alone sent the operator to the queue."""
+        config = self.setup_worker()
+        path = self.target / 'appointment-settings/project.json'
+        facts = json.loads(path.read_text())
+        path.write_text(json.dumps(facts | {'owners': {'client_email': facts['owners']['client_email']}}))
+        with patch.dict('os.environ'):
+            os.environ.pop('BOOKING_TEAM_EMAIL', None)
+            with self.assertRaises(SystemExit) as caught:
+                self.command(self.target, config, '--expected-root', self.target, '--expected-digest',
+                             hashlib.sha256(config.read_bytes()).hexdigest())
+        self.assertEqual(str(caught.exception), 'Worker preparation refused. The team address (BOOKING_TEAM_EMAIL) is required.')
 
 
 if __name__ == '__main__':

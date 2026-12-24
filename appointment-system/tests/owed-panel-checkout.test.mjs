@@ -414,6 +414,9 @@ test('A1 a provider offering one route asks nothing; one offering both names her
 
 test('A1 the promise echoed is the chosen route\'s',()=>{
  assert.equal(routePromise({promise:PROMISE},'online'),PROMISE);
+ // The read's own answer for a service that cannot be booked now: no promise, and no error for the page's other services.
+ assert.equal(routePromise({promise:null},'online'),null);
+ assert.throws(()=>routePromise({promise:null,promises:{online:PROMISE,direct:OTHER_PROMISE}},'online'),{code:'invalid_response'});
  const both={promise:PROMISE,promises:{online:PROMISE,direct:OTHER_PROMISE}};
  assert.equal(routePromise(both,'direct'),OTHER_PROMISE);
  assert.equal(routePromise(both,'online'),PROMISE);

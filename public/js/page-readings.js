@@ -1,4 +1,4 @@
-/* Genuine Astrologer — the Readings page (/readings/), 05-other-pages.md §2 (owner: page builder B, session 3).
+/* Genuine Astrologer — the Readings page (/readings/)
    - The frames' brass hairlines: SVG paths drawn to each frame's size (two halves from the top centre, so they can draw
      "both ways round"); the planet rests on the hairline at a corner.
    - Scenes (js/scene.js): "rg-intro" (the first screen, once per visit: the words, then the tiles in the first view);
@@ -6,8 +6,8 @@
    - Living layers: now and then one planet (on the tile most in view) slides round its frame to the next corner; in the
      closing, one of the six lights brightens at a time. Both stop off-screen and on a hidden tab; none under reduced
      motion.
-   - Switch wording the shared switches cannot do alone: the note's links, the answers' variants, the tiles' ways to
-     talk, "Ask on WhatsApp" for "Book this reading".
+   - Switch wording the shared switches cannot do alone: the note's links, the answers' variants, "Ask on WhatsApp" for
+     "Book this reading".
    Classic script, no globals; loads after js/scene.js and js/switches.js (defer). */
 (function () {
   'use strict';
@@ -44,16 +44,6 @@
     if (wq && oqOff && !wa) p.innerHTML = wq;          // WhatsApp and One question both off
     else if (oq && oqOff) p.innerHTML = oq;
     else if (wo && !wa) p.innerHTML = wo;
-  });
-  var FMT = { phone: 'phone', video: 'video', 'in-person': 'in person' };
-  var fmtOn = F.formats || {};
-  all('[data-formats]').forEach(function (el) {
-    var list = el.getAttribute('data-formats').split(' ').filter(function (f) { return fmtOn[f] !== false; });
-    if (list.length === el.getAttribute('data-formats').split(' ').length) return;
-    if (!list.length) { el.hidden = true; return; }
-    var words = list.map(function (f) { return FMT[f] || f; });
-    var text = words.length > 1 ? words.slice(0, -1).join(', ') + ' or ' + words[words.length - 1] : words[0];
-    el.textContent = text.charAt(0).toUpperCase() + text.slice(1);
   });
   if (!book && wa) all('.rg-book .btn__label').forEach(function (l) { l.textContent = 'Ask on WhatsApp'; });
 

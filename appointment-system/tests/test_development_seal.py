@@ -134,12 +134,12 @@ class DevelopmentSeal(unittest.TestCase):
         with redirect_stdout(StringIO()) as output:development.main(['check',str(self.source)])
         self.assertEqual(json.loads(output.getvalue())['release'],development.RELEASE)
         self.assertEqual(self.command('tools.install.package','verify',self.source,'--development')['release'],development.RELEASE)
-        # runpy re-executes the module, so its PackageError is a fresh subclass of ValueError.
-        with self.assertRaisesRegex(ValueError,'Development builds'):self.command('tools.install.package','verify',self.source)
+        # Since the review of 23 December 2026 (minor 13) the command ends with the refusal's own words, not with a traceback.
+        with self.assertRaisesRegex(SystemExit,'Package refused. Development builds'):self.command('tools.install.package','verify',self.source)
         # RD-72: the command runs this folder's own line (runpy re-executes the module, so it cannot be patched): on the
         # development line it refuses a sealed name, on the sealed line it writes one.
         if FOLDER_LINE=='development':
-            with self.assertRaisesRegex(ValueError,'still in development'):
+            with self.assertRaisesRegex(SystemExit,'still in development'):
                 self.command('tools.install.package','build',self.source,'--release','2.0.0-rc.4')
             self.assertEqual(json.loads((self.source/'release.json').read_text())['release'],development.RELEASE)
         else:

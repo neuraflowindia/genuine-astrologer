@@ -1,5 +1,5 @@
-/* Genuine Astrologer — Home, top sections (owners: the hero helper for §1 from session 3; builder 1; BUILD-CONTRACT.md).
-   1. The first screen's opening (scene "hero", ../00003-website-ideation/04-home-page.md §2; session 3: the tulsi is
+/* Genuine Astrologer — Home, top sections.
+   1. The first screen's opening (scene "hero": the tulsi is
       sharp, no focus pull; the opening ends with the sun and the branch's shadows), its living
       layer (the niche's stars and sparkles, an occasional shooting star, a planet moving to the kundli's
       next house now and then, motes in the beam; the CSS breeze), and on phones the measured end of the words.
@@ -289,7 +289,7 @@
     tl.add(words, { transform: ['translateY(110%)', 'none'], opacity: [0, 1] }, { at: 120, dur: 760, ease: 'out', stagger: 110 });
     tl.add(el.querySelector('.hero__twin'), { opacity: [0, 1], transform: rise(ctx.px(12)) }, { at: 200, dur: 450, ease: 'out' });
     tl.add(el.querySelector('.hero__lede'), { opacity: [0, 1], transform: rise(ctx.px(12)) }, { at: 240, dur: 420, ease: 'out' });
-    tl.add(el.querySelector('.hero__actions'), { opacity: [0, 1], transform: rise(ctx.px(12)) }, { at: 300, dur: 400, ease: 'out' });   // usable by 1 s after first paint (craft review 16)
+    tl.add(el.querySelector('.hero__actions'), { opacity: [0, 1], transform: rise(ctx.px(12)) }, { at: 300, dur: 400, ease: 'out' });   // usable by 1 s after first paint
     tl.add(el.querySelector('.hero__meta'), { opacity: [0, 1], transform: rise(ctx.px(10)) }, { at: 340, dur: 420, ease: 'out' });
 
     // 1 — night in the paper: the niche's stars come out one by one
@@ -488,7 +488,7 @@
     });
   });
 
-  // WhatsApp switched off: "Book this reading" leads to the contact details instead (chunk 03 points it to the Book page)
+  // WhatsApp switched off: "Book this reading" leads to the contact details instead
   function noWhatsApp() {
     if (F().whatsapp !== false) return;
     all('.rd-book', sec).forEach(function (b) {

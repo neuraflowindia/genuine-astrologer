@@ -2,6 +2,7 @@ import {isV2,showDuration} from './experience-contract.mjs';
 import {appointmentLabel,timeLabel,money,isFormat3Receipt} from './protocol.mjs';
 import {admissionAllowed} from '../product-state.mjs';
 import {createReceiptActions} from './receipt-actions.mjs';
+import {wayName} from './messages.mjs';
 
 const delivery={not_requested:'No email address was provided',not_queued:'Not yet queued',pending:'Preparing',processing:'Preparing',
  provider_accepted:'Accepted for sending',accepted:'Accepted for sending',delivered:'Delivered',failed:'Delivery needs attention',
@@ -67,10 +68,13 @@ const note=value=>value?.en || Object.values(value || {})[0] || '';
 export function createReceiptFacts(React){
  const h=React.createElement;
  const fact=(label,value)=>h('div',{key:label},h('dt',null,label),h('dd',null,value));
- /** A format 3 booking: its number, her receipt number once paid online, her route and the chosen kind. */
+ /** A format 3 booking: its number, her receipt number once paid online, her route and the chosen kind (a chat, and a call
+  * whose channel was judged, by name: never the customer's number). */
  function Format3Facts({receipt:r,stale}){
   const confirmed=r.appointment_state==='confirmed',direct=r.payment_method==='direct';
+  const named=r.meeting_mode==='chat' || !!r.contact_channel;
   const meeting=stale?(r.meeting_mode==='in_person'?'Refresh these details to check the current location.':'Refresh these details to see the current meeting details.'):
+   named?wayName(r.meeting_mode,r.contact_channel):
    r.meeting_mode==='in_person'?h('span',null,r.location.name,h('br'),r.location.address,h('br'),h('a',{href:r.location.maps_url,target:'_blank',rel:'noopener noreferrer'},'Get directions ↗')):
    r.meeting_mode==='phone'?'You will be called on your mobile number at the booked time.':
    r.meeting_mode==='internal'?'Contact the practice for the meeting arrangements.':
@@ -84,7 +88,7 @@ export function createReceiptFacts(React){
    direct?h(React.Fragment,null,fact('Amount to pay',money(r.amount_due_paise)),note(r.direct_note)?fact('Payment note',note(r.direct_note)):null):
     h(React.Fragment,null,fact('Payment recorded',money(r.captured_paise)),fact('Refund recorded',money(r.refunded_paise))),
    r.receipt_number?fact('Receipt number',r.receipt_number):null,
-   fact(r.meeting_mode==='in_person'?'Place':r.meeting_mode==='phone'?'Call':'Meeting',meeting),fact('Booking reference',r.request_id));
+   fact(named?'How':r.meeting_mode==='in_person'?'Place':r.meeting_mode==='phone'?'Call':'Meeting',meeting),fact('Booking reference',r.request_id));
  }
  return function ReceiptFacts({receipt:r,stale=false}){
   if(isFormat3Receipt(r))return h(Format3Facts,{receipt:r,stale});

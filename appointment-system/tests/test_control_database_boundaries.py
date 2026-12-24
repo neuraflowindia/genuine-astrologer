@@ -106,8 +106,8 @@ class CompanyConnectionBoundaries(TestCase):
         return error.exception
 
     def test_each_fixed_refusal_keeps_its_own_code_and_words(self):
-        # 069 (build map 7.1): read_too_large added.
-        self.assertEqual(len(REFUSALS), 14)
+        # 069 (build map 7.1): read_too_large added. 090 (rc.3): way_words_missing added.
+        self.assertEqual(len(REFUSALS), 15)
         for (code, text), (expected, status, message) in REFUSALS.items():
             with self.subTest(text):
                 error = self.fail_with(code, text)

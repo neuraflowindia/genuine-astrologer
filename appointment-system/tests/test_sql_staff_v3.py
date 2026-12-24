@@ -579,18 +579,18 @@ class GrantsSQL(StaffV3Fixture):
     def test_the_remade_entries_keep_their_grants(self):
         # Since 064 (its section 5, the logins' reach): the studio's staff login reaches none of them, the company login
         # every one the plug calls, and nobody the plain close.
-        # 071 (build map 14 item 10): asked_by, the optional eighth argument.
+        # 071 (build map 14 item 10): asked_by, the optional eighth argument. 088 (RD-204): the move's optional ninth.
         # Chunk 03 (073, plan section 8): the plain close, the time context and entry_public_policy are dropped
         # (DROPPED_073; `test_sql_v12_retired` proves no login reaches anything in their place).
         signatures={'studio_appointment_cancel(text,text,text,uuid,uuid,integer,text,text)':('abs_company',),
                     'studio_appointment_detail(text,text,text,uuid)':('abs_company',),
-                    'studio_appointment_reschedule(text,text,text,uuid,uuid,integer,text,timestamptz)':('abs_company',),
+                    'studio_appointment_reschedule(text,text,text,uuid,uuid,integer,text,timestamptz,text)':('abs_company',),
                     'studio_calendar_list(text,text,text,date,uuid)':('abs_company',),
                     # 081 (chunk 04 B6; request G-3/G-4): the close gains its ninth argument, the public part.
                     'studio_calendar_close_resource(text,text,text,uuid,text,timestamptz,timestamptz,text,jsonb)':('abs_company',),
                     'public_policy()':('appointment_system_web',)}
         inner=('appointment_change_mode(jsonb)','entry_studio_appointment_detail(text,text,text,uuid)',
-               'entry_studio_appointment_reschedule(text,text,text,uuid,uuid,integer,text,timestamptz)',
+               'entry_studio_appointment_reschedule(text,text,text,uuid,uuid,integer,text,timestamptz,text)',
                'entry_studio_calendar_list(text,text,text,date,uuid)','locked_settings_version()')
         for signature,allowed in signatures.items():
             for role in ROLES:

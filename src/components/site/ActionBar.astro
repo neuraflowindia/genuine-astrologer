@@ -14,11 +14,11 @@ export interface Props {
   readingName?: string;
 }
 const { site, pageReading, readingName } = Astro.props;
-const wa = site.details.waHref({ reading: readingName });
+const wa = site.details.waHref({ contact: true, reading: readingName });
 ---
 {site.on('book-button') && (
   <div class="action-bar" data-feature="actionBar" role="region" aria-label="Quick actions">
     <BookButton site={site} class="btn btn--shine" label={pageReading ? 'Book this reading' : 'Book a reading'} slug={pageReading} reading={readingName} />
-    {site.on('wa-twin') && <a class="btn btn--ghost btn--icon" data-wa data-wa-twin data-feature="whatsapp" href={wa} aria-label="Chat on WhatsApp" data-wa-reading={readingName} rel="noopener" target="_blank"><svg class="icon" aria-hidden="true"><use href="#i-whatsapp-logo"/></svg></a>}
+    {site.on('wa-twin') && <a class="btn btn--ghost btn--icon" data-wa data-wa-twin data-feature="whatsapp" href={wa} aria-label="Ask on WhatsApp" data-wa-reading={readingName} rel="noopener" target="_blank"><svg class="icon" aria-hidden="true"><use href="#i-whatsapp-logo"/></svg></a>}
   </div>
 )}

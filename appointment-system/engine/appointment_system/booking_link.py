@@ -11,8 +11,10 @@ checked where it is loaded): the host loads it only beside them (`keys_from_envi
 
 The page reads the token after `#` (a fragment never reaches a server or its logs) and posts it to `POST /api/booking/link`,
 which answers the booking's receipt facts as the lookup does (never the note, the preparation, the age, the booker or the
-phone). Every bad, foreign, rotated-out, raised-epoch or erased token answers the same `link_unavailable` (404); the MAC
-is compared in constant time and checked before anything the database answered is used.
+phone), and beside them, where customers cancel by themselves, what cancelling would mean (`cancel`, 088). The same token
+is a proof for `POST /api/booking/cancel` (booking_cancel.py), judged there again under the booking's lock. Every bad,
+foreign, rotated-out, raised-epoch or erased token answers the same `link_unavailable` (404); the MAC is compared in
+constant time and checked before anything the database answered is used.
 """
 import base64
 from dataclasses import dataclass,field
@@ -124,6 +126,24 @@ def unavailable():
     return JSONResponse({'code':'link_unavailable','message':'This link no longer opens a booking.'},404)
 
 
+def proven(store,keys,token,epoch):
+    """(the booking's id, the database's answer about it) for a genuine token of a booking that can still be opened, else
+    None: malformed, foreign, made with a key that is gone, before a corrected contact, or erased, all alike. `keys` a
+    LinkKeys or None (then every token is unavailable)."""
+    parsed=parse(token)
+    if parsed is None or keys is None or not keys.knows(parsed[0]):
+        return None
+    key_id,booking,mac=parsed
+    value=store.booking_link(booking,epoch)
+    if type(value) is not dict:
+        raise StorageUnavailable()
+    if value.get('code')=='link_unavailable':
+        return None
+    if value.get('code')!='ok' or type(value.get('link_epoch')) is not int or not isinstance(value.get('booking'),dict):
+        raise StorageUnavailable()
+    return (booking,value) if keys.matches(key_id,booking,value['link_epoch'],mac) else None
+
+
 def add_link_route(app,store,settings,keys,verified_address):
     """`keys` a LinkKeys or None (then every token is unavailable). Admission as the lookup's (booking_lookup.guard)."""
     from .booking_lookup import detail_answer,guard
@@ -134,17 +154,7 @@ def add_link_route(app,store,settings,keys,verified_address):
         refusal=admitted(request)
         if refusal is not None:
             return refusal
-        parsed=parse(body.token)
-        if parsed is None or keys is None or not keys.knows(parsed[0]):
+        link=proven(store,keys,body.token,request.state.booking_activation_epoch)
+        if link is None:
             return unavailable()
-        key_id,booking,mac=parsed
-        value=store.booking_link(booking,request.state.booking_activation_epoch)
-        if type(value) is not dict:
-            raise StorageUnavailable()
-        if value.get('code')=='link_unavailable':
-            return unavailable()
-        if value.get('code')!='ok' or type(value.get('link_epoch')) is not int or not isinstance(value.get('booking'),dict):
-            raise StorageUnavailable()
-        if not keys.matches(key_id,booking,value['link_epoch'],mac):
-            return unavailable()
-        return detail_answer(value,value['booking'].get('request_id'))
+        return detail_answer(link[1],link[1]['booking'].get('request_id'),link[1].get('cancel'),link[1].get('cancelled'))

@@ -14,7 +14,7 @@ from appointment_system.settings import (BusinessSettings, DIGIT_ZEROS, FORBIDDE
                                          canonical_business_contacts, provider_profile)
 from tools.format3 import legacy
 from .fixtures import business, installation
-from .settings_v3_cases import FOLDER, base, build, compact, jsonb_text_size, largest, over_ceiling
+from .settings_v3_cases import FOLDER, base, build, compact, jsonb_text_size, largest, over_ceiling, provider
 
 MANIFEST = json.loads((FOLDER / "manifest.json").read_text(encoding="utf-8"))
 CASES = {entry["file"]: entry for entry in MANIFEST["cases"]}
@@ -59,15 +59,15 @@ class SharedFixtures(unittest.TestCase):
     def test_names_follow_the_convention_and_carry_their_rule(self):
         for name, entry in CASES.items():
             with self.subTest(name=name):
-                # Chunk 04 (build map 11 section 3.1): lane S's vectors carry the rule `c4`.
-                match = re.fullmatch(r"(valid|invalid)-(s[1-9]|c4|spec)-[a-z0-9-]+\.json", name)
+                # Chunk 04 (build map 11 section 3.1): lane S's vectors carry the rule `c4`; those of rc.3 `c12`.
+                match = re.fullmatch(r"(valid|invalid)-(s[1-9]|c4|c12|spec)-[a-z0-9-]+\.json", name)
                 self.assertIsNotNone(match)
                 self.assertEqual(match[1] == "valid", entry["python"] == "accept")
                 if match[2] != "spec":
                     self.assertEqual(entry["rule"], match[2].upper())
 
     def test_each_rule_has_valid_and_invalid_cases(self):
-        rules = {f"S{number}" for number in range(1, 10)} | {"C4"}
+        rules = {f"S{number}" for number in range(1, 10)} | {"C4", "C12"}
         for prefix in ("valid", "invalid"):
             self.assertEqual({entry["rule"] for name, entry in CASES.items() if name.startswith(prefix + "-")} & rules, rules)
 
@@ -94,6 +94,24 @@ class SharedFixtures(unittest.TestCase):
                       "reminder-email-only", "reminder-hours-lowest", "every-new-member"):
             self.assertIn(f"valid-c4-{topic}.json", accepted)
         self.assertTrue(all(entry["sql"] == entry["python"] for entry in c4.values()))
+
+    def test_the_c12_vectors_cover_every_new_member_both_ways(self):
+        """rc.3: each new member has accepted and refused files, under the field Python names, alike on both sides."""
+        c12 = {name: entry for name, entry in CASES.items() if entry["rule"] == "C12"}
+        refused = {entry["python_field"] for entry in c12.values() if entry["python"] == "refuse"}
+        self.assertLessEqual({"meetings", "required_contacts", "contact_rule", "email_required", "notice_bands", "timing",
+                              "fees", "payment", "cancellation", "self_cancel", "messages"}, refused)
+        accepted = {name for name, entry in c12.items() if entry["python"] == "accept"}
+        for topic in ("chat-alone", "contact-rule-india-only", "email-required", "notice-bands-touching", "own-bands",
+                      "fee-for-one-way", "online-only", "refund-then-move", "self-cancel", "cancelled-row",
+                      "every-new-member"):
+            self.assertIn(f"valid-c12-{topic}.json", accepted)
+        self.assertTrue(all(entry["sql"] == entry["python"] for entry in c12.values()))
+
+    def test_a_person_s_timing_stays_valid_without_the_new_member(self):
+        timing = {"notice_minutes": 60, "horizon_days": None, "buffer_after_minutes": 0}
+        document = base() | {"providers": [provider(timing=timing)]}
+        self.assertEqual(BusinessSettings.parse(document).document, document)
 
     def test_a_document_carrying_direct_per_phone_is_refused_whatever_its_value(self):
         # Chunk 04 (RD-89, plan A2): the per-number limit is gone, so the member itself is unknown: before 076 a value

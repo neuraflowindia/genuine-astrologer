@@ -1,0 +1,17 @@
+---
+/* BookPaying.astro — while a payment's outcome is not known yet (a closed payment window, a bank that answers late, a page
+   opened again in between): it stands in place of the steps with the booking number, and one button back to the payment
+   while the time is still held; once that is over the steps come back with the times, and only if that takes too long is
+   there a way to Vinay instead. Its words and moments: public/js/page-book.js, from src/lib/book-pay.ts. */
+---
+      <section class="bk-done" id="bk-paying" aria-labelledby="bk-paying-h" hidden>
+        <div class="bk-done__card">
+          <h2 class="bk-done__h" id="bk-paying-h" tabindex="-1"></h2>
+          <p class="bk-done__line" data-paying-line></p>
+          <p class="bk-done__ref"><span>Booking number: <span class="tnum nowrap" data-paying-ref></span></span></p>
+          <div class="bk-done__actions" data-paying-actions>
+            <a class="btn btn--ghost" data-pay-reach target="_blank" rel="noopener" hidden><svg class="icon" aria-hidden="true"><use href="#i-whatsapp-logo"/></svg>Ask on WhatsApp</a>
+            <button type="button" class="btn btn--primary bk-paybtn" data-pay-on hidden><span class="bk-spin" aria-hidden="true"></span><span class="btn__label">Continue to payment</span></button>
+          </div>
+        </div>
+      </section>

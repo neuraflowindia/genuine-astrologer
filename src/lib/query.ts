@@ -1,4 +1,4 @@
-/* query.ts — the query-string rule and the server's small responses (chunk 04 plan §4).
+/* query.ts — the query-string rule and the server's small responses.
 
    Every query string is forwarded (308) to the clean address before a page is drawn, so the cache holds one copy of
    each page and nothing in a link can change what a visitor sees. Two exceptions:

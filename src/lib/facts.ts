@@ -4,12 +4,10 @@
      person.experience   "about 15 years"; empty: About and Home leave it out
      person.tradition    "Parashari"; empty: About names no tradition
      languages           the languages he reads in, the first one first
-     night               the hours that count as night and how many hours before they must be booked (Book offers no
-                         night time later than that); null: night is like day
      office              an address: named only on the Terms page's last card, and to people who visit while in-person
                          readings are on; empty: no page names one
      portrait            null, or his photograph as made by the project's make-portrait.py: { base, alt } */
-import type { NightRule } from './format.ts';
+import { joinWords } from './format.ts';
 import content from '../data/site-content.json' with { type: 'json' };
 
 export interface Portrait {
@@ -22,11 +20,10 @@ export interface FactsFile {
   languages: string[];
   office: { line1: string; line2: string; maps_query: string };
   portrait: Portrait | null;
-  night: NightRule | null;
 }
 
 /** The widths make-portrait.py makes of his photograph (4:5), and the width it is drawn at in About's arch (the reading
-    room there until his photograph comes: roomSet). */
+    room's photograph while there is none: roomSet). */
 export const PORTRAIT_WIDTHS = [480, 800, 1200];
 export const ABOUT_SIZES = '(max-width: 899.98px) 78vw, 470px';
 export const portraitSet = (p: Portrait, kind: 'avif' | 'webp') => PORTRAIT_WIDTHS.map((w) => `/img/about/${p.base}-${w}w.${kind} ${w}w`).join(', ');
@@ -38,10 +35,6 @@ const CODES: Record<string, string> = {
   Hindi: 'hi', English: 'en', Punjabi: 'pa', Gujarati: 'gu', Marathi: 'mr', Bengali: 'bn', Tamil: 'ta', Telugu: 'te', Kannada: 'kn',
   Malayalam: 'ml', Odia: 'or', Urdu: 'ur', Sanskrit: 'sa', Assamese: 'as', Nepali: 'ne', Sindhi: 'sd', Maithili: 'mai', Bhojpuri: 'bho', Rajasthani: 'raj',
 };
-
-function list(words: string[], join: 'or' | 'and'): string {
-  return words.length > 1 ? `${words.slice(0, -1).join(', ')} ${join} ${words[words.length - 1]}` : words[0];
-}
 
 export function factsFrom(file: FactsFile) {
   const { person } = file;
@@ -60,11 +53,10 @@ export function factsFrom(file: FactsFile) {
       person.tradition && `I follow the ${person.tradition} tradition, the way it has been taught for centuries.`,
     ].filter(Boolean).join(' '),
     languages: file.languages,
-    languagesOr: list(file.languages, 'or'),
-    languagesAnd: list(file.languages, 'and'),
+    languagesOr: joinWords(file.languages, 'or'),
+    languagesAnd: joinWords(file.languages, 'and'),
     languageCodes: file.languages.map((l) => CODES[l] ?? l),
     portrait: file.portrait,
-    night: file.night,
   };
 }
 

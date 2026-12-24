@@ -95,11 +95,33 @@ function listAnswer(data){
  return frozen({server_now:data.server_now,items:JSON.parse(JSON.stringify(items)),cursor:data.next_cursor});
 }
 
+/** What becomes of the money when the customer cancels: all of it back, none, for the provider to decide, or nothing was
+ * paid. */
+export const REFUNDS=Object.freeze(['full','none','talk','nothing_paid']);
+/** The answer's `cancel` ({refund, amount_paise, full_until, free_move}), checked: what cancelling means now. */
+export function checkedOffer(value){
+ need(exactly(value,['refund','amount_paise','full_until','free_move']) && REFUNDS.includes(value.refund) && integer(value.amount_paise)
+  && (value.amount_paise===0 || value.refund==='full') && (value.full_until===null || instant(value.full_until)) && typeof value.free_move==='boolean');
+ return Object.freeze({...value});
+}
+
+/** The answer's `cancelled` ({refund, amount_paise}), checked: what comes back of a cancelled booking's money. */
+export function checkedCancelled(value){
+ need(exactly(value,['refund','amount_paise']) && REFUNDS.includes(value.refund) && integer(value.amount_paise)
+  && (value.amount_paise===0 || value.refund==='full'));
+ return Object.freeze({...value});
+}
+
+/** One booking by a proof: with `cancel` only when the customer may cancel it, with `cancelled` only once it is and there is
+ * something to say of the money (format-3-cancel.mjs). */
 function detailAnswer(data,request_id){
- need(exactly(data,['version','kind','receipt','capabilities']) && data.version===1 && data.kind==='detail'
-  && exactly(data.capabilities,['refresh','download_pdf']));
+ const own=name=>plain(data) && has(data,name)?[name]:[];
+ need(exactly(data,['version','kind','receipt','capabilities',...own('cancel'),...own('cancelled')]) && data.version===1
+  && data.kind==='detail' && exactly(data.capabilities,['refresh','download_pdf']));
  const booking=checkedReceipt3(data.receipt,request_id,{actions:false});
- return frozen({server_now:booking.server_now,booking});
+ need(!has(data,'cancelled') || booking.appointment_state==='cancelled');
+ return frozen({server_now:booking.server_now,booking,...(has(data,'cancel')?{cancel:checkedOffer(data.cancel)}:{}),
+  ...(has(data,'cancelled')?{cancelled:checkedCancelled(data.cancelled)}:{})});
 }
 
 function checkedSent(data){
@@ -176,7 +198,8 @@ export function createCodeLookup({fetcher=globalThis.fetch,cryptoSource=globalTh
     throw new Format3Error('invalid_request',{fields:['cursor']});
    return listAnswer(await read(cursor===null?{}:{cursor},signal));
   },
-  /** One booking's receipt facts: {server_now, booking} (booking null when it is not this number's). */
+  /** One booking's receipt facts: {server_now, booking} (booking null when it is not this number's), and `cancel`, what
+   * cancelling means now, only when the customer may cancel it by themselves. */
   async detail(request_id,signal){
    if(!uuid(request_id))throw new Format3Error('invalid_request',{fields:['request_id']});
    let data;
@@ -184,13 +207,18 @@ export function createCodeLookup({fetcher=globalThis.fetch,cryptoSource=globalTh
    catch(error){if(error.code==='booking_not_found' && error.status===404)return frozen({server_now:null,booking:null});throw error;}
    return detailAnswer(data,request_id);
   },
+  /** The proof format-3-cancel.mjs sends for one of these bookings (`lookup_expired` once the code's time is over). */
+  proof(request_id){
+   if(!uuid(request_id))throw new Format3Error('invalid_request',{fields:['request_id']});
+   return Object.freeze({grant:granted(),request_id});
+  },
   /** Forget the challenge, the grant and every kept operation (a changed number, or "Change"). */
   reset(){challenge=null;grant=null;pending={};generation+=1;},
  });
 }
 
-/** The private link: the token read from the fragment (takeLinkToken) → {server_now, booking}. Every bad, ended or foreign
- * link fails with `link_unavailable`. */
+/** The private link: the token read from the fragment (takeLinkToken) → {server_now, booking}, with `cancel` as `detail`
+ * above. Every bad, ended or foreign link fails with `link_unavailable`. */
 export function createLinkLookup({fetcher=globalThis.fetch}={}){
  const call=format3Caller({fetcher,allowed:linkAllowedPath,timeout:15000,maximum:131072});
  return Object.freeze({

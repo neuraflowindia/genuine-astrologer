@@ -40,6 +40,8 @@ REFUSALS={
     # 069's public_read_size_guard and read_budget's early refusal (build map section 7.1).
     ("P0422","read too large"):("read_too_large",422,
         "These settings would make the booking page too large to load. Shorten something first."),
+    # 090: a way to talk newly offered while the website's current message pack has no line that names it.
+    ("P0422","message pack has no words for this way"):("way_words_missing",422,"Load the message words for this way first."),
     ("P0422","provider status move not allowed"):("status_move_refused",422,"A provider cannot move to that status."),
     ("P0422","new provider must start as draft"):("provider_must_start_draft",422,"A new provider must start as a draft."),
     ("P0422","invalid provider profile"):("invalid_provider_profile",422,"Please check her hours and contact details."),

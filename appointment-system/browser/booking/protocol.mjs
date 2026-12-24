@@ -1,6 +1,6 @@
 import {validV2Facts,isV2,validLocation} from './experience-contract.mjs';
 import {localDate} from '../display-formatting.mjs';
-import {checkedReceipt3,checkedDayAnswer} from './format-3.mjs';
+import {checkedReceipt3,checkedDayAnswer,contactRuleValid,feesValid,MEETING_KINDS} from './format-3.mjs';
 export {localDate,money,appointmentLabel,timeLabel,dateRange} from '../display-formatting.mjs';
 import {createTransport,RequestError} from '../transport.mjs';
 export {RequestError as BookingError};
@@ -24,7 +24,7 @@ const own=(value,key)=>Object.prototype.hasOwnProperty.call(value,key);
 const keys=(value,names)=>!!value && typeof value==='object' && !Array.isArray(value) && Object.keys(value).sort().join(',')===names;
 const hex=value=>typeof value==='string' && /^[a-f0-9]{64}$/.test(value);
 const identifier=value=>typeof value==='string' && /^[a-z0-9][a-z0-9-]{0,79}$/.test(value);
-const ROUTES=['online','direct'],KINDS=['google_meet','phone','in_person'];
+const ROUTES=['online','direct'];
 const preparation3=[...preparation,'second_person'];
 /** A booking made under format 3 (its receipt carries the booking number). */
 export const isFormat3Receipt=value=>!!value && typeof value==='object' && own(value,'booking_number');
@@ -42,7 +42,8 @@ export const meetingChoices=service=>Array.isArray(service?.meetings) && service
  * (spec S13; a missing read is `invalid_response`) as this
  * interface's policy. A service this interface cannot book is listed with `enabled: false`: one paid at the consultation
  * while the website asks a phone code (this interface has no code step), a pair service (no second person's fields),
- * a provider without a route, and a service none of whose kinds can be booked now. */
+ * a provider without a route, one with nothing to promise now (`promise` null: her account is not ready, or booking is
+ * closed for her), and a service none of whose kinds can be booked now. */
 export function format3Policy(answer,read,{language}={}){
  requireValue(keys(answer,'booking_verification,booking_verification_policy_hash,receipt_access,required_contacts,schedule_browsing_open,server_now,settings_version')
   && answer.settings_version===3 && instant(answer.server_now) && typeof answer.schedule_browsing_open==='boolean'
@@ -55,7 +56,8 @@ export function format3Policy(answer,read,{language}={}){
   && integer(site.horizon_days,1,365) && typeof site.booking==='boolean' && typeof site.display_duration==='boolean' && typeof site.phone_code==='boolean'
   && Array.isArray(site.languages) && site.languages.length>0 && site.languages.length<=10 && unique(site.languages)
   && site.languages.every(value=>/^[a-z]{2}$/.test(value) || value==='hi-Latn') && ['internal','google_meet','in_person'].includes(site.meeting)
-  && (site.location===null || validLocation(site.location)) && Array.isArray(read.providers) && read.providers.length<=100);
+  && (site.location===null || validLocation(site.location)) && Array.isArray(read.providers) && read.providers.length<=100
+  && (!own(site,'contact_rule') || contactRuleValid(site.contact_rule)) && (!own(site,'email_required') || site.email_required===true));
  const chosen=site.languages.includes(language)?language:site.languages[0],order=[chosen,...site.languages];
  const services=[],resources=[];
  for(const provider of read.providers){
@@ -74,18 +76,21 @@ export function format3Policy(answer,read,{language}={}){
     && ['fixed','per_question'].includes(service.pricing?.kind) && integer(service.pricing.amount_paise,1)
     && integer(service.pricing.maximum_questions,1,10) && (service.pricing.kind!=='fixed' || service.pricing.maximum_questions===1)
     && Array.isArray(service.preparation) && unique(service.preparation) && service.preparation.every(value=>preparation3.includes(value))
-    && hex(service.promise) && (place===undefined || validLocation(place))
-    && (!own(service,'promises') || (both && keys(service.promises,'direct,online') && ROUTES.every(route=>hex(service.promises[route]))
+    && (service.promise===null || hex(service.promise)) && (place===undefined || validLocation(place))
+    && (!own(service,'promises') || (both && hex(service.promise) && keys(service.promises,'direct,online') && ROUTES.every(route=>hex(service.promises[route]))
      && service.promises[provider.payment]===service.promise))
-    && (meetings===undefined || (Array.isArray(meetings) && meetings.length>=1 && meetings.length<=3 && unique(meetings.map(item=>item?.kind))
-     && meetings.every(item=>keys(item,'bookable,kind') && KINDS.includes(item.kind) && typeof item.bookable==='boolean'))));
+    && (meetings===undefined || (Array.isArray(meetings) && meetings.length>=1 && meetings.length<=MEETING_KINDS.length && unique(meetings.map(item=>item?.kind))
+     && meetings.every(item=>keys(item,'bookable,kind') && MEETING_KINDS.includes(item.kind) && typeof item.bookable==='boolean')))
+    && (!own(service,'fees') || (meetings!==undefined && feesValid(service.fees,meetings.map(item=>item.kind),service.pricing.maximum_questions))));
    const bookable=meetings===undefined || meetings.some(item=>item.bookable);
    const usable=provider.payment!==null && !(provider.payment==='direct' && site.phone_code) && !service.preparation.includes('second_person');
-   services.push({id:service.id,name:label,enabled:site.booking && provider.booking && usable && bookable,duration_minutes:service.duration_minutes,
+   services.push({id:service.id,name:label,enabled:site.booking && provider.booking && service.promise!==null && usable && bookable,duration_minutes:service.duration_minutes,
     pricing:{kind:service.pricing.kind,amount_paise:service.pricing.amount_paise,maximum_questions:service.pricing.maximum_questions},
     required_preparation:service.preparation.filter(value=>value!=='second_person'),resource_id:provider.id,payment:provider.payment,
     location:place===undefined?site.location:{...place},promise:service.promise,...(both?{payments:[...provider.payments]}:{}),
-    ...(meetings===undefined?{}:{meetings:meetings.map(item=>({kind:item.kind,bookable:item.bookable}))})});
+    ...(meetings===undefined?{}:{meetings:meetings.map(item=>({kind:item.kind,bookable:item.bookable}))}),
+    // 2.0.0-rc.3: a fee of its own for some ways (wayFee answers what the chosen way costs).
+    ...(own(service,'fees')?{fees:{...service.fees}}:{})});
   }
  }
  // Each service names its own provider; the providers are distinct (the doctors of a clinic are kept apart by id).
@@ -98,7 +103,9 @@ export function format3Policy(answer,read,{language}={}){
   policy:{version:3,timezone:site.timezone,horizon_days:site.horizon_days,meeting:site.meeting,location:site.location,
    display_duration:site.display_duration,phone_code:site.phone_code,languages:[...site.languages],language:chosen,
    booking_verification:{...answer.booking_verification},required_contacts:[...answer.required_contacts],
-   payment_methods:routes,resources,services}};
+   payment_methods:routes,resources,services,
+   // 2.0.0-rc.3: how a call reaches the customer, and an email address asked of everyone, only while the website sets them.
+   ...(own(site,'contact_rule')?{contact_rule:{phone:[...site.contact_rule.phone]}}:{}),...(site.email_required?{email_required:true}:{})}};
 }
 
 /** A version 1 or 2 policy answer reaches a page only while its website is between the move's steps 5 and 6 (migrated,
@@ -113,18 +120,21 @@ export function checkedPolicy(data){
  const p=data.policy;
  requireValue(p?.version===3 && hex(data.quote_version) && instant(data.server_now) && Array.isArray(p.services) && Array.isArray(p.resources)
   && p.services.every(service=>identifier(service?.id) && typeof service.enabled==='boolean' && ROUTES.concat(null).includes(service.payment)
-   && (service.payment!==null || !service.enabled) && p.resources.some(resource=>resource.id===service.resource_id) && hex(service.promise))
+   && (service.payment!==null || !service.enabled) && p.resources.some(resource=>resource.id===service.resource_id)
+   && (hex(service.promise) || (service.promise===null && !service.enabled)))
   && /^[a-z0-9][a-z0-9_-]{0,31}$/.test(data.receipt_access?.key_id || ''));
  return data;
 }
 
 /** A format 3 day answer (format-3.mjs's own check) in the shape this interface keeps: the slots, and `service` the
  * chosen service with the answer's price, length and zone; its `quote_version` is the day answer's promise, which the
- * checkout echoes (`promise_changed` settles any difference). */
+ * checkout echoes. A day on other terms than the policy's (a save in between) is refused with `promise_changed`: the page
+ * reads the policy again first, so what it shows and what it sends are always the same terms. */
 export function checkedAvailability(data,{service,day,questions,policy}){
  const selected=policy.policy.services.find(row=>row.id===service && row.enabled);
  requireValue(!!selected && date(day) && integer(questions,1,selected.pricing.maximum_questions));
  const answer=checkedDayAnswer(data,{service_id:service,day,questions});
+ if(answer.promise!==selected.promise)throw new RequestError('promise_changed');
  const resource=policy.policy.resources.find(row=>row.id===selected.resource_id);
  requireValue(answer.service.provider_id===selected.resource_id && answer.service.duration_minutes===selected.duration_minutes
   && answer.service.timezone===policy.policy.timezone);
@@ -264,7 +274,7 @@ export function createBookingAPI({read,language,...options}={}){
 const AFTER3=new Set(['intake_closed','service_unavailable','promise_changed','time_unavailable','invalid_time','invalid_details',
  'preparation_required','option_unavailable','phone_code_required','turnstile_required','turnstile_unavailable',
  'rate_limited','checkout_in_progress','request_rejected','payment_not_configured','payment_method_unavailable','upgrade_required',
- 'quote_changed','verification_required','meeting_required','meeting_unavailable','payment_choice_required','guardian_required']);
+ 'quote_changed','verification_required','meeting_required','meeting_unavailable','payment_choice_required','guardian_required','contact_unavailable']);
 const BEFORE3=new Set(['booking_disabled','booking_unavailable','booking_activation_changed','please_wait','context_expired',
  'request_conflict','invalid_request','json_required','request_too_large','website_address_required']);
 export const rejectedWithoutBooking3=(error,uncertain)=>error instanceof RequestError && error.status>=400

@@ -39,7 +39,9 @@ REFUSED={
  'extra starts not a list':empty_profile()|{'hours':[window(extra_starts='10:00')]},
  'too many extra starts':empty_profile()|{'hours':[window(start='00:00',end='23:00',extra_starts=[f'{h:02d}:00' for h in range(23)]+['00:30','01:30'])]},
  'end before start':empty_profile()|{'hours':[window(start='12:00',end='10:00')]},'empty window':empty_profile()|{'hours':[window(end='10:00')]},
- 'grace past midnight':empty_profile()|{'hours':[window(end='23:30',start_grace_minutes=30)]},'hours ending at 24:00':empty_profile()|{'hours':[window(end='24:00')]},
+ 'grace past midnight':empty_profile()|{'hours':[window(end='23:30',start_grace_minutes=30)]},
+ # Hours may end at 24:00 since 086 (full days, RD-203), but never with a grace after it.
+ 'grace after 24:00':empty_profile()|{'hours':[window(end='24:00',start_grace_minutes=1)]},
  'overlap':empty_profile()|{'hours':[window(),window(start='11:00',end='13:00')]},'touching':empty_profile()|{'hours':[window(),window(start='12:00',end='13:00')]},
  'grace reaches the next window':empty_profile()|{'hours':[window(start_grace_minutes=30),window(start='12:30',end='13:00')]},
  'duplicate extra start':empty_profile()|{'hours':[window(extra_starts=['10:15','10:15'])]},

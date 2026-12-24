@@ -26,7 +26,7 @@ const ARCH = 'M10 329V124A37 37 0 0 1 25 79A35 35 0 0 1 56 43A36 36 0 0 1 96 24Q
       <p class="ab-top__lede" data-sc-hide>{facts.fullName} is a Vedic astrologer. He reads your chart himself and explains it to you, in {facts.languagesOr}.</p>
       <div class="actions ab-top__actions" data-hide-action-bar data-sc-hide>
         <BookButton site={site} class="btn btn--shine" label="Book a reading" />
-        {site.on('wa-twin') && <a class="btn btn--ghost ab-top__wa" href={d.waHref()} data-wa data-wa-twin data-feature="whatsapp" rel="noopener" target="_blank"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-whatsapp-logo"/></svg><span><span class="ab-top__wa-pre">Chat on </span>WhatsApp</span></a>}
+        {site.on('wa-twin') && <a class="btn btn--ghost ab-top__wa" href={d.waHref({ contact: true })} data-wa data-wa-twin data-feature="whatsapp" rel="noopener" target="_blank"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-whatsapp-logo"/></svg><span class="ab-top__wa-long">Ask on WhatsApp</span><span class="ab-top__wa-short">Ask Vinay</span></a>}
         <FallbackButton site={site} class="btn btn--ghost" />
       </div>
       <ul class="ab-facts" role="list" data-sc-hide>
@@ -61,6 +61,6 @@ const ARCH = 'M10 329V124A37 37 0 0 1 25 79A35 35 0 0 1 56 43A36 36 0 0 1 96 24Q
       </div>
     </div>
   </div>
-  {/* the lower-left ground beside the words: one quiet motif, a row of moon phases (fit review 19) */}
+  {/* the lower-left ground beside the words: one quiet motif, a row of moon phases */}
   <div class="fk-motif fk-place--moons fk-motif--first" data-fk-motif="moons" aria-hidden="true"></div>
 </section>

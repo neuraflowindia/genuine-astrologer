@@ -1,7 +1,7 @@
-/* Genuine Astrologer — Home, top sections (owner: builder 1; see BUILD-CONTRACT.md).
+/* Genuine Astrologer — Home, top sections.
    §1 First screen: the "Neelambar niche" photograph, its veil, the first light and the niche's stars.
    §2 What would you like to ask? (the readings chooser).
-   Values from ../00003-website-ideation/04-home-page.md §2–§3 and img/hero/points.json. */
+   Values from img/hero/points.json. */
 
 /* =========================================================================================================
    §1 First screen
@@ -111,13 +111,13 @@
   mask: var(--veil-matte) 0 0 / 100% 100% no-repeat;
 }
 
-/* The tulsi (session 3): in sharp focus, never blurred. Two layers over the plate without it: the pot, the soil and its
+/* The tulsi: in sharp focus, never blurred. Two layers over the plate without it: the pot, the soil and its
    soft shadow stay still; the leaves sway a little about the soil's centre in the same breeze as the branch's shadows. */
 .hero__plant { position: absolute; left: calc(var(--bx) * 100%); top: calc(var(--by) * 100%); width: calc(var(--bw) * 100%); height: calc(var(--bh) * 100%); transform-origin: 65% 92%; }
 .hero__plant picture, .hero__plant img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; max-width: none; }
 .hero__plant-leaves { transform-origin: 65.03% 65.73%; }
 
-/* The jharokha's shadow (fix round 2): the window light falls through a lattice onto the wall around and above the
+/* The jharokha's shadow: the window light falls through a lattice onto the wall around and above the
    niche (never under the words: landscape x ≥ 0.6 of the picture, portrait below the words), very soft (multiply,
    blurred, about 9 %), and drifts very slowly once the opening has settled (the living layer, with the stars). */
 .hero__jali {
@@ -222,7 +222,7 @@ html.sc-js:not(.sc-ready):not(.hero-settled) .hero:not(.sc-done) .hero__veil { a
 @media (max-aspect-ratio: 4/5) { .hero__light { width: calc(var(--w) * 1.2); } }
 html.sc-js:not(.hero-settled) .hero.sc-playing .hero__light { display: block; }
 
-/* The dapple (session 3; the owner: "elaborate shadows", the left "rather empty"): morning sun from a window on the
+/* The dapple (on the left of the wall): morning sun from a window on the
    upper left, through a neem branch outside it, falls on the left and centre of the wall behind the words. Layers, in
    screen coordinates over the photograph (they reach the left edge even where the picture fades into the wall colour):
      · the sun: a faint warm pool of light;
@@ -340,6 +340,7 @@ html.sc-js:not(.hero-settled) .hero.sc-playing .hero__light { display: block; }
 .hero__lede { margin-top: 1.375rem; max-width: 26em; font-size: 1.25rem; line-height: 1.5; color: var(--ink); text-wrap: balance; }
 .hero__actions { display: flex; flex-wrap: wrap; gap: 0.875rem; margin-top: 2.125rem; }
 .hero__wa .icon { color: var(--primary); }
+.hero__wa-short { display: none; }
 .hero__meta { margin-top: 1.375rem; font-size: 1rem; line-height: 1.45; font-weight: 500; color: var(--ink); letter-spacing: 0.005em; }
 .hero__meta--quiet { margin-top: 1.875rem; max-width: 30em; }
 .hero__sep { color: var(--secondary-pressed); font-weight: 700; }
@@ -360,7 +361,8 @@ html.sc-js:not(.hero-settled) .hero.sc-playing .hero__light { display: block; }
   .hero__meta { margin-top: 1rem; font-size: 0.96875rem; }
 }
 @media (max-width: 1099.98px) {
-  .hero__wa-pre { display: none; }
+  .hero__wa-long { display: none; }
+  .hero__wa-short { display: inline; }
   .hero__actions { gap: 0.75rem; }
   .hero__actions .btn { padding-inline: 1.25rem; }
 }
@@ -368,6 +370,11 @@ html.sc-js:not(.hero-settled) .hero.sc-playing .hero__light { display: block; }
   .hero__lede { margin-top: 0.75rem; }
   .hero__actions { margin-top: 1.125rem; }
   .hero__meta { margin-top: 0.75rem; }
+}
+/* The smallest phones (320 px): both buttons inside the page's margins */
+@media (max-width: 349.98px) {
+  .hero__actions { gap: 0.5rem; }
+  .hero__actions .btn { padding-inline: 0.625rem; }
 }
 
 /* Phones on their side (short landscape screens): the whole first screen fits the view, words compact, objects right */
@@ -542,7 +549,7 @@ html.sc-js .readings :is(.rd-frame__pic, .rd-thumb) img:not(.is-loaded) { opacit
 }
 /* end of home-top.css */
 
-/* Session 3: links to the new pages (main agent) */
+/* Links to the other pages */
 .rd-more { display: table; margin-top: 0.875rem; font-size: 1rem; }
 .rd-all { margin-top: 1.25rem; font-size: 1.03125rem; }
 @media (max-width: 599.98px) { .rd-more { margin-top: 1rem; } }

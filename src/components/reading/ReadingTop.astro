@@ -1,9 +1,9 @@
 ---
-/* ReadingTop.astro — a reading page's first screen (was section 1 of pages/reading/reading.html; 05-other-pages.md §3,
+/* ReadingTop.astro — a reading page's first screen (was section 1 of pages/reading/reading.html,
    "the planet makes its round"): the reading's picture with its ring and planet, the name and Hindi line, the lede, the
    facts and the buttons. One template, three compositions, each with a variant, so that no two readings are laid out
    alike (the reading's `first_screen`, src/content/readings.json; a composition is never used by two neighbours in the
-   reading order; fit review 18):
+   reading order):
      orbit       — the picture right in its card; the ring passes behind the card, the planet travels it and rests
                    beside the card, never over the photograph (scene "rp-top"); orbit-left: the picture on the left;
      band        — the picture as a wide band, the title on its wall; below it the lede on the left and the facts and
@@ -90,8 +90,8 @@ const pic = band
           <div class="rp-fact rp-fact--ways"><dt>{r.meetingItems.length === 1 ? 'Way to talk' : 'Ways to talk'}</dt><dd><span class="rp-ways">{r.meetingItems.map((m) => <span class="rp-way" data-format={m.key}>{m.label}</span>)}</span><span class="rp-lang">{r.languages}</span></dd></div>
         </dl>
         <div class="actions rp-actions" data-hide-action-bar="over" data-sc-hide>
-          <BookButton site={site} class="btn btn--shine" label="Book this reading" kind="this" slug={r.slug} reading={r.reading_name} />
-          {site.on('wa-twin') && <a class="btn btn--ghost rp-wa" data-wa data-wa-reading={r.reading_name} data-wa-twin data-feature="whatsapp" href={site.details.waHref({ reading: r.reading_name })} rel="noopener" target="_blank"><svg class="icon" aria-hidden="true"><use href="#i-whatsapp-logo"/></svg><span class="rp-wa__long">Ask on WhatsApp</span><span class="rp-wa__short">WhatsApp</span></a>}
+          <BookButton site={site} class="btn btn--shine" label="Book this reading" slug={r.slug} reading={r.reading_name} />
+          {site.on('wa-twin') && <a class="btn btn--ghost rp-wa" data-wa data-wa-reading={r.reading_name} data-wa-twin data-feature="whatsapp" href={site.details.waHref({ contact: true, reading: r.reading_name })} rel="noopener" target="_blank"><svg class="icon" aria-hidden="true"><use href="#i-whatsapp-logo"/></svg><span class="rp-wa__long">Ask on WhatsApp</span><span class="rp-wa__short">Ask Vinay</span></a>}
           <Fallback site={site} class="btn btn--ghost" />
         </div>
         </div>

@@ -126,6 +126,40 @@ class AbsentFacts(unittest.TestCase):
                     mp.parse(packs.redigest(pack))
                 self.assertEqual(caught.exception.where, 'facts')
 
+    def test_a_look_is_refused_when_it_is_not_plain_or_not_easy_to_read(self):
+        def look(**changes):
+            made = packs.look()
+            for where, value in changes.items():
+                inside, _, name = where.partition('__')
+                if name:
+                    made[inside][name] = value
+                else:
+                    made[inside] = value
+            return made
+        # Dark grounds with light words are fine; white words on a yellow button are not.
+        dark = look(colours=packs.look()['colours'] | dict.fromkeys(('page', 'card', 'facts'), '#101010')
+                    | dict.fromkeys(('ink', 'ink2', 'ink3'), '#F0F0F0') | {'button': '#FFD700'})
+        self.assertEqual(mp.parse(packs.redigest(packs.build() | {'look': packs.look()})).look, packs.look())
+        self.assertIsNone(mp.parse(packs.build()).look)
+        short = packs.look()
+        del short['fonts']
+        for where, wrong in {
+                'look': (None, [], short, packs.look() | {'css': 'x'}),
+                'look.colours': (look(colours=None), look(colours__page='red'), look(colours__page='#FFFFFF;}'),
+                                 look(colours__page='#FFF'), look(colours__other='#FFFFFF')),
+                'look.corners': (look(corners={}), look(corners__card='20px'), look(corners__card=-1), look(corners__card=True)),
+                'look.text': (look(text=''), look(text='Arial;color:red'), look(text='"Anek Latin"'), look(text="Arial, 'Open")),
+                'look.titles': (look(titles=7), look(titles='Georgia" onload="x')),
+                'look.fonts': (look(fonts='https://fonts.example.test/css2?family=X'), look(fonts='https://fonts.googleapis.com/css2?family="x"')),
+                'look.colours.page': (look(colours__page='#1E1A17'),),
+                'look.colours.card': (look(colours__card='#514A45'), look(colours__card='#26386B')),
+                'look.colours.facts': (look(colours__ink3='#A39A90'),),
+                'look.colours.button': (dark,)}.items():
+            for value in wrong:
+                with self.subTest(where=where, value=value), self.assertRaises(mp.PackInvalid) as caught:
+                    mp.parse(packs.redigest(packs.build() | {'look': value}))
+                self.assertEqual(caught.exception.where, where)
+
     def test_her_short_name_falls_back_to_her_saved_names(self):
         self.assertEqual(mp._short_name(self.pack, 'nalini', {'en': 'Nalini Verma ji'}, 'en'), 'Nalini ji')
         self.assertEqual(mp._short_name(self.pack, 'nalini', {'en': 'Nalini ji'}, 'en'), 'Nalini ji')

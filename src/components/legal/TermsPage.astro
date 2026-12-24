@@ -1,11 +1,9 @@
 ---
 /* TermsPage — was pages/terms/10-page.html.
-   Terms (owner: page builder A). A quiet page (05-other-pages.md §8): the first screen (words, the date, the shelf of scrolls, framed;
-   the "In short" card), then the text with its sticky "On this page" list. Words: 00004-legal/03-terms-draft.md (owner marks
-   published with their recommended words; notes/builder-A.md lists them). Styles css/page-legal.css; script js/page-legal.js. */
+   Terms. A quiet page: the first screen (words, the date, the shelf of scrolls, framed; the "In short" card), then the
+   text with its sticky "On this page" list. Styles css/page-legal.css; script js/page-legal.js. */
 import RulePetal from './RulePetal.astro';
 import StillPhoto from '../site/StillPhoto.astro';
-import { legalFormats } from './legal.ts';
 import type { SiteState } from '../../lib/site-state.ts';
 import { facts } from '../../lib/facts.ts';
 
@@ -22,7 +20,7 @@ const mail = site.on('email');
     <div class="lg-intro">
       <h1 class="t-title lg-h1" id="lg-title" data-sc-hide>Terms</h1>
       <p class="lg-lede" data-sc-hide>The terms for using Genuine Astrologer and booking a reading with Vinay: what a reading is, booking and payment, and your rights.</p>
-      <p class="lg-date" data-sc-hide><svg class="icon" aria-hidden="true"><use href="#i-calendar-blank"/></svg><span>Last updated: <time datetime="2026-12-22">22&nbsp;December 2026</time></span></p>
+      <p class="lg-date" data-sc-hide><svg class="icon" aria-hidden="true"><use href="#i-calendar-blank"/></svg><span>Last updated: <time datetime="2026-12-24">24&nbsp;December 2026</time></span></p>
       <StillPhoto class="lg-still" names={['shelf']} sizes="(min-width: 1680px) 690px, (min-width: 1024px) 570px, 92vw" data-sc-hide />
     </div>
     <aside class="lg-short" aria-labelledby="lg-short-title" data-sc-hide>
@@ -30,8 +28,7 @@ const mail = site.on('email');
       <h2 class="lg-short__h" id="lg-short-title"><svg class="star4" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 0c.6 3.7 1.6 5.6 3 6.4C12.2 7.1 14 7.6 16 8c-2 .4-3.8.9-5 1.6-1.4.8-2.4 2.7-3 6.4-.6-3.7-1.6-5.6-3-6.4C3.8 8.9 2 8.4 0 8c2-.4 3.8-.9 5-1.6C6.4 5.6 7.4 3.7 8 0z"/></svg>In short</h2>
       <ul class="lg-list lg-short__list" role="list">
         <li>A reading is Vinay’s guidance from Vedic astrology. It is not a guarantee, and it is not medical, legal or financial advice.</li>
-        {site.on('online-payment') && <li data-feature="onlinePayment">You pay the fee shown when you book. There are no extra charges later.</li>}
-        {!site.on('online-payment') && <li data-legal-when-off="onlinePayment">You pay the fee shown when you booked, with no extra charges.</li>}
+        <li>You pay the fee shown when you booked, with no extra charges.</li>
         <li>Remedies are never required. Vinay will never pressure you to buy anything.</li>
         <li>Changes and cancellations follow our <a class="link" href="/booking-policy/">Booking and cancellations</a> page.</li>
         <li>These terms follow Indian law, and your rights as a consumer always stay with you.</li>
@@ -77,7 +74,7 @@ const mail = site.on('email');
 
       <section class="lg-sec" id="the-readings" aria-labelledby="the-readings-h" tabindex="-1">
         <h2 id="the-readings-h">The readings</h2>
-        <p>Vinay gives readings <span data-legal-formats={`by phone|by video call on Google Meet|in person`}>{legalFormats(site, `by phone|by video call on Google Meet|in person`, `by phone, by video call on Google Meet, or in person`)}</span>, in {facts.languagesOr}. Each reading’s page shows what it covers, how long it lasts, how you talk, and its fee.</p>
+        <p>Vinay gives readings {site.waysFull}, in {facts.languagesOr}. Each reading’s page shows what it covers, how long it lasts, how you talk, and its fee.</p>
       </section>
 
       <section class="lg-sec" id="what-a-reading-is" aria-labelledby="what-a-reading-is-h" tabindex="-1">
@@ -103,7 +100,7 @@ const mail = site.on('email');
         <h2 id="booking-and-payment-h">Booking and payment</h2>
         <ul class="lg-list" role="list">
           <li>Fees are in Indian rupees. They are shown on each reading’s page and again before you pay. The fee shown is the full amount you pay, including any taxes. There are no extra charges later.</li>
-          {site.on('online-payment') && <li data-feature="onlinePayment">You pay when you book, by UPI or card, through our payment company.</li>}
+          {site.on('online-payment') && <li data-feature="onlinePayment">You pay by UPI or card, through our payment company.</li>}
           {!site.on('online-payment') && <li data-legal-when-off="onlinePayment">You pay the fee shown when you book. Vinay sends you the payment details once you have booked.</li>}
           <li>Your booking is confirmed when {site.on('online-payment') && <span data-feature="onlinePayment">your payment succeeds and </span>}you see your booking number. That is when our agreement for that reading begins.</li>
           <li>If you have a question before booking, {site.on('whatsapp') && <span data-feature="whatsapp">message Vinay on WhatsApp at <a class="link" data-wa href={d.waHref({ contact: true })} rel="noopener" target="_blank"><span class="nowrap">{d.whatsappDisplay}</span></a></span>}{!site.on('whatsapp') && phone && <span data-legal-when-off="whatsapp">call Vinay at <a class="link" data-tel href={d.telHref}><span class="nowrap" data-setting="phoneDisplay">{d.phoneDisplay}</span></a></span>}{!site.on('whatsapp') && mail && <span data-legal-when-off="whatsapp"> {phone ? 'or email' : 'email Vinay at'} <a class="link" data-mail href={d.mailHref}><span data-setting="email">{d.email}</span></a></span>}.</li>
@@ -112,7 +109,9 @@ const mail = site.on('email');
 
       <section class="lg-sec" id="changes-and-cancellations" aria-labelledby="changes-and-cancellations-h" tabindex="-1">
         <h2 id="changes-and-cancellations-h">Changes and cancellations</h2>
-        <p>Our <a class="link" href="/booking-policy/">Booking and cancellations</a> page explains how readings are given, and what happens if a booking has to change. In short: if Vinay has to cancel or move your reading, you choose a new time or the full fee back. If you need to change or cancel, please contact Vinay at {phone && <><a class="link" data-tel href={d.telHref}><span class="nowrap" data-setting="phoneDisplay">{d.phoneDisplay}</span></a></>}{phone && mail && ' or '}{mail && <a class="link" data-mail href={d.mailHref}><span data-setting="email">{d.email}</span></a>}.</p>
+        <p>Our <a class="link" href="/booking-policy/">Booking and cancellations</a> page explains how readings are given, and what happens if a booking has to change. In short: if Vinay has to cancel or move your reading, you choose a new time or the full fee back. {site.cancelRule && `${site.cancelRule.short} `}{site.on('self-cancel')
+          ? <>You can cancel or move your reading in <a class="link" href="/my-booking/">My booking</a>.</>
+          : <>To change or cancel, <Fragment set:html={site.reach} />.</>}</p>
       </section>
 
       <section class="lg-sec" id="during-your-reading" aria-labelledby="during-your-reading-h" tabindex="-1">

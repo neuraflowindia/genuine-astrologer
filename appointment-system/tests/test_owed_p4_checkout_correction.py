@@ -37,12 +37,15 @@ STATUS = {'payment_not_configured': 503, 'upgrade_required': 409, 'payment_metho
           'turnstile_required': 409, 'turnstile_unavailable': 503, 'meeting_required': 422,
           'meeting_unavailable': 409, 'invalid_request': 422,
           # Chunk 04: the route when both are offered (A1, RD-88) and a child's booking (B4, RD-79).
-          'payment_choice_required': 422, 'guardian_required': 422}
+          'payment_choice_required': 422, 'guardian_required': 422,
+          # rc.3 (085, 090): the way, the number and how it is reached do not fit together.
+          'contact_unavailable': 422}
 WORDS = {'phone_code_required': 'Please confirm your mobile number with the code we send you.',
          'turnstile_required': 'Please complete the check on this page and try again.',
          'turnstile_unavailable': 'We could not complete the check just now. Please try again shortly.',
          'payment_choice_required': 'Choose how you want to pay.',
-         'guardian_required': 'A parent or guardian must book for a child and agree.'}
+         'guardian_required': 'A parent or guardian must book for a child and agree.',
+         'contact_unavailable': 'We cannot reach you this way on this number. Please check it, or choose another way.'}
 
 
 class AnyStore(routes.CheckoutStore):

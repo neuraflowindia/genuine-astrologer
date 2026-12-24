@@ -19,6 +19,7 @@ from tools.checks.sql_target import SQLTarget, literal
 from .fixtures import installation
 from .plug_fixtures import install, lease, provider_login, standard, with_provider
 from .test_owner_operations import base, merge_vectors
+from .settings_v3_cases import every_c12_member
 
 NOTIFY = {'asha': 'asha@example.test', 'meera': 'meera@example.test'}
 CLIENT = '123456789-syntheticclient.apps.googleusercontent.com'
@@ -488,7 +489,7 @@ class ClientReads(CatalogueFixture):
                 answer = self.db.value('SELECT appointment_system.plug_settings_merge(' + jsonb(saved) + ',' + jsonb(sent) + ','
                                        + literal(whole) + ');')
                 self.assertEqual(answer, merge_settings(saved, sent, whole=whole))
-        for document in (base(), two_providers()):
+        for document in (base(), two_providers(), every_c12_member()):
             self.assertEqual(self.db.value('SELECT appointment_system.plug_settings_projection(' + jsonb(document) + ');'),
                              settings_projection(document))
 

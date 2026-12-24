@@ -1,7 +1,7 @@
 """Export reviewed website files plus the whole contained engine, without deploying."""
 from pathlib import Path,PurePosixPath
 import hashlib,json,os,re,shutil,tempfile
-from appointment_system.configuration import with_team_email
+from appointment_system.configuration import with_private_addresses
 from appointment_system.settings import Installation
 from .host import ENTRIES
 from .package import PackageError,_pairs,canonical,git_root,refuse_development_hosting,verify
@@ -64,8 +64,9 @@ def prepare(target,*,expected_root,environment=None):
  # Every generated entry, `api/openings.py` included, must be exactly the installer's current text.
  for name,body in ENTRIES.items():
   if regular(root,'api/'+name).read_text()!=body:raise PackageError('Hosting entry does not use the contained engine.')
- # RD-41: the team's address from BOOKING_TEAM_EMAIL when the committed file holds none (configuration.with_team_email).
- profile=Installation.parse(with_team_email(json.loads(regular(root,'appointment-settings/project.json').read_text(),object_pairs_hook=_pairs),environment))
+ # RD-41: the addresses the committed file leaves out come from their protected values (configuration.with_private_addresses);
+ # the copy keeps the committed file as it is, without them.
+ profile=Installation.parse(with_private_addresses(json.loads(regular(root,'appointment-settings/project.json').read_text(),object_pairs_hook=_pairs),environment))
  # D-116's value is refused wherever it is present (its relaxation ended with 2.0.0-rc.2, RD-72).
  refuse_development_hosting(os.environ if environment is None else environment)
  release=verify(root/'appointment-system')
@@ -81,7 +82,7 @@ def prepare(target,*,expected_root,environment=None):
    with regular(root,item['path']).open('rb') as handle:digest=hashlib.file_digest(handle,'sha256').hexdigest()
    if digest!=item['sha256']:raise PackageError('A source file changed during hosting preparation.')
   # Validate identity again from the copy; the tool never reads environment credentials.
-  copied=Installation.parse(with_team_email(json.loads((destination/'appointment-settings/project.json').read_text(),object_pairs_hook=_pairs),environment))
+  copied=Installation.parse(with_private_addresses(json.loads((destination/'appointment-settings/project.json').read_text(),object_pairs_hook=_pairs),environment))
   if copied.document!=profile.document:raise PackageError('The project identity changed during preparation.')
   report={'version':1,'installation_id':profile.installation_id,'release_digest':release['content_digest'],
    'files':manifest,'content_digest':hashlib.sha256(canonical(manifest)).hexdigest(),'deployed':False}

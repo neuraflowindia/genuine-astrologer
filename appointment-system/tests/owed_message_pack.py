@@ -275,6 +275,15 @@ def redigest(pack):
     return pack
 
 
+def look():
+    """A website's own look of its emails, with every member a pack's `look` has."""
+    return {'colours': {'page': '#F6F3EE', 'card': '#FCFAF7', 'edge': '#E0DCD6', 'facts': '#EDE9E3', 'ink': '#1E1A17',
+                        'ink2': '#514A45', 'ink3': '#5F5750', 'button': '#26386B', 'line': '#A8874E'},
+            'corners': {'card': 20, 'facts': 14, 'button': 10},
+            'text': "'Anek Latin',Arial,sans-serif", 'titles': "Georgia,'Noto Serif Devanagari',serif",
+            'fonts': 'https://fonts.googleapis.com/css2?family=Anek+Latin:wght@400;600;700&display=swap'}
+
+
 def sql_literal(pack):
     return json.dumps(pack, ensure_ascii=False, sort_keys=True)
 

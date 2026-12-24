@@ -1,5 +1,4 @@
-/* Genuine Astrologer — Contact (/contact/), "the light finds the seal" (05-other-pages.md §7; Impeccable's Operate mode,
-   modern-web-guidance for the form). Owner: page builder D. Markup pages/contact/ (10-top, 20-message, 30-visit); script
+/* Genuine Astrologer — Contact (/contact/), "the light finds the seal". Markup pages/contact/ (10-top, 20-message, 30-visit); script
    js/page-contact.js. Loaded after the shared styles (tokens, base, home-frame, finish). No action bar, no devotional object.
    Grounds: paper → textured sand → paper. Type scale in px (rule 10.6; laptop / phone): h1 .t-title (base.css: 54 at 1440 / 32–38) · h2 .t-h2 (capped on inner pages: 40 / 28) ·
    Hindi line 24 / 21 · lede 20 / 17.5 · way values 20 / 19 · way labels 15.5 / 15 · field labels 17 / 16 · field text 18 / 17
@@ -128,7 +127,7 @@
 .ct-visit__in-person { grid-column: 1 / span 6; grid-row: 1; }
 .ct-visit__side { grid-column: 8 / span 5; grid-row: 1 / span 2; align-self: center; }
 .ct-visit__motif { grid-column: 1 / span 6; grid-row: 2; position: relative; isolation: isolate; }
-/* The colony's line map (fix round 2): fine ink lanes, brass roads, one saffron point; a soft vignette, no box */
+/* The colony's line map: fine ink lanes, brass roads, one saffron point; a soft vignette, no box */
 .ct-map { width: clamp(17.5rem, 26vw, 22.5rem); margin: 3.25rem 0 0 -0.375rem; }
 .ct-map__svg { display: block; width: 100%; height: auto; overflow: visible; }
 .ct-map__road { fill: none; stroke: var(--brass-2); stroke-width: 1.1; stroke-linecap: round; opacity: 0.75; }

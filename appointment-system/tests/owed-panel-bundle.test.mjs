@@ -43,7 +43,8 @@ test('B9 the es2019 IIFE bundle builds with no error and no warning, from browse
  assert.deepEqual(result.errors,[]);
  assert.deepEqual(result.warnings,[],'no warning');
  const inputs=Object.keys(result.metafile.inputs).filter(name=>name!=='owed-entry.mjs').map(name=>name.replace(/^.*?(browser\/)/,'$1')).sort();
- assert.deepEqual(inputs,[...FILES,'browser/booking/credentials.mjs','browser/display-formatting.mjs','browser/enquiry/credentials.mjs',
+ // RD-203 (2.0.0-rc.3): the format 3 module hands on the fee of a way, the second notice and how a call reaches her.
+ assert.deepEqual(inputs,[...FILES,'browser/booking/credentials.mjs','browser/booking/format-3-contact.mjs','browser/booking/format-3-fees.mjs','browser/booking/format-3-notice.mjs','browser/display-formatting.mjs','browser/enquiry/credentials.mjs',
   'browser/transport.mjs'].sort(),'exactly the four modules and the files they reuse');
  assert.ok(text.length>10000 && text.length<60000,'about the measured size ('+text.length+' bytes)');
  assert.ok(text.trimStart().startsWith('(()=>{'),'one immediately run function');

@@ -28,6 +28,18 @@ class PackageTests(unittest.TestCase):
         self.assertEqual(identical(self.source,self.target/'appointment-system'),self.release['content_digest'])
         self.assertEqual(self.run_install()['status'],'existing')
 
+    def test_a_protected_value_that_is_not_there_is_named(self):
+        """The review of 23 December 2026 (S5, S7): "Valid project settings are required." alone sent the operator to the files."""
+        path=self.target/'appointment-settings/project.json';facts=json.loads(path.read_text())
+        for change,said in (({'owners':{'client_email':facts['owners']['client_email']}},'The team address (BOOKING_TEAM_EMAIL) is required.'),
+                            ({'resource_calendars':{'asha':'BOOKING_PERSON_EMAILS'}},'The address of "asha" is required in BOOKING_PERSON_EMAILS.')):
+            path.write_text(json.dumps(facts|change))
+            with self.subTest(said=said),self.assertRaises(PackageError) as caught:self.run_install(environment={})
+            self.assertEqual(str(caught.exception),'Valid project settings are required. '+said)
+        path.write_text('not json')
+        with self.assertRaises(PackageError) as caught:self.run_install(environment={})
+        self.assertEqual(str(caught.exception),'Valid project settings are required.')
+
     def test_unrelated_dirty_files_and_settings_are_preserved_on_upgrade(self):
         page=self.target/'website.html';page.write_text('existing user work')
         settings=(self.target/'appointment-settings/project.json').read_bytes();self.run_install()
@@ -124,3 +136,125 @@ class PackageTests(unittest.TestCase):
             with self.assertRaisesRegex(PackageError,'settings changed'):self.run_install(upgrade=True)
         self.assertEqual(verify(self.target/'appointment-system')['content_digest'],self.release['content_digest'])
         self.assertEqual(owner.read_text(),'Preserve this page');self.assertFalse((self.target/INTENT).exists())
+
+class WorkflowsOnUpgrade(unittest.TestCase):
+    """The review of 23 December 2026 (S8): a website's own background workflows stayed the earlier release's after an
+    upgrade, and the guide had the operator delete and write them again by hand. The upgrade brings along those the website
+    has, each only while it is exactly what the earlier release wrote; the team's own changes are left and named."""
+    setUp=PackageTests.setUp
+    run_install=PackageTests.run_install
+    BACKUP,CHECK,MONITOR='appointment-database-backup.yml','appointment-backup-validation.yml','appointment-background-monitor.yml'
+
+    def template(self,name,word):
+        real=(Path(__file__).resolve().parents[1]/'deploy/workflows'/name).read_text()
+        path=self.source/'deploy/workflows'/name;path.parent.mkdir(parents=True,exist_ok=True);path.write_text(real+'# '+word+'\n')
+
+    def website(self,*,branch='prod'):
+        """The earlier release installed, with two of its three workflows, for the branch the backup file names."""
+        for name in (self.BACKUP,self.CHECK,self.MONITOR):self.template(name,'one')
+        build(self.source,release='2.0.0-rc.1',test_copy=True);self.run_install()
+        if branch!='main':
+            (self.target/'appointment-settings/backup.json').write_text(json.dumps({'version':2,'installation_id':'x',
+                'environment':'production','folder':'f','folder_name':'n','cron':'37 1 * * *','retention':{},'production_branch':branch}))
+        self.folder=self.target/'.github/workflows';self.folder.mkdir(parents=True)
+        for name in (self.BACKUP,self.CHECK):(self.folder/name).write_bytes(self.rendered(name,'one',branch))
+
+    def rendered(self,name,word,branch='prod'):
+        real=(Path(__file__).resolve().parents[1]/'deploy/workflows'/name).read_text()+'# '+word+'\n'
+        return real.replace('refs/heads/main','refs/heads/'+branch).replace('branches: [main]','branches: ['+branch+']').encode()
+
+    def release_two(self,*names):
+        for name in names:self.template(name,'two')
+        build(self.source,release='2.0.0-rc.2',test_copy=True)
+
+    def names(self):return sorted(path.name for path in self.folder.iterdir())
+
+    def test_those_the_website_has_follow_the_release_on_its_own_branch(self):
+        for branch in ('prod','main'):
+            with self.subTest(branch=branch):
+                if (self.target/'appointment-system').exists():
+                    for folder in ('appointment-system','.github','.appointment-rollbacks'):shutil.rmtree(self.target/folder)
+                    (self.target/'appointment-settings/backup.json').unlink()
+                self.website(branch=branch);self.release_two(self.BACKUP,self.CHECK,self.MONITOR)
+                report=self.run_install(upgrade=True)
+                self.assertEqual(report['workflows'],{'written':[self.CHECK,self.BACKUP],'kept':[]})
+                for name in (self.BACKUP,self.CHECK):self.assertEqual((self.folder/name).read_bytes(),self.rendered(name,'two',branch))
+                self.assertEqual(self.names(),[self.CHECK,self.BACKUP],'no workflow the website did not have, and nothing half written')
+                self.assertEqual(self.run_install(upgrade=True)['status'],'existing')
+
+    def test_a_workflow_changed_by_hand_is_left_and_named_and_one_the_release_did_not_change_is_not(self):
+        self.website();own=self.rendered(self.BACKUP,'one')+b'# our own hour\n'
+        (self.folder/self.BACKUP).write_bytes(own);(self.folder/self.CHECK).write_bytes(b'our own check\n')
+        self.release_two(self.BACKUP)
+        self.assertEqual(self.run_install(upgrade=True)['workflows'],{'written':[],'kept':[self.BACKUP]})
+        self.assertEqual(((self.folder/self.BACKUP).read_bytes(),(self.folder/self.CHECK).read_bytes()),(own,b'our own check\n'))
+
+    def test_line_ends_of_windows_are_not_a_change_and_the_newer_one_is_no_work(self):
+        self.website();(self.folder/self.BACKUP).write_bytes(self.rendered(self.BACKUP,'one').replace(b'\n',b'\r\n'))
+        (self.folder/self.CHECK).write_bytes(self.rendered(self.CHECK,'two'))
+        self.release_two(self.BACKUP,self.CHECK)
+        self.assertEqual(self.run_install(upgrade=True)['workflows'],{'written':[self.BACKUP],'kept':[]})
+        self.assertEqual((self.folder/self.BACKUP).read_bytes(),self.rendered(self.BACKUP,'two'))
+
+    def test_what_cannot_be_judged_is_kept_and_never_stops_the_upgrade(self):
+        def broken_settings():(self.target/'appointment-settings/backup.json').write_text('not json')
+        def a_link():(self.folder/self.BACKUP).unlink();(self.folder/self.BACKUP).symlink_to(self.target/'website.html')
+        def a_folder():(self.folder/self.BACKUP).unlink();(self.folder/self.BACKUP).mkdir()
+        def linked_folder():
+            moved=self.root/'elsewhere';shutil.move(self.folder,moved);self.folder.symlink_to(moved,target_is_directory=True)
+        for damage,kept in ((broken_settings,[self.CHECK,self.BACKUP]),(a_link,[self.BACKUP]),(a_folder,[self.BACKUP]),(linked_folder,[self.CHECK,self.BACKUP])):
+            with self.subTest(damage=damage.__name__):
+                self.setUp();self.website();damage();self.release_two(self.BACKUP,self.CHECK)
+                report=self.run_install(upgrade=True);self.assertEqual((report['status'],report['workflows']['kept']),('installed',kept))
+        self.assertEqual((self.root/'elsewhere'/self.BACKUP).read_bytes(),self.rendered(self.BACKUP,'one'))
+
+    def test_a_website_without_workflows_gets_none_and_an_installation_says_nothing_of_them(self):
+        self.assertNotIn('workflows',self.run_install())
+        (self.source/'engine/appointment_system/application.py').write_text('VALUE=2\n');build(self.source,release='2.0.0-rc.2',test_copy=True)
+        self.assertEqual(self.run_install(upgrade=True)['workflows'],{'written':[],'kept':[]})
+        self.assertFalse((self.target/'.github').exists())
+
+    def test_an_interrupted_upgrade_brings_them_along_when_it_is_resumed(self):
+        from tools.automation import production
+        replace=Path.replace
+        for after in (0,1):
+            with self.subTest(after=after):
+                self.setUp();self.website();self.release_two(self.BACKUP,self.CHECK);written=0
+                def power_outage(path,target):
+                    nonlocal written
+                    if Path(target).suffix=='.yml':
+                        if written==after:raise KeyboardInterrupt('Synthetic power outage')
+                        written+=1
+                    return replace(path,target)
+                with patch.object(production.Path,'replace',autospec=True,side_effect=power_outage),self.assertRaises(KeyboardInterrupt):
+                    self.run_install(upgrade=True)
+                self.assertTrue((self.target/INTENT).exists())
+                report=self.run_install(upgrade=True)
+                self.assertEqual((report['status'],report['workflows']),('resumed',{'written':[self.CHECK,self.BACKUP][after:],'kept':[]}))
+                self.assertFalse((self.target/INTENT).exists());self.assertEqual(self.names(),[self.CHECK,self.BACKUP])
+                for name in (self.BACKUP,self.CHECK):self.assertEqual((self.folder/name).read_bytes(),self.rendered(name,'two'))
+
+    def test_one_that_cannot_be_written_stays_whole_and_is_named(self):
+        from tools.automation import production
+        self.website();self.release_two(self.BACKUP,self.CHECK);replace=Path.replace
+        def full_disk(path,target):
+            if Path(target).name==self.BACKUP:raise OSError('Synthetic full disk')
+            return replace(path,target)
+        with patch.object(production.Path,'replace',autospec=True,side_effect=full_disk):report=self.run_install(upgrade=True)
+        self.assertEqual((report['status'],report['workflows']),('installed',{'written':[self.CHECK],'kept':[self.BACKUP]}))
+        self.assertEqual((self.folder/self.BACKUP).read_bytes(),self.rendered(self.BACKUP,'one'))
+        self.assertEqual(self.names(),[self.CHECK,self.BACKUP])
+
+    def test_a_template_this_tool_cannot_read_for_the_branch_leaves_the_website_s_own(self):
+        """An earlier or later template that is missing or guards another way cannot be compared or pinned to the branch."""
+        from tools.automation.production import follow_release
+        self.website();name=self.BACKUP;good=self.rendered(name,'two',branch='main');own=(self.folder/name).read_bytes()
+        for earlier,later in ((None,good),(b'jobs: {}\n',good),(self.rendered(name,'one',branch='main'),None),(self.rendered(name,'one',branch='main'),b'jobs: {}\n')):
+            with self.subTest(earlier=earlier is not None,later=later is not None):
+                folders=[]
+                for number,body in enumerate((earlier,later)):
+                    folder=self.root/('package-'+str(number));shutil.rmtree(folder,ignore_errors=True);folders.append(folder)
+                    if body is not None:
+                        (folder/'deploy/workflows').mkdir(parents=True);(folder/'deploy/workflows'/name).write_bytes(body)
+                self.assertEqual(follow_release(self.target,*folders),{'written':[],'kept':[name]})
+                self.assertEqual((self.folder/name).read_bytes(),own)

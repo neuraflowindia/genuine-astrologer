@@ -1,6 +1,6 @@
 /* Reading the booking system's public read: the mapping onto the website's settings, the short copy, the time-out,
-   and the last good copy with only booking closed. The read itself is the recorded answer of a local installation of
-   this website's own settings (tests/fixtures/public-read.json); the network is a stand-in function. */
+   and the last good copy with only booking closed. The two reads are in tests/fixtures/ (helpers.ts says what each
+   holds); the network is a stand-in function. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import {
@@ -17,7 +17,7 @@ import {
   websiteDay,
   type ReadDeps,
 } from '../src/lib/settings-source.ts';
-import { publicRead } from './helpers.ts';
+import { publicRead, publicReadBefore } from './helpers.ts';
 
 const KEY = 'k'.repeat(48);
 const ORIGIN = 'https://genuine-astrologer.vercel.app';
@@ -51,8 +51,20 @@ test('the read maps onto the website’s settings: switches, booking, readings, 
   assert.equal(s.booking.fees_shown, true);
   assert.equal(s.booking.online_payment, false, 'paid at the reading');
   assert.equal(s.booking.verify_code, false, 'no phone code: Cloudflare checks the visitor instead');
-  assert.deepEqual(s.booking.rules, { days: [0, 1, 2, 3, 4, 5, 6], open: '00:00', close: '23:59', notice_minutes: 90, horizon_days: 21, time_zone: 'Asia/Kolkata' });
-  assert.deepEqual(s.readings['marriage-matching'], { on: true, fee_rupees: 2100, minutes: 60, meetings: ['phone'], kinds: 2 });
+  assert.deepEqual(s.booking.rules, {
+    days: [0, 1, 2, 3, 4, 5, 6], open: '00:00', close: '24:00', notice_minutes: 90, horizon_days: 21, time_zone: 'Asia/Kolkata',
+    notice_bands: [{ start: '22:00', end: '06:00', notice_minutes: 1440 }],
+  });
+  assert.deepEqual(s.booking.timing, publicRead().providers[0].timing, 'as sent, for the Book page');
+  assert.deepEqual(s.booking.contact_rule, { phone: ['phone_in', 'whatsapp'] });
+  assert.equal(s.booking.email_required, true);
+  assert.equal(s.booking.lookup, 'code');
+  assert.equal(s.booking.self_cancel, true);
+  assert.deepEqual(s.booking.cancellation, { rule: 'talk', hours: null });
+  assert.deepEqual(s.readings['marriage-matching'], {
+    on: true, fee_rupees: 2100, fees: null, minutes: 60, meetings: ['chat', 'phone'], kinds: 3,
+    promise: publicRead().providers[0].services.find((x: { id: string }) => x.id === 'marriage-matching').promise,
+  });
   assert.equal(s.details.whatsapp, '918950575678');
   assert.equal(s.details.phone, '+918950575678');
   assert.equal(s.details.email, 'email@email.com');
@@ -61,15 +73,76 @@ test('the read maps onto the website’s settings: switches, booking, readings, 
   assert.equal(s.reviews.every((r) => r.shown), true);
 });
 
-test('ways to talk: video only while his Google is connected; phone and in person once listed', () => {
+test('a read that uses nothing new gives what it always gave: one notice, no rule, name and number, no cancelling', () => {
+  const s = parseSettings(fromPublicRead(publicReadBefore()));
+  assert.deepEqual(s.booking.rules, { days: [0, 1, 2, 3, 4, 5, 6], open: '00:00', close: '23:59', notice_minutes: 90, notice_bands: [], horizon_days: 21, time_zone: 'Asia/Kolkata' });
+  const { contact_rule, email_required, lookup, self_cancel, cancellation } = s.booking;
+  assert.deepEqual({ contact_rule, email_required, lookup, self_cancel, cancellation }, { contact_rule: null, email_required: false, lookup: 'name_phone', self_cancel: false, cancellation: { rule: 'talk', hours: null } });
+  const older = publicReadBefore();
+  delete older.providers[0].cancellation;
+  assert.equal(parseSettings(fromPublicRead(older)).booking.cancellation, null);
+  for (const r of Object.values(s.readings)) assert.deepEqual([r.meetings, r.kinds, r.fees], [['phone'], 2, null]);
+});
+
+test('what the booking system adds before the website knows it never takes a page down', () => {
+  const read = publicRead();
+  const logs: string[] = [];
+  Object.assign(read, { later: { a: 1 } });
+  Object.assign(read.site, { later: true, lookup: 'face', contact_rule: { phone: ['pigeon'] }, message_channels: { booking_confirmation: ['email', 'pigeon'] } });
+  Object.assign(read.providers[0], { later: [], cancellation: { rule: 'moon', hours: 3, later: 1 } });
+  Object.assign(read.providers[0].services[0], { later: 'x' });
+  read.providers[0].services[0].meetings.push({ kind: 'hologram', bookable: true, later: 1 });
+  Object.assign(read.reviews[0], { later: 'x' });
+  read.site_catalogue.later = { on: true };
+  const s = parseSettings(fromPublicRead(read, SITE_CONTENT, (m) => logs.push(m)), (m) => logs.push(m));
+  assert.deepEqual(s.readings['birth-chart'].meetings, ['chat', 'phone'], 'a way the website cannot name is not offered');
+  assert.equal(s.booking.lookup, 'name_phone');
+  assert.equal(s.booking.contact_rule, null);
+  assert.deepEqual(s.booking.confirmation_channels, ['email']);
+  assert.deepEqual(s.booking.cancellation, { rule: 'moon', hours: 3 });
+  assert.equal(s.reviews.length, 22);
+  assert.deepEqual(logs, [
+    'The website\'s settings: the rule for reaching a customer is one the website does not know; it is ignored.',
+    'The website\'s settings: the switch "later" is not in the website\'s catalogue; it is ignored.',
+  ]);
+  fromPublicRead(read, SITE_CONTENT, (m) => logs.push(m));
+  assert.equal(logs.length, 2, 'logged once');
+});
+
+test('a fee for each way to talk: named only while the ways that are offered cost different amounts', () => {
+  const read = publicRead();
+  const [birth, match, career] = read.providers[0].services;
+  birth.fees = { chat: 100000 };
+  match.fees = { google_meet: 300000 };
+  career.meetings[2].bookable = true;
+  career.fees = { google_meet: 250000 };
+  const s = parseSettings(fromPublicRead(read));
+  assert.deepEqual([s.readings['birth-chart'].fee_rupees, s.readings['birth-chart'].fees], [1000, { chat: 1000, phone: 1500 }]);
+  assert.deepEqual([s.readings['marriage-matching'].fee_rupees, s.readings['marriage-matching'].fees], [2100, null], 'the video call is not offered yet');
+  assert.deepEqual(s.readings['career-and-money'].fees, { chat: 1500, phone: 1500, video: 2500 });
+  birth.fees = { chat: 100050 };
+  assert.throws(() => fromPublicRead(read), /whole rupees/);
+  birth.fees = { hologram: 100000 };
+  assert.throws(() => fromPublicRead(read), /the fee of each way of "birth-chart"/);
+});
+
+test('online payment counts as off while his bookings are paid to him directly', () => {
+  const read = publicRead();
+  read.site.online_payment = true;
+  assert.equal(parseSettings(fromPublicRead(read)).booking.online_payment, false);
+  read.providers[0].payment = 'online';
+  assert.equal(parseSettings(fromPublicRead(read)).booking.online_payment, true);
+});
+
+test('ways to talk: video only while his Google is connected; the others once listed', () => {
   const read = publicRead();
   const svc = read.providers[0].services;
-  svc[0].meetings = [{ kind: 'phone', bookable: false }, { kind: 'google_meet', bookable: true }, { kind: 'in_person', bookable: false }];
+  svc[0].meetings = [{ kind: 'chat', bookable: false }, { kind: 'phone', bookable: false }, { kind: 'google_meet', bookable: true }, { kind: 'in_person', bookable: false }];
   svc[1].meetings = [{ kind: 'google_meet', bookable: false }];
   delete svc[2].meetings;
   svc[2].promise = null;
   const s = parseSettings(fromPublicRead(read));
-  assert.deepEqual(s.readings['birth-chart'].meetings, ['phone', 'video', 'in-person']);
+  assert.deepEqual(s.readings['birth-chart'].meetings, ['chat', 'phone', 'video', 'in-person']);
   assert.equal(s.readings['marriage-matching'].on, false, 'nothing to talk by: the reading is off');
   assert.deepEqual(s.readings['career-and-money'].meetings, [], 'the website’s own meeting, a video call not ready');
   assert.equal(s.readings['career-and-money'].kinds, 1);
@@ -93,6 +166,7 @@ test('the read: booking follows both the website’s switch and his own; his hou
   const r3 = publicRead();
   r3.providers[0].hours = [{ weekday: 6, start: '09:30', end: '13:00' }, { weekday: 0, start: '11:00', end: '20:00' }];
   delete r3.providers[0].timing;
+  r3.site.notice_minutes = 120;
   const rules = parseSettings(fromPublicRead(r3)).booking.rules;
   assert.deepEqual([rules.days, rules.open, rules.close, rules.notice_minutes], [[0, 1], '09:30', '20:00', 120]);
 });
@@ -183,7 +257,8 @@ test('readSettings: with no good copy a failure fails the page; a wrong answer i
 });
 
 test('the confirmation channels come from the read; none listed means the confirmation is on screen only', () => {
-  assert.deepEqual(parseSettings(fromPublicRead(publicRead())).booking.confirmation_channels, []);
+  assert.deepEqual(parseSettings(fromPublicRead(publicRead())).booking.confirmation_channels, ['email']);
+  assert.deepEqual(parseSettings(fromPublicRead(publicReadBefore())).booking.confirmation_channels, []);
   const sent = publicRead();
   sent.site.message_channels = { booking_confirmation: ['whatsapp'], booking_changed: [], enquiry_received: [] };
   assert.deepEqual(parseSettings(fromPublicRead(sent)).booking.confirmation_channels, ['whatsapp']);

@@ -1,5 +1,5 @@
 /* Genuine Astrologer — scenes: the multi-stage choreography engine.
-   One small timeline per section, written by that section's builder, played once per page view when the section
+   One small timeline per section, played once per page view when the section
    is well in view (about a third of it, or a fifth of the screen for tall sections), with one easing family for the
    whole site. Content is visible without scripts; css/base.css §24 hides only [data-sc-hide] parts until their
    scene plays, with a 7 s CSS failsafe. Under the device's reduced-motion setting nothing moves: scenes are marked
@@ -17,8 +17,7 @@
             });
    Rules:   every keyframe list ENDS at the element's natural CSS state (the animations are removed when the scene
             finishes, so the page rests on plain CSS); animate transform, opacity, clip-path and stroke only.
-   Events:  the section fires 'scene:start' and 'scene:done' (bubbling) so living layers can begin afterwards.
-   Owner: the main agent. Classic script; load with <script defer> before the section scripts. */
+   Events:  the section fires 'scene:start' and 'scene:done' (bubbling) so living layers can begin afterwards. Classic script; load with <script defer> before the section scripts. */
 (function () {
   'use strict';
   var root = document.documentElement;
@@ -52,7 +51,7 @@
   function storageGet(k) { try { return window.sessionStorage.getItem(k); } catch (e) { return null; } }
   function storageSet(k, v) { try { window.sessionStorage.setItem(k, v); } catch (e) { /* private mode: plays again */ } }
 
-  /* Words never wait (the owner's rule: readable within about a second). Anything holding words or controls keeps its place in
+  /* Words never wait: they are readable within about a second. Anything holding words or controls keeps its place in
      the order, but its start is drawn in towards 0.45 s and its fade is at most 0.55 s, whatever a scene asks for; pictures
      and decoration keep the scene's own timing. */
   function holdsWords(el) {
@@ -174,7 +173,7 @@
   }
 
   function init() {
-    root.classList.add('sc-ready');   // the engine runs: the CSS time failsafe is disarmed (craft review 03, must-fix 1)
+    root.classList.add('sc-ready');   // the engine runs: the CSS time failsafe is disarmed
     Array.prototype.forEach.call(document.querySelectorAll('[data-scene]'), watch);
   }
 

@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import {
-  bookAheadLine, clockText, daysPhrase, feeLength, feeLengthShort, groupIndian, initials, keepTogether, meetingItems, meetingKeys,
-  meetingsLine, meetingsShort, minutesShort, minutesText, NBSP, noticeText, orderMeetings, roundTheClock, rupees, timingsLine,
+  bookAheadLine, byMeetings, capital, clockText, daysPhrase, feeText, groupIndian, initials, joinWords, keepTogether, meetingItems,
+  meetingsLine, meetingWords, minutesShort, minutesText, NBSP, noticeText, orderMeetings, roundTheClock, rupees, timingsLine,
 } from '../src/lib/format.ts';
 
 const nb = (s: string) => s.replace(/&nbsp;/g, NBSP);
@@ -18,20 +18,32 @@ test('fees and lengths as today’s pages write them', () => {
   assert.equal(minutesText(45), nb('45&nbsp;minutes'));
   assert.equal(minutesText(1), nb('1&nbsp;minute'));
   assert.equal(minutesShort(30), nb('30&nbsp;min'));
-  assert.equal(feeLength(1500, 45), nb('₹1,500&nbsp;· 45&nbsp;minutes'));
-  assert.equal(feeLengthShort(1100, 30), nb('₹1,100&nbsp;· 30&nbsp;min'));
+  assert.equal(feeText(1500, false), '₹1,500');
+  assert.equal(feeText(1100, true), nb('from&nbsp;₹1,100'), 'its ways to talk cost different amounts');
 });
 
 test('ways to talk', () => {
-  assert.deepEqual(orderMeetings(['in-person', 'phone']), ['phone', 'in-person']);
-  assert.equal(meetingsLine(['phone', 'video', 'in-person']), 'Phone, video or in person');
-  assert.equal(meetingsLine(['video', 'phone']), 'Phone or video');
+  assert.deepEqual(orderMeetings(['in-person', 'phone', 'chat']), ['chat', 'phone', 'in-person']);
+  assert.equal(meetingsLine(['phone', 'video', 'chat']), 'Text chat, audio call or video call');
+  assert.equal(meetingsLine(['video', 'phone']), 'Audio call or video call');
   assert.equal(meetingsLine(['in-person']), 'In person');
   assert.equal(meetingsLine([]), '');
-  assert.equal(meetingsShort(['phone', 'video', 'in-person']), nb('Phone&nbsp;· Video&nbsp;· In&nbsp;person'));
-  assert.equal(meetingsShort(['phone', 'video']), nb('Phone&nbsp;· Video'));
-  assert.equal(meetingKeys(['in-person', 'phone', 'video']), 'phone video in-person');
-  assert.deepEqual(meetingItems(['video', 'phone']), [{ key: 'phone', label: 'Phone' }, { key: 'video', label: 'Video' }]);
+  assert.equal(meetingWords(['video', 'chat'], 'full'), 'text chat on WhatsApp or video call on Google Meet');
+  assert.equal(byMeetings(['in-person', 'phone', 'chat']), 'by text chat, audio call or in person');
+  assert.equal(byMeetings(['phone']), 'by audio call');
+  assert.equal(byMeetings(['video'], 'full'), 'by video call on Google Meet');
+  assert.equal(byMeetings(['in-person']), 'in person');
+  assert.equal(byMeetings([]), '');
+  assert.deepEqual(meetingItems(['video', 'chat', 'phone']), [{ key: 'chat', label: 'Text chat' }, { key: 'phone', label: 'Audio call' }, { key: 'video', label: 'Video call' }]);
+});
+
+test('words joined, and a line’s first letter', () => {
+  assert.equal(joinWords([], 'or'), '');
+  assert.equal(joinWords(['a'], 'and'), 'a');
+  assert.equal(joinWords(['a', 'b'], 'or'), 'a or b');
+  assert.equal(joinWords(['a', 'b', 'c'], 'and'), 'a, b and c');
+  assert.equal(capital('text chat'), 'Text chat');
+  assert.equal(capital(''), '');
 });
 
 test('the timings line', () => {
@@ -45,25 +57,32 @@ test('the timings line', () => {
   assert.throws(() => daysPhrase([]), RangeError);
   assert.equal(clockText('10:30'), nb('10:30&nbsp;am'));
   assert.equal(clockText('12:00'), nb('12&nbsp;pm'));
-  assert.equal(clockText('00:00'), nb('12&nbsp;am'));
+  assert.equal(clockText('00:00'), 'midnight');
+  assert.equal(clockText('24:00'), 'midnight', 'a day’s end');
+  assert.equal(clockText('00:30'), nb('12:30&nbsp;am'));
   assert.equal(clockText('23:45'), nb('11:45&nbsp;pm'));
   assert.throws(() => clockText('9am'), RangeError);
 });
 
 test('open day and night, and how far ahead to book', () => {
-  const all = { days: [0, 1, 2, 3, 4, 5, 6], open: '00:00', close: '23:59', notice_minutes: 90 };
-  const day = { days: [1, 2, 3, 4, 5, 6], open: '10:00', close: '19:00', notice_minutes: 120 };
-  const night = { from: '22:00', to: '06:00', notice_hours: 24 };
+  const night = { start: '22:00', end: '06:00', notice_minutes: 1440 };
+  const all = { days: [0, 1, 2, 3, 4, 5, 6], open: '00:00', close: '24:00', notice_minutes: 90, notice_bands: [night] };
+  const day = { days: [1, 2, 3, 4, 5, 6], open: '10:00', close: '19:00', notice_minutes: 120, notice_bands: [night] };
   assert.equal(roundTheClock(all), true);
+  assert.equal(roundTheClock({ ...all, close: '23:59' }), true, 'the last minute, as an older setting wrote it');
   assert.equal(roundTheClock(day), false);
   assert.equal(timingsLine(all), nb('24&nbsp;hours, every day'));
   assert.equal(timingsLine({ ...all, days: [1] }), nb('24&nbsp;hours, Monday'));
   assert.equal(noticeText(90), nb('90&nbsp;minutes'));
   assert.equal(noticeText(120), nb('2&nbsp;hours'));
   assert.equal(noticeText(60), nb('1&nbsp;hour'));
-  assert.equal(bookAheadLine(all, night), nb('Book a day reading at least 90&nbsp;minutes ahead, and a night reading (10&nbsp;pm to 6&nbsp;am) at least 24&nbsp;hours ahead.'));
-  assert.equal(bookAheadLine(day, night), nb('Book at least 2&nbsp;hours ahead.'), 'no night hours: one notice');
-  assert.equal(bookAheadLine({ ...all, notice_minutes: 0 }, null), '');
+  assert.equal(bookAheadLine(all), nb('Book at least 90&nbsp;minutes ahead, or at least 24&nbsp;hours ahead for a time between 10&nbsp;pm and 6&nbsp;am.'));
+  assert.equal(bookAheadLine(day), nb('Book at least 2&nbsp;hours ahead.'), 'no night hours: one notice');
+  assert.equal(bookAheadLine({ ...day, close: '23:00' }), nb('Book at least 2&nbsp;hours ahead, or at least 24&nbsp;hours ahead for a time between 10&nbsp;pm and 6&nbsp;am.'));
+  assert.equal(bookAheadLine({ ...all, notice_bands: [{ ...night, notice_minutes: 90 }] }), nb('Book at least 90&nbsp;minutes ahead.'), 'the same notice: not worth a word');
+  assert.equal(bookAheadLine({ ...all, notice_bands: [{ start: '13:00', end: '15:00', notice_minutes: 0 }] }), nb('Book at least 90&nbsp;minutes ahead, or right up to the start for a time between 1&nbsp;pm and 3&nbsp;pm.'));
+  assert.equal(bookAheadLine({ ...day, notice_bands: [{ start: '20:00', end: '22:00', notice_minutes: 60 }] }), nb('Book at least 2&nbsp;hours ahead.'), 'outside his hours');
+  assert.equal(bookAheadLine({ ...all, notice_minutes: 0, notice_bands: [] }), '');
 });
 
 test('names and numbers kept together', () => {

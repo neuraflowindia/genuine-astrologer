@@ -29,7 +29,9 @@ class RecoveryOrchestration(TestCase):
             'wake_payment_recovery','finish_payment_event',
             # The account mix-up alarm and foreign notices (P3, `recovery.py:202-236`, review A findings 2, 7, 8)
             # made the event lane ask these too; the mock lists them so every path is the engine's own.
-            'find_order_any_merchant','booking_exists','close_foreign_payment_event','note_payment_account_mismatch'])
+            'find_order_any_merchant','booking_exists','close_foreign_payment_event','note_payment_account_mismatch',
+            # An order nobody paid is closed by the lane (091).
+            'close_unpaid_order'])
         self.store.claim_payment_recovery.return_value=[self.job]
         self.store.finish_payment_recovery.return_value=True
         self.store.order_intent.return_value=self.job
@@ -232,3 +234,111 @@ class RecoveryOrchestration(TestCase):
         self.adapter.payment.side_effect=lambda identifier:self.payment(identifier,amount_refunded=100)
         self.event.update(server_now=self.now,received_at=self.now-timedelta(days=10))
         self.assertFalse(self.run_event()['retry']);self.assertEqual(self.store.finish_payment_event.call_args.kwargs['delay'],86400)
+
+    # ---------- an order nobody paid (091) ----------
+
+    def ended(self,seconds=20,*payments,**order):
+        """The hold ended this long ago; Razorpay lists these payments and answers so for the order."""
+        self.job.update(hold_expires_at=self.now-timedelta(seconds=seconds),created_at=self.now-timedelta(seconds=seconds+600))
+        self.adapter.order_payments.return_value=collection(list(payments))
+        self.adapter.order.return_value=self.unpaid(len(payments))|order
+        self.store.close_unpaid_order.return_value=True
+
+    def unpaid(self,attempts=0,**changes):
+        return self.order(status='attempted' if attempts else 'created',attempts=attempts,amount_paid=0,amount_due=100)|changes
+
+    def failed(self,identifier='pay_a',**changes):return self.payment(identifier,status='failed',captured=False)|changes
+    def look(self):
+        """The lane's one look: what it closed, how long until the next, and where it goes on."""
+        for asked in (self.store.close_unpaid_order,self.store.observe_payment,self.adapter.payment):asked.reset_mock()
+        self.run_recovery();call=self.store.finish_payment_recovery.call_args
+        return self.store.close_unpaid_order.call_count,call.args[1],call.args[2],call.kwargs['error']
+
+    def test_an_order_without_a_payment_is_closed_after_the_hold_and_not_before(self):
+        self.ended(20)
+        self.assertEqual(self.look(),(1,900,0,None))
+        self.store.close_unpaid_order.assert_called_once_with(self.job,'order_saved',[])
+        names=[call[0] for call in self.adapter.method_calls]
+        self.assertLess(names.index('order_payments'),names.index('order'),'the order is asked after the list')
+        # While it runs, or in the seconds in which the payment window may still be closing, the order is not even asked.
+        for seconds,delay in ((-300,305),(-1,15),(0,15),(4,15)):
+            with self.subTest(seconds=seconds):
+                self.ended(seconds);self.adapter.order.reset_mock()
+                self.assertEqual(self.look(),(0,delay,0,None));self.adapter.order.assert_not_called()
+
+    def test_every_payment_failed_closes_it_with_the_evidence_of_each(self):
+        self.ended(30,*(self.failed('pay_'+name) for name in 'dacb'))
+        self.assertEqual(self.look(),(1,900,0,None))
+        evidence=self.store.close_unpaid_order.call_args.args[2]
+        self.assertEqual([(found.id,found.status) for found in evidence],[('pay_'+name,'failed') for name in 'dacb'])
+        self.adapter.payment.assert_not_called()
+        self.ended(30,*(self.failed('pay_'+str(place)) for place in range(99)));self.assertEqual(self.look()[0],1)
+
+    def test_money_that_may_be_on_its_way_keeps_it_open(self):
+        fine=self.failed('pay_z')
+        cases={'made':[fine,self.failed('pay_a',status='created')],'authorized':[self.failed('pay_a',status='authorized'),fine],
+            'captured':[fine,self.payment('pay_a')],'returned':[self.payment('pay_a',status='refunded',amount_refunded=100)],
+            'an unknown word':[self.failed('pay_a',status='pending')],'no word':[self.failed('pay_a',status=None)],
+            'failed but captured':[self.failed('pay_a',captured=True)],'failed but returned':[self.failed('pay_a',amount_refunded=1)],
+            'another amount':[self.failed('pay_a',amount=99)],'another currency':[self.failed('pay_a',currency='USD')],
+            'one listed twice':[fine,self.failed('pay_z')],'a full page':[self.failed('pay_'+str(place)) for place in range(100)],
+            'a missing figure':[{name:value for name,value in self.failed('pay_a').items() if name!='amount_refunded'}]}
+        for name,payments in cases.items():
+            with self.subTest(name):
+                self.ended(20,*payments);closed,delay,_,error=self.look()
+                self.assertEqual((closed,delay,error),(0,30,None))
+        # The first two looked at are the ones that are not plainly failed, wherever the cursor stood.
+        self.job['recovery_cursor']=2
+        self.ended(20,*(self.failed('pay_'+name) for name in 'abcd'),self.payment('pay_z'));self.look()
+        self.assertEqual([call.args[0] for call in self.adapter.payment.call_args_list],['pay_z'])
+
+    def test_only_the_order_s_own_word_closes_it(self):
+        cases={'one more attempt than listed':dict(attempts=2),'attempted, none listed':dict(status='attempted',attempts=0),
+            'paid':dict(status='paid'),'an unknown word':dict(status='expired'),'something paid':dict(amount_paid=1),
+            'less due':dict(amount_due=99),'no count':dict(attempts=None),'a word for a count':dict(attempts='0'),
+            'true for a count':dict(attempts=False),'no word about money':dict(amount_paid=None),'nothing due':dict(amount_due=None)}
+        for name,order in cases.items():
+            for payments in ([],[self.failed()]):
+                if name=='attempted, none listed' and payments:continue
+                with self.subTest(name,payments=len(payments)):
+                    self.ended(20,*payments,**order)
+                    self.assertEqual(self.look()[:2],(0,30))
+        for name,order in {'another order':dict(id='order_other'),'another receipt':dict(receipt='other'),'another amount':dict(amount=99)}.items():
+            with self.subTest(name):
+                self.ended(20,**order);self.assertEqual(self.look(),(0,30,0,'payment_order_mismatch'))
+        self.ended(20);self.adapter.order.return_value=None
+        self.assertEqual(self.look(),(0,30,0,'payment_order_mismatch'))
+
+    def test_an_error_a_refused_key_or_an_order_not_known_yet_keeps_it_open(self):
+        self.adapter.read_adapter=None  # one key both asks and reads
+        for code in ('payment_provider_unavailable','payment_credentials_rejected'):
+            for road in ('order_payments','order'):
+                with self.subTest(code=code,road=road):
+                    self.ended(20);getattr(self.adapter,road).side_effect=RazorpayFailure(code)
+                    self.assertEqual(self.look(),(0,30,0,code));getattr(self.adapter,road).side_effect=None
+        self.ended(20);self.job.update(provider_order_id=None,state='creation_unknown')
+        self.adapter.orders_page.return_value=collection([self.unpaid()])
+        self.store.advance_order_search.return_value={'code':'match','order_id':'order_saved'}
+        self.assertEqual(self.look()[0],0,'found in this look: the next one, half a minute later, judges it')
+        self.store.record_order_creation.assert_called_once()
+        self.store.advance_order_search.return_value={'code':'continue'};self.assertEqual(self.look()[0],0)
+
+    def test_the_database_has_the_last_word(self):
+        self.ended(20,self.failed('pay_a'),self.failed('pay_b'),self.failed('pay_c'))
+        for answer in (False,None):
+            self.store.close_unpaid_order.return_value=answer
+            self.assertEqual(self.look(),(1,30,2,None))
+            self.assertEqual([call.args[0] for call in self.adapter.payment.call_args_list],['pay_a','pay_b'],'the look goes on as before')
+
+    def test_how_soon_it_is_asked_again(self):
+        for seconds,delay in ((-600,605),(-2000,900),(5,30),(29,30),(31,31),(300,300),(900,900),(5000,900),(90000,3600)):
+            with self.subTest(open=seconds):
+                self.ended(seconds,self.failed(status='created'));self.assertEqual(self.look()[:2],(0,delay))
+        # Closed: ever more rarely, and as often as any other order while one of its payments is moving; never closed twice.
+        self.job['resolution']='provider_terminal'
+        for seconds,delay in ((60,900),(1800,1800),(40000,40000),(300000,86400)):
+            with self.subTest(closed=seconds):
+                self.ended(seconds);self.assertEqual(self.look()[:2],(0,delay))
+        self.ended(40000,self.failed(status='authorized'));self.assertEqual(self.look()[:2],(0,900))
+        self.job['resolution']='confirmed';self.ended(40000);self.assertEqual(self.look()[:2],(0,900))
+        self.job['hold_expires_at']=None;self.assertEqual(self.look()[:2],(0,900))

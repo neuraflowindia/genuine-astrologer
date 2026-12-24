@@ -13,6 +13,390 @@
  },
  "cases": [
   {
+   "file": "invalid-c12-cancellation-new-rule-other-hours.json",
+   "rule": "C12",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "cancellation"
+  },
+  {
+   "file": "invalid-c12-cancellation-new-rule-without-hours.json",
+   "rule": "C12",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "cancellation"
+  },
+  {
+   "file": "invalid-c12-cancelled-row-missing-channel.json",
+   "rule": "C12",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "messages"
+  },
+  {
+   "file": "invalid-c12-cancelled-row-not-boolean.json",
+   "rule": "C12",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "messages"
+  },
+  {
+   "file": "invalid-c12-chat-without-a-number-asked.json",
+   "rule": "C12",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "required_contacts"
+  },
+  {
+   "file": "invalid-c12-contact-rule-chat.json",
+   "rule": "C12",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "contact_rule"
+  },
+  {
+   "file": "invalid-c12-contact-rule-empty.json",
+   "rule": "C12",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "contact_rule"
+  },
+  {
+   "file": "invalid-c12-contact-rule-no-way.json",
+   "rule": "C12",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "contact_rule"
+  },
+  {
+   "file": "invalid-c12-contact-rule-null.json",
+   "rule": "C12",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "contact_rule"
+  },
+  {
+   "file": "invalid-c12-contact-rule-text.json",
+   "rule": "C12",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "contact_rule"
+  },
+  {
+   "file": "invalid-c12-contact-rule-three.json",
+   "rule": "C12",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "contact_rule"
+  },
+  {
+   "file": "invalid-c12-contact-rule-twice.json",
+   "rule": "C12",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "contact_rule"
+  },
+  {
+   "file": "invalid-c12-contact-rule-two-ordinary-calls.json",
+   "rule": "C12",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "contact_rule"
+  },
+  {
+   "file": "invalid-c12-contact-rule-unknown.json",
+   "rule": "C12",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "contact_rule"
+  },
+  {
+   "file": "invalid-c12-email-required-null.json",
+   "rule": "C12",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "email_required"
+  },
+  {
+   "file": "invalid-c12-email-required-text.json",
+   "rule": "C12",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "email_required"
+  },
+  {
+   "file": "invalid-c12-fees-fraction-of-a-paisa.json",
+   "rule": "C12",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "settings"
+  },
+  {
+   "file": "invalid-c12-fees-none.json",
+   "rule": "C12",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "fees"
+  },
+  {
+   "file": "invalid-c12-fees-null.json",
+   "rule": "C12",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "fees"
+  },
+  {
+   "file": "invalid-c12-fees-other-way.json",
+   "rule": "C12",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "fees"
+  },
+  {
+   "file": "invalid-c12-fees-over-the-limit-for-all-questions.json",
+   "rule": "C12",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "fees"
+  },
+  {
+   "file": "invalid-c12-fees-over-the-limit.json",
+   "rule": "C12",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "fees"
+  },
+  {
+   "file": "invalid-c12-fees-text.json",
+   "rule": "C12",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "fees"
+  },
+  {
+   "file": "invalid-c12-fees-without-ways.json",
+   "rule": "C12",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "fees"
+  },
+  {
+   "file": "invalid-c12-fees-zero.json",
+   "rule": "C12",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "fees"
+  },
+  {
+   "file": "invalid-c12-notice-bands-end-24.json",
+   "rule": "C12",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "notice_bands"
+  },
+  {
+   "file": "invalid-c12-notice-bands-end-one-digit.json",
+   "rule": "C12",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "notice_bands"
+  },
+  {
+   "file": "invalid-c12-notice-bands-four.json",
+   "rule": "C12",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "notice_bands"
+  },
+  {
+   "file": "invalid-c12-notice-bands-no-length.json",
+   "rule": "C12",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "notice_bands"
+  },
+  {
+   "file": "invalid-c12-notice-bands-null.json",
+   "rule": "C12",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "notice_bands"
+  },
+  {
+   "file": "invalid-c12-notice-bands-one-inside-another.json",
+   "rule": "C12",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "notice_bands"
+  },
+  {
+   "file": "invalid-c12-notice-bands-overlap-across-midnight.json",
+   "rule": "C12",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "notice_bands"
+  },
+  {
+   "file": "invalid-c12-notice-bands-same-twice.json",
+   "rule": "C12",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "notice_bands"
+  },
+  {
+   "file": "invalid-c12-notice-bands-too-long.json",
+   "rule": "C12",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "notice_bands"
+  },
+  {
+   "file": "invalid-c12-notice-bands-unknown-key.json",
+   "rule": "C12",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "notice_bands"
+  },
+  {
+   "file": "invalid-c12-online-only-beside-direct.json",
+   "rule": "C12",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "payment"
+  },
+  {
+   "file": "invalid-c12-online-only-not-boolean.json",
+   "rule": "C12",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "payment"
+  },
+  {
+   "file": "invalid-c12-online-only-without-online.json",
+   "rule": "C12",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "payment"
+  },
+  {
+   "file": "invalid-c12-own-bands-null.json",
+   "rule": "C12",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "timing"
+  },
+  {
+   "file": "invalid-c12-own-bands-overlap.json",
+   "rule": "C12",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "timing"
+  },
+  {
+   "file": "invalid-c12-own-bands-without-own-notice.json",
+   "rule": "C12",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "timing"
+  },
+  {
+   "file": "invalid-c12-self-cancel-name-and-phone.json",
+   "rule": "C12",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "self_cancel"
+  },
+  {
+   "file": "invalid-c12-self-cancel-text.json",
+   "rule": "C12",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "self_cancel"
+  },
+  {
+   "file": "invalid-c12-self-cancel-without-lookup.json",
+   "rule": "C12",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "self_cancel"
+  },
+  {
+   "file": "invalid-c12-ways-chat-twice.json",
+   "rule": "C12",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "meetings"
+  },
+  {
+   "file": "invalid-c12-ways-five.json",
+   "rule": "C12",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "meetings"
+  },
+  {
+   "file": "invalid-c12-ways-unknown.json",
+   "rule": "C12",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "meetings"
+  },
+  {
+   "file": "invalid-c12-website-meeting-chat.json",
+   "rule": "C12",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "meeting"
+  },
+  {
    "file": "invalid-c4-ages-adult-from-eleven.json",
    "rule": "C4",
    "python": "refuse",
@@ -2354,6 +2738,157 @@
    "python_field": "settings",
    "canonical_bytes": 195206,
    "jsonb_text_bytes": 204170
+  },
+  {
+   "file": "valid-c12-cancelled-row.json",
+   "rule": "C12",
+   "python": "accept",
+   "sql": "accept",
+   "sql_stage": "validator",
+   "note": "Every channel off: the customer gets no cancelled message."
+  },
+  {
+   "file": "valid-c12-chat-alone.json",
+   "rule": "C12",
+   "python": "accept",
+   "sql": "accept",
+   "sql_stage": "validator"
+  },
+  {
+   "file": "valid-c12-contact-rule-any-call.json",
+   "rule": "C12",
+   "python": "accept",
+   "sql": "accept",
+   "sql_stage": "validator"
+  },
+  {
+   "file": "valid-c12-contact-rule-india-only.json",
+   "rule": "C12",
+   "python": "accept",
+   "sql": "accept",
+   "sql_stage": "validator"
+  },
+  {
+   "file": "valid-c12-contact-rule-one-way.json",
+   "rule": "C12",
+   "python": "accept",
+   "sql": "accept",
+   "sql_stage": "validator",
+   "note": "A rule may stand while no service offers an audio call; it then reaches nobody."
+  },
+  {
+   "file": "valid-c12-email-not-required.json",
+   "rule": "C12",
+   "python": "accept",
+   "sql": "accept",
+   "sql_stage": "validator"
+  },
+  {
+   "file": "valid-c12-email-required.json",
+   "rule": "C12",
+   "python": "accept",
+   "sql": "accept",
+   "sql_stage": "validator",
+   "note": "Apart from `required_contacts` and the email-code switch."
+  },
+  {
+   "file": "valid-c12-every-new-member.json",
+   "rule": "C12",
+   "python": "accept",
+   "sql": "accept",
+   "sql_stage": "validator"
+  },
+  {
+   "file": "valid-c12-fee-for-one-way.json",
+   "rule": "C12",
+   "python": "accept",
+   "sql": "accept",
+   "sql_stage": "validator"
+  },
+  {
+   "file": "valid-c12-fee-per-question-at-the-limit.json",
+   "rule": "C12",
+   "python": "accept",
+   "sql": "accept",
+   "sql_stage": "validator"
+  },
+  {
+   "file": "valid-c12-four-ways.json",
+   "rule": "C12",
+   "python": "accept",
+   "sql": "accept",
+   "sql_stage": "validator"
+  },
+  {
+   "file": "valid-c12-notice-bands-almost-the-whole-day.json",
+   "rule": "C12",
+   "python": "accept",
+   "sql": "accept",
+   "sql_stage": "validator"
+  },
+  {
+   "file": "valid-c12-notice-bands-none.json",
+   "rule": "C12",
+   "python": "accept",
+   "sql": "accept",
+   "sql_stage": "validator"
+  },
+  {
+   "file": "valid-c12-notice-bands-touching.json",
+   "rule": "C12",
+   "python": "accept",
+   "sql": "accept",
+   "sql_stage": "validator",
+   "note": "Three bands that together are the whole day."
+  },
+  {
+   "file": "valid-c12-online-only-off.json",
+   "rule": "C12",
+   "python": "accept",
+   "sql": "accept",
+   "sql_stage": "validator"
+  },
+  {
+   "file": "valid-c12-online-only.json",
+   "rule": "C12",
+   "python": "accept",
+   "sql": "accept",
+   "sql_stage": "validator"
+  },
+  {
+   "file": "valid-c12-own-bands-none.json",
+   "rule": "C12",
+   "python": "accept",
+   "sql": "accept",
+   "sql_stage": "validator"
+  },
+  {
+   "file": "valid-c12-own-bands.json",
+   "rule": "C12",
+   "python": "accept",
+   "sql": "accept",
+   "sql_stage": "validator"
+  },
+  {
+   "file": "valid-c12-refund-then-move.json",
+   "rule": "C12",
+   "python": "accept",
+   "sql": "accept",
+   "sql_stage": "validator"
+  },
+  {
+   "file": "valid-c12-self-cancel-off.json",
+   "rule": "C12",
+   "python": "accept",
+   "sql": "accept",
+   "sql_stage": "validator"
+  },
+  {
+   "file": "valid-c12-self-cancel.json",
+   "rule": "C12",
+   "python": "accept",
+   "sql": "accept",
+   "sql_stage": "validator"
   },
   {
    "file": "valid-c4-ages-asked.json",

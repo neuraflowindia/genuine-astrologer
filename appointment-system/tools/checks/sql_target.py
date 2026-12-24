@@ -83,6 +83,12 @@ def delegated_proof(name):
 # a soft limit of 0 does not.
 CORE_LIMIT = ["--ulimit", "core=1:1"]
 
+# The image's entrypoint first runs a temporary server for initdb, stops it, then replaces itself with the real one. The
+# temporary server answers `pg_isready` too, so the next statement could land in the gap between the two. Process 1 is the
+# entrypoint's shell until that replacement, so only once it is PostgreSQL itself is the answer the real server's. (Not
+# the log's "init process complete": a restarted container keeps its old log but, on tmpfs, prepares its data again.)
+READY = 'read -r name < /proc/1/comm && [ "$name" = postgres ] && exec pg_isready'
+
 
 def core_limited(inspected):
     """True when `docker inspect`'s answer shows the container made with CORE_LIMIT (soft and hard core limit of one byte)."""
@@ -147,7 +153,7 @@ class SQLTarget:
                 if native_socket:shutil.rmtree(socket)
                 raise RuntimeError("Could not start the owned test container.")
         for _ in range(60):
-            ready = command(["exec", "--user", "postgres", self.name, "pg_isready"])
+            ready = command(["exec", "--user", "postgres", self.name, "sh", "-c", READY])
             if not ready.returncode:
                 self.check_owned()
                 return

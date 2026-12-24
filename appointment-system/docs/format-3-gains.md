@@ -17,7 +17,7 @@ Written 2 December 2026 at step R of chunk 02 ("every kind of business"). Status
 
 | Member | Gain | Shape | Who may change it through the plug |
 | --- | --- | --- | --- |
-| `services[].meetings` | G1 | non-empty ordered list, unique, of `google_meet`, `phone`, `in_person` | master only, with `fees.save` [CR-M3] |
+| `services[].meetings` | G1 | non-empty ordered list, unique, of `google_meet`, `phone`, `in_person` and, since rc.3, `chat` | master only, with `fees.save` [CR-M3] |
 | `services[].location` | G1 | `{name, address, maps_url}`, today's location rules | master only, with `fees.save` [CR-M3] |
 | `direct_per_phone` | G3 | removed by 078 (chunk 04 A2, RD-89): 076 refuses it | – |
 | `site_catalogue` | G9 | list of switches (§10) | each entry's `on`: `website.save` with `website.change`; entries added, removed, reworded or reordered: master only (§10.4) [CR-M3] |
@@ -28,6 +28,8 @@ Written 2 December 2026 at step R of chunk 02 ("every kind of business"). Status
 | `ages` | G17 (chunk 04) | `{"asked": boolean, "adult_from": 12–21}` | `website.save` with `website.change` |
 | `messages.grid.booking_reminder`, `messages.reminder_hours_before` | G18 (chunk 04) | a grid row of three channel switches; 2–72 (absent: 24) | master only, with `website.save` |
 | a closure's `public` part | G19 (chunk 04) | `{"kind": "away"}` or `{"kind": "closed", "names": {…}}` | `bookings.close_time` with `bookings.change` (client staff: own person, `away` only) |
+| `contact_rule` | rc.3 | `{"phone": [one or two of "whatsapp", "phone", "phone_in"]}` ([format-3-booking.md](format-3-booking.md), "How the customer is reached") | `website.save` with `website.change` |
+| `email_required` | rc.3 | boolean (absent: `false`) | `website.save` with `website.change` |
 
 The plug's member table for every other member of the document is the room map's §9.3 (outside this package); each member belongs to exactly one save action [CR-M3].
 
@@ -39,7 +41,7 @@ The plug's client projection (`plug_settings_projection`, 063; its Python twin i
 
 **Rules (settings):**
 - `services[].meetings` absent: the service offers the website's `meeting`, exactly as today.
-- Present: non-empty, at most 3, unique, each one of the three kinds. `internal` is never a member value.
+- Present: non-empty, unique, each one of the three kinds (or, since rc.3, `chat`: [format-3-booking.md](format-3-booking.md), "A chat on WhatsApp"). `internal` is never a member value.
 - A service whose kinds include `in_person` carries `location`, or the website's `location` must exist; otherwise the save is refused (`location` names the missing member). `location` on a service that does not offer `in_person` is refused.
 - **The website's `location` [CR-S12]:** today it must be `null` unless the website's `meeting` is `in_person` (`settings.py:206-221`, and its SQL twin). It is now allowed when the website's `meeting` is `in_person` **or** any service's `meetings` includes `in_person`, and still refused otherwise; changed in both layers (`settings.py` `_location`, `validate_business_v3`).
 - A document in which any service offers `phone` must list `phone` in `required_contacts` (the provider cannot call without a mobile).

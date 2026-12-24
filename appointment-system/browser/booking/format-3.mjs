@@ -5,6 +5,12 @@
 import {createTransport,RequestError} from '../transport.mjs';
 import {createReceiptStore} from './credentials.mjs';
 import {localDate} from '../display-formatting.mjs';
+import {contactRuleValid,CHANNELS} from './format-3-contact.mjs';
+import {feesValid} from './format-3-fees.mjs';
+// 2.0.0-rc.3: a fee for each way, a second notice for some hours, and how a call or a chat reaches the customer.
+export {feesValid,wayFee,feeBeforeChoice} from './format-3-fees.mjs';
+export {noticeBands,noticeBand,startNotice,startWait,websiteTime} from './format-3-notice.mjs';
+export {CHANNELS,contactRuleValid,contactAnswer,contactChoice,contactField} from './format-3-contact.mjs';
 
 /** The one error every format 3 call rejects with. `code`, `status` (0: no answer), `retryAfter` (seconds, 0: none)
  * and `fields` as RequestError; `triesLeft` only for `code_wrong`; `promise` and `promiseDigest` only for
@@ -58,19 +64,33 @@ export function format3Error(error,facts={}){
  return new Format3Error('temporarily_unavailable');
 }
 
+// The most bytes of an answer (but the policy's), and what is kept of them for everything beside a range's days.
+const ANSWER_BYTES=65536,ENVELOPE_BYTES=1024;
+/** The bytes of the largest day in the start of a range answer that is too large to take (0: it lists no days). */
+function largestDay(bytes){
+ const start=new TextDecoder().decode(bytes);let largest=0;
+ for(let at=start.indexOf('"date":');at>=0;){
+  const next=start.indexOf('"date":',at+1);largest=Math.max(largest,(next<0?start.length:next)-at);at=next;
+ }
+ return largest;
+}
+
 /** The caller's fetch, wrapped so the transport stays byte-identical (interfaces §3.1): a 409 or 422 JSON answer is
  * read once (bounded), the facts the transport drops are kept for this one call, and an equivalent answer is handed
- * on, so the transport judges exactly what it would have judged. */
+ * on, so the transport judges exactly what it would have judged. With `facts.measure` (free times over a range) a 200 is
+ * read the same way, and one over the limit leaves its `largestDay`. */
 function keepingFacts(fetcher,facts,maximum){
  return async(path,init)=>{
   const response=await fetcher(path,init);
-  if(!(response?.status===409 || response?.status===422) || !response.body
+  const refusal=response?.status===409 || response?.status===422;
+  if(!(refusal || (facts.measure && response?.status===200)) || !response.body
     || response.headers.get('content-type')?.split(';')[0].trim()!=='application/json')return response;
   const reader=response.body.getReader(),parts=[];let length=0;
   try{while(length<=maximum){const {done,value}=await reader.read();if(done)break;parts.push(value);length+=value.byteLength;}}
   finally{void reader.cancel().catch(()=>{});}
   const bytes=new Uint8Array(length);let offset=0;for(const part of parts){bytes.set(part,offset);offset+=part.byteLength;}
-  if(length<=8192){
+  if(!refusal){if(length>maximum)facts.largestDay=largestDay(bytes);}
+  else if(length<=8192){
    try{
     const data=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(bytes));
     if(data?.code==='promise_changed' && checkedPromise(data.promise) && HEX64.test(data.promise_digest || '')){
@@ -83,19 +103,19 @@ function keepingFacts(fetcher,facts,maximum){
 }
 
 /** One bounded call through `transport.mjs` with this module's own allowed paths; every failure a Format3Error. */
-export function format3Caller({fetcher,allowed,timeout,maximum=65536}){
+export function format3Caller({fetcher,allowed,timeout,maximum=ANSWER_BYTES}){
  if(typeof fetcher!=='function')throw new Format3Error('invalid_configuration');
- return async(path,options={})=>{
-  const facts={};
+ return async(path,{facts={},...options}={})=>{
   const request=createTransport({allowed,fetcher:keepingFacts(fetcher,facts,maximum),timeout,maximum});
   try{return await request(path,options);}catch(error){throw format3Error(error,facts);}
  };
 }
 
 // ---- Meeting kinds per service (chunk 02, G1; docs/format-3-booking.md "Meeting kinds") ----
-/** The kinds a service may offer, in the engine's words. The website's own `meeting` may also be `internal`. */
-export const MEETING_KINDS=Object.freeze(['google_meet','phone','in_person']);
-const kindList=value=>Array.isArray(value) && value.length>=1 && value.length<=3 && new Set(value).size===value.length
+/** The kinds a service may offer, in the engine's words (`chat`: a chat on WhatsApp). The website's own `meeting` may also
+ * be `internal`. */
+export const MEETING_KINDS=Object.freeze(['google_meet','phone','in_person','chat']);
+const kindList=value=>Array.isArray(value) && value.length>=1 && value.length<=MEETING_KINDS.length && new Set(value).size===value.length
  && value.every(kind=>MEETING_KINDS.includes(kind));
 
 /** A public read service's `meetings` ([{kind, bookable}], the document's order) checked and copied, or null when the
@@ -115,11 +135,14 @@ export function meetingChoice(service){
 }
 
 /** The promise object of a `promise_changed` answer (public_read_promise, 054): an online one has no `phone_code`; a
- * service carrying `meetings` promises its kinds (065). */
+ * service carrying `meetings` promises its kinds (065), and since 090 the fees of its ways (`fees`) and, when it offers
+ * a call, how a call reaches the customer (`contact_rule`), each only while the website sets it. */
 export function checkedPromise(value){
  return plain(value) && exactly(value,['provider_id','service_id','payment','amount_paise','maximum_questions','pricing_kind',
-   'duration_minutes','cancellation',...(value.payment==='direct'?['phone_code']:[]),...(has(value,'meetings')?['meetings']:[])])
+   'duration_minutes','cancellation',...(value.payment==='direct'?['phone_code']:[]),...['meetings','fees','contact_rule'].filter(key=>has(value,key))])
   && (!has(value,'meetings') || kindList(value.meetings))
+  && (!has(value,'fees') || (has(value,'meetings') && feesValid(value.fees,value.meetings,value.maximum_questions)))
+  && (!has(value,'contact_rule') || (has(value,'meetings') && value.meetings.includes('phone') && contactRuleValid(value.contact_rule)))
   && isId(value.provider_id) && isId(value.service_id) && ['online','direct'].includes(value.payment)
   && integer(value.amount_paise,1) && integer(value.maximum_questions,1,10) && ['fixed','per_question'].includes(value.pricing_kind)
   && integer(value.duration_minutes,5,480) && exactly(value.cancellation,['rule','hours']) && text(value.cancellation.rule,40)
@@ -140,9 +163,11 @@ export function paymentChoice(provider){
  return frozen({required:true,routes:[...list]});
 }
 /** The promise a checkout echoes for `route`: the service's `promises[route]` when its provider offers both routes,
- * else its one `promise` (whose route is the provider's `payment`). */
+ * else its one `promise` (whose route is the provider's `payment`). Null: the service cannot be booked now. */
 export function routePromise(service,route){
- need(plain(service) && ROUTES.includes(route) && HEX64.test(service.promise || ''));
+ need(plain(service) && ROUTES.includes(route));
+ if(service.promise===null && !has(service,'promises'))return null;
+ need(HEX64.test(service.promise || ''));
  if(!has(service,'promises'))return service.promise;
  need(exactly(service.promises,ROUTES) && ROUTES.every(item=>HEX64.test(service.promises[item] || '')));
  return service.promises[route];
@@ -160,11 +185,14 @@ function checkedService(value,{service_id,questions}){
   && value.questions===questions && integer(value.amount_paise,1) && zone(value.timezone));
 }
 
+// The most starts of one day: the engine's are on whole minutes of the local day, each once (086: 28 windows, 24 added
+// starts each).
+const DAY_STARTS=1440;
 /** One day of her times: `slots`, `taken` and `day` agree (048; C11 of session 3.1: `full` may have no `taken`). */
 function checkedDay(entry,{date,service,now}){
  const {timezone,duration_minutes}=service;
- need(['open','off','passed','full'].includes(entry.day) && Array.isArray(entry.slots) && entry.slots.length<=288
-  && Array.isArray(entry.taken) && entry.taken.length<=288);
+ need(['open','off','passed','full'].includes(entry.day) && Array.isArray(entry.slots) && Array.isArray(entry.taken)
+  && entry.slots.length+entry.taken.length<=DAY_STARTS);
  for(const slot of entry.slots)need(exactly(slot,['starts_at','ends_at']) && instant(slot.starts_at) && instant(slot.ends_at)
   && Date.parse(slot.ends_at)-Date.parse(slot.starts_at)===duration_minutes*60000 && Date.parse(slot.starts_at)>=Date.parse(now)
   && localDate(slot.starts_at,timezone)===date);
@@ -215,8 +243,8 @@ function checkedSeller(value){
 }
 
 /** A format 3 booking's receipt facts, checked and copied key by key (nothing the contract does not name passes).
- * `actions`: the answer comes from receipt_view (checkout, status), which adds `customer_message_code` and
- * `next_actions`; the lookup's detail does not. */
+ * `contact_channel` stands only on a booking whose way names one (085): never the number. `actions`: the answer comes from
+ * receipt_view (checkout, status), which adds `customer_message_code` and `next_actions`; the lookup's detail does not. */
 export function checkedReceipt3(data,request_id,{actions=true}={}){
  need(plain(data) && FACTS.every(key=>has(data,key)) && data.request_id===request_id && uuid(request_id));
  const direct=data.payment_method==='direct';
@@ -231,12 +259,13 @@ export function checkedReceipt3(data,request_id,{actions=true}={}){
   && ['not_created','preparing','ready','needs_attention','cancelled'].includes(data.meeting_state)
   && (data.meet_url===null || (typeof data.meet_url==='string' && /^https:\/\/meet\.google\.com\/[a-z]{3}-[a-z]{4}-[a-z]{3}$/.test(data.meet_url)))
   && /^[a-z_]{1,40}$/.test(data.acknowledgement_state || '') && /^[a-z_]{1,40}$/.test(data.meeting_email_state || '')
-  && integer(data.booking_revision,1) && ['google_meet','internal','in_person','phone'].includes(data.meeting_mode)
+  && integer(data.booking_revision,1) && ['internal',...MEETING_KINDS].includes(data.meeting_mode)
   && data.facts_version===2 && isId(data.resource_id) && text(data.resource_name,150) && typeof data.display_duration==='boolean'
   && ['online','direct'].includes(data.payment_method) && integer(data.amount_due_paise,0,data.amount_paise)
   && (data.location===null || (exactly(data.location,['name','address','maps_url']) && text(data.location.name,150)
    && text(data.location.address,500) && /^https:\/\//.test(data.location.maps_url) && text(data.location.maps_url,2048)))
   && (data.meeting_mode==='in_person')===(data.location!==null)
+  && (!has(data,'contact_channel') || (data.meeting_mode==='chat'?['whatsapp']:data.meeting_mode==='phone'?CHANNELS:[]).includes(data.contact_channel))
   && typeof data.booking_number==='string' && /^[1-9][0-9]{7}$/.test(data.booking_number) && checkedSeller(data.seller)
   && isId(data.service_id) && (data.paid_at===null || instant(data.paid_at))
   && (data.payment_reference===null || (typeof data.payment_reference==='string' && /^[A-Za-z0-9_]{1,64}$/.test(data.payment_reference)))
@@ -254,6 +283,7 @@ export function checkedReceipt3(data,request_id,{actions=true}={}){
  if(actions)need(/^[a-z_]{1,64}$/.test(data.customer_message_code || '') && Array.isArray(data.next_actions)
   && new Set(data.next_actions).size===data.next_actions.length && data.next_actions.every(action=>ACTIONS.includes(action)));
  const copy=Object.fromEntries(FACTS.map(key=>[key,data[key]]));
+ if(has(data,'contact_channel'))copy.contact_channel=data.contact_channel;
  if(direct)copy.direct_note={...data.direct_note};
  if(actions){copy.customer_message_code=data.customer_message_code;copy.next_actions=[...data.next_actions];}
  return frozen(JSON.parse(JSON.stringify(copy)));
@@ -261,7 +291,7 @@ export function checkedReceipt3(data,request_id,{actions=true}={}){
 
 // ---- Checkout ----
 const FORM=['full_name','phone','email','service_id','starts_at','questions','birth_date','birth_time','birth_place','notes','promise',
- 'booking_for','declaration','language','person2','meeting','payment','booker_name','relation','age_years','guardian'];
+ 'booking_for','declaration','language','person2','meeting','payment','booker_name','relation','age_years','guardian','contact_channel'];
 const PERSON2=['name','birth_date','birth_time','birth_place'];
 const birthTime=value=>value==='' || (typeof value==='string' && /^(?:[01][0-9]|2[0-3]):[0-5][0-9]$/.test(value));
 const birthDate=value=>value===null || isDate(value);
@@ -271,7 +301,7 @@ const birthDate=value=>value===null || isDate(value);
 const DEFINITE=new Set(['intake_closed','service_unavailable','promise_changed','time_unavailable','invalid_time','invalid_details',
  'preparation_required','option_unavailable','phone_code_required','turnstile_required','turnstile_unavailable',
  'rate_limited','checkout_in_progress','request_rejected','payment_not_configured','payment_method_unavailable','upgrade_required',
- 'quote_changed','verification_required','meeting_required','meeting_unavailable','payment_choice_required','guardian_required']);
+ 'quote_changed','verification_required','meeting_required','meeting_unavailable','payment_choice_required','guardian_required','contact_unavailable']);
 // Refusals given before the engine's repeat check (the visitor-address limit, the booking switch and its guard, the context, the
 // request's shape, a request id met under another context): they prove nothing was booked only while this request id has never
 // had an unknown outcome. After one, the credential is kept (the same form replays it; another form meets checkout_in_progress and
@@ -298,6 +328,8 @@ function checkoutBody(form,proof){
  check('notes',form.notes===undefined || (typeof form.notes==='string' && form.notes.length<=4000));
  // G1: the chosen kind, only for a service offering several (the engine refuses it otherwise).
  check('meeting',form.meeting===undefined || MEETING_KINDS.includes(form.meeting));
+ // How a call reaches the customer, sent only when another channel than the first was picked (contactField).
+ check('contact_channel',form.contact_channel===undefined || CHANNELS.includes(form.contact_channel));
  // Chunk 04: the route, sent only when the provider offers both (A1); the booker's name, the relation and the guardian's
  // agreement only for someone else, the age only when the website asks it (B4). The engine judges what is offered.
  const other=form.booking_for==='other';
@@ -348,9 +380,41 @@ export function checkedCheckout(data,credential,environment){
  return frozen({kind:'online',credential:{request_id:credential.request_id,secret:credential.secret},receipt,launch,retry_after:retry});
 }
 
+// ---- Where a payment stands (docs/format-3-browser.md, "Where a payment stands") ----
+/** The fewest seconds of a held time with which a payment is still opened. */
+export const PAYMENT_SECONDS=60;
+/** Call it the moment a receipt arrives: a function answering the whole seconds left of the held time. The two times are
+ * the server's, so a wrong clock on the visitor's computer changes nothing; only what has passed since is measured here
+ * (by the longer of two clocks: a steady one stands still in some computers' sleep, the wall clock can be set back). */
+export function holdClock(receipt,{wall=Date.now,steady=()=>performance.now()}={}){
+ const held=Date.parse(receipt.hold_expires_at)-Date.parse(receipt.server_now),started=[wall(),steady()];
+ return()=>Math.floor((held-Math.max(0,wall()-started[0],steady()-started[1]))/1000);
+}
+/** One word for what the page says: `confirmed`, `cancelled`, `pay` (the time is held, its order is ready and nothing is
+ * being paid), `checking_payment` (a payment may still arrive, or there is nothing to pay with yet: never offer another) or
+ * `hold_ended` (nothing was paid; choose again).
+ * `opened: false` only while the page knows that no payment window was opened since the server last said none is being
+ * paid; `left`: the receipt's `holdClock`. */
+export function paymentOutcome(receipt,{opened=true,left=holdClock(receipt)}={}){
+ const state=receipt.appointment_state;
+ if(['confirmed','cancelled'].includes(state))return state;
+ if((receipt.next_actions || []).includes('choose_new_time'))return 'hold_ended';
+ if(opened || state==='payment_review' || !['unobserved','failed_observed'].includes(receipt.payment_state))return 'checking_payment';
+ if(state!=='held' || !(left()>=PAYMENT_SECONDS))return 'hold_ended';
+ return receipt.order_state==='ready' && (receipt.next_actions || []).some(action=>['resume_payment','check_payment'].includes(action))?'pay':'checking_payment';
+}
+
 /** This module's exact paths (passed to createTransport; transport.mjs is unchanged). */
 export const allowedPath=path=>path==='/api/booking-policy' || /^\/api\/availability\?[^#]*$/.test(path) || path==='/api/checkout-context'
- || path==='/api/checkout' || path==='/api/checkout/status';
+ || path==='/api/checkout' || path==='/api/checkout/status' || path==='/api/checkout/resume' || path==='/api/checkout/verify-payment';
+
+// A range asked in parts goes on after "please wait" (the engine answers 60 readings a minute) for this many seconds in all.
+const LONGEST_WAIT=120;
+const pause=(seconds,signal)=>new Promise((resolve,reject)=>{
+ const end=()=>{clearTimeout(timer);signal?.removeEventListener('abort',end);
+  if(signal?.aborted)reject(new Format3Error('request_cancelled'));else resolve();};
+ const timer=setTimeout(end,seconds*1000);signal?.addEventListener('abort',end,{once:true});
+});
 
 /** One instance per page. `storage`: an object with getItem/setItem/removeItem (the website passes localStorage). */
 export function createFormat3Booking({installation_id,environment,storage,fetcher=globalThis.fetch,cryptoSource=globalThis.crypto}={}){
@@ -367,6 +431,7 @@ export function createFormat3Booking({installation_id,environment,storage,fetche
  const policyCall=format3Caller({fetcher,allowed:path=>path==='/api/booking-policy',timeout:15000,maximum:131072});
  const stored=action=>{try{return action();}catch(error){throw format3Error(error);}};
  let policy=null,attempt=null;
+ const sizes=new Map(); // The days a service's free times fit in one answer, once a whole range did not.
 
  // The receipt key id comes from the narrowed format 3 policy answer (docs/format-3-staff-and-interests.md), once per page.
  function receiptAccess(signal){
@@ -391,17 +456,77 @@ export function createFormat3Booking({installation_id,environment,storage,fetche
   return '/api/availability?'+Object.entries(values).map(([key,value])=>key+'='+encodeURIComponent(String(value))).join('&');
  }
 
+ /** One request of a range: its checked answer or, when it is over the limit, how many of its days would fit. */
+ async function askPart(asked,signal){
+  const facts={measure:true};
+  try{return checkedRange(await quick(availabilityPath(asked),{signal,facts}),asked);}
+  catch(error){
+   const fitting=facts.largestDay?Math.floor((ANSWER_BYTES-ENVELOPE_BYTES)/facts.largestDay):0;
+   if(fitting>=1 && fitting<asked.days)return fitting;
+   throw error;
+  }
+ }
+ /** The answers of these parts, in order. One told to wait is asked again after the wait it names, and only that one;
+  * `patience.left`: the seconds this whole reading may still wait. */
+ async function askTogether(parts,signal,patience){
+  const answers=parts.map(()=>null);
+  while(answers.includes(null)){
+   const replies=await Promise.all(parts.map((part,index)=>answers[index] ?? askPart(part,signal).catch(error=>{
+    if(error.code==='please_wait' && error.retryAfter)return error;throw error;})));
+   const told=replies.filter(reply=>reply instanceof Format3Error);
+   if(told.length && !replies.some(Number.isInteger)){
+    const longest=told.reduce((most,error)=>error.retryAfter>most.retryAfter?error:most);
+    if(longest.retryAfter>patience.left)throw longest;
+    patience.left-=longest.retryAfter;await pause(longest.retryAfter,signal);
+   }else if(told.length)return replies.filter(Number.isInteger);
+   replies.forEach((reply,index)=>{if(!(reply instanceof Format3Error))answers[index]=reply;});
+  }
+  return answers;
+ }
+ /** A range in parts of `size` days, four at a time: the answers in order, a smaller size to ask in, or null when two
+  * parts were answered under different terms (a save in between). A range that fits one request is never waited for. */
+ async function askParts({service_id,from,days,questions},size,signal,patience){
+  const answers=[],terms=answer=>canonical([answer.settings_version,answer.promise,answer.service]);
+  for(let first=0;first<days;){
+   const batch=[];
+   for(;first<days && batch.length<4;first+=size)
+    batch.push({service_id,from:nextDate(from,first),days:Math.min(size,days-first),questions});
+   const answered=await askTogether(batch,signal,size<days?patience:{left:0}),smaller=answered.filter(Number.isInteger);
+   if(smaller.length)return Math.min(...smaller);
+   answers.push(...answered);
+   if(answers.some(answer=>terms(answer)!==terms(answers[0])))return null;
+  }
+  return answers;
+ }
+
+ function access(credential){
+  if(!plain(credential) || !uuid(credential.request_id) || typeof credential.secret!=='string' || !credential.secret)
+   throw new Format3Error('invalid_request');
+  return {'X-Booking-Receipt':credential.secret};
+ }
+
  function settleQuietly(credential){
   try{const saved=receipts.readReceipt(storage);if(saved && saved.request_id===credential.request_id && saved.secret===credential.secret)
    receipts.clearReceipt(storage,saved);}catch{/* A store that cannot clear is met again as checkout_in_progress. */}
  }
 
  return Object.freeze({
-  /** Her whole window for one service in one answer (056's range form, interfaces §2.1). */
+  /** Her whole window for one service (056's range form, interfaces §2.1): one request, or, once an answer was over the
+   * limit, as many days a request as its largest day allows, joined. Parts under different terms are all asked again,
+   * twice; then `context_expired` ("Please refresh this page"). A part told to wait is asked again after its wait, two
+   * minutes in all at most; then `please_wait`. */
   async times({service_id,from,days,questions=1}={},signal){
    if(!isId(service_id) || !isDate(from) || !integer(days,1,365) || !integer(questions,1,10))throw new Format3Error('invalid_request');
-   const data=await quick(availabilityPath({service_id,from,days,questions}),{signal});
-   return checkedRange(data,{service_id,from,days,questions});
+   for(let changed=0,patience={left:LONGEST_WAIT};changed<3;){
+    const answers=await askParts({service_id,from,days,questions},sizes.get(service_id) || days,signal,patience);
+    if(answers===null)changed+=1;
+    else if(Number.isInteger(answers))sizes.set(service_id,Math.min(answers,sizes.get(service_id) || answers));
+    else if(answers.length===1)return answers[0];
+    // The earliest server time: no start of any part is before it.
+    else return frozen({...answers[0],days:answers.flatMap(answer=>answer.days),
+     server_now:answers.map(answer=>answer.server_now).reduce((first,next)=>Date.parse(next)<Date.parse(first)?next:first)});
+   }
+   throw new Format3Error('context_expired');
   },
   /** One day (the day form, 048), used to refresh the chosen day before "Continue". */
   async day({service_id,day:date,questions=1}={},signal){
@@ -456,10 +581,23 @@ export function createFormat3Booking({installation_id,environment,storage,fetche
   },
   /** POST /api/checkout/status with the booking's receipt key: its current receipt facts. */
   async status(credential,signal){
-   if(!plain(credential) || !uuid(credential.request_id) || typeof credential.secret!=='string' || !credential.secret)
-    throw new Format3Error('invalid_request');
-   const data=await quick('/api/checkout/status',{body:{request_id:credential.request_id},headers:{'X-Booking-Receipt':credential.secret},signal});
+   const headers=access(credential);
+   const data=await quick('/api/checkout/status',{body:{request_id:credential.request_id},headers,signal});
    return checkedReceipt3(data,credential.request_id);
+  },
+  /** POST /api/checkout/resume: the only way back to paying. The engine asks Razorpay first and answers a `launch` only
+   * while nothing is being paid; as `checkout()` answers. */
+  async resume(credential,signal){
+   const headers=access(credential);
+   return checkedCheckout(await slow('/api/checkout/resume',{body:{request_id:credential.request_id},headers,signal}),credential,environment);
+  },
+  /** POST /api/checkout/verify-payment with what Razorpay's window handed over: the receipt facts afterwards. */
+  async verify(credential,signed,signal){
+   const headers=access(credential);
+   if(!exactly(signed,['razorpay_order_id','razorpay_payment_id','razorpay_signature']) || !/^order_[A-Za-z0-9]{1,64}$/.test(signed.razorpay_order_id)
+     || !/^pay_[A-Za-z0-9]{1,64}$/.test(signed.razorpay_payment_id) || !HEX64.test(signed.razorpay_signature))throw new Format3Error('invalid_request');
+   const data=await slow('/api/checkout/verify-payment',{body:{request_id:credential.request_id,...signed},headers,signal});
+   return checkedReceipt3(data.receipt,credential.request_id);
   },
   /** The stored in-flight credential {version, request_id, secret}, or null. */
   inFlight(){return stored(()=>receipts.readReceipt(storage));},

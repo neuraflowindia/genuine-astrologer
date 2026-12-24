@@ -29,10 +29,10 @@ const { site, r } = Astro.props;
       <div class="nw-content close-panel__in">
         <div class="close-panel__copy">
           <h2 class="t-h2 close-panel__title" id="rp-close-title" data-sc-hide>Ready to book this&nbsp;reading?</h2>
-          <p class="close-panel__line" data-sc-hide>{site.on('fees') && <span data-feature="fees"><span class="tnum">{r.fee}</span>&nbsp;· </span>}{r.length}{r.meetingsLine && <>&nbsp;· <span data-formats={r.meetingKeys}>{r.meetingsLine}</span></>}</p>
+          <p class="close-panel__line" data-sc-hide>{site.on('fees') && <span data-feature="fees"><span class="tnum">{r.fee}</span>&nbsp;· </span>}{r.length}{r.meetingsLine && <>&nbsp;· {r.meetingsLine}</>}</p>
           <div class="actions close-panel__actions" data-hide-action-bar="over" data-sc-hide>
-            <BookButton site={site} class="btn btn--shine btn--shine-pearl" label="Book this reading" kind="this" slug={r.slug} reading={r.reading_name} />
-            {site.on('wa-twin') && <a class="btn btn--ghost-pearl" data-wa data-wa-reading={r.reading_name} data-wa-twin data-feature="whatsapp" href={site.details.waHref({ reading: r.reading_name })} rel="noopener" target="_blank"><svg class="icon" aria-hidden="true"><use href="#i-whatsapp-logo"/></svg>Ask on WhatsApp</a>}
+            <BookButton site={site} class="btn btn--shine btn--shine-pearl" label="Book this reading" slug={r.slug} reading={r.reading_name} />
+            {site.on('wa-twin') && <a class="btn btn--ghost-pearl" data-wa data-wa-reading={r.reading_name} data-wa-twin data-feature="whatsapp" href={site.details.waHref({ contact: true, reading: r.reading_name })} rel="noopener" target="_blank"><svg class="icon" aria-hidden="true"><use href="#i-whatsapp-logo"/></svg>Ask on WhatsApp</a>}
             <Fallback site={site} class="btn btn--ghost-pearl" />
           </div>
           <CloseMeta site={site} />

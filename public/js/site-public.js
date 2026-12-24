@@ -1,4 +1,4 @@
-/* Genuine Astrologer — the public settings for the page scripts (replaces js/settings.js and js/switches.js, chunk 04).
+/* Genuine Astrologer — the public settings for the page scripts.
    The server draws every switch already: a part that is off is never sent, and links and wording arrive final.
    This only hands the page scripts the same values they read before, from the block the server writes into
    every page: <script type="application/json" id="site-public"> (public values only; src/lib/site-state.ts).

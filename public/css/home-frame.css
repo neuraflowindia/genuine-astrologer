@@ -1,4 +1,4 @@
-/* Genuine Astrologer — the page frame: skip link, header extras, footer, tonight's moon (owner: the main agent). */
+/* Genuine Astrologer — the page frame: skip link, header extras, footer, tonight's moon. */
 .skip-link { position: fixed; left: 1rem; top: -3.75rem; z-index: 50; padding: 0.75rem 1rem; border-radius: var(--r-sm); background: var(--ink); color: var(--paper); font-weight: 600; text-decoration: none; transition: top 200ms var(--ease-out); }
 .skip-link:focus { top: 0.75rem; }
 .page:focus { outline: none; }
@@ -9,7 +9,7 @@
 .header-wa .icon { width: 1.25rem; height: 1.25rem; color: var(--primary); }
 .header-wa:hover span { text-decoration: underline; text-underline-offset: 0.25rem; text-decoration-thickness: 1px; }
 .menu-btn--wa { display: none; }
-@media (max-width: 1099.98px) { .header-wa span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } }
+@media (max-width: 1199.98px) { .header-wa span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } }
 @media (max-width: 899.98px) {
   .header-wa { display: none; }
   .menu-btn--wa { display: inline-flex; }
@@ -60,8 +60,13 @@
   .site-header .brand__by { font-size: 0.8125rem; }
   .site-header__end { gap: 0.375rem; }
 }
+/* The smallest phones and a page zoomed to 400% (320 px): the name on two lines, so the menu button stays whole */
+@media (max-width: 349.98px) {
+  .site-header .brand__name { white-space: normal; line-height: 1.15; }
+  .site-header .brand__by { display: none; }
+}
 
-/* Many pages (session 3) — the current page in the navigation, the action bar's off pages, moving between pages */
+/* Many pages — the current page in the navigation, the action bar's off pages, moving between pages */
 .site-header a[aria-current] { color: var(--primary); font-weight: 600; position: relative; }
 .site-header .site-nav a[aria-current]::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0.3125rem; width: auto; height: 2px; background: var(--brass-2); border-radius: 1px; transform: none; }
 .sheet--menu a[aria-current] { color: var(--primary); font-weight: 600; }
@@ -82,7 +87,7 @@
 @keyframes vt-out { to { opacity: 0; } }
 @keyframes vt-in { from { opacity: 0; transform: translateY(8px); } }
 
-/* Footer links: 44 px tap targets on phones (craft review 12, #10) */
+/* Footer links: 44 px tap targets on phones */
 @media (max-width: 899.98px) {
   .site-footer ul { gap: 0; }
   .site-footer li > a, .site-footer__base a { display: inline-block; padding-block: 0.6875rem; }

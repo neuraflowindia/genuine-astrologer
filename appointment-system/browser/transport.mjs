@@ -1,15 +1,18 @@
-/** Bounded same-origin JSON transport. Errors contain codes, never submitted fields. */
+/** Bounded same-origin JSON transport. Errors contain codes, never submitted fields. `facts`: what the caller's own `kept`
+ * took from a refused answer, else null. */
 export class RequestError extends Error{
- constructor(code='temporarily_unavailable',{status=0,retryAfter=0,fields=[]}={}){
-  super(code);this.name='RequestError';this.code=code;this.status=status;this.retryAfter=retryAfter;
+ constructor(code='temporarily_unavailable',{status=0,retryAfter=0,fields=[],facts=null}={}){
+  super(code);this.name='RequestError';this.code=code;this.status=status;this.retryAfter=retryAfter;this.facts=facts;
   this.fields=Object.freeze(Array.isArray(fields)?fields.filter(value=>typeof value==='string' && /^[a-z_]{1,32}$/.test(value)).slice(0,8):[]);
  }
 }
 
+/** `kept(data)`, optional: reads a refused answer (its checked code beside the rest) and gives back the facts worth keeping;
+ * what it throws is the call's error. */
 export function createTransport({allowed,fetcher=globalThis.fetch,timeout=60000,maximum=65536}={}){
  if(typeof allowed!=='function' || !Number.isSafeInteger(timeout) || timeout<1 || timeout>60000
    || !Number.isSafeInteger(maximum) || maximum<1 || maximum>131072)throw new TypeError('Explicit transport bounds required.');
- return async function request(path,{body,headers={},signal}={}){
+ return async function request(path,{body,headers={},signal,kept=()=>null}={}){
   if(typeof path!=='string' || !path.startsWith('/api/') || /[\\#\u0000-\u001f\u007f]/.test(path)
     || !allowed(path))throw new RequestError('invalid_request');
   const abort=new AbortController();let timer,reader;
@@ -31,7 +34,7 @@ export function createTransport({allowed,fetcher=globalThis.fetch,timeout=60000,
     if(!response.ok){
      const code=typeof data.code==='string' && /^[a-z][a-z0-9_]{0,63}$/.test(data.code)?data.code:'temporarily_unavailable';
      const retry=response.headers.get('retry-after');
-     throw new RequestError(code,{status:response.status,fields:data.fields,retryAfter:retry && /^[0-9]{1,9}$/.test(retry)?Math.min(3600,Number(retry)):0});
+     throw new RequestError(code,{status:response.status,fields:data.fields,retryAfter:retry && /^[0-9]{1,9}$/.test(retry)?Math.min(3600,Number(retry)):0,facts:kept(data)});
     }
     return data;
    })(),new Promise((_,reject)=>{

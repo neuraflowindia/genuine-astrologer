@@ -1,5 +1,4 @@
-/* /sitemap.xml — only the pages that are drawn today (switched-off pages left out). Linked nowhere until the site
-   opens to search engines (chunk 06); robots.txt still says Disallow: /. */
+/* /sitemap.xml — only the pages that are drawn today (switched-off pages left out). */
 import type { APIRoute } from 'astro';
 import { sitemapPaths, sitemapXml } from '../lib/nav.ts';
 import { getSiteState } from '../lib/site-state.ts';

@@ -1,0 +1,368 @@
+{
+ "about": "Connecting a person after installation (rc.3): `saved` the installation's two maps, then the person and the two addresses given; asha is active, bina a draft, cara archived. `answer`: connected, unchanged, or the refusal. SQL connect_person (089) and `tools/setup.py`'s person_connected both answer every one. All invented.",
+ "cases": [
+  {
+   "name": "an active person with nothing saved",
+   "person": "asha",
+   "saved": {
+    "resource_notifications": {},
+    "resource_calendars": {}
+   },
+   "notice": "asha@example.test",
+   "calendar": "asha@example.test",
+   "answer": "connected"
+  },
+  {
+   "name": "a draft person",
+   "person": "bina",
+   "saved": {
+    "resource_notifications": {},
+    "resource_calendars": {}
+   },
+   "notice": "bina@example.test",
+   "calendar": "bina@example.test",
+   "answer": "connected"
+  },
+  {
+   "name": "beside another connected person",
+   "person": "bina",
+   "saved": {
+    "resource_notifications": {
+     "asha": "asha@example.test"
+    },
+    "resource_calendars": {
+     "asha": "asha@example.test"
+    }
+   },
+   "notice": "bina@example.test",
+   "calendar": "bina@example.test",
+   "answer": "connected"
+  },
+  {
+   "name": "the notice address was saved before",
+   "person": "asha",
+   "saved": {
+    "resource_notifications": {
+     "asha": "asha@example.test"
+    },
+    "resource_calendars": {}
+   },
+   "notice": "asha@example.test",
+   "calendar": "asha@example.test",
+   "answer": "connected"
+  },
+  {
+   "name": "a notice address without a calendar is corrected",
+   "person": "asha",
+   "saved": {
+    "resource_notifications": {
+     "asha": "asha@example.test"
+    },
+    "resource_calendars": {}
+   },
+   "notice": "new@example.test",
+   "calendar": "new@example.test",
+   "answer": "connected"
+  },
+  {
+   "name": "the same again",
+   "person": "asha",
+   "saved": {
+    "resource_notifications": {
+     "asha": "asha@example.test"
+    },
+    "resource_calendars": {
+     "asha": "asha@example.test"
+    }
+   },
+   "notice": "asha@example.test",
+   "calendar": "asha@example.test",
+   "answer": "unchanged"
+  },
+  {
+   "name": "a changed address after the calendar was saved",
+   "person": "asha",
+   "saved": {
+    "resource_notifications": {
+     "asha": "asha@example.test"
+    },
+    "resource_calendars": {
+     "asha": "asha@example.test"
+    }
+   },
+   "notice": "new@example.test",
+   "calendar": "new@example.test",
+   "answer": "calendar already saved"
+  },
+  {
+   "name": "a person nobody knows",
+   "person": "dora",
+   "saved": {
+    "resource_notifications": {},
+    "resource_calendars": {}
+   },
+   "notice": "asha@example.test",
+   "calendar": "asha@example.test",
+   "answer": "person not in settings"
+  },
+  {
+   "name": "an archived person",
+   "person": "cara",
+   "saved": {
+    "resource_notifications": {},
+    "resource_calendars": {}
+   },
+   "notice": "asha@example.test",
+   "calendar": "asha@example.test",
+   "answer": "person not in settings"
+  },
+  {
+   "name": "the website's own calendar",
+   "person": "default",
+   "saved": {
+    "resource_notifications": {},
+    "resource_calendars": {}
+   },
+   "notice": "asha@example.test",
+   "calendar": "asha@example.test",
+   "answer": "person not in settings"
+  },
+  {
+   "name": "an empty person",
+   "person": "",
+   "saved": {
+    "resource_notifications": {},
+    "resource_calendars": {}
+   },
+   "notice": "asha@example.test",
+   "calendar": "asha@example.test",
+   "answer": "person not in settings"
+  },
+  {
+   "name": "no notice address",
+   "person": "asha",
+   "saved": {
+    "resource_notifications": {},
+    "resource_calendars": {}
+   },
+   "notice": "",
+   "calendar": "asha@example.test",
+   "answer": "invalid address"
+  },
+  {
+   "name": "no calendar address",
+   "person": "asha",
+   "saved": {
+    "resource_notifications": {},
+    "resource_calendars": {}
+   },
+   "notice": "asha@example.test",
+   "calendar": "",
+   "answer": "invalid address"
+  },
+  {
+   "name": "an address in capitals",
+   "person": "asha",
+   "saved": {
+    "resource_notifications": {},
+    "resource_calendars": {}
+   },
+   "notice": "Asha@example.test",
+   "calendar": "Asha@example.test",
+   "answer": "invalid address"
+  },
+  {
+   "name": "an address without a domain",
+   "person": "asha",
+   "saved": {
+    "resource_notifications": {},
+    "resource_calendars": {}
+   },
+   "notice": "asha@example",
+   "calendar": "asha@example",
+   "answer": "invalid address"
+  },
+  {
+   "name": "an address with a space",
+   "person": "asha",
+   "saved": {
+    "resource_notifications": {},
+    "resource_calendars": {}
+   },
+   "notice": " asha@example.test",
+   "calendar": " asha@example.test",
+   "answer": "invalid address"
+  },
+  {
+   "name": "an address with a control character",
+   "person": "asha",
+   "saved": {
+    "resource_notifications": {},
+    "resource_calendars": {}
+   },
+   "notice": "as\u0001ha@example.test",
+   "calendar": "as\u0001ha@example.test",
+   "answer": "invalid address"
+  },
+  {
+   "name": "two addresses in one",
+   "person": "asha",
+   "saved": {
+    "resource_notifications": {},
+    "resource_calendars": {}
+   },
+   "notice": "a@b@example.test",
+   "calendar": "a@b@example.test",
+   "answer": "invalid address"
+  },
+  {
+   "name": "an address of 255 characters",
+   "person": "asha",
+   "saved": {
+    "resource_notifications": {},
+    "resource_calendars": {}
+   },
+   "notice": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa@example.test",
+   "calendar": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa@example.test",
+   "answer": "invalid address"
+  },
+  {
+   "name": "two different addresses",
+   "person": "asha",
+   "saved": {
+    "resource_notifications": {},
+    "resource_calendars": {}
+   },
+   "notice": "asha@example.test",
+   "calendar": "new@example.test",
+   "answer": "addresses must be the same"
+  },
+  {
+   "name": "another person's calendar",
+   "person": "bina",
+   "saved": {
+    "resource_notifications": {
+     "asha": "asha@example.test"
+    },
+    "resource_calendars": {
+     "asha": "asha@example.test"
+    }
+   },
+   "notice": "asha@example.test",
+   "calendar": "asha@example.test",
+   "answer": "address of another person"
+  },
+  {
+   "name": "a hundred and first person",
+   "person": "asha",
+   "saved": {
+    "resource_notifications": {
+     "p0": "p0@example.test",
+     "p1": "p1@example.test",
+     "p2": "p2@example.test",
+     "p3": "p3@example.test",
+     "p4": "p4@example.test",
+     "p5": "p5@example.test",
+     "p6": "p6@example.test",
+     "p7": "p7@example.test",
+     "p8": "p8@example.test",
+     "p9": "p9@example.test",
+     "p10": "p10@example.test",
+     "p11": "p11@example.test",
+     "p12": "p12@example.test",
+     "p13": "p13@example.test",
+     "p14": "p14@example.test",
+     "p15": "p15@example.test",
+     "p16": "p16@example.test",
+     "p17": "p17@example.test",
+     "p18": "p18@example.test",
+     "p19": "p19@example.test",
+     "p20": "p20@example.test",
+     "p21": "p21@example.test",
+     "p22": "p22@example.test",
+     "p23": "p23@example.test",
+     "p24": "p24@example.test",
+     "p25": "p25@example.test",
+     "p26": "p26@example.test",
+     "p27": "p27@example.test",
+     "p28": "p28@example.test",
+     "p29": "p29@example.test",
+     "p30": "p30@example.test",
+     "p31": "p31@example.test",
+     "p32": "p32@example.test",
+     "p33": "p33@example.test",
+     "p34": "p34@example.test",
+     "p35": "p35@example.test",
+     "p36": "p36@example.test",
+     "p37": "p37@example.test",
+     "p38": "p38@example.test",
+     "p39": "p39@example.test",
+     "p40": "p40@example.test",
+     "p41": "p41@example.test",
+     "p42": "p42@example.test",
+     "p43": "p43@example.test",
+     "p44": "p44@example.test",
+     "p45": "p45@example.test",
+     "p46": "p46@example.test",
+     "p47": "p47@example.test",
+     "p48": "p48@example.test",
+     "p49": "p49@example.test",
+     "p50": "p50@example.test",
+     "p51": "p51@example.test",
+     "p52": "p52@example.test",
+     "p53": "p53@example.test",
+     "p54": "p54@example.test",
+     "p55": "p55@example.test",
+     "p56": "p56@example.test",
+     "p57": "p57@example.test",
+     "p58": "p58@example.test",
+     "p59": "p59@example.test",
+     "p60": "p60@example.test",
+     "p61": "p61@example.test",
+     "p62": "p62@example.test",
+     "p63": "p63@example.test",
+     "p64": "p64@example.test",
+     "p65": "p65@example.test",
+     "p66": "p66@example.test",
+     "p67": "p67@example.test",
+     "p68": "p68@example.test",
+     "p69": "p69@example.test",
+     "p70": "p70@example.test",
+     "p71": "p71@example.test",
+     "p72": "p72@example.test",
+     "p73": "p73@example.test",
+     "p74": "p74@example.test",
+     "p75": "p75@example.test",
+     "p76": "p76@example.test",
+     "p77": "p77@example.test",
+     "p78": "p78@example.test",
+     "p79": "p79@example.test",
+     "p80": "p80@example.test",
+     "p81": "p81@example.test",
+     "p82": "p82@example.test",
+     "p83": "p83@example.test",
+     "p84": "p84@example.test",
+     "p85": "p85@example.test",
+     "p86": "p86@example.test",
+     "p87": "p87@example.test",
+     "p88": "p88@example.test",
+     "p89": "p89@example.test",
+     "p90": "p90@example.test",
+     "p91": "p91@example.test",
+     "p92": "p92@example.test",
+     "p93": "p93@example.test",
+     "p94": "p94@example.test",
+     "p95": "p95@example.test",
+     "p96": "p96@example.test",
+     "p97": "p97@example.test",
+     "p98": "p98@example.test",
+     "p99": "p99@example.test"
+    },
+    "resource_calendars": {}
+   },
+   "notice": "asha@example.test",
+   "calendar": "asha@example.test",
+   "answer": "too many people"
+  }
+ ]
+}

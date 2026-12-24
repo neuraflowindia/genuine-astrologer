@@ -2,7 +2,8 @@
 
 This projection cannot release capacity or clear an unresolved context. Those
 writes belong in the context-first transaction. Failed attempts or empty provider
-lists never imply that an exposed order is closed.
+lists never imply that an exposed order is closed: only its saved resolution does
+(`provider_terminal`, which the payment lane writes on the company's own answer).
 """
 
 from dataclasses import dataclass
@@ -113,7 +114,9 @@ def customer_actions(evidence, now):
     if (evidence.appointment == Appointment.REVIEW or
             evidence.payment in (Payment.CAPTURED, Payment.REFUNDED, Payment.PARTIALLY_REFUNDED, Payment.ATTENTION)):
         return {"customer_message_code": "payment_needs_review", "next_actions": ["contact_support", "check_status"]}
-    if evidence.resolution is not None:
+    if evidence.resolution is not None and not (evidence.resolution == Resolution.TERMINAL
+                                                and evidence.payment == Payment.PENDING):
+        # A closed order whose payment moves after all (the bank paid late): never "choose" while it does.
         return {"customer_message_code": "choose_new_time", "next_actions": ["choose_new_time"]}
     if (evidence.appointment == Appointment.HELD and evidence.hold_expires_at > now
             and evidence.order == Order.READY):

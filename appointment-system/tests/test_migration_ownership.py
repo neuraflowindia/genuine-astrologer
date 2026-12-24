@@ -45,6 +45,17 @@ Extended to session 07's fixes (plan `chunk-07-check-and-seal.md` sections 6.5 a
    on compared without their top-level comments (RD-73).
 14. 084 makes exactly `address_origin_valid`, re-made once from its running definition (082), which the comments before
    it name, and drops nothing.
+
+Extended to 2.0.0-rc.3 (the ways to talk; its build map, section 6), 085-090, and 091 (the unpaid order and the refund told
+once, 24 December 2026):
+
+15. 001-084 are never edited: their texts are exactly those the sealed `2.0.0-rc.2` holds (`SEALED_001_084`), 069 on
+   compared without their top-level comments (RD-73).
+16. No function is created or re-made in two of 085-091, nor twice in one; each file makes exactly the functions
+   `RC3` gives it, less those still `TO_COME`. The lane that makes a function takes its name out of `TO_COME` in the
+   same change; at the last join `TO_COME` is empty.
+17. Every function an 085-091 file re-makes names, in the comments before it, the last of 001-084 that made it; the only
+   functions dropped are the two whose argument list grows (`DROPPED_RC3`).
 """
 import hashlib
 import os
@@ -400,7 +411,8 @@ class OneOwnerSession07(unittest.TestCase):
         self.assertEqual(digest(''.join(sealed_line(n) for n in range(1, 84))), SEALED_001_083)
 
     def test_the_files_after_083_are_session_07_s(self):
-        later = sorted(p.name[:3] for p in path('083').parent.glob('[0-9][0-9][0-9]_*.sql') if p.name[:3] > '083')
+        # rc.3 adds 085-091, which `OneOwnerRC3` checks the same way.
+        later = sorted(p.name[:3] for p in path('083').parent.glob('[0-9][0-9][0-9]_*.sql') if '083' < p.name[:3] < '085')
         self.assertEqual(later, sorted(SESSION_07))
 
     def test_each_file_re_makes_exactly_its_functions_once_from_their_running_definitions(self):
@@ -420,6 +432,96 @@ class OneOwnerSession07(unittest.TestCase):
         self.assertEqual(remade, REMADE_07)
         self.assertEqual(self.last['address_origin_valid'], '082')
         self.assertEqual(dropped(list(SESSION_07)), set())
+
+
+# 2.0.0-rc.3: the functions each file makes, new and re-made (the build map's section 6). One file, one lane.
+RC3 = {
+    # Ways and contact (W); `cancelled_refund` is this release's shared schema's (S).
+    '085': {'cancelled_refund', 'contact_channel_answer', 'service_meeting_terms', 'meeting_words_line',
+            'message_pack_missing_words', 'message_pack_meeting_words', 'message_booking_facts', 'message_state', 'message_email_payload',
+            'message_booking_snapshot', 'booking_receipt_facts', 'entry_studio_support_change',
+            'privacy_erase_consultation', 'privacy_strip_booking', 'configure_message_pack', 'staff_booking_facts',
+            'plug_calendar_item'},
+    # The second notice and full days (N).
+    '086': {'start_notice', 'provider_timing', 'schedule_starts_from_windows', 'provider_day_starts',
+            'weekly_windows_valid', 'provider_windows'},
+    # A fee per way and online only (F).
+    '087': {'service_for_way', 'public_read_route_choices'},
+    # The cancellation rule, one shared cancel, cancelling online, the cancelled row (C).
+    '088': {'cancellation_verdict', 'booking_money_held', 'booking_change_mode', 'booking_cancel_offer', 'booking_cancelled_money', 'cancelled_email_goes',
+            'cancel_confirmed_booking', 'staff_cancel_answer', 'my_booking_open', 'my_booking_admission', 'lock_my_booking_context',
+            'api_booking_cancel', 'entry_studio_appointment_cancel', 'entry_studio_appointment_reschedule',
+            'studio_appointment_reschedule', 'staff_appointment_answer', 'studio_move_times', 'queue_format3_booking',
+            'plug_money_to_do', 'consume_booking_lookup_limits', 'api_booking_link', 'api_booking_lookup_list',
+            'api_booking_lookup_start', 'api_booking_lookup_resend', 'api_booking_lookup_check', 'api_create_context',
+            'control_guard_context'},
+    # Connecting a person after installation (P).
+    '089': {'connect_person'},
+    # The functions several parts share (S).
+    '090': {'notice_bands_valid', 'contact_rule_valid', 'service_fees_valid', 'provider_timing_valid',
+            'cancellation_valid', 'settings_provider_valid', 'settings_service_valid', 'validate_business_v3',
+            'public_read_promise_route', 'public_read_provider', 'public_read_body', 'plug_settings_sections',
+            'plug_settings_projection', 'plug_settings_merge', 'entry_reserve_checkout_v3',
+            # The settings save looks at the website's own message pack (the fix round's S1).
+            'company_save_settings_body'},
+    # An order nobody paid is closed, and one refund is told once (fix D).
+    '091': {'payment_under_way', 'entry_close_unpaid_order', 'close_unpaid_order', 'abandon_unattempted', 'claim_payment_recovery_v1',
+            'entry_finish_payment_recovery', 'entry_api_wake_payment_recovery', 'entry_studio_inbox_retry', 'message_review',
+            'refund_known', 'refund_total_told', 'refund_told', 'cancellation_refunded', 'entry_observe_payment',
+            'entry_observe_financial_resource'},
+}
+# Named above, not made yet. A lane that makes one takes it out here in the same change; empty at the last join.
+TO_COME = {
+    '085': set(),
+    '086': set(),
+    '087': set(),
+    '088': set(),
+    '089': set(),
+    '090': set(),
+    '091': set(),
+}
+# The move's two functions gain `p_asked_by` (default NULL, so an older caller's eight arguments still fit).
+DROPPED_RC3 = {'entry_studio_appointment_reschedule', 'studio_appointment_reschedule'}
+SEALED_001_084 = '7cd40cdcec56d30f5bbf102b82423da90de39b0db75c2a116f040806378477d0'
+
+
+class OneOwnerRC3(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.made = {number: created(number) for number in RC3}
+        cls.last = {}
+        for number in ['%03d' % n for n in range(1, 85)]:
+            for name in functions(path(number).read_text()):
+                cls.last[name] = number
+
+    def test_001_to_084_are_as_the_sealed_release_holds_them(self):
+        self.assertEqual(digest(''.join(sealed_line(n) for n in range(1, 85))), SEALED_001_084)
+
+    def test_the_files_after_084_are_this_release_s(self):
+        later = sorted(p.name[:3] for p in path('084').parent.glob('[0-9][0-9][0-9]_*.sql') if p.name[:3] > '084')
+        self.assertEqual(later, sorted(RC3))
+
+    def test_every_function_has_one_owner(self):
+        owned = [name for names in RC3.values() for name in names]
+        self.assertEqual(len(owned), len(set(owned)))
+        for number, names in TO_COME.items():
+            self.assertLessEqual(names, RC3[number], number)
+
+    def test_each_file_makes_exactly_its_functions_once_from_their_running_definitions(self):
+        for number, made in self.made.items():
+            self.assertEqual(set(made), RC3[number] - TO_COME[number], number)
+            text = path(number).read_text()
+            before = 0
+            for start, name, length in sorted((text.index(s[0]), name, len(s[0])) for name, s in made.items()):
+                self.assertEqual(len(made[name]), 1, (number, name))
+                comments = ' '.join(COMMENT.findall(text[before:start]))
+                before = start + length
+                if name in self.last:
+                    self.assertIn(self.last[name], set(SOURCE_04.findall(comments)), (number, name))
+
+    def test_nothing_else_is_dropped(self):
+        self.assertEqual(dropped(['088']), {name for name in DROPPED_RC3 if name not in TO_COME['088']})
+        self.assertEqual(dropped([number for number in RC3 if number != '088']), set())
 
 
 @unittest.skipUnless(os.environ.get('BOOKING_SQL_TEST_TARGET'), 'Owned isolated SQL target required.')

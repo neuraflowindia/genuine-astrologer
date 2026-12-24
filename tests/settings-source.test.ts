@@ -13,8 +13,10 @@ test('today’s settings pass their check', () => {
   const s = today();
   assert.match(s.revision, /^[a-f0-9]{64}$/);
   assert.equal(s.switches.whatsapp, true);
-  // video waits for his Google connection and in-person readings are off: each reading is offered by phone today
-  assert.deepEqual(s.readings.muhurat, { on: true, fee_rupees: 1100, minutes: 30, meetings: ['phone'], kinds: 2 });
+  // video waits for his Google connection and in-person readings are off: each reading is offered by text chat and audio call
+  const { promise, ...muhurat } = s.readings.muhurat;
+  assert.deepEqual(muhurat, { on: true, fee_rupees: 1100, fees: null, minutes: 30, meetings: ['chat', 'phone'], kinds: 3 });
+  assert.match(promise ?? '', /^[a-f0-9]{64}$/);
   assert.equal(s.details.phone_display, '+91 89505 75678');
   assert.equal(s.reviews.length, 22);
   assert.deepEqual(s.reviews[0], { id: 'r1', name: 'Sunita M.', place: 'Jaipur', text: { en: 'Got my daughters kundli matched with two rishtas. He told us clearly which one suits her better and why, and what to keep in mind later on. No long list of poojas or stones to buy. Very patient with my 100 questions 🙏' }, stars: null, shown: true });
@@ -56,7 +58,12 @@ test('switches: every catalogue key, each true or false; an unknown key is ignor
 test('booking and its rules', () => {
   refuses((d) => { d.booking.extra = true; }, /booking/);
   refuses((d) => { d.booking.rules.open = '25:00'; }, /open/);
+  refuses((d) => { d.booking.rules.open = '24:00'; }, /open/);
+  refuses((d) => { d.booking.rules.close = '24:01'; }, /close/);
   refuses((d) => { d.booking.rules.open = '19:00'; d.booking.rules.close = '10:00'; }, /open before it closes/);
+  refuses((d) => { d.booking.rules.notice_bands = [{ start: '22:00', end: '06:00' }]; }, /notice_bands/);
+  refuses((d) => { d.booking.contact_rule = { phone: ['pigeon'] }; }, /contact_rule/);
+  refuses((d) => { d.booking.lookup = 'passport'; }, /lookup/);
   refuses((d) => { d.booking.rules.days = [1, 1]; }, /listed twice/);
   refuses((d) => { d.booking.rules.days = [7]; }, /days/);
   refuses((d) => { d.booking.rules.notice_minutes = -1; }, /notice_minutes/);
@@ -69,10 +76,12 @@ test('readings: the six slugs, whole fees, ways to talk once each; another servi
   refuses((d) => { d.readings.muhurat.fee_rupees = 10.5; }, /fee_rupees/);
   refuses((d) => { d.readings.muhurat.meetings = []; }, /a reading that is on needs a way to talk/);
   const quiet = rawSettings();
-  quiet.readings.muhurat = { on: false, fee_rupees: 0, minutes: 30, meetings: [], kinds: 0 };
+  quiet.readings.muhurat = { on: false, fee_rupees: 0, fees: null, minutes: 30, meetings: [], kinds: 0, promise: null };
   assert.equal(parseSettings(quiet).readings.muhurat.on, false);
   refuses((d) => { d.readings.muhurat.meetings = ['phone', 'phone']; }, /listed twice/);
   refuses((d) => { d.readings.muhurat.meetings = ['carrier-pigeon']; }, /meetings/);
+  refuses((d) => { d.readings.muhurat.fees = { chat: 10.5 }; }, /fees/);
+  refuses((d) => { d.readings.muhurat.fees = { telegram: 100 }; }, /fees/);
   refuses((d) => { d.readings.muhurat.colour = 'gold'; }, /readings\.muhurat/);
 
   const logs: string[] = [];

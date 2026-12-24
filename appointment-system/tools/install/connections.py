@@ -26,4 +26,8 @@ def migration_connection(dsn,installation):
    connect_timeout=3,prepare_threshold=None,autocommit=True)
   with psycopg.connect(**config) as connection:yield connection
  except ConversionError:raise
- except (StorageUnavailable,psycopg.Error,KeyError):raise ConversionError('conversion_connection_unavailable') from None
+ except (StorageUnavailable,psycopg.Error,KeyError) as error:
+  refusal=ConversionError('conversion_connection_unavailable')
+  # Of the database's own error only the name of the migration it stands in goes on (`migrate.apply`).
+  if file:=getattr(error,'schema_file',None):refusal.schema_file=file
+  raise refusal from None

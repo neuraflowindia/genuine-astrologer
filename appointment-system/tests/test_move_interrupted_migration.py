@@ -3,8 +3,8 @@ own tools.
 
 The move proof's set-up (`tests/test_move_from_1x.py`) makes and fills the 1.x database and the website's project
 folder. The move then runs to step 4 (`settings_written`). Step 5 (`migrated`) runs with the owner's connection failing
-right after the text of 073 has run, inside `migrate.apply`'s one transaction (every pending file and its bookkeeping
-row in one transaction, `engine/appointment_system/migrate.py`), as a statement of 073 failing would; by then 069-072
+right after the text of 073 has run, inside `migrate.apply`'s one transaction (every pending file sent as one text, then
+their bookkeeping rows, `engine/appointment_system/migrate.py`), as a statement of 073 failing would; by then 069-072
 and 073's own drops have happened inside that transaction. Afterwards:
 
 - the move stops with that error, and its journal holds steps 1 to 4 and no `migrated` step;
@@ -82,10 +82,16 @@ class Interrupted(harness.Move):
                 return getattr(self.connection, name)
 
             def execute(self, statement, *arguments, **options):
-                answer = self.connection.execute(statement, *arguments, **options)
-                if statement == last[0]:
-                    # What the failed transaction had done by then: every file to 072 recorded, 073's drops made.
+                whole = not isinstance(statement, str) or last[0] not in statement
+                answer = self.connection.execute(
+                    statement if whole else statement[:statement.index(last[0]) + len(last[0])], *arguments, **options)
+                if not whole:
+                    # What the failed transaction had done by then: 069's and 070's functions made, 073's drops made,
+                    # and no file recorded yet (the rows follow the last file).
                     cls.inside = {
+                        'made': self.connection.execute(
+                            "SELECT count(DISTINCT proname) FROM pg_proc WHERE pronamespace='appointment_system'::regnamespace "
+                            "AND proname IN ('public_read_largest_bytes','staff_own_profile_save')").fetchone()[0],
                         'recorded': self.connection.execute(
                             'SELECT count(*) FROM appointment_system.schema_migrations').fetchone()[0],
                         'dropped': self.connection.execute(
@@ -126,9 +132,7 @@ class Interrupted(harness.Move):
 
     def test_073_failed_after_069_to_072_and_its_own_drops_had_run(self):
         self.assertIn(FAILURE, str(self.failure))
-        from appointment_system.migrate import migration_sources
-        before_073 = [name for name, _, _ in migration_sources() if name < '073']
-        self.assertEqual(self.inside, {'recorded': len(before_073), 'dropped': True})
+        self.assertEqual(self.inside, {'made': 2, 'recorded': len(self.before_step_5['migrations']), 'dropped': True})
 
     def test_the_failed_step_left_no_migrated_step_in_the_journal(self):
         from tools.install.move import STEPS

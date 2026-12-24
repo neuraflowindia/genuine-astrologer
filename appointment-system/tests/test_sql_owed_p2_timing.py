@@ -174,16 +174,19 @@ class WindowsSQL(SettingsV3Fixture):
 
 
 class ShapeRuleSQL(SettingsV3Fixture):
-    """E4: her conversation hours may not end at 24:00 nor touch; contact hours may do both."""
+    """E4: her conversation hours may not touch; contact hours may. Hours that end at 24:00 (full days, RD-203; refused
+    before 086) take no grace, because a start after midnight belongs to the next day."""
 
     def valid(self,profile):
         return self.db.scalar('SELECT appointment_system.provider_profile_valid('+literal(profile)+'::jsonb);')=='t'
 
-    def test_hours_ending_at_24_00_and_touching_windows_are_refused(self):
+    def test_grace_past_midnight_and_touching_windows_are_refused(self):
         base_profile=full_profile()
         window={'weekday':0,'start':'20:00','end':'23:00','start_grace_minutes':0,'extra_starts':[]}
         self.assertTrue(self.valid(base_profile|{'hours':[window]}))
-        self.assertFalse(self.valid(base_profile|{'hours':[window|{'end':'24:00'}]}))
+        self.assertTrue(self.valid(base_profile|{'hours':[window|{'end':'24:00'}]}))
+        self.assertFalse(self.valid(base_profile|{'hours':[window|{'end':'24:00','start_grace_minutes':1}]}))
+        self.assertTrue(self.valid(base_profile|{'hours':[window|{'end':'23:50','start_grace_minutes':9}]}))
         self.assertFalse(self.valid(base_profile|{'hours':[window|{'end':'23:50','start_grace_minutes':10}]}))
         touching=[window|{'start':'10:00','end':'12:00'},window|{'start':'12:00','end':'14:00'}]
         self.assertFalse(self.valid(base_profile|{'hours':touching}))
@@ -192,7 +195,7 @@ class ShapeRuleSQL(SettingsV3Fixture):
         self.assertTrue(self.valid(base_profile|{'hours':apart}))
         # The same rule through her profile save.
         self.refused('P0422','invalid provider profile',self.profile_statement(base_profile|{'hours':touching}))
-        self.refused('P0422','invalid provider profile',self.profile_statement(base_profile|{'hours':[window|{'end':'24:00'}]}))
+        self.refused('P0422','invalid provider profile',self.profile_statement(base_profile|{'hours':[window|{'end':'24:00','start_grace_minutes':1}]}))
 
     def test_contact_hours_may_end_at_24_00_and_touch(self):
         profile=full_profile()|{'contact_hours':[{'weekday':0,'start':'10:00','end':'12:00'},{'weekday':0,'start':'12:00','end':'24:00'}]}

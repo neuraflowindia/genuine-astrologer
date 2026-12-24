@@ -700,6 +700,123 @@ C4_BUILT = (
 )
 
 
+# Chunk 12 (2.0.0-rc.3; the build map of the ways to talk, section 2): each new member, accepted and refused.
+NIGHT = {"start": "22:00", "end": "06:00", "notice_minutes": 1440}
+WAYS = ["chat", "phone", "google_meet"]
+FEES = {"chat": 150000, "google_meet": 210000}
+
+
+def _service(**changes):
+    return _changed((("services", 0), service(**changes)))
+
+
+def _timing(**changes):
+    return _changed((("providers", 0, "timing"), {"notice_minutes": None, "horizon_days": None,
+                                                  "buffer_after_minutes": None} | changes))
+
+
+def every_c12_member():
+    """One document with every member rc.3 adds, so each single change to it is judged alike by both sides."""
+    document = _two(provider(payment=provider()["payment"] | {"direct": False, "online_only": True},
+                             cancellation={"rule": "refund_then_move", "hours": 24},
+                             timing={"notice_minutes": 90, "horizon_days": None, "buffer_after_minutes": None,
+                                     "notice_bands": [dict(NIGHT)]}))
+    document["services"] = [service(meetings=list(WAYS), fees=dict(FEES))]
+    document["messages"]["grid"]["booking_cancelled"] = dict(REMINDER)
+    return document | {"lookup": "code", "self_cancel": True, "email_required": True,
+                       "contact_rule": {"phone": ["phone_in", "whatsapp"]},
+                       "notice_bands": [dict(NIGHT), {"start": "06:00", "end": "07:30", "notice_minutes": 600}]}
+
+
+C12_VALID = (
+    ("c12-every-new-member", every_c12_member(), None),
+    ("c12-chat-alone", _service(meetings=["chat"]), None),
+    ("c12-four-ways", _service(meetings=["in_person", *WAYS], location=IN_PERSON), None),
+    ("c12-contact-rule-one-way", base() | {"contact_rule": {"phone": ["whatsapp"]}},
+     "A rule may stand while no service offers an audio call; it then reaches nobody."),
+    ("c12-contact-rule-india-only", base() | {"contact_rule": {"phone": ["phone_in"]}}, None),
+    ("c12-contact-rule-any-call", base() | {"contact_rule": {"phone": ["whatsapp", "phone"]}}, None),
+    ("c12-email-required", base() | {"email_required": True}, "Apart from `required_contacts` and the email-code switch."),
+    ("c12-email-not-required", base() | {"email_required": False}, None),
+    ("c12-notice-bands-none", base() | {"notice_bands": []}, None),
+    ("c12-notice-bands-touching", base() | {"notice_bands": [
+        {"start": "22:00", "end": "02:00", "notice_minutes": 0}, {"start": "02:00", "end": "06:00", "notice_minutes": 10080},
+        {"start": "06:00", "end": "22:00", "notice_minutes": 90}]}, "Three bands that together are the whole day."),
+    ("c12-notice-bands-almost-the-whole-day", base() | {"notice_bands": [
+        {"start": "00:01", "end": "00:00", "notice_minutes": 60}]}, None),
+    ("c12-own-bands", _timing(notice_minutes=60, notice_bands=[dict(NIGHT)]), None),
+    ("c12-own-bands-none", _timing(notice_bands=[]), None),
+    ("c12-fee-for-one-way", _service(meetings=list(WAYS), fees={"chat": 1}), None),
+    ("c12-fee-per-question-at-the-limit", _service(meetings=["chat"], fees={"chat": 214748364}, pricing={
+        "kind": "per_question", "amount_paise": 100, "maximum_questions": 10}), None),
+    ("c12-online-only", _payment(online_only=True), None),
+    ("c12-online-only-off", _payment(online=False, online_only=False), None),
+    ("c12-refund-then-move", _changed((("providers", 0, "cancellation"), {"rule": "refund_then_move", "hours": 12})), None),
+    ("c12-self-cancel", base() | {"lookup": "code", "self_cancel": True}, None),
+    ("c12-self-cancel-off", base() | {"self_cancel": False}, None),
+    ("c12-cancelled-row", _changed((("messages", "grid", "booking_cancelled"), {"whatsapp": False, "sms": False, "email": False})),
+     "Every channel off: the customer gets no cancelled message."),
+)
+C12_REFUSED = [
+    ("c12-ways-five", "meetings", ("services", 0, "meetings"), ["chat", "phone", "google_meet", "in_person", "chat"]),
+    ("c12-ways-chat-twice", "meetings", ("services", 0, "meetings"), ["chat", "chat"]),
+    ("c12-ways-unknown", "meetings", ("services", 0, "meetings"), ["whatsapp"]),
+    ("c12-website-meeting-chat", "meeting", ("meeting",), "chat"),
+    ("c12-contact-rule-empty", "contact_rule", ("contact_rule",), {"phone": []}),
+    ("c12-contact-rule-no-way", "contact_rule", ("contact_rule",), {}),
+    ("c12-contact-rule-chat", "contact_rule", ("contact_rule",), {"phone": ["phone"], "chat": ["whatsapp"]}),
+    ("c12-contact-rule-two-ordinary-calls", "contact_rule", ("contact_rule",), {"phone": ["phone_in", "phone"]}),
+    ("c12-contact-rule-twice", "contact_rule", ("contact_rule",), {"phone": ["whatsapp", "whatsapp"]}),
+    ("c12-contact-rule-three", "contact_rule", ("contact_rule",), {"phone": ["whatsapp", "phone", "phone_in"]}),
+    ("c12-contact-rule-unknown", "contact_rule", ("contact_rule",), {"phone": ["sms"]}),
+    ("c12-contact-rule-text", "contact_rule", ("contact_rule",), "phone"),
+    ("c12-contact-rule-null", "contact_rule", ("contact_rule",), None),
+    ("c12-email-required-text", "email_required", ("email_required",), "yes"),
+    ("c12-email-required-null", "email_required", ("email_required",), None),
+    ("c12-notice-bands-four", "notice_bands", ("notice_bands",), [
+        {"start": f"{hour:02d}:00", "end": f"{hour:02d}:30", "notice_minutes": 60} for hour in (1, 2, 3, 4)]),
+    ("c12-notice-bands-overlap-across-midnight", "notice_bands", ("notice_bands",), [
+        dict(NIGHT), {"start": "05:59", "end": "07:00", "notice_minutes": 60}]),
+    ("c12-notice-bands-one-inside-another", "notice_bands", ("notice_bands",), [
+        {"start": "23:00", "end": "23:30", "notice_minutes": 60}, dict(NIGHT)]),
+    ("c12-notice-bands-same-twice", "notice_bands", ("notice_bands",), [dict(NIGHT), dict(NIGHT)]),
+    ("c12-notice-bands-no-length", "notice_bands", ("notice_bands",), [NIGHT | {"end": "22:00"}]),
+    ("c12-notice-bands-end-24", "notice_bands", ("notice_bands",), [NIGHT | {"end": "24:00"}]),
+    ("c12-notice-bands-end-one-digit", "notice_bands", ("notice_bands",), [NIGHT | {"end": "6:00"}]),
+    ("c12-notice-bands-too-long", "notice_bands", ("notice_bands",), [NIGHT | {"notice_minutes": 10081}]),
+    ("c12-notice-bands-unknown-key", "notice_bands", ("notice_bands",), [NIGHT | {"weekday": 0}]),
+    ("c12-notice-bands-null", "notice_bands", ("notice_bands",), None),
+    ("c12-self-cancel-without-lookup", "self_cancel", ("self_cancel",), True),
+    ("c12-self-cancel-text", "self_cancel", ("self_cancel",), "true"),
+    ("c12-online-only-not-boolean", "payment", ("providers", 0, "payment", "online_only"), 1),
+    ("c12-cancellation-new-rule-without-hours", "cancellation", ("providers", 0, "cancellation"),
+     {"rule": "refund_then_move", "hours": None}),
+    ("c12-cancellation-new-rule-other-hours", "cancellation", ("providers", 0, "cancellation"),
+     {"rule": "refund_then_move", "hours": 36}),
+    ("c12-cancelled-row-missing-channel", "messages", ("messages", "grid", "booking_cancelled"), {"whatsapp": True, "sms": True}),
+    ("c12-cancelled-row-not-boolean", "messages", ("messages", "grid", "booking_cancelled"), REMINDER | {"email": "off"}),
+]
+C12_BUILT = (
+    ("c12-chat-without-a-number-asked", "required_contacts", _service(meetings=["chat"]) | {"required_contacts": []}),
+    ("c12-self-cancel-name-and-phone", "self_cancel", base() | {"lookup": "name_phone", "self_cancel": True}),
+    ("c12-own-bands-without-own-notice", "timing", _timing(notice_bands=[dict(NIGHT)])),
+    ("c12-own-bands-overlap", "timing", _timing(notice_minutes=0, notice_bands=[dict(NIGHT), dict(NIGHT)])),
+    ("c12-own-bands-null", "timing", _timing(notice_minutes=0, notice_bands=None)),
+    ("c12-fees-without-ways", "fees", _service(fees={"google_meet": 100})),
+    ("c12-fees-other-way", "fees", _service(meetings=["chat"], fees={"phone": 100})),
+    ("c12-fees-none", "fees", _service(meetings=["chat"], fees={})),
+    ("c12-fees-zero", "fees", _service(meetings=["chat"], fees={"chat": 0})),
+    ("c12-fees-fraction-of-a-paisa", "settings", _service(meetings=["chat"], fees={"chat": 99.5})),
+    ("c12-fees-text", "fees", _service(meetings=["chat"], fees={"chat": "100"})),
+    ("c12-fees-null", "fees", _service(meetings=["chat"], fees=None)),
+    ("c12-fees-over-the-limit", "fees", _service(meetings=["chat"], fees={"chat": 2147483648})),
+    ("c12-fees-over-the-limit-for-all-questions", "fees", _service(meetings=["chat"], fees={"chat": 214748365}, pricing={
+        "kind": "per_question", "amount_paise": 100, "maximum_questions": 10})),
+    ("c12-online-only-beside-direct", "payment", _payment(direct=True, online_only=True)),
+    ("c12-online-only-without-online", "payment", _payment(online=False, online_only=True)),
+)
+
+
 def _rendered(document):
     return (json.dumps(document, ensure_ascii=False, indent=1) + "\n").encode("utf-8")
 
@@ -735,7 +852,7 @@ def _valid_cases():
             yield _measured(_entry(name, "valid"), document), compact(document)
         else:
             yield _entry(name, "valid", note=note), _rendered(document)
-    for name, document, note in C4_VALID:
+    for name, document, note in (*C4_VALID, *C12_VALID):
         yield _entry(name, "valid", note=note), _rendered(document)
     gap = between_measures()
     note = ("Python accepts and SQL refuses: each side keeps today's measure (S9). Python counts compact canonical "
@@ -758,9 +875,9 @@ def _invalid_cases():
         yield _entry(name, "invalid", field, stage=stage, note=note), _raw_case(name, old, new)
     for name, old, new, note in PYTHON_ONLY:
         yield _entry(name, "invalid", "settings", sql="accept", note=note), _raw_case(name, old, new)
-    for name, field, path, value in C4_REFUSED:
+    for name, field, path, value in (*C4_REFUSED, *C12_REFUSED):
         yield _entry(name, "invalid", field), _rendered(_changed((path, value)))
-    for name, field, document in C4_BUILT:
+    for name, field, document in (*C4_BUILT, *C12_BUILT):
         yield _entry(name, "invalid", field), _rendered(document)
     big = over_ceiling()
     yield _measured(_entry("s9-over-the-ceiling", "invalid", "settings"), big), compact(big)

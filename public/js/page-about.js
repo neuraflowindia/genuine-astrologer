@@ -1,5 +1,4 @@
-/* Genuine Astrologer — About Vinay (/about/): the page's five scenes and its living layers (05-other-pages.md §5).
-   Owner: page builder D. Markup pages/about/; styles css/page-about.css. Uses window.Scenes (js/scene.js): every keyframe
+/* Genuine Astrologer — About Vinay (/about/): the page's five scenes and its living layers. Markup pages/about/; styles css/page-about.css. Uses window.Scenes (js/scene.js): every keyframe
    list ends at the element's natural CSS state; transform, opacity and clip-path only; words readable by 600 ms, buttons
    usable by 1,000 ms (opacity only; pointer events are never switched off). Living layers run only on screen, on a
    visible tab and after their section's scene (.is-live); never under reduced motion (a still frame). No motion controls.

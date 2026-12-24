@@ -10,26 +10,119 @@ Under a saved format 3 document with `meeting: google_meet`, every confirmed boo
 | --- | --- | --- |
 | Her calendar address | the installation's private calendar map `resource_calendars`: `{"<provider id>": "<her email>"}` | Checked by `resource_calendar_map_valid` (046:18-38): each key is a provider id of the format 3 document being judged, in **any** status (draft, active or archived; providers are never removed, S5, so a saved map stays valid after every later save); each value is a lowercase address equal to `resource_notifications.<id>`; all values unique; at most 100; an empty map is valid. The meeting kind is not checked. Version 2 keeps exactly its rule (in person, ids from `resources`); version 1 never has a map. |
 | Who may be mapped | the database only (D17) | Every caller judges against the document it is given or the saved one (`current_business()`): `configure_installation`, `configure_resource_calendars` and both owner saves. Python checks only the map's form and the address rule (`settings.py:393-401`) and **no** membership on version 3 (`configuration.py:32-39`), so an astrologer added by a save after installation never stops the process from starting. |
-| Her Google OAuth client and declared owner | host secret `BOOKING_GOOGLE_RESOURCES` (`google_resources.py:40-72`) | Its `resources` entry `calendar_<id>` names `owner_email` (must equal the map), `active_client` and `retained_clients`. The database row in `google_resources` is written from the same metadata by the owner-only `configure_google_resources` (040:138-167), which refuses an owner other than the map's. |
+| Her Google OAuth client and declared owner | host secret `BOOKING_GOOGLE_RESOURCES` (`google_resources.py:40-72`) | Its `resources` entry `calendar_<id>` names `owner_email` (must equal the map), `active_client` and `retained_clients`. The database row in `google_resources` is written from the same entry by `tools/setup.py connect-google` (2.0.0-rc.3) → the owner-only `configure_google_resources` (040:138-167), which refuses an owner other than the map's. |
 | The key that seals her grant | host secret `BOOKING_GOOGLE_RESOURCE_KEYS` (`google_resources.py:69-72`) | The grant is encrypted at rest (`ResourceCipher`); no token is ever in a file or a log. |
-| Adding her to the map | the owner set-up step `tools.setup.configure_resource_calendars(connection, installation, expected_profile=…, expected_worker=…, new_worker=…)` (`tools/setup.py:62-102`) → SQL `configure_resource_calendars` (042:387-420) | Booking closed (`enabled` and `requested_enabled` both off), the expected installation and worker digests, nothing outside the map changed, no live lease. Entries are append-only: an existing owner can be neither removed nor changed, so old events keep their owner for clean-up. The full closed procedure is "Supported closed cutover" in [private-resource-calendars.md](private-resource-calendars.md). |
+| Her address in the committed project file | the word `BOOKING_PERSON_EMAILS` in both maps; the protected value of that name holds `{"<provider id>": "<her email>"}` | The file may be public, so it names no person. The one loader (`configuration.with_private_addresses`) puts the address in before anything reads the maps; the database's stored copy keeps the address itself ("The people's addresses" in [contained-setup.md](contained-setup.md)). |
+| Adding her after installation | `tools/setup.py connect-person` (2.0.0-rc.3) → SQL `connect_person` (089) | Her notice address and her calendar address together, for one person at a time: "Connecting a person after installation" below. |
+| Adding a map while installing a new release | the owner set-up step `tools.setup.configure_resource_calendars(connection, installation, expected_profile=…, expected_worker=…, new_worker=…)` (`tools/setup.py:62-102`) → SQL `configure_resource_calendars` (042:387-420) | Booking closed (`enabled` and `requested_enabled` both off), the expected installation and worker digests, nothing outside the map changed, no live lease. Entries are append-only: an existing owner can be neither removed nor changed, so old events keep their owner for clean-up. The full closed procedure is "Supported closed cutover" in [private-resource-calendars.md](private-resource-calendars.md). |
 
 Internal names (never shown): her Google resource is `calendar_<id>` and her grant role `doctor-<id>` (`google_oauth.py:47-55`; SQL `google_resource_owner` and `google_resource_role`, 040:24-38). A doctor grant never becomes a staff or company sign-in and never reaches Drive.
 
-**Known limit (open).** Her address must already be in the installation's `resource_notifications` before she can be mapped, and nothing writes that entry after installation today (`configure_resource_calendars` appends only `resource_calendars`; the set-up step refuses a manifest changed outside the map). P4 (chunks 10 and 12) or chunk 23's plan must own that step; the map itself is ready for it.
+### Connecting a person after installation (version 2.0.0-rc.3, migration 089)
 
-The set-up step seeds jobs only for **in-person** bookings. A Meet job queued before her map entry existed has already gone to attention (`google_calendar_binding_invalid`, below); after mapping and connecting her, retry it from the staff inbox (`entry_studio_inbox_retry`, 001:4323ff).
+A person added to the settings of an installed website gets her two private addresses with one step: the address her notices go to (`resource_notifications`) and the address of her Google Calendar (`resource_calendars`). Both are saved or neither, and they must be the same address (the map's rule, above). No Google account is touched by this step: the whole way to a working Google Meet link is "From a new person to a working Google Meet link" below.
+
+From the project folder, with `BOOKING_MIGRATION_DATABASE_URL` (the owner's address, as for the other set-up steps), `BOOKING_PERSON_NOTICE_EMAIL` and `BOOKING_PERSON_CALENDAR_EMAIL` in the protected process environment, and `BOOKING_PERSON_EMAILS` when the project file marks people already:
+
+```
+python appointment-system/tools/setup.py connect-person --person asha --dry-run
+python appointment-system/tools/setup.py connect-person --person asha --reason "Asha takes video consultations"
+```
+
+The first line checks everything on the real database and takes all of it back; the second does it. The addresses are read only from the environment, never printed and never written into the project file: her two entries there become the word `BOOKING_PERSON_EMAILS`, also where the file named her address before. Other people's entries stay as the file has them. `--person` is her id in the settings; `--reason` (5–300 characters, no address in it) is kept with the booking switch's records and has a standard text when left out.
+
+**Booking is closed for a moment.** When it was on, the step switches it off, saves the two addresses and asks for it back on, all in one transaction; a refusal leaves it as it was. Booking opens again once the worker has published that: within about a minute when `BOOKING_WAKE_KEY` is in the environment too, otherwise at the worker's next turn. Booking that was off stays off. While a customer is paying the step refuses, so choose a quiet moment.
+
+| Answer | Meaning |
+| --- | --- |
+| `connected` | both addresses are saved; `booking` is `reopening`, or `untouched` when it was off; `project_file_written` says whether `appointment-settings/project.json` was rewritten, with the word in place of her address; `follow` lists what is left (below) |
+| `unchanged` | she already had exactly these addresses: booking was not closed; the project file is brought in line when it was not |
+| `would_connect` | a dry run: it would connect her; nothing changed |
+| `setup_payment_under_way` | a customer is paying at this moment, and closing booking would give up the time held for that payment. Nothing was changed; run it again in a quarter of an hour (a held time lasts ten minutes) |
+| `setup_value_missing` | the value named in `value` is not in this terminal's environment; no database was opened |
+| `setup_person_unknown` | no active or draft person of the saved settings has this id |
+| `setup_person_address_missing`, `setup_person_address_invalid` | one of the two values is absent, or is not a plain address in small letters |
+| `setup_person_addresses_differ` | the two values are not the same address |
+| `setup_person_calendar_saved` | her calendar is already saved with another address. A saved calendar never changes (old meetings are removed from it); a change of owner needs its own planned step |
+| `setup_person_address_taken` | the address is another person's calendar |
+| `setup_person_limit` | the website already holds 100 people's addresses |
+| `setup_reason_invalid` | the reason is too short, too long or holds a line break |
+| `setup_person_refused` | the database refused the two addresses together with what it already holds; nothing was saved |
+| `setup_project_file_unverified` | both addresses are saved, but the rewritten project file did not read back: run the same command again |
+| `setup_person_emails_missing`, `setup_person_emails_invalid`, `setup_person_emails_differ` | `BOOKING_PERSON_EMAILS` in this terminal does not fit the project file, or names another address for her than the two values; the message says which person ([contained-setup.md](contained-setup.md)). Nothing was changed. A second run for her needs the value here, because the file marks her by then |
+| `setup_installation_mismatch` | the project file and the database differ in something else than this person's two addresses |
+
+A person who had a notice address but no calendar may get a new address for both here.
+
+**What is left** (`follow`) are steps 4 to 8 of the list below.
+
+### From a new person to a working Google Meet link
+
+The whole way, in order. "The operator" is whoever holds the website's hosting and the database owner's login; "the room" is the team's own control room, through which people sign in ([room-plug.md](room-plug.md)). For a website whose first Google connection already works, step 1 is done and step 5 only gains one entry.
+
+1. **Google's console, once for each website** (the operator, at `console.cloud.google.com`, signed in as the account that owns the Google project):
+   1. turn on the **Google Calendar API** for the project;
+   2. fill in the consent screen (name, support address, the website's address), audience **External**, with the three permissions of "How she connects", and set its publishing status to **In production**. While it says "Testing", only the listed test users can approve and every approval ends after 7 days, which closes the person's booking;
+   3. make an OAuth client of the type **Web application**: authorised JavaScript origin `<origin>`, authorised redirect address `<origin>/api/company/resources/callback`, both exactly the website's own address. Its id and secret go into step 5.
+
+   Until Google has verified the project, it may first show the person an "unverified app" page (she continues past it), and at most 100 people can approve; verification is asked for on the same consent screen.
+2. **The person in the settings.** She is added as a person (draft or active) and saved in the room; `--person` below is her id there. On a format 3 website, Google Meet is one of the ways she offers.
+3. **Her two addresses in the database** (the operator): `connect-person`, first with `--dry-run` (above). Booking closes for a moment and comes back by itself. Her address must be a Google account that owns its own calendar.
+4. **Her address on the hosting, then the project file** (the operator), in this order and straight away:
+   1. on the hosting's production environment, `BOOKING_PERSON_EMAILS` gains her: one line, `{"<her id>": "<her address>"}`, with everybody the project file marks;
+   2. the same line as the secret `BOOKING_PERSON_EMAILS` of the website's repository (Settings, Secrets and variables, Actions, the Secrets tab; never the Variables tab), and check that the two backup workflows in `.github/workflows/` are this release's, which hand it on ([upgrade-2x.md](upgrade-2x.md), step 1);
+   3. with the same line in the terminal's environment, `python appointment-system/tools/setup.py check` answers `complete`: the value, the file and the database say the same;
+   4. commit `appointment-settings/project.json` and publish the website again.
+
+   The value comes first because the file names no address, only the word: published without her in the value, the website does not start and the daily copy refuses. Until the new publication runs, a notice to her new address, or the calendar copy of an in-person booking of hers, stops for attention in the staff inbox (retry it there afterwards). From now on every tool that reads the project file needs the line in its environment.
+5. **Her entry on the hosting** (the operator), only once step 4 is live, because the website refuses the whole value while the file does not name her, and with it every person's calendar. In `BOOKING_GOOGLE_RESOURCES`, `resources` gains
+   `"calendar_<her id>": {"owner_email": "<the same address>", "active_client": "<client id>", "retained_clients": ["<client id>"]}`,
+   the client being one of the value's own `clients` (kind `web`). A website's first person also needs `BOOKING_GOOGLE_RESOURCE_KEYS`, `BOOKING_GOOGLE_CLIENT_ID`, `BOOKING_GOOGLE_CLIENT_SECRET` and `BOOKING_GOOGLE_TOKEN_KEYS`. Publish again, so the website runs with the new value.
+6. **The same entry in the database** (the operator): `connect-google`, first with `--dry-run` (below), with the line of step 4 in the terminal's environment. Booking may stay on. From here the room shows her calendar as not connected.
+7. **Her approval link** (the team, in the room): the website's page, Website, connections, "Copy the link" beside her calendar (the plug's `connections.link`). Only the team's own key can make the first link; a client's or a person's own key can only renew a calendar that worked before and stopped. The link is on the website itself, `<origin>/company/google-repair#connect=…`, works once and lives ten minutes, and ends early when the team member who made it signs out. Send it when she is ready to open it.
+8. **She approves** (the person): she opens the link, presses "Approve with Google", signs in at Google with exactly the address of step 3, and allows all three permissions, in that one browser and within the ten minutes. The page then says "Your approval was received. You can close this page."; with any other account, or a permission left unticked, it says the approval was not saved, and step 7 starts again with a new link.
+9. **It works** when the room shows her calendar as working (if it says the approval waits to be finished, press "Finish" there). Her online booking opens by itself where nothing else keeps it closed ("Her booking follows her Google connection"), and a confirmed Google Meet booking gets its link on her calendar.
+
+### `connect-google` (version 2.0.0-rc.3)
+
+From the project folder, with `BOOKING_MIGRATION_DATABASE_URL` and the hosting's own `BOOKING_GOOGLE_RESOURCES` and `BOOKING_PERSON_EMAILS` in the protected process environment (never on the command line; `BOOKING_GOOGLE_RESOURCE_KEYS` is not needed and not read):
+
+```
+python appointment-system/tools/setup.py connect-google --person asha --dry-run
+python appointment-system/tools/setup.py connect-google --person asha
+```
+
+It reads the value with the website's own parser, so what it accepts the website accepts too, takes her entry alone, and writes her row of `google_resources`. No address, client id or key is ever printed. **Booking does not need to be closed**, for a first row or a change: the row alone opens nothing and closes nothing (readiness reads the grant, `public_read_provider_ready`), no job is queued, the public read keeps its revision, and a saved approval stays in force.
+
+| Answer | Meaning |
+| --- | --- |
+| `connected` | her row is written; `follow` names her approval while she has none, and is empty when a saved approval stays |
+| `unchanged` | the database already had the same address and clients (in any order) |
+| `would_connect` | a dry run: it would write her row; nothing changed |
+| `setup_google_person_unknown` | the project file has no calendar address for this id: `connect-person` first, and run this from the project file it rewrote |
+| `setup_google_connection_missing` | `BOOKING_GOOGLE_RESOURCES` is not in the environment |
+| `setup_google_entry_missing` | the value has no entry `calendar_<id>` |
+| `setup_google_address_missing`, `setup_google_address_differs` | her entry names no `owner_email`, or another one than the saved calendar address |
+| `setup_google_connection_invalid` | the website itself would refuse the value: another installation or environment, an unknown or non-web active client, a member too many, or another person's entry that does not fit |
+| `setup_google_client_needed` | her saved approval was given to a client that the entry no longer retains: keep that client in `clients` and `retained_clients` (a new client becomes `active_client` beside it) |
+| `setup_google_refused` | the database refused the entry; nothing was saved |
+| `setup_installation_mismatch` | the project file and the database are not the same installation: `connect-person` has not run, or another file is here |
+
+It is for a person's calendar only. The website's own `calendar` and the two spreadsheets' rows still have no command (a website moved from 1.x brings them along).
+
+`connect-person` and the installation's own cutover step queue calendar copies only for **in-person** bookings. A Meet job queued before her map entry existed has already gone to attention (`google_calendar_binding_invalid`, below); after mapping and connecting her, retry it from the staff inbox (`entry_studio_inbox_retry`, 001:4323ff).
 
 ## How she connects
 
-The owner starts it; she approves at Google with exactly her declared account, **in the same browser** (D14). Her own portal path comes with P5 (chunk 17).
+The team starts it in the room; she approves at Google with exactly her declared account, **in one browser** (D14). Steps 7 to 9 above say who does what; this is what happens underneath.
 
-1. **Start.** On the owner's page (`/company/booking-control`) the owner presses "Connect the calendar of `<id>`": `POST /api/company/resources/start` (`resource_consent.py:164-177`). It needs the owner's company session with a **fresh password** (`resource_parent(…, true)`, 001:5561-5580) and at most 5 attempts an hour per session (001:6008-6009). It sets the short-lived correlation cookie `__Host-appointment-resource-consent` (10 minutes, `resource_consent.py:18,176`) and answers Google's address. **Booking does not need to be off**: `start_resource_consent` (001:5995-6016) has no such check, so a reconnection happens with booking on.
-2. **Google.** She signs in with her declared account and taps "Allow". The three scopes are exactly `openid`, `https://www.googleapis.com/auth/userinfo.email` and `https://www.googleapis.com/auth/calendar.events.owned` (`google_oauth.py:37,41`; one calendar resource only, `google_oauth.py:88-89`).
-3. **Callback.** `GET /api/company/resources/callback` (`resource_consent.py:179-208`) consumes the attempt only together with the same browser's cookie (`:187-188`), exchanges the code and **stages** the grant. Staging refuses any other Google account (001:5890) and any other set of scopes (`resource_scopes_valid`, 040:48-69). Nothing is installed and no session is issued; the browser returns to `/company/booking-control#google-consent=<id>.<pending|failed>`.
-4. **Finish.** The same company session sends `POST /api/company/resources/finish` (`resource_consent.py:210-216`) → `finish_resource_consent` (001:4730-4749) → `install_resource_grant` (040:169-196), which checks the account again (040:184). The answer is `saved`, `consent_changed` or `consent_unavailable`.
+1. **The link.** `connections.link` (the plug; `connect_link_for` in `owner_operations.py`) → `issue_resource_connect_link` (063): the issuing lease alive and fresh, her row of `google_resources` there (without it the answer is `409 google_consent_unavailable`), one link for ten minutes. **Booking does not need to be off**, for a first connection or a renewal.
+2. **The approval page.** `/company/google-repair` (the one `/company/*` page left; the website's `vercel.json` sends it to `api/index.py`) posts the link's secret to `POST /api/company/resources/connect-start` (`resource_consent.py`), which starts the attempt, sets the short-lived correlation cookie `__Host-appointment-resource-consent` (10 minutes) and answers Google's address.
+3. **Google.** She signs in with her declared account and allows. The three permissions are exactly `openid`, `https://www.googleapis.com/auth/userinfo.email` and `https://www.googleapis.com/auth/calendar.events.owned` (`google_oauth.py`; one calendar resource only).
+4. **Callback.** `GET /api/company/resources/callback` consumes the attempt only together with the same browser's cookie, exchanges the code and **stages** the grant. Staging refuses any other Google account and any other set of permissions (`resource_scopes_valid`, 040:48-69).
+5. **Installed at once** with the issuing lease's own session (`finish_resource_consent` → `install_resource_grant`, 040:169-196, which checks the account again), and the browser returns to the approval page with `#approved=installed`, `pending` or `failed`. A `pending` one is finished from the room (`connections.finish`).
 
-Staff sessions cannot start, finish or refresh her connection: `resource_parent` admits staff only for `calendar` and `client_sheet` (001:5574), and a staff login can refresh only those two (`claim_google_resource_refresh`, 040:204-205).
+No session is issued on the way. A team member's own key can renew only her own stopped calendar, never make a first connection (`room-plug.md`, §15.4); a staff login can refresh only `calendar` and `client_sheet` (`claim_google_resource_refresh`, 040:204-205).
 
 ## The event
 
@@ -114,18 +207,14 @@ An event she edited (a co-host, a guest, its visibility) still cancels, because 
 
 An expired grant gives nothing at a claim (`grant_expires_at <= now`, 040:211), so such jobs retry; the maintenance lane then marks the grant `google_reconnect_required` and her online booking closes (below).
 
-## The owner's Google page on format 3
+## What the room shows of her connection on format 3
 
-**Buttons** (`calendar_connection_buttons`, `company_control.py:112-127`), drawn before sign-in without a database read, from the install-time document:
+The website has no page of its own for this since 2.0: the room's Website screen lists each resource that has a row in `google_resources`. The owner's `calendar` is never used for a Meet (D16), except for a converted one-provider website's provider `default` (G7, chunk 02, below).
 
-- one button "Connect the calendar of `<id>`" (`data-google-resource="calendar_<id>"`) for each mapped id;
-- with no map, the text "No astrologer calendar is declared yet.";
-- **never** "Connect the client's Calendar" (`data-google-resource="calendar"`), because format 3 never uses the owner's calendar for a Meet (D16), except for a converted one-provider website's provider `default` (G7, chunk 02, below), whose calendar is that same `calendar` resource kept from 1.x. The two records buttons (`company_assets/control.html:34`) are unchanged.
-
-**Status** (`GET /api/company/resources/status`, `resource_consent.py:85-111`), after sign-in:
+**Status** (`website.read`, `connections.google`):
 
 - The database's `resource_connection_status` (046:118-133) answers `resource`, `connected`, `reconnect_required` and `spreadsheet_id` for each resource, as before. When the **saved** document is version 3, each `calendar_<id>` item also carries `provider_id` and `names` (her names from the saved document, or `null` if she is not in it). Every other item is unchanged; staff still see only `calendar` and `client_sheet` with the four keys.
-- Python adds `label` = "`<her name>` Calendar" and `owner_email` (from the host secret) to each `calendar_<id>` item declared there. Her name is taken from `names` in the install-time document's languages in order, then any other language in sorted order, then her id (`provider_label`, `resource_consent.py:39-46`). A pending consent borrows the label of the status item for the same calendar, or her id. v1/v2 labels are unchanged.
+- Python adds `label` = "`<her name>` Calendar" and `owner_email` (from the host secret) to each `calendar_<id>` item declared there. Her name is taken from `names` in the install-time document's languages in order, then any other language in sorted order, then her id (`provider_label`, `owner_operations.py`). A pending consent borrows the label of the status item for the same calendar, or her id. v1/v2 labels are unchanged.
 
 ## Her booking follows her Google connection (readiness)
 
@@ -135,7 +224,7 @@ Under `meeting: google_meet`, her **online booking is open only while her Meet c
 - otherwise `true` only when her resource `calendar_<id>` exists with a grant that is not revoked and whose `last_error_code` is empty or `google_request_failed` (a passing network failure);
 - it reads no clock (an expired grant counts until the maintenance lane marks it, below).
 
-**When it closes:** no resource row (never set up), a row with no grant (set up, never connected), a revoked grant, or a grant marked `google_reconnect_required`, `google_account_mismatch`, `google_permissions_mismatch`, `google_token_invalid` or `google_saved_grant_invalid`. **What changes then:** only her own `booking` in the read becomes `false`, and with it `payment` null and her rule "talk" (her page shows her phone, WhatsApp and email); free times and checkout answer `service_unavailable` through `booking_promise`, with no other change to 043; every other astrologer stays as she was. Nothing about calendars, owners, grants or readiness enters the read (S14). **When it opens again:** by itself, once her connection works again: at the next successful consent (the owner's "Connect the calendar of `<id>`", above; from the first installation's session 3.7 she can reconnect from her own area too), or at a successful token refresh that clears an earlier error. A grant marked `google_reconnect_required` is never refreshed again (`claim_google_resource_refresh`, 040:212), so only a new consent mends it.
+**When it closes:** no resource row (never set up), a row with no grant (set up, never connected), a revoked grant, or a grant marked `google_reconnect_required`, `google_account_mismatch`, `google_permissions_mismatch`, `google_token_invalid` or `google_saved_grant_invalid`. **What changes then:** only her own `booking` in the read becomes `false`, and with it `payment` null and her rule "talk" (her page shows her phone, WhatsApp and email); free times and checkout answer `service_unavailable` through `booking_promise`, with no other change to 043; every other astrologer stays as she was. Nothing about calendars, owners, grants or readiness enters the read (S14). **When it opens again:** by itself, once her connection works again: at the next successful consent ("How she connects", above), or at a successful token refresh that clears an earlier error. A grant marked `google_reconnect_required` is never refreshed again (`claim_google_resource_refresh`, 040:212), so only a new consent mends it.
 
 **Who refreshes the read** (spec S16; 047). Each writer recomputes the public read as its **last** step, after its grant row(s), so `public_read_state` is always taken last:
 
@@ -149,7 +238,7 @@ Under `meeting: google_meet`, her **online booking is open only while her Meet c
 
 **An expired grant becomes a recorded fact.** `mark_expired_calendar_connections()` (owner function, no grant to any login) marks every current, unrevoked grant of a `calendar_*` resource whose `grant_expires_at` has passed, that is not yet marked `google_reconnect_required` and has no token-refresh lease still running, with `last_error_code = 'google_reconnect_required'`. It takes the grants `FOR UPDATE SKIP LOCKED` in id order (a grant another transaction holds, or one with a refresh in flight, is caught on a later turn) and returns how many it marked. The maintenance lane runs it inside `cleanup_temporary_records()`: the caller check, then the wrapper's own entry (the old clean-up, first), then the marking (last), then the entry's answer. **The quiet timer wakes for it:** `recovery_due_work` has one more row, lane `maintenance`, resource `temporary`, due at the earliest of `greatest(grant_expires_at, refresh_lease_until)` among exactly the grants the marking takes (current, unrevoked, unmarked grants of `calendar_*` resources; a running lease delays the due time to its end, so the due row and the marking always agree), so the worker's plan lists the maintenance lane as due at her grant's expiry even when nothing else is due; once marked, the grant is no longer due.
 
-**What the owner sees:** her calendar's status on the owner's Google page (`reconnect_required`, above) and her contact lines instead of booking on her page, until a new consent.
+**What the owner sees:** her calendar's status in the room (`reconnect_required`, above) and her contact lines instead of booking on her page, until a new consent.
 
 ## A converted one-provider website: provider `default` meets on the website's own calendar (G7, chunk 02; migration 065)
 
@@ -193,4 +282,4 @@ The Google Sheets copies of a format 3 booking (the client's and the team's) kee
 
 ## Tests
 
-`tests/test_sql_meet_v3.py` (the map, the job sources, the finish guard per state and job kind, the status, in-person copies, grants, and a byte-for-byte check of every copied body), `tests/test_provider_meeting.py`, `tests/test_meet_owner_page.py`, `tests/test_google_job_boundaries.py` (`FormatThreeMeetDispatch`), `tests/test_in_person_calendar.py` (its 20 earlier tests unchanged), `tests/test_settings_v3.py`, `tests/test_sql_settings_v3_save.py` and `tests/test_snapshot_readers_v3.py`. Build notes and runs: the team's evidence records (outside this package). **Part B's tests are owed** (the first installation's decision D-110: no tests are written or run until its Stage 5): the readiness read, the writers' refresh, the expiry through the worker's plan, the races, the Sheets rule in SQL and Python and the grants are listed in the team's tests-owed register (outside this package); Part B was checked by one recorded walk-through and a fresh-eyes review, recorded there. Everything runs against test doubles: no Google Cloud project, account or real call is used before chunk 22.
+`tests/test_setup_connect_google.py` and `tests/test_sql_connect_google.py` (the command, its reading of the hosting's value, its row, and the way from a new person to her approval link). `tests/test_sql_meet_v3.py` (the map, the job sources, the finish guard per state and job kind, the status, in-person copies, grants, and a byte-for-byte check of every copied body), `tests/test_provider_meeting.py`, `tests/test_meet_owner_page.py`, `tests/test_google_job_boundaries.py` (`FormatThreeMeetDispatch`), `tests/test_in_person_calendar.py` (its 20 earlier tests unchanged), `tests/test_settings_v3.py`, `tests/test_sql_settings_v3_save.py` and `tests/test_snapshot_readers_v3.py`. Connecting a person: `tests/test_sql_connect_person.py` and `tests/test_setup_connect_person.py`, both on `tests/fixtures/ways-to-talk/connect-person.json`. Build notes and runs: the team's evidence records (outside this package). **Part B's tests are owed** (the first installation's decision D-110: no tests are written or run until its Stage 5): the readiness read, the writers' refresh, the expiry through the worker's plan, the races, the Sheets rule in SQL and Python and the grants are listed in the team's tests-owed register (outside this package); Part B was checked by one recorded walk-through and a fresh-eyes review, recorded there. Everything runs against test doubles: no Google Cloud project, account or real call is used before chunk 22.

@@ -127,10 +127,66 @@ def website_workflows(root, *, existing_only=False):
         path = folder / name
         if not path.exists() or path.read_bytes() != body:
             folder.mkdir(parents=True, exist_ok=True)
-            temporary = folder / ('.' + name + '.writing')
-            temporary.write_bytes(body)
-            temporary.replace(path)
+            _write(path, body)
     return bodies
+
+
+def _write(path, body):
+    """All of the file or none of it: written beside it, then put in its place."""
+    temporary = path.with_name('.' + path.name + '.writing')
+    try:
+        temporary.write_bytes(body)
+        temporary.replace(path)
+    except OSError:
+        temporary.unlink(missing_ok=True)
+        raise
+
+
+def follow_release(root, earlier, later):
+    """At a package upgrade: bring the website's own background workflows from the `earlier` package to the `later` one.
+
+    Only a workflow the website has and the release changed is looked at. It is written anew only while it is exactly
+    what the earlier package wrote for the website's branch (line ends aside); one the team changed, or one that cannot
+    be judged or written, is left as it is and named. It never adds a workflow and never stops the upgrade.
+    Answers `{'written': [names], 'kept': [names]}`; run again it finds nothing left to write."""
+    root = Path(root)
+    folder = root / '.github' / 'workflows'
+    linked = (root / '.github').is_symlink() or folder.is_symlink()
+    try:
+        branch = settings_branch(read_settings(root / 'appointment-settings'))
+    except ProductionBranchError:
+        branch = None
+
+    def template(package, name):
+        try:
+            return (Path(package) / 'deploy/workflows' / name).read_bytes()
+        except OSError:
+            return None
+
+    def rendered(name, body):
+        try:
+            return render_workflow(name, body, branch)
+        except ProductionBranchError:
+            return None
+    report = {'written': [], 'kept': []}
+    for name in sorted(WORKFLOWS):
+        path = folder / name
+        before, after = template(earlier, name), template(later, name)
+        if before == after or not (path.exists() or path.is_symlink()):
+            continue
+        before, after = rendered(name, before), rendered(name, after)
+        try:
+            own = None if linked or path.is_symlink() else path.read_bytes().replace(b'\r\n', b'\n')
+            if own is not None and own == after:
+                continue
+            if own is None or after is None or own != before:
+                raise OSError
+            _write(path, after)
+        except OSError:
+            report['kept'].append(name)
+        else:
+            report['written'].append(name)
+    return report
 
 
 def main(argv=None):

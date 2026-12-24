@@ -37,10 +37,21 @@ NEW_MEMBERS = ('"payments"', '"promises"', '"away"', '"closed"', '"lookup"', '"a
 # The settings members the read copies into `site` since chunk 04's end (the lookup form and the age fields): J3 is about a
 # website that uses none of them, so the vectors are compared without them; `LookupAndAges` checks them.
 SWITCHES = ('lookup', 'ages')
+# rc.3's members (090), which the functions before 077 cannot know: the shared vectors are compared without them here, and
+# `test_sql_joined_functions` checks what the read says of each (RD-203 to RD-207).
+RC3 = ('contact_rule', 'email_required', 'notice_bands', 'self_cancel')
+
+
+def without_rc3(document):
+    kept = {key: value for key, value in document.items() if key not in RC3}
+    # A person's own bands stand in her timing, which the read shows since 086.
+    people = [{key: {name: rule for name, rule in value.items() if name not in RC3} if key == 'timing' else value
+               for key, value in item.items()} for item in document['providers']]
+    return kept | {'providers': people, 'services': [{key: value for key, value in item.items() if key != 'fees'} for item in document['services']]}
 
 
 def without_switches(document):
-    return {key: value for key, value in document.items() if key not in SWITCHES}
+    return {key: value for key, value in without_rc3(document).items() if key not in SWITCHES}
 
 
 def before_077():
@@ -223,7 +234,7 @@ class OneRouteByteIdentical(Routes):
     # The read tells a page the room's lookup and age switches: `site.lookup` and `site.ages` are the settings' own values,
     # present only while the settings carry them; with them, the read is today's plus exactly those two members.
     def test_every_valid_shared_fixture_carrying_them_reads_as_before_plus_exactly_them(self):
-        cases = [(path.name, json.loads(path.read_text())) for path in sorted(FOLDER.glob('valid-*.json'))]
+        cases = [(path.name, without_rc3(json.loads(path.read_text()))) for path in sorted(FOLDER.glob('valid-*.json'))]
         cases = [(name, document) for name, document in cases
                  if not two_routes_possible(document) and any(member in document for member in SWITCHES)]
         self.assertGreaterEqual(len(cases), 4)

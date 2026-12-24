@@ -14,7 +14,7 @@ export interface Props {
 }
 const { site, isHome, nav, navCurrent } = Astro.props;
 const links = HEADER_LINKS.filter((l) => !l.for || site.on(l.for));
-const wa = site.details.waHref();
+const wa = site.details.waHref({ contact: true });
 ---
 <header class={isHome ? 'site-header' : 'site-header site-header--solid'}>
   <div class="wrap site-header__bar">
@@ -28,9 +28,9 @@ const wa = site.details.waHref();
       ))}
     </nav>
     <div class="site-header__end">
-      {site.on('wa-twin') && <a class="header-wa" data-wa data-wa-twin data-feature="whatsapp" href={wa} rel="noopener" target="_blank"><svg class="icon" aria-hidden="true"><use href="#i-whatsapp-logo"/></svg><span>WhatsApp</span></a>}
+      {site.on('wa-twin') && <a class="header-wa" data-wa data-wa-twin data-feature="whatsapp" href={wa} rel="noopener" target="_blank"><svg class="icon" aria-hidden="true"><use href="#i-whatsapp-logo"/></svg><span>Ask Vinay</span></a>}
       <BookButton site={site} class="btn btn--shine" label="Book a reading" />
-      {site.on('whatsapp') && <a class="menu-btn menu-btn--wa" data-wa data-feature="whatsapp" href={wa} aria-label="Chat on WhatsApp" rel="noopener" target="_blank"><svg class="icon" aria-hidden="true"><use href="#i-whatsapp-logo"/></svg></a>}
+      {site.on('whatsapp') && <a class="menu-btn menu-btn--wa" data-wa data-feature="whatsapp" href={wa} aria-label="Ask on WhatsApp" rel="noopener" target="_blank"><svg class="icon" aria-hidden="true"><use href="#i-whatsapp-logo"/></svg></a>}
       <button class="menu-btn" type="button" data-open-menu aria-haspopup="dialog" aria-expanded="false" aria-controls="menu" aria-label="Menu">
         <svg class="icon" aria-hidden="true"><use href="#i-list"/></svg>
       </button>

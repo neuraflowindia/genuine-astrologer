@@ -8,8 +8,7 @@
    v2.2 (polish): the four step medallions redrawn larger, as objects (about 60 % of the disc); the career road ends
    at the crest under its star; the reviews quotation mark redrawn as a calligraphic pen mark with marigold petals;
    the jharokha with a double-outlined arch, a sandstone tone, a warm wash in its opening and a finer toran.
-   API: Neelambar.art.build(el), Neelambar.art.replay(el).
-   Owner: the lead builder. Classic script; load with <script defer>. Reduced motion: every drawing complete at once. */
+   API: Neelambar.art.build(el), Neelambar.art.replay(el). Classic script; load with <script defer>. Reduced motion: every drawing complete at once. */
 (function () {
   'use strict';
   var NS = (window.Neelambar = window.Neelambar || {});

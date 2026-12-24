@@ -3,7 +3,7 @@ from pathlib import Path
 import json
 import os
 import tempfile
-from appointment_system.configuration import with_team_email
+from appointment_system.configuration import with_private_addresses
 from appointment_system.serialization import decode
 from appointment_system.settings import Installation
 from appointment_system.backup.protocol import BackupError
@@ -33,8 +33,8 @@ def prepare(target,*,expected_root,repository,production_branch='main'):
         profile=root/'appointment-settings/project.json';_contained(root,profile)
         if not profile.is_file() or profile.stat().st_size>131072:
             raise PackageError('Explicit project settings are required.')
-        # RD-41: the team's address from BOOKING_TEAM_EMAIL when the committed file holds none.
-        raw=profile.read_bytes();facts=Installation.parse(with_team_email(decode(raw))).document
+        # RD-41: the addresses the committed file leaves out come from their protected values (configuration.with_private_addresses).
+        raw=profile.read_bytes();facts=Installation.parse(with_private_addresses(decode(raw))).document
         if facts['environment']!='production':
             raise PackageError('Scheduled monitoring requires a production profile.')
         # RD-41: the repository's name is the repository variable BOOKING_REPOSITORY, never a committed file's value.

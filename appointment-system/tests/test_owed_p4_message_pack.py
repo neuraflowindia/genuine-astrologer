@@ -11,7 +11,7 @@ import re
 import unittest
 
 from appointment_system import message_pack as mp
-from appointment_system.message_layout import email_html
+from appointment_system.message_layout import DEFAULT, email_html
 from . import owed_message_pack as packs
 from .owed_facts import EARLIER, EARLIER_END, MEET, NUMBER, booking, contact, facts, interest_facts, job, seller
 
@@ -763,6 +763,37 @@ class EmailFrame(unittest.TestCase):
         self.assertIn('Attached.', html)
         self.assertNotIn('margin:0 0 20px;font-size:17px', html)  # no lead paragraph for an empty lead
         self.assertIn('line-height:1.6', html)
+
+    def test_a_website_s_own_look_dresses_the_same_message(self):
+        look = packs.look()
+        own = mp.render(mp.parse(packs.redigest(packs.build() | {'look': look})),
+                        job('booking', 'email', 'hi', 'online', snapshot=facts(booking=booking(language='hi'))))
+        self.assertEqual({k: v for k, v in own.items() if k != 'html'}, {k: v for k, v in self.made.items() if k != 'html'})
+        html, colours = own['html'], look['colours']
+        # Nothing of the usual look is left, and every ground is also said the way Outlook reads it.
+        for theirs in [v for name, v in DEFAULT['colours'].items()] + ['Mukta', 'Tiro', 'border-radius:999px']:
+            self.assertNotIn(theirs, html)
+        for name in ('page', 'card', 'facts', 'button'):
+            self.assertIn(' bgcolor="' + colours[name] + '"', html)
+        self.assertIn('border-bottom:1px solid ' + colours['line'], html)
+        self.assertIn('border:1px solid ' + colours['edge'] + ';border-radius:20px;', html)
+        self.assertIn('border-radius:14px;', html)
+        self.assertIn('border-radius:10px;background:' + colours['button'], html)
+        self.assertIn('<link href="https://fonts.googleapis.com/css2?family=Anek+Latin:wght@400;600;700&amp;display=swap"', html)
+        self.assertIn("font-family:'Anek Latin',Arial,sans-serif;", html)
+        self.assertIn("font-family:Georgia,'Noto Serif Devanagari',serif;", html)
+        # The words, their order and the links are the same.
+        def words(page):
+            return re.sub(r'<[^>]*>', '|', page.split('</head>')[1])
+        self.assertEqual(re.sub(r'\|+|&nbsp;', '', words(html)), re.sub(r'\|+|&nbsp;', '', words(self.html)))
+        self.assertEqual(re.findall(r'<a href="([^"]*)"', html), re.findall(r'<a href="([^"]*)"', self.html))
+
+    def test_without_a_button_the_own_look_leaves_no_gap(self):
+        html = email_html(language='en', brand='B', site='https://practice.example.test', look=packs.look(),
+                          parts={'subject': 'S', 'preview': 'P', 'heading': 'H', 'foot': ['F']}, values={}, state={},
+                          links={}, fill=mp.fill)
+        self.assertIn('margin:0;font-size:28px', html)
+        self.assertNotIn('<div style="height:24px', html)
 
     def test_the_plain_text_follows_the_same_parts(self):
         text = self.made['text']

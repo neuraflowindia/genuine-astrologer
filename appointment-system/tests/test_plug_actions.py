@@ -12,6 +12,7 @@ from uuid import UUID, uuid4
 from appointment_system import configuration, plug_actions as actions, read_budget
 from appointment_system.owner_operations import settings_projection
 from appointment_system.plug_catalogue import CATALOGUE, FEATURES, PAIRS, effective, scope_for
+from appointment_system.plug_features import PLUG_FEATURES
 from appointment_system.plug_routes import PlugContext, PlugWiring, handlers_from_lanes
 from appointment_system.plug_token import PlugRefused
 from appointment_system.service_control import ControlError
@@ -394,7 +395,7 @@ class Website(Handlers):
         self.assertEqual(status, 200)
         self.assertEqual(body, {'installation_id': configuration.installation()['installation_id'],
                                 'release': '2.0.0-rc.1', 'settings_format': 3, 'booking': {'enabled': True},
-                                'actions': sorted(CATALOGUE), 'features': ['filled_profile'],
+                                'actions': sorted(CATALOGUE), 'features': sorted(PLUG_FEATURES),
                                 'provider_word': {'en': 'Advisor'}, 'contract': 1})
         self.assertEqual(self.company.calls[-1][1], ())
         self.company.answers['plug_hello_facts'] = {'format': 2, 'provider_word': None, 'booking_enabled': False}
@@ -404,7 +405,7 @@ class Website(Handlers):
         status, body = self.run_action('plug.hello', wiring=wiring)
         self.assertNotIn('provider_word', body)
         self.assertEqual((body['settings_format'], body['booking'], body['actions'], body['features']),
-                         (2, {'enabled': False}, ['plug.hello', 'plug.sign_out'], ['filled_profile']))
+                         (2, {'enabled': False}, ['plug.hello', 'plug.sign_out'], sorted(PLUG_FEATURES)))
 
     def test_booking_switch_answers_200_when_effective_and_202_while_pending(self):
         self.company.answers['control_command'] = {'progress': 'requested'}

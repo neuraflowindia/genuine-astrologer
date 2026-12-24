@@ -12,13 +12,13 @@ The website repository's tool `tools/messages/export-pack.mjs` loads its message
 
 ### What a pack holds (format 1; the exact schema is the website lane's `w.md` §1)
 
-Exactly 20 top-level keys, all required: `format` (1), `digest`, `site` (the website's address), `brand` (per language), `languages`, `kinds`, `templates`, `index`, `vars`, `formats`, `facts` (the complaints officer of the email footer), `courses` (each offer's name and short name), `people` (each provider's name and short form), `links`, `smsLinks`, `limits`, `cal`, `foot`, `mailFoot`, `registered`.
+20 top-level keys, all required, and since rc.3 the optional `look` ("The look of the emails", below): `format` (1), `digest`, `site` (the website's address), `brand` (per language), `languages`, `kinds`, `templates`, `index`, `vars`, `formats`, `facts` (the complaints officer of the email footer), `courses` (each offer's name and short name), `people` (each provider's name and short form), `links`, `smsLinks`, `limits`, `cal`, `foot`, `mailFoot`, `registered`.
 
 - `digest`: sha256 of the canonical JSON of the pack without `digest` (keys sorted at every level, no spaces, non-ASCII as itself; every number an integer) — `settings_digest` in SQL, `message_pack.pack_digest` in Python.
-- `kinds[]`: `{id, to: visitor|her|team, channels, grid, states}`. The kinds queued now: `booking`, `bookingTeacher`, `moved`, `movedTeacher`, `cancelled`, `cancelledTeacher`, `paymentReview`, `enqTeacher`, `enqAck`, `code`, `teamNotice`, and since 058 her account's `invite`, `signinCode` and `resetCode` ("Her account's messages", below); carried but not queued yet: `googleLink`. Chunk 04 adds the visitor's day-before `reminder` (grid row `booking_reminder`, 080; "The day-before reminder", below) and the lookup code `lookupCode` (079, [format-3-lookup.md](format-3-lookup.md)). `grid` maps each kind to the document's grid row (`booking → booking_confirmation`; her four booking kinds → `booking_new`, C9; `moved`, `cancelled → booking_changed`; `enqTeacher → enquiry_new`; `enqAck → enquiry_received`; codes → `security`; `teamNotice → team`).
+- `kinds[]`: `{id, to: visitor|her|team, channels, grid, states}`. The kinds queued now: `booking`, `bookingTeacher`, `moved`, `movedTeacher`, `cancelled`, `cancelledTeacher`, `paymentReview`, `enqTeacher`, `enqAck`, `code`, `teamNotice`, and since 058 her account's `invite`, `signinCode` and `resetCode` ("Her account's messages", below); carried but not queued yet: `googleLink`. Chunk 04 adds the visitor's day-before `reminder` (grid row `booking_reminder`, 080; "The day-before reminder", below) and the lookup code `lookupCode` (079, [format-3-lookup.md](format-3-lookup.md)). `grid` maps each kind to the document's grid row (`booking → booking_confirmation`; her four booking kinds → `booking_new`, C9; `moved`, `cancelled → booking_changed`, where a pack may name `booking_cancelled` for `cancelled` since rc.3 (below); `enqTeacher → enquiry_new`; `enqAck → enquiry_received`; codes → `security`; `teamNotice → team`).
 - `templates`: `<kind>.<channel>.<language>.<12 hex>` → `{kind, channel, part, language, text, gaps, items, submit, submit_digest, reply}`. Parts: WhatsApp `header, body, footer, buttons`; SMS `body`; email `subject, preview, heading, lead, facts, button, after, links, attach, sections, foot` (the plain-text part is built from these by the engine exactly as `HV_MSG.pick(kind, 'mail')` builds it); calendar `gTitle, gDesc, iTitle, iDesc, iAlarm`. `submit` is the submission form (`{{n}}` for Meta, `{#var#}` for the registry); `submit_digest` is the digest an approval is recorded against (an SMS body: its submit form; a WhatsApp body: the whole message as Meta sees it, header, body, footer and buttons). `reply` is `her` for a visitor's email, `none` for hers and the team's.
 - `index`: `"<kind>|<channel>|<language>|<state>"` → the template keys of that message in part order. `<state>` is the condition names (`HV_MSG.CONDS`) whose state key is in the kind's `states` and that hold, sorted and joined with `+`, or `-` (for example `booking|whatsapp|hi|birth+online+self+wa`, `enqAck|sms|hi|nocourse+topics`, `teamNotice|email|en|account+refused`).
-- `vars[]` (every gap's `len`, WhatsApp cut and per-state length), `formats.<language>` (day and month names, the time words and their bounds 12/16/20, and the value forms: dates, times, birth lines, every fee form online and direct, ₹ and the SMS's plain `Rs`, the booking number `4827 1953`, the mobile `+91 98765 43211`, her seller line and the contact-line phrases), `links`, `smsLinks`, `limits` (WhatsApp ≤ 700 characters to a visitor, 1,024 to her; SMS parts), `cal`, `foot`, `mailFoot`.
+- `vars[]` (every gap's `len`, WhatsApp cut and per-state lengths, `alt`: up to four since rc.3, the shortest whose conditions hold counts), `formats.<language>` (day and month names, the time words and their bounds 12/16/20, and the value forms: dates, times, birth lines, every fee form online and direct, ₹ and the SMS's plain `Rs`, the booking number `4827 1953`, the mobile `+91 98765 43211`, her seller line and the contact-line phrases), `links`, `smsLinks`, `limits` (WhatsApp ≤ 700 characters to a visitor, 1,024 to her; SMS parts), `cal`, `foot`, `mailFoot`.
 - Languages are `en`, `hi` and `hi-Latn` (Hinglish: Hindi in Latin letters); `limits` holds `smsPartsEn`, `smsPartsHi` and `smsPartsHiLatn`, and an SMS's parts are counted by its encoding (GSM-7: 160 in one part, else 153 a part; otherwise 70, else 67), so a Hinglish SMS counts as Latin text. A Hinglish SMS value cut short ends in `...`, never `…`, which would make the whole SMS UCS-2.
 - `registered`: body template key → `{whatsapp: {name, language, digest} | null, sms: {flow_id, digest} | null}`; empty `{}` until the template ids are recorded.
 
@@ -61,7 +61,7 @@ Start from `tools/format3/default-words.json`: the finished words of every kind 
 English, Hindi and Hinglish, laid out in blocks (an opening line, a blank line, one fact per line, a blank line between
 kinds of facts, the close). Copy it for the website and change its own facts (`brand`, `officer`, `links`, `samples`)
 and any words. Remove the languages, states and kinds the website never uses: every state of a kind is a message to
-register. A line starting with conditions (`?booker|`, `?!meet,!phone,!visit|`) is kept only where they all hold; a
+register. A line starting with conditions (`?booker|`, `?!meet,!phone,!visit,!chat|`) is kept only where they all hold; a
 fact, button or link may carry the same in `if`; `[brand]` is the website's name. Without `links.myBooking` no line,
 fact or button uses the private link. The builder refuses words that break a limit (WhatsApp 700 characters to a
 visitor, 1,024 to her; header, footer, buttons; SMS parts by encoding; the email preview), a WhatsApp or SMS body that
@@ -98,7 +98,7 @@ One row per subject × revision × event × kind × recipient × channel (a uniq
   - booking: `{format: 3, booking: booking_snapshot(id)` (052's keys: `booking_number`, `language`, `receipt_number`, `person2`, `service_snapshot` with `seller` and `message_language`; `meet_url` once her Meet is ready), `contact` (her contact lines at queue time), `paid_at`, `previous: {starts_at, ends_at, revision, ical_uid} | null` (a move: the revision before), `ical_uid`, `change_kind: rescheduled | contact_corrected | null`, `reply_to` (her published email for a visitor's message, else null)`}`;
   - interest: `{format: 3, interest: <the 15-key payload>, request_id, received_at, teacher: {id, names, contact, seller}, course: {id, names} | null, message_language, reply_to}`;
   - team: `{format: 3, notice: account | meet_waiting | daily_limit, provider: {id, names} | null, problem, at, booking_number, starts_at, service_names, limit}` (`service_names` for the "Meet waiting" form, review (a) A1) — never a key, a merchant secret or a visitor's detail;
-  - a payment to review (`paymentReview` rows and the `payment_review` email payload) also carry `review: {payment_id, reason}` — the payment under review, from the review's own event key (`<pay_…>:<reason>`), never an accepted payment; the message's `{ref}` is filled from it;
+  - a payment to review (`paymentReview` rows and the `payment_review` email payload) also carry `review: {payment_id, reason}` — the payment under review, from the review's own event key (`<pay_…>:<reason>`, and since 091 for money given back `<pay_…>:refund_observed:<rfnd_… or the total in paise>`), never an accepted payment; the message's `{ref}` is filled from it;
   - code: `{format: 3, challenge_id, language}` (the code itself only in `values_ciphertext`).
 
 ## When messages are queued (one rule, called by triggers; call C4)
@@ -255,6 +255,134 @@ order google_meet, phone, in_person, languages in the pack's order. A document w
 no new line, so every pack loaded before chunk 02 stays valid. (A pack restored from a backup is loaded before its
 triggers exist.)
 
+### A chat, a call on WhatsApp, a full refund (rc.3; 085)
+
+Three more things a message can know. A pack that lists none of them is unchanged, and so is every message it makes.
+
+| State key | Name | Holds when |
+| --- | --- | --- |
+| `meeting` | `chat` | the booking is a chat on WhatsApp |
+| `call` | `wacall` | the booking is an audio call and its `contact_channel` is `whatsapp` |
+| `refund` | `fullrefund` | the booking was cancelled and the customer is owed everything paid (`cancelled_refund`, 085) |
+
+- **Frozen facts.** `message_booking_facts` adds `channel` (the booking's `contact_channel`) and the saved booking adds
+  `contact_channel`, both only where the booking has one; the customer's `cancelled` message gets `refund: true` only
+  where a full refund is owed. Everything else is frozen exactly as before.
+- **The words of each way.** Two more pack lines beside `meetingPhone`: `formats.<language>.forms.meetingChat` and
+  `meetingWhatsapp` (an audio call on WhatsApp). `{meeting}` takes the line of the way the booking has. A pack save is
+  refused without `meetingChat` once a service offers `chat`, and without `meetingWhatsapp` once a service offers `phone`
+  and `contact_rule` allows `whatsapp`; the refusal names the line. The shared cases are in
+  `tests/fixtures/ways-to-talk/pack-words.json`.
+- **Load the words first, then switch the way on.** A settings save that newly offers a way (a chat, or a call that
+  `contact_rule` now lets come on WhatsApp, or any other kind) while the pack in use has no line for it is refused,
+  `way_words_missing`: "Load the message words for this way first." A website that already lacked a line saves everything else as before; a
+  booking of that way gets no message that names the way (`message_pack_missing`), never one with a gap.
+- **A full refund.** Only the customer's own message says it, in these words: "You will get a full refund.",
+  "आपको पूरा रिफ़ंड मिलेगा।", "Aapko poora refund milega." It says what is owed, never that money was sent. A pack shows the line with
+  `?fullrefund|`.
+- **The row for cancellations.** A pack may put its `cancelled` kind on the row `booking_cancelled` (the starting words do)
+  instead of `booking_changed`; it decides only which kinds the read's `channels` waits for. Whether a cancellation is
+  told, and how, follows the settings: `messages.grid.booking_cancelled` where the website has that row
+  ([format-3-booking.md](format-3-booking.md), "The cancellation email's own switch"), else as before.
+- **The starting words** (`tools/format3/default-words.json`) hold all of it in three languages: "How: WhatsApp chat. …
+  will message you.", "How: WhatsApp call. … will call you.", "How: Phone call. … will call you.". The builder makes the
+  `chat` state only where the words have `meetingChat` in every language, so an older words file builds the pack it always
+  did. A website with words of its own changes them by the list below.
+- **Never the number.** The customer's messages, the calendar file and "My booking" name the way only. The provider's own
+  messages carry the number, as before.
+
+### What to change in a website's own words, in every language (2.0.0-rc.3)
+
+A words file made for an earlier release goes on building the same pack. Before a website offers a chat, or a call on
+WhatsApp, change all of this in it, in every language it has. Compared with the starting words of the earlier release,
+`tools/format3/default-words.json` shows every one of these lines finished, in English, Hindi and Hinglish
+(`diff <the earlier release>/tools/format3/default-words.json tools/format3/default-words.json`).
+
+1. `formats.<language>.forms`: add `meetingChat` ("WhatsApp chat") and `meetingWhatsapp` ("WhatsApp call").
+2. The kinds `booking`, `moved` and `reminder`, in the WhatsApp `body`:
+   - the line for a phone call becomes `?phone|How: {meeting}. {astroShort} will call you.`;
+   - a new line after it: `?chat|How: {meeting}. {astroShort} will message you.`;
+   - the line for a booking still to be arranged, `?!meet,!phone,!visit|…`, begins with `?!meet,!phone,!visit,!chat|…`.
+3. The same three kinds, in the email's `facts`:
+   - the row with `"if": "phone"` says `{meeting}. {astroShort} will call you.`;
+   - a new row after it, in the same group: `{"k": "How", "v": "{meeting}. {astroShort} will message you.", "if": "chat"}`;
+   - the row with `"if": "!meet,!phone,!visit"` gets `"if": "!meet,!phone,!visit,!chat"`.
+4. `vars.meeting`: add `"alt": {"phone": 40, "chat": 40}` (the longest line of a call and of a chat).
+5. The kind `cancelled`, so that a full refund is said:
+   - `"grid": "booking_cancelled"`, and `"refund"` as one more of its `states`;
+   - one line in the WhatsApp `body`, `?fullrefund|You will get a full refund.`, and the same as the email's `lead`;
+   - the SMS twice: `?!fullrefund|` before the text of now, and below it `?fullrefund|` before the text with "You will get a
+     full refund." in it.
+
+Then build the pack again, have every changed WhatsApp and SMS text approved again, and load it.
+
+**The builder refuses words that would confirm the wrong way.** With only the two lines of point 1 added, a chat would
+be confirmed as "… will contact you to arrange it." and a call on WhatsApp as "Phone call.". So
+`python -m tools.messages build` stops at the first message that still says something else for such a booking:
+`messages_words_invalid:<kind>.<channel>.<language>.meetingChat` or `….meetingWhatsapp`. The message must have `{meeting}`
+or words of the website's own for that way (`?chat|…`; for a call on WhatsApp the state `call` and `?wacall|…`). A message
+that names no way at all is left alone.
+
+### The look of the emails (2.0.0-rc.3)
+
+Without anything of its own every website's emails keep the usual look, unchanged. A website that wants its emails in its
+own colours, letters and corners adds one member to the words file, beside `"format"`, and builds the pack again:
+
+```json
+"look": {
+  "colours": {"page": "#F6F3EE", "card": "#FCFAF7", "edge": "#E0DCD6", "facts": "#EDE9E3", "ink": "#1E1A17",
+              "ink2": "#514A45", "ink3": "#5F5750", "button": "#26386B", "line": "#A8874E"},
+  "corners": {"card": 20, "facts": 14, "button": 10},
+  "text": "'Anek Latin','Segoe UI',Arial,sans-serif",
+  "titles": "'Vesper Libre',Georgia,serif",
+  "fonts": "https://fonts.googleapis.com/css2?family=Anek+Latin:wght@400;600;700&family=Vesper+Libre&display=swap"
+}
+```
+
+All five members are needed. `page` is the ground, `card` the sheet on it, `edge` the sheet's border, `facts` the box with
+the booking's facts, `ink` the words, `ink2` the quieter lines, `ink3` the facts' names, `button` the button and the
+links, `line` the thin line under the website's name and under the links. The button's words are always white. `corners` are
+pixels (999 makes a pill). `text` and `titles` name the letters, most wanted first; many mail programs show only the ones a
+device already has, so end each with letters every device has, and with Devanagari ones where the website writes in
+Hindi. `fonts` is a Google Fonts address (`css2`).
+
+Refused, as `messages_words_invalid:pack: look…` by the builder and `message_pack_invalid` by the engine: a missing or
+unknown member, a colour that is not `#RRGGBB`, any other address, and words that are hard to read on their ground (less
+than 4.5 to 1; `look.colours.<ground>`).
+
+Load such a pack only once the website and its worker run 2.0.0-rc.3: an earlier engine refuses a pack with a member it does
+not know, and then sends nothing. Before going back to an earlier version, load a pack without it first.
+
+### When customers cancel by themselves (2.0.0-rc.3)
+
+With `self_cancel` on ([format-3-lookup.md](format-3-lookup.md), "Cancelling a booking") the messages must no longer say
+"To change or cancel, please contact …". The starting words carry both lines. Add one member to the words file, beside
+`"format"`, and build the pack again:
+
+```json
+"selfCancel": true
+```
+
+It needs `links.myBooking`, the private link the customer cancels from (else `messages_words_invalid:selfCancel`). Left out,
+the pack is what it was. It is the builder's own mark for the whole website: a line that begins with `?selfcancel|` is
+kept when it is set, one with `?!selfcancel|` when it is not.
+
+A website with words of its own puts these in place of its line, in `booking`, `moved` and `reminder`. The first of each
+pair is for the WhatsApp `body`, whose button "My booking" carries the link; the second for the email's `after`, which has
+the link below it. The SMS ("To change or cancel, call …") and the calendar entry have no private link, so both stay:
+calling works as before.
+
+| Language | Line |
+| --- | --- |
+| English, WhatsApp | To cancel, open My booking. To change the time, please contact {astroShort} at {herPhone}. |
+| English, email | To cancel, use the link below. To change the time, please contact {astroShort} at {herPhone}. |
+| Hindi, WhatsApp | रद्द करने के लिए “मेरी बुकिंग” खोलें। समय बदलने के लिए कृपया {astroShort} से {herPhone} पर संपर्क करें। |
+| Hindi, email | रद्द करने के लिए नीचे का लिंक खोलें। समय बदलने के लिए कृपया {astroShort} से {herPhone} पर संपर्क करें। |
+| Hinglish, WhatsApp | Cancel ke liye Meri booking kholein. Samay badalne ke liye kripya {astroShort} se {herPhone} par sampark karein. |
+| Hinglish, email | Cancel ke liye neeche ka link kholein. Samay badalne ke liye kripya {astroShort} se {herPhone} par sampark karein. |
+
+The changed WhatsApp texts need approval again before `self_cancel` is switched on.
+
 ### Who receives it, in which language
 
 - **The visitor:** the booking's (or interest's) mobile for WhatsApp and SMS; her email for the email outbox. Her messages use the booking's frozen `language` (052; the page's language at booking).
@@ -296,7 +424,10 @@ triggers exist.)
 - **Google's `iCalUID`:** the worker's new 8-argument `finish_google_delivery(p_job, p_lease, p_state, p_provider, p_meet, p_error, p_delay, p_ical_uid)` records it (null or 3–255 printable characters); the 7-argument form stays and records none. `provider_meeting.ensure_meeting` returns it and `google_delivery.py` passes it when present.
 - **Her Google event's guest follows the message mode** (review (a) A6): in practice mode the visitor's email is added as the event's guest only when it is on the practice list, else the list's first email; with no usable mode, no guest (`provider_meeting.py`; `google_delivery.run_google_delivery_once(…, message_mode=)`, passed by the `booking_records` lane). In live mode, the visitor as today.
 - **Her Google event's words** (`provider_meeting.event_words`): title `cal.gTitle` and description `cal.gDesc` in her message language, with the booking number and the lookup link, from the current pack; with no pack loaded the event is still made with today's words (C22).
-- **By kind (chunk 02, G1; 065).** A pack may carry calendar words for one kind (index `cal|calendar|<language>|meet`, `|phone` or `|visit`, beside the required `|-`); a file or her Google event uses its kind's entry when the pack has it, else `-` (`message_pack.calendar_key`). A visit's file also carries `LOCATION` = the frozen place's name and address (the business's own place, never a visitor's detail; not on a CANCEL).
+- **By kind (chunk 02, G1; 065).** A pack may carry calendar words for one kind (index `cal|calendar|<language>|meet`, `|phone` or `|visit`, beside the required `|-`); a file or her Google event uses its kind's entry when the pack has it, else `-` (`message_pack.calendar_key`); since rc.3 also `|chat`, and `|wacall` for an audio call on WhatsApp. A visit's file also carries `LOCATION` = the frozen place's name and address (the business's own place, never a visitor's detail; not on a CANCEL). A chat's file, and an audio call's whose booking
+  has a `contact_channel`, carries `LOCATION` = "WhatsApp chat", "WhatsApp call" or "Phone call" in the customer's language: fixed words of
+  the engine (`message_pack.CALENDAR_WAYS`), so no pack can put a number there. A call without a channel has no
+  `LOCATION`, as before.
 
 ## Course interests (the re-made admission, 053; call C19)
 

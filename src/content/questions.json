@@ -75,7 +75,7 @@
     "id": "q-someone-else",
     "group": "before",
     "question": "Can I book a reading for my parent or my child?",
-    "answer": "Yes. When you book, choose “Someone else’s” under “Whose chart should Vinay read?” (on Children and family: “My child’s”), and share their details with their agreement. For a child, a parent or legal guardian aged 18 or over books and joins the&nbsp;reading.",
+    "answer": "Yes. When you book, choose “Someone else’s in my family” under “Whose chart should Vinay read?” (on Children and family: “My child’s”), and share their details with their agreement. For a child, a parent or legal guardian aged 18 or over books and joins the&nbsp;reading.",
     "variants": {
       "booking_for_someone_else_off": null
     },
@@ -114,7 +114,7 @@
     "id": "q-during",
     "group": "reading",
     "question": "What happens during a reading?",
-    "answer": "Vinay prepares your chart before you talk. On the call he explains what he sees, in plain words, and answers your questions. Afterwards he sends you a short written&nbsp;summary.",
+    "answer": "Vinay prepares your chart before you talk. Then he explains what he sees, in plain words, and answers your questions. Afterwards he sends you a short written&nbsp;summary.",
     "variants": {},
     "shown_on": [
       "questions"
@@ -260,7 +260,9 @@
     "group": "after",
     "question": "Can I change or cancel my booking?",
     "answer": "Please {reach} as early as you can. The Booking and cancellations page has the&nbsp;details.",
-    "variants": {},
+    "variants": {
+      "self_cancel_on": "Yes. Cancel or move it in <a class=\"link\" href=\"/my-booking/\">My booking</a>. The Booking and cancellations page has the&nbsp;details."
+    },
     "shown_on": [
       "questions"
     ]
@@ -269,7 +271,7 @@
     "id": "q-pay",
     "group": "payment",
     "question": "How do I pay?",
-    "answer": "You pay when you book, by UPI or card. There are no extra charges&nbsp;later.",
+    "answer": "By UPI or card, on this website. There are no extra&nbsp;charges.",
     "variants": {
       "online_payment_off": "Once you book, Vinay sends you the payment details. There are no extra charges&nbsp;later."
     },

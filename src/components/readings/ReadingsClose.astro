@@ -1,11 +1,10 @@
 ---
-/* ReadingsClose — was pages/readings/30-closing.html (05-other-pages.md §2.4): the closing invitation, an inset night
-   panel on paper (the live sky of js/night-window.js). Its heading names both of its buttons, in their order (craft
-   review 14, finding 9). Lead move: a shooting star crosses from the upper right; in its wake six small planets come out
+/* ReadingsClose — was pages/readings/30-closing.html: the closing invitation, an inset night
+   panel on paper (the live sky of js/night-window.js). Its heading names both of its buttons, in their order. Lead move: a shooting star crosses from the upper right; in its wake six small planets come out
    one by one, scattered like evening stars (never in a ring). Living layer: one of them brightens at a time. The ornate
    rule with its crescent accent sits on the seam above.
    Drawn by the server: the heading and line follow booking and WhatsApp (switches.ts PHRASES 'readings.close-*'); the
-   Book button turns into "Chat on WhatsApp" with booking off; the WhatsApp button stands beside it only while both are
+   Book button turns into "Ask on WhatsApp" with booking off; the WhatsApp button stands beside it only while both are
    on; "Email Vinay" (or "Call Vinay") and the email address in the timings line only while both are off. */
 import BookButton from '../site/BookButton.astro';
 import Fallback from '../reading/Fallback.astro';
@@ -30,7 +29,7 @@ const { site } = Astro.props;
           <p class="close-panel__line" data-off-whatsapp="Not sure which? Contact Vinay and he’ll suggest one." data-sc-hide>{site.phrase('readings.close-line')}</p>
           <div class="actions close-panel__actions" data-hide-action-bar="over" data-sc-hide>
             <BookButton site={site} class="btn btn--shine btn--shine-pearl" label="Book a reading" />
-            {site.on('wa-twin') && <a class="btn btn--ghost-pearl" data-wa data-wa-twin data-feature="whatsapp" href={site.details.waHref()} rel="noopener" target="_blank"><svg class="icon" aria-hidden="true"><use href="#i-whatsapp-logo"/></svg>Chat on WhatsApp</a>}
+            {site.on('wa-twin') && <a class="btn btn--ghost-pearl" data-wa data-wa-twin data-feature="whatsapp" href={site.details.waHref({ contact: true })} rel="noopener" target="_blank"><svg class="icon" aria-hidden="true"><use href="#i-whatsapp-logo"/></svg>Ask on WhatsApp</a>}
             <Fallback site={site} class="btn btn--ghost-pearl" />
           </div>
           <CloseMeta site={site} />

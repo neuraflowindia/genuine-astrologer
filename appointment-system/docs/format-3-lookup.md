@@ -76,6 +76,13 @@ name-and-phone lookup.
 - **Never in any answer:** the note, the preparation (birth details, the question, the second person), the age, the
   booker's name, the phone, the email. The summaries and the receipt facts are the details route's own (allow-lists).
 
+## How a booking says what kind of talk it is (rc.3)
+
+A booking's detail carries `meeting_mode` (`chat` among them) and, for a chat or a call that has one, `contact_channel`
+(`whatsapp` or `phone`). The page writes the way in the words of `messages.mjs` (`wayName`): "WhatsApp chat", "WhatsApp
+call", "Phone call"; "व्हाट्सऐप चैट", "व्हाट्सऐप कॉल", "फ़ोन कॉल"; in Hinglish as in English. The number it was booked with is in no answer, so
+the page shows none. A booking without a `contact_channel` reads as before.
+
 ## The private link
 
 - **Token:** `l1.<key id>.<booking id: 16 bytes, base64url, 22 characters>.<MAC>`, the MAC
@@ -102,6 +109,141 @@ name-and-phone lookup.
   before anything the database answered is used (`api_booking_link(p_booking, p_epoch)` answers
   `{"code":"ok","link_epoch","server_now","booking"}` or `{"code":"link_unavailable"}`).
 - Nothing secret is stored; the token never appears in a query string or a log.
+
+## Cancelling a booking (rc.3; migration 088)
+
+**What it does.** A website may let its customers cancel by themselves, in "My booking", without calling:
+
+```json
+"lookup": "code",
+"self_cancel": true
+```
+
+`self_cancel` left out or `false`: nobody cancels online and every answer is as before. It needs `lookup: "code"`, because
+a name and a number are never proof enough to cancel. What the customer gets back is the astrologer's own rule
+([format-3-booking.md](format-3-booking.md), "Cancelling: `refund_then_move`"), shown before she presses.
+
+**What the customer meets.** In her open booking one button, "Cancel booking"; then one question with the money in one
+line ("You will get ₹600 back."), "Yes, cancel" and "Keep my booking". Two presses, no field.
+
+**The messages must say it too.** The starting words tell customers to contact the person to cancel: see
+[format-3-messages.md](format-3-messages.md), "When customers cancel by themselves".
+
+**The member `cancel`.** The two answers that show one booking (`POST /api/booking/link`; `POST
+/api/booking/lookup/list` with `request_id`) carry it beside `receipt` while that booking can be cancelled: `self_cancel`
+is on, the booking is confirmed and has not started. Otherwise it is left out. The name-and-number answer never has it.
+
+```json
+"cancel": {"refund": "full", "amount_paise": 60000, "full_until": "2027-01-04T09:00:00+00:00", "free_move": true}
+```
+
+| `refund` | When | `amount_paise` |
+| --- | --- | --- |
+| `full` | the rule gives the fee back now; or all of it was returned already, under every rule and at every hour | what is still owed: paid less already returned (0 when all of it was returned already) |
+| `none` | the rule gives nothing back now | 0 |
+| `talk` | the astrologer decides with the customer (`talk`, and a paid booking of a 1.x website, which froze no rule) | 0 |
+| `nothing_paid` | booked to be paid at the consultation, or nothing was accepted | 0 |
+
+`full_until` is the moment `full` ends, or `null` where there is none; `free_move` says that one free move to another
+time is still left: under `refund_then_move`, and under `one_change` until the customer's own change was made.
+
+**`POST /api/booking/cancel`** (`booking_cancel.py`; private, never cached; the website's own `Origin`, the booking context
+cookie and the lookup's per-address limits, counted together with it). The body is exactly:
+
+```json
+{"operation_id": "<new UUID>", "revision": 1, "refund": "full", "amount_paise": 60000, "token": "l1.…"}
+```
+
+`revision` is the receipt's `booking_revision`; `refund` and `amount_paise` are what the page showed. The proof is either
+`token` (the private link's) or `grant` with `request_id` (the one-time code's), never both.
+
+| Answer | Status | When |
+| --- | --- | --- |
+| `{"code":"cancelled","revision","refund","amount_paise","email"}` | 200 | cancelled. `email`: a confirmation goes to the customer |
+| `{"code":"cancel_changed","cancel":{…},"booking_revision"}` | 409 | what the page showed is no longer true (moved meanwhile, the free hours are over, a part was returned): nothing is cancelled. Read the booking again (its time may be another one now), show it and ask again |
+| `cancel_closed` | 409 | already cancelled, started, not confirmed, or `self_cancel` is off |
+| `link_unavailable` | 404 | a wrong, foreign, ended or erased link |
+| `booking_not_found` | 404 | the code's grant does not reach this booking |
+| `lookup_expired` | 410 | the code's 30 minutes are over |
+| `request_conflict` | 409 | the operation id was used for something else |
+| `invalid_request` | 422 | the body |
+| `please_wait` | 429 | the limits, with `Retry-After` |
+| `context_expired`, `access_unavailable` | 403 | no page context; another website's page |
+| `temporarily_unavailable` | 503 | the database did not answer |
+
+- **The same operation again** (a lost answer) needs the proof again and gets the same answer; nothing is cancelled twice.
+- **Judged under the booking's lock, at one instant:** the proof, the rule, the revision, the word and the amount. So when
+  the customer and the team press together, or the free hours end between reading and pressing, one thing happens, one
+  set of messages goes out and one refund item opens.
+- **One cancel for everybody** (`cancel_confirmed_booking`): the staff's cancel and the customer's do the same work: the
+  time is free at once, the messages, the calendar and the records go out, and a paid booking opens a refund item. The
+  refund itself is made by a person (RD-59), so no answer and no word of the page says that money was returned.
+- **Never in any answer:** who else changed or cancelled the booking (RD-49).
+
+**The member `cancelled`.** Opened again after the cancel, by the same two answers, the booking says what comes back of
+its money, in the words of the cancel's own answer, whoever cancelled it:
+
+```json
+"cancelled": {"refund": "full", "amount_paise": 60000}
+```
+
+| `refund` | When | `amount_paise` |
+| --- | --- | --- |
+| `full` | the cancellation owes the money (`refund_paise`, stored when it was made) | what is still to come back; 0 once Razorpay has said that everything was returned, also where nothing was owed. A refund that failed is still to come |
+| `none` | it owes nothing, or the team closed an open question as "no refund" | 0 |
+| `talk` | a person decides; the promised refund was closed as "no refund"; or everything was already on its way back before the cancel and then failed to arrive | 0 |
+| `nothing_paid` | booked to be paid at the consultation, or nothing was accepted | 0 |
+
+It is left out while the booking stands; where `self_cancel` is off, so every website without it answers as before; for
+a booking cancelled before 088, which stored nothing; and where some money was returned although none was owed for
+certain, or the team alone says a refund was made: the receipt's `refunded_paise` says what Razorpay has said. The
+name-and-number answer never has it. `booking_cancelled_money` (088) decides it.
+
+**While booking is switched off** a customer must still be able to cancel. With `self_cancel` on, the paths
+`/api/booking/link`, `/api/booking/lookup/*`, `/api/booking/cancel` and `/api/checkout-context` stay open
+(`visibility.py`, which reads `my_booking_open()` at most every five seconds); everything else answers as it does while
+booking is off. A page context made in that time can never book: it belongs to no activation, and every booking path
+refuses it for ever; once booking is on, the page gets a new one by itself. Without `self_cancel`, or when it cannot be
+read, these paths answer today's `404 {"code":"page_unavailable"}`. A website of ready-built pages closes them in its own
+routing before the server is asked; its customers call until booking is on again.
+
+**On the page** (`browser/booking/format-3-cancel.mjs`):
+
+```js
+let {booking, cancel} = await links.open(token);   // or codes.detail(request_id)
+if (cancel) show(refundWords(cancel, 'en'));        // no `cancel`: no button
+const cancelling = createCancel();                  // once for this open booking: the same one for every press
+
+async function press() {                            // "Yes, cancel"
+  try {
+    const done = await cancelling.cancel({token}, {booking_revision: booking.booking_revision, cancel});
+    if (done.code === 'cancelled') return show(cancelledWords(done, 'en'));
+    ({booking, cancel} = await links.open(token));  // 'cancel_changed': nothing was cancelled
+    return showAgain(cancelWords('en').changed);    // the booking as it is now, and the question again
+  } catch (error) {
+    if (error.code === 'temporarily_unavailable') return show(cancelWords('en').again);
+    if (error.code !== 'cancel_closed') return show(messageFor(error, 'en'));   // messages.mjs
+    ({booking, cancel} = await links.open(token));
+    show(booking.appointment_state === 'cancelled' ? cancelWords('en').done : cancelWords('en').closed);
+  }
+}
+```
+
+A booking that is cancelled when it is opened shows its money in one line, beside the receipt:
+
+```js
+const {booking, cancelled} = await links.open(token);
+if (cancelled) show(cancelledMoneyWords(cancelled, 'en'));   // "You will get ₹600 back."; '' where nothing was paid
+```
+
+With a one-time code the proof is `codes.proof(request_id)`. `cancelWords(language)` has the words of the buttons and the
+outcomes, in English, Hindi and Hinglish.
+
+- **Keep the same `createCancel()` for as long as the booking is open.** It keeps one operation id until the outcome is
+  known, so pressing again after a lost answer is always safe. A new one for every press asks for a new cancellation: a
+  customer whose booking was cancelled the first time would read that it can no longer be cancelled.
+- **After `cancel_closed`, open the booking again first.** If it now says cancelled, show that, and only otherwise the
+  words of `closed`. Another tab, or the team cancelling at the same moment, gives the same answer.
 
 ## Removal
 
@@ -133,6 +275,9 @@ agreement's proof.
   ([booking-details.md](booking-details.md)). Session 07's outside read (M-1) recommends leaving `meet_url`,
   `payment_reference` and `provider_order_id` out of that answer; it would change what a visitor sees, so it is
   left to the owner.
+- **Whoever holds the private link can cancel the booking** while `self_cancel` is on, as whoever holds it can read it:
+  the link is the proof. It ends with a corrected contact. No money moves by itself, and the message about the cancel
+  goes to the customer's own address and number.
 - **The default is the name-and-phone lookup** (`lookup` absent; N1): a new website that wants only the code sets
   `lookup: "code"`.
 - `api_booking_link` reads the booking's facts for the web login before Python checks the MAC (N3, accepted in

@@ -12,8 +12,13 @@ Two ways in (chunk 04 B3, RD-92; migration 079), besides the private link (booki
   and cancelled, as the details answer gives them (receipt facts only: never the note, the preparation, the age, the
   booker or the phone).
 
-Every lookup and link request is admitted first (`guard`): the website's own origin, an activation epoch, and the
+Every lookup, link and cancel request is admitted first (`guard`): the website's own origin, an activation epoch, and the
 per-address limits (`consume_booking_lookup_limits`); the phone code's per-number limits are the database's.
+
+Where customers cancel by themselves (`self_cancel`, 088) the link's and the code's answer about one booking also say what
+cancelling would mean (`cancel`), `POST /api/booking/cancel` does it (booking_cancel.py), and all of these stay open while
+booking is switched off (visibility.py): such a request has no epoch, and the database admits it only while that setting is
+on. The name and number form has none of this.
 """
 import base64
 from datetime import timezone
@@ -186,12 +191,13 @@ def encode_cursor(as_of, row):
     return base64.urlsafe_b64encode(json.dumps(body,separators=(',',':'),allow_nan=False).encode()).decode().rstrip('=')
 
 
-def preparse_admission(store, settings, verified_address):
+def preparse_admission(store, settings, verified_address, *, my_booking=False):
+    """`my_booking`: also admit a request visibility.py let in while booking is off (its mark, never the client's)."""
     def admit(request):
         if request.headers.getlist('origin') != [settings.origin]:
             raise AccessDenied()
         epoch=getattr(request.state,'booking_activation_epoch',None)
-        if epoch is None:
+        if epoch is None and not (my_booking and getattr(request.state,'my_booking_while_off',False) is True):
             raise StorageUnavailable()
         result=store.consume_booking_lookup_limits(risk_digest(verified_address(request),settings.risk_key),epoch)
         if type(result) is not dict or type(result.get('allowed')) is not bool:
@@ -204,7 +210,7 @@ def preparse_admission(store, settings, verified_address):
 def guard(store, settings, verified_address):
     """The details route's admission (RequestBoundary) for the lookup and link routes, answered in place: None when
     admitted, otherwise the same refusal the details route gets. Never says who asked or why beyond its code."""
-    admit=preparse_admission(store, settings, verified_address)
+    admit=preparse_admission(store, settings, verified_address, my_booking=True)
 
     def admitted(request):
         from .service_control import ControlError
@@ -223,13 +229,56 @@ def guard(store, settings, verified_address):
     return admitted
 
 
-def detail_answer(value, request_id):
-    """One booking's receipt facts, as the details route answers a selection (also the link's and the code's)."""
+def page_context(store, settings):
+    """The booking context's cookie, judged: its id, or AccessDenied (missing, foreign, ended)."""
+    def context(request):
+        token=request.cookies.get(COOKIE_NAME)
+        identifier=context_identifier(token,settings.context_key)
+        snapshot=store.context_snapshot(identifier);row=snapshot.get('context')
+        if row:row=dict(row,expires_at=timestamp(row['expires_at']))
+        identifier,digest=parse_context(token,settings.context_key,row)
+        authorize_context(row,digest,timestamp(snapshot['server_now']))
+        return str(identifier)
+    return context
+
+
+def cancel_offer(value):
+    """What cancelling would mean (`booking_cancel_offer`, 088), exactly its four members; anything else is storage
+    unavailable."""
+    if (type(value) is not dict or set(value)!={'refund','amount_paise','full_until','free_move'}
+            or value['refund'] not in ('full','none','talk','nothing_paid')
+            or type(value['amount_paise']) is not int or value['amount_paise']<0 or type(value['free_move']) is not bool):
+        raise StorageUnavailable()
+    try:
+        until=timestamp(value['full_until'])
+    except (TypeError,ValueError):
+        raise StorageUnavailable() from None
+    return {'refund':value['refund'],'amount_paise':value['amount_paise'],
+            'full_until':None if until is None else until.isoformat(),'free_move':value['free_move']}
+
+
+def cancelled_money(value):
+    """What comes back of a cancelled booking's money (`booking_cancelled_money`, 088), exactly its two members in the words of
+    the cancel's own answer; anything else is storage unavailable."""
+    if (type(value) is not dict or set(value)!={'refund','amount_paise'} or value['refund'] not in ('full','none','talk','nothing_paid')
+            or type(value['amount_paise']) is not int or value['amount_paise']<0 or value['amount_paise'] and value['refund']!='full'):
+        raise StorageUnavailable()
+    return {'refund':value['refund'],'amount_paise':value['amount_paise']}
+
+
+def detail_answer(value, request_id, cancel=None, cancelled=None):
+    """One booking's receipt facts, as the details route answers a selection (also the link's and the code's, which alone
+    pass `cancel`, what cancelling would mean where the customer may, or `cancelled`, what comes back once it is)."""
     if value.get('booking') is None:
         return JSONResponse({'code':'booking_not_found','message':'We could not find a booking with these details.'},404)
     facts=receipt_facts(value,request_id)
-    return {'version':1,'kind':'detail','receipt':facts,'capabilities':{
-        'refresh':True,'download_pdf':facts['appointment_state']=='confirmed' and bool(facts.get('booking_revision')) and facts.get('meeting_mode') in ('google_meet','internal','in_person','phone')}}
+    answer={'version':1,'kind':'detail','receipt':facts,'capabilities':{
+        'refresh':True,'download_pdf':facts['appointment_state']=='confirmed' and bool(facts.get('booking_revision')) and facts.get('meeting_mode') in ('google_meet','internal','in_person','phone','chat')}}
+    if cancel is not None:
+        answer['cancel']=cancel_offer(cancel)
+    if cancelled is not None:
+        answer['cancelled']=cancelled_money(cancelled)
+    return answer
 
 
 def list_answer(value):
@@ -336,15 +385,7 @@ def add_code_routes(app, store, settings, keys, turnstile, verified_address, wak
     from .phone_code import verified_answer
     from .turnstile import REFUSED, UNAVAILABLE as NO_CHECK, VERIFIED
     admitted=guard(store, settings, verified_address)
-
-    def context(request):
-        token=request.cookies.get(COOKIE_NAME)
-        identifier=context_identifier(token,settings.context_key)
-        snapshot=store.context_snapshot(identifier);row=snapshot.get('context')
-        if row:row=dict(row,expires_at=timestamp(row['expires_at']))
-        identifier,digest=parse_context(token,settings.context_key,row)
-        authorize_context(row,digest,timestamp(snapshot['server_now']))
-        return str(identifier)
+    context=page_context(store, settings)
 
     def opened(request):
         """(the context id, None) once admitted with a live context, else (None, the refusal)."""
@@ -439,13 +480,16 @@ def add_code_routes(app, store, settings, keys, turnstile, verified_address, wak
         if value.get('code')=='invalid_cursor':
             return refresh_cursor()
         if body.request_id is not None:
-            return detail_answer(value,body.request_id)
+            return detail_answer(value,body.request_id,value.get('cancel'),value.get('cancelled'))
         return list_answer(value)
 
 
 def add_my_booking_routes(app, store, settings, verified_address, *, phone_code_keys=None, link_keys=None, turnstile=None,
                           wake=None, message_mode=None):
-    """"My booking" by one-time code and by private link (079): what `create_application` adds (request K-2)."""
+    """"My booking" by one-time code and by private link (079), and cancelling there (088): what `create_application`
+    adds (request K-2)."""
+    from .booking_cancel import add_cancel_route
     from .booking_link import add_link_route
     add_code_routes(app, store, settings, phone_code_keys, turnstile, verified_address, wake, message_mode=message_mode)
     add_link_route(app, store, settings, link_keys, verified_address)
+    add_cancel_route(app, store, settings, verified_address, phone_code_keys=phone_code_keys, link_keys=link_keys, wake=wake)

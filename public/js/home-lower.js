@@ -1,5 +1,4 @@
-/* Genuine Astrologer — Home, lower sections (see BUILD-CONTRACT.md §2b: the sky belongs to the Sky-and-How helper,
-   session 3; Before you book and the closing invitation to builder 3).
+/* Genuine Astrologer — Home, lower sections.
    1. The sky on the day you were born (#sky): the round sky wheel's opening (the rim draws, the wheel turns about 20°
       into place as the stars come up, the planets settle on their ring one after another, then the list arrives with
       the saffron arc of the period you are in and the dotted months ahead), and the planets' bilingual tooltips

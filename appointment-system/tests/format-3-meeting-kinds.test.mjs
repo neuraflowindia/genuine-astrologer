@@ -11,7 +11,8 @@ const PROMISE={provider_id:'asha',service_id:'asha-first',payment:'online',amoun
  pricing_kind:'fixed',duration_minutes:45,cancellation:{rule:'talk',hours:null}};
 
 test('the kinds and a read service entry',()=>{
- assert.deepEqual(MEETING_KINDS,['google_meet','phone','in_person']);
+ // RD-203 (2.0.0-rc.3): a chat on WhatsApp is the fourth way.
+ assert.deepEqual(MEETING_KINDS,['google_meet','phone','in_person','chat']);
  assert.ok(Object.isFrozen(MEETING_KINDS));
  assert.equal(serviceMeetings({id:'asha-first'}),null);
  assert.equal(serviceMeetings(null),null);

@@ -12,28 +12,30 @@ import {createBookingAPI,format3Policy,checkedPolicy,checkedAvailability,checked
  rejectedWithoutBooking3,meetingChoices,isFormat3Receipt} from '../browser/booking/protocol.mjs';
 import {createBookingBrowser,createUseBooking} from '../browser/booking/index.mjs';
 import {RequestError} from '../browser/transport.mjs';
+import {messageFor} from '../browser/booking/messages.mjs';
 import {installation_id,epoch,now,starts,ends,PROMISE,REVISION,location,answer,service,provider,read,clinicRead,day,receipt,paid,
  direct,launch,engine,refuse} from './booking-browser-format-3-fixture.mjs';
 const tick=()=>new Promise(resolve=>setImmediate(resolve));
 const settle=async()=>{for(let i=0;i<6;i++)await tick();};
 
+const slotsOf=date=>[{starts_at:date+starts.slice(10),ends_at:date+ends.slice(10)}];
 async function fixture({body=read(),policy=answer(),routes={},environment='test',language,saved=false}={}){
  const values=new Map(),storage={getItem:key=>values.get(key)??null,setItem:(key,value)=>values.set(key,value),removeItem:key=>values.delete(key)};
  const receipts=createReceiptStore({installation_id,environment:'test'});
  if(saved)receipts.prepareReceipt(storage,policy);
  let state=null;
- const scripted=engine({'/api/booking-policy':()=>structuredClone({...policy,read:body}),
+ const table={'/api/booking-policy':()=>structuredClone({...policy,read:body}),
   '/api/availability':({path})=>{const url=new URL(path,'https://fixture.invalid'),asked={service_id:url.searchParams.get('service_id'),
    day:url.searchParams.get('day'),questions:Number(url.searchParams.get('questions'))};
    const owner=body.providers.find(item=>item.services.some(row=>row.id===asked.service_id));
-   return day(asked,{provider:owner.id,promise:owner.services.find(row=>row.id===asked.service_id).promise});},
+   return day(asked,{provider:owner.id,promise:owner.services.find(row=>row.id===asked.service_id).promise,slots:slotsOf(asked.day)});},
   '/api/checkout-context':()=>({ready:true}),
   '/api/checkout':({body:sent})=>sent.turnstile_token!==undefined || owner(body,sent.service_id).payment==='direct'
    ?{receipt:direct(sent.request_id,{resource_id:owner(body,sent.service_id).id,resource_name:owner(body,sent.service_id).names.en,service_id:sent.service_id}),checkout:null}
    :launch(sent.request_id),
   '/api/checkout/status':({body:sent})=>state?.(sent.request_id) ?? receipt(sent.request_id),
   '/api/checkout/resume':({body:sent})=>launch(sent.request_id),
-  ...routes});
+  ...routes},scripted=engine(table);
  const api=createBookingAPI({fetcher:scripted.fetcher,language});
  let product={enabled:true,verified:true,checking:false,retained_on_epoch:epoch,foreground_revision:0,activation_epoch:epoch},notifyProduct,poll,callbacks,opened=0;
  const payment={load:async()=>{},open:(_launch,c)=>{opened++;callbacks=c;return()=>{};},
@@ -42,7 +44,7 @@ async function fixture({body=read(),policy=answer(),routes={},environment='test'
   product:{getSnapshot:()=>product,subscribe:fn=>{notifyProduct=fn;return()=>{};}},interval:fn=>{poll=fn;return 1;},clearInterval:()=>{},
   documentObject:{visibilityState:'visible'}});
  controller.start();await settle();
- return {controller,calls:scripted.calls,values,receipts,storage,poll:()=>poll(),opened:()=>opened,callback:()=>callbacks,
+ return {controller,routes:table,calls:scripted.calls,values,receipts,storage,poll:()=>poll(),opened:()=>opened,callback:()=>callbacks,
   status:value=>{state=value;},sent:path=>scripted.calls.filter(call=>call.path===path),
   mode:enabled=>{product={...product,enabled,verified:true,checking:false,retained_on_epoch:enabled?epoch:null};notifyProduct();},
   draft:()=>{controller.details('full_name','Synthetic Visitor');controller.details('phone','9876543210');
@@ -143,7 +145,8 @@ test('refusals after the engine\'s repeat check release the saved access; ones b
 });
 
 test('a changed promise reads the policy and the times again; the next checkout echoes the new promise with a new request id',async()=>{
- let promise=PROMISE;const body=read();
+ // The read names the same promise as the day answer, as the engine's does (since 2.0.0-rc.3 the page compares the two).
+ let promise=PROMISE;const body=read();Object.defineProperty(body.providers[0].services[0],'promise',{enumerable:true,get:()=>promise});
  const f=await fixture({body,routes:{'/api/availability':({path})=>{const url=new URL(path,'https://x.invalid');
    return day({service_id:url.searchParams.get('service_id'),day:url.searchParams.get('day'),questions:1},{promise,amount:220000});},
   '/api/checkout':({body:sent})=>sent.promise===PROMISE?refuse(409,'promise_changed'):launch(sent.request_id,{amount_paise:220000})}});
@@ -156,6 +159,74 @@ test('a changed promise reads the policy and the times again; the next checkout 
   await assert.doesNotReject(f.controller.checkout());
   const sent=only(f.calls,'/api/checkout');assert.equal(sent[1].body.promise,promise);assert.notEqual(sent[0].body.request_id,sent[1].body.request_id);
  }finally{f.controller.stop();}
+});
+
+// 2.0.0-rc.3, the review of 23 December 2026 (its finding 1): the fee stood on the page from the policy while the promise sent
+// came from the day chosen later, so a fee saved in between was ordered without ever being shown.
+const WAYS=[{kind:'phone',bookable:true},{kind:'google_meet',bookable:true}];
+const priced=(fee,promise)=>provider('kavya',{services:[service('consultation',{meetings:WAYS,fees:{phone:fee},promise})]});
+test('a day on newer terms than the page shows: the page reads the terms again, shows them, and sends nothing before a new yes',async()=>{
+ const body=read({providers:[priced(50000,PROMISE)]}),f=await fixture({body}),later='f'.repeat(64);
+ try{
+  f.controller.edit('meeting','phone');f.draft();
+  let s=f.controller.getSnapshot();assert.deepEqual([s.fee.amount_paise,s.quote.quote_version,s.ack],[50000,PROMISE,true]);
+  // The team saves another fee; the visitor then chooses another day.
+  body.providers[0]=priced(80000,later);body.revision='1'.repeat(64);
+  const shown=[];const stop=f.controller.subscribe(()=>{const {fee,quote,slotsFresh}=f.controller.getSnapshot();if(slotsFresh && quote)shown.push([fee.amount_paise,quote.quote_version]);});
+  f.controller.edit('day','2026-10-04');await settle();await settle();await settle();stop();
+  s=f.controller.getSnapshot();
+  assert.deepEqual([s.fee.amount_paise,s.quote.quote_version,s.quote.fees.phone,s.meeting,s.ack,s.slotsFresh],[80000,later,80000,'phone',false,true]);
+  assert.equal(s.error,messageFor({code:'promise_changed'}));
+  assert.ok(shown.length && shown.every(([fee,promise])=>fee===(promise===later?80000:50000)),'never one fee with another promise');
+  await f.controller.checkout();assert.equal(f.sent('/api/checkout').length,0,'not before they agree again');
+  f.controller.edit('slot',s.slots[0]);f.controller.acknowledge(true);await f.controller.checkout();
+  assert.equal(f.sent('/api/checkout')[0].body.promise,later);
+ }finally{f.controller.stop();}
+});
+
+test('the length may change with the terms too; terms that never settle end in words, not in endless reads',async()=>{
+ const body=read(),f=await fixture({body}),longer=service('consultation',{duration_minutes:45,promise:'f'.repeat(64)});
+ const today=f.routes['/api/availability'];f.routes['/api/availability']=asked=>{const value=today(asked);
+  if(body.providers[0].services[0]===longer){value.service.duration_minutes=45;value.slots=[{starts_at:'2026-10-04T06:00:00+00:00',ends_at:'2026-10-04T06:45:00+00:00'}];}return value;};
+ try{
+  body.providers[0].services=[longer];
+  f.controller.edit('day','2026-10-04');await settle();await settle();await settle();
+  assert.deepEqual([f.controller.getSnapshot().policy.policy.services[0].duration_minutes,f.controller.getSnapshot().error],[45,messageFor({code:'promise_changed'})]);
+ }finally{f.controller.stop();}
+ let turn=0;const never=await fixture({routes:{'/api/availability':({path})=>{const date=new URL(path,'https://x.invalid').searchParams.get('day');
+  return day({service_id:'consultation',day:date,questions:1},{promise:(turn++%10+'').repeat(64),slots:slotsOf(date)});}}});
+ try{
+  for(let i=0;i<6;i++)await settle();const s=never.controller.getSnapshot();
+  assert.deepEqual([s.slotsStatus,s.slotsFresh,s.slots.length,s.ack,s.error],['error',false,0,false,messageFor({code:'promise_changed'})]);
+  assert.ok(turn<=3 && never.sent('/api/booking-policy').length<=3,turn+' reads');
+  // Choosing again starts afresh.
+  const before=turn;never.controller.edit('day','2026-10-04');for(let i=0;i<6;i++)await settle();assert.equal(turn-before,3);
+ }finally{never.controller.stop();}
+});
+
+test('the page stops while the newer terms are read: nothing more is said or shown',async()=>{
+ const body=read(),f=await fixture({body});body.providers[0].services=[service('consultation',{promise:'f'.repeat(64)})];
+ f.controller.edit('day','2026-10-04');const stopped=f.controller.getSnapshot();f.controller.stop();await settle();
+ assert.equal(f.controller.getSnapshot().error,stopped.error);assert.equal(f.controller.getSnapshot().slots.length,0);
+});
+
+test('a service with nothing to promise now is listed as not offered, and the others are booked as ever',async()=>{
+ // The engine's own answer while a person paid only online has no payment account ready (090, public_read_provider).
+ const waiting=provider('asha',{names:{en:'Asha Iyer'},booking:false,payment:null,services:[service('reading',{promise:null}),
+  service('call',{promise:null,meetings:[{kind:'phone',bookable:false}]})]});
+ const f=await fixture({body:read({providers:[waiting,provider()]})});
+ try{
+  const s=f.controller.getSnapshot();
+  assert.deepEqual(s.policy.policy.services.map(row=>[row.id,row.enabled,row.promise]),[['reading',false,null],['call',false,null],['consultation',true,PROMISE]]);
+  assert.deepEqual([s.service,s.slotsStatus,s.error],['consultation','ready','']);
+  f.draft();await f.controller.checkout();assert.equal(f.opened(),1);
+ }finally{f.controller.stop();}
+ // Even a service said to be bookable is not offered without a promise, and none is taken as offered later on.
+ const folded=format3Policy(answer(),read({providers:[provider('kavya',{services:[service('consultation',{promise:null})]})]}));
+ assert.equal(folded.policy.services[0].enabled,false);assert.equal(checkedPolicy(folded),folded);
+ assert.throws(()=>checkedPolicy({...folded,policy:{...folded.policy,services:[{...folded.policy.services[0],enabled:true}]}}),{code:'invalid_response'});
+ const both={payments:['online','direct'],services:[service('consultation',{promise:null,promises:{online:PROMISE,direct:PROMISE}})]};
+ assert.throws(()=>format3Policy(answer(),read({providers:[provider('kavya',both)]})),{code:'invalid_response'},'promises for a service without one');
 });
 
 test('a reloaded saved booking is checked by status without a context or a new booking; resume relaunches a test order',async()=>{

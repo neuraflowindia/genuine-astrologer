@@ -30,7 +30,10 @@ from .plug_token import PlugRefused
 UNPROCESSABLE = frozenset({'invalid_change', 'invalid_calendar_date', 'invalid_local_time', 'invalid_request',
                            'invalid_cursor', 'invalid_closure', 'invalid_resource',
                            # 069/070 (build map request M-3): a save the public read's size limit refuses.
-                           'read_too_large'})
+                           'read_too_large',
+                           # 085: a contact correction that leaves out the compulsory email, or whose number the
+                           # booking's own rule cannot reach.
+                           'invalid_details', 'contact_unavailable'})
 CONFLICT = frozenset({'appointment_unavailable', 'booking_unavailable', 'revision_changed', 'request_conflict',
                       'time_unavailable', 'time_already_reserved', 'late_reschedule_used', 'original_time_passed',
                       'timezone_changed', 'upgrade_required', 'original_time_review_required', 'resource_unavailable',

@@ -292,8 +292,10 @@ class Store:
     def studio_booking_lookup(self,session,client,origin,reference):
         return self._call('SELECT appointment_system.studio_booking_lookup(%s,%s,%s,%s)',(session,client,origin,reference))
 
-    def studio_appointment_reschedule(self,session,client,origin,operation,claim,revision,reason,start):
-        return self._call('SELECT appointment_system.studio_appointment_reschedule(%s,%s,%s,%s,%s,%s,%s,%s)',(session,client,origin,operation,claim,revision,reason,start))
+    def studio_appointment_reschedule(self,session,client,origin,operation,claim,revision,reason,start,asked=None):
+        # Who asked for the new time (088) goes along only when it was said, so an older caller's call stays the same.
+        values=(session,client,origin,operation,claim,revision,reason,start)+(() if asked is None else (asked,))
+        return self._call('SELECT appointment_system.studio_appointment_reschedule('+','.join(['%s']*len(values))+')',values)
 
     def studio_appointment_detail(self,session,client,origin,claim):
         return self._call('SELECT appointment_system.studio_appointment_detail(%s,%s,%s,%s)',(session,client,origin,claim))
@@ -468,6 +470,16 @@ class Store:
     def booking_link(self,booking,epoch):
         return self._call('SELECT appointment_system.api_booking_link(%s,%s)',(booking,epoch))
 
+    # The customer cancels (088; booking_cancel.py). `proof` is (booking, link epoch, None, None) once the link's signature
+    # was checked, or (None, None, grant digest, booking's reference).
+    def booking_cancel(self,operation,proof,context,revision,refund,amount,epoch):
+        booking,link_epoch,grant_digest,request=proof
+        return self._call('SELECT appointment_system.api_booking_cancel(%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)',
+                          (operation,booking,link_epoch,context,grant_digest,request,revision,refund,amount,epoch))
+
+    def my_booking_open(self):
+        return self._call('SELECT appointment_system.my_booking_open()')
+
     # WhatsApp, SMS and the team's emails (session 3.4, 053; message_delivery.py, msg91.py). Worker purpose,
     # except note_message_delivery (web: MSG91's reports reach the web app).
     def claim_message_job(self,lane):
@@ -572,6 +584,12 @@ class Store:
     def finish_payment_recovery(self, job, delay, cursor, search_skip, error=None):
         return self._call('SELECT appointment_system.finish_payment_recovery(%s,%s,%s,%s,%s,%s)',
                          (job['booking_id'],job['lease_token'],delay,cursor,search_skip,error))
+
+    def close_unpaid_order(self, job, order_id, payments):
+        # The company's whole list of this order's payments, every one failed (091); true only when the order is closed.
+        return self._call('SELECT appointment_system.close_unpaid_order(%s,%s,%s,%s,%s)',
+                         (job['context_id'],job['booking_id'],job['lease_token'],order_id,
+                          Jsonb([found.model_dump(mode='json')|{'hash':found.digest} for found in payments])))
 
     def claim_payment_events(self, limit=5):
         return self._call('SELECT appointment_system.claim_payment_events(%s)', (limit,))

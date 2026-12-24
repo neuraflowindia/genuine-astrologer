@@ -178,7 +178,7 @@ def install(source,target,*,expected_root,installation_id,project_id,upgrade=Fal
     destination=root/'appointment-system'
     if destination.is_symlink():raise PackageError('Target links are forbidden.')
     with locked(root):
-        from appointment_system.configuration import Profile,with_team_email
+        from appointment_system.configuration import PersonEmailsRefused,Profile,ValueMissing,with_private_addresses
         from appointment_system.settings import Installation,BusinessSettings
         from appointment_system.serialization import decode
         from appointment_system.serialization import fingerprint
@@ -188,10 +188,12 @@ def install(source,target,*,expected_root,installation_id,project_id,upgrade=Fal
             try:
                 paths=[settings/'project.json',settings/'business-settings.json']
                 if settings.is_symlink() or any(path.is_symlink() or not path.is_file() or path.stat().st_size>131072 for path in paths):raise ValueError()
-                # RD-41: the team's address from BOOKING_TEAM_EMAIL when the file holds none (configuration.with_team_email).
+                # RD-41: the addresses the file leaves out come from their protected values (configuration.with_private_addresses).
                 # G2 (gains section 4, CR-M9): the package's own check of its settings files allows `default`.
-                return Profile(Installation.parse(with_team_email(decode(paths[0].read_bytes()),environment)),
+                return Profile(Installation.parse(with_private_addresses(decode(paths[0].read_bytes()),environment)),
                                BusinessSettings.parse(decode(paths[1].read_bytes()),allow_default=True))
+            # These two name the protected value and never anything out of it.
+            except (ValueMissing,PersonEmailsRefused) as error:raise PackageError('Valid project settings are required. '+str(error)) from error
             except (OSError,ValueError) as error:raise PackageError('Valid project settings are required.') from error
         profile=read_profile()
         if profile.facts()['installation_id']!=installation_id or profile.facts()['project_id']!=project_id:
@@ -229,8 +231,9 @@ def install(source,target,*,expected_root,installation_id,project_id,upgrade=Fal
             if staged.exists():
                 if verify(staged)['content_digest']!=release['content_digest']:raise PackageError('Interrupted staged package differs.')
                 shutil.rmtree(staged)
+            workflows=_workflows(root,rollback,destination)
             journal.unlink()
-            return dict(status='resumed',release_digest=release['content_digest'],**binding,rollback=pending['rollback'])
+            return dict(status='resumed',release_digest=release['content_digest'],**binding,rollback=pending['rollback'],**workflows)
         previous=verify(destination) if destination.exists() else None
         if previous and previous['content_digest']==release['content_digest']:
             return dict(status='existing',release_digest=release['content_digest'],**binding)
@@ -261,18 +264,26 @@ def install(source,target,*,expected_root,installation_id,project_id,upgrade=Fal
                 journal.unlink()
                 raise
             verify(destination)
+            workflows=_workflows(root,rollback,destination)
             journal.unlink()
         finally:
             if staged.exists() and not journal.exists():shutil.rmtree(staged)
     return dict(status='installed',release_digest=release['content_digest'],**binding,
-        rollback=str(rollback.relative_to(root)) if rollback else None)
+        rollback=str(rollback.relative_to(root)) if rollback else None,**workflows)
+
+def _workflows(root,earlier,later):
+    """An upgrade also brings the website's own background workflows along (tools/automation/production.py), before the
+    intention is removed, so an interrupted upgrade finishes them too; an installation has no earlier package and says nothing."""
+    if earlier is None:return {}
+    from tools.automation.production import follow_release
+    return {'workflows':follow_release(root,earlier,later)}
 
 def identical(*roots):
     values=[verify(root) for root in roots]
     if not values or any(value!=values[0] for value in values[1:]):raise PackageError('Installed releases differ.')
     return values[0]['content_digest']
 
-if __name__=='__main__':
+def main():
     import argparse
     parser=argparse.ArgumentParser(description='Verify or install a whole contained release; no accounts are changed.')
     parser.add_argument('action',choices=('build','verify','install','upgrade','identical'))
@@ -282,11 +293,16 @@ if __name__=='__main__':
     arguments=parser.parse_args()
     if arguments.development and arguments.action!='verify':parser.error('--development applies to verify only.')
     if (arguments.release is None)!=(arguments.action!='build'):parser.error('--release is required for build, and only for build.')
-    if arguments.action=='build':result=build(arguments.source,release=arguments.release)
-    elif arguments.action=='verify':result=verify(arguments.source,development=arguments.development)
-    elif arguments.action=='identical':result={'content_digest':identical(arguments.source,arguments.target)}
-    else:
-        if any(value is None for value in (arguments.target,arguments.expected_root,arguments.installation_id,arguments.project_id)):parser.error('Target, expected Git root and project identity are required.')
-        try:result=install(arguments.source,arguments.target,expected_root=arguments.expected_root,installation_id=arguments.installation_id,project_id=arguments.project_id,upgrade=arguments.action=='upgrade')
-        except NotGitRoot as error:raise SystemExit('Installation refused. '+str(error)) from None
+    installing=arguments.action in ('install','upgrade')
+    if installing and any(value is None for value in (arguments.target,arguments.expected_root,arguments.installation_id,arguments.project_id)):parser.error('Target, expected Git root and project identity are required.')
+    # A refusal is one line that says why, never a traceback: every PackageError's words are this module's own.
+    try:
+        if arguments.action=='build':result=build(arguments.source,release=arguments.release)
+        elif arguments.action=='verify':result=verify(arguments.source,development=arguments.development)
+        elif arguments.action=='identical':result={'content_digest':identical(arguments.source,arguments.target)}
+        else:result=install(arguments.source,arguments.target,expected_root=arguments.expected_root,installation_id=arguments.installation_id,project_id=arguments.project_id,upgrade=arguments.action=='upgrade')
+    except PackageError as error:raise SystemExit(('Installation' if installing else 'Package')+' refused. '+str(error)) from None
     print(json.dumps({key:value for key,value in result.items() if key!='files'},sort_keys=True))
+
+
+if __name__=='__main__':main()

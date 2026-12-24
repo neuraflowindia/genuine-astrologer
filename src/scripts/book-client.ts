@@ -2,60 +2,34 @@
    booking package's browser modules are never published as files of their own). It reads the page's booking block
    (#bk-booking: the installation id, its environment and Cloudflare's site key, all public) and hands
    public/js/page-book.js one object, window.GABooking:
-     booking      createFormat3Booking: free times (whole window and one day), checkout, status, the kept credential
-     phoneCode()  a new createPhoneCode, for the mobile code step (only while the booking system asks for the code)
-     turnstile()  a promise of Cloudflare's token for one action, from a widget drawn in the given place
+     booking        createFormat3Booking: free times (a range and one day), checkout, status, the kept credential
+     phoneCode()    a new createPhoneCode, for the mobile code step (only while the booking system asks for the code)
+     turnstile()    a promise of Cloudflare's token for one action, from a widget drawn in the given place
+     payment(show)  paying online (src/lib/book-pay.ts); Razorpay's own script is loaded only when a payment is due
+     and the page's own tested parts: the number a way needs and how it is read back (src/lib/book-number.ts), the hours
+     that need a longer notice (book-times.ts), changed terms (book-promise.ts), the review (book-review.ts), the checkout
+     form and its note (book-request.ts), the lines that follow the booking and the calendar file (book-words.ts)
    then sends `gabooking:ready`. The browser keeps nothing the visitor typed: the checkout credential only. */
-import { createFormat3Booking, createPhoneCode, Format3Error } from './booking-package.ts';
+import { numberField, numberSoFar, numberText } from '../lib/book-number.ts';
+import { createPayment, type PaymentParts } from '../lib/book-pay.ts';
+import { changedTerms } from '../lib/book-promise.ts';
+import { birthText, checkoutForm, notesOf } from '../lib/book-request.ts';
+import { reviewRows } from '../lib/book-review.ts';
+import { lateNotice, nightHours, partOf } from '../lib/book-times.ts';
+import { calendarFile, cancelLine, nextLine, PAID_TO_VINAY } from '../lib/book-words.ts';
+import { callName } from '../lib/call-name.ts';
+import { bookingNumber, rupees } from '../lib/format.ts';
+import { createFormat3Booking, createPhoneCode, createRazorpay } from './booking-package.ts';
+import { turnstileToken } from './turnstile.ts';
 
-interface TurnstileApi {
-  render(el: HTMLElement, opts: Record<string, unknown>): string;
-  remove(id: string): void;
-}
 declare global {
   interface Window {
-    turnstile?: TurnstileApi;
     GABooking?: unknown;
   }
 }
 
-/** Cloudflare's script, loaded once, only on Book, the first time a token is needed. */
-let api: Promise<TurnstileApi> | null = null;
-function loadTurnstile(): Promise<TurnstileApi> {
-  api ??= new Promise<TurnstileApi>((resolve, reject) => {
-    if (window.turnstile) return resolve(window.turnstile);
-    const s = document.createElement('script');
-    s.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
-    s.async = true;
-    s.onload = () => (window.turnstile ? resolve(window.turnstile) : reject(new Error('turnstile')));
-    s.onerror = () => { api = null; reject(new Error('turnstile')); };
-    document.head.appendChild(s);
-  });
-  return api;
-}
-
-/** One token: a widget drawn in `where` (shown only when Cloudflare asks the visitor something), removed once used. */
-function turnstile(siteKey: string, where: HTMLElement, action: string): Promise<string> {
-  return loadTurnstile().then(
-    (ts) =>
-      new Promise<string>((resolve, reject) => {
-        where.hidden = false;
-        let id = '';
-        const done = (fn: () => void) => { try { ts.remove(id); } catch { /* already gone */ } where.hidden = true; fn(); };
-        const timer = window.setTimeout(() => done(() => reject(new Error('turnstile'))), 120_000);
-        id = ts.render(where, {
-          sitekey: siteKey,
-          action,
-          appearance: 'interaction-only',
-          theme: 'light',
-          language: 'en',
-          callback: (token: string) => { window.clearTimeout(timer); done(() => resolve(token)); },
-          'error-callback': () => { window.clearTimeout(timer); done(() => reject(new Error('turnstile'))); },
-          'expired-callback': () => { window.clearTimeout(timer); done(() => reject(new Error('turnstile'))); },
-        });
-      }),
-  );
-}
+/** Razorpay's window carries the website's name and its indigo (--primary, css/tokens.css), as #rrggbb. */
+const WINDOW = { name: 'Genuine Astrologer', color: '#26386B' };
 
 const block = document.getElementById('bk-booking');
 if (block) {
@@ -67,11 +41,31 @@ if (block) {
     const m = new Map<string, string>();
     storage = { getItem: (k) => m.get(k) ?? null, setItem: (k, v) => { m.set(k, v); }, removeItem: (k) => { m.delete(k); } };
   }
+  const booking = createFormat3Booking({ installation_id: cfg.installation_id, environment: cfg.environment, storage });
   window.GABooking = {
-    booking: createFormat3Booking({ installation_id: cfg.installation_id, environment: cfg.environment, storage }),
+    booking,
     phoneCode: () => createPhoneCode({}),
-    turnstile: (where: HTMLElement, action: string) => turnstile(cfg.turnstile_site_key, where, action),
-    Format3Error,
+    turnstile: (where: HTMLElement, action: string) => turnstileToken(cfg.turnstile_site_key, where, action),
+    payment: (show: PaymentParts['show']) =>
+      createPayment({ booking, windowFor: (reading) => createRazorpay({ ...WINDOW, description: reading }), show }),
+    numberField,
+    numberSoFar,
+    numberText,
+    callName,
+    lateNotice,
+    nightHours,
+    partOf,
+    changedTerms,
+    birthText,
+    reviewRows,
+    checkoutForm,
+    notesOf,
+    cancelLine,
+    PAID_TO_VINAY,
+    nextLine,
+    calendarFile,
+    bookingNumber,
+    rupees,
   };
   document.dispatchEvent(new CustomEvent('gabooking:ready'));
 }
