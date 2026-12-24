@@ -1,0 +1,56 @@
+---
+/* ReadingsWall — the first screen of Readings: Vinay's wall in the morning, with a painted niche for every reading that
+   is on (lib/niches.ts). The page's name stands over them; under each niche its reading's name, the
+   question it answers, fee and length, and the two ways on. Scene "rg-wall": the words at once, then the light reaches the
+   niches one after another (night in each until then). Living layer: the branch's shadow stirs. A niche travels to its
+   own page and back where the browser can (css/page-readings.css, view-transition-name).
+   Drawn by the server: a reading that is off has no niche; fees and the Book links follow the settings; the ways to talk
+   are said once, or under each reading where they differ, and not at all when there is only one. */
+import { nicheBase, NICHES } from '../../lib/niches.ts';
+import type { SiteState } from '../../lib/site-state.ts';
+
+export interface Props {
+  site: SiteState;
+}
+const { site } = Astro.props;
+const readings = site.readingsOn;
+const n = readings.length;
+const several = site.meetings.length > 1;
+const lines = new Set(readings.map((r) => r.meetingsLine));
+const sameWays = several && lines.size === 1 ? readings[0]?.meetingsLine : '';
+const BOOK = 'Book this reading';      // on phones the word alone, beside "More about it"
+const sizes = '(min-width: 1680px) and (min-height: 860px) 300px, (min-width: 900px) 260px, (min-width: 600px) 170px, 100px';
+---
+<section class="section rg" id="gallery" data-scene="rg-wall" data-scene-trigger="load" data-scene-once="visit" data-ground="paper" aria-labelledby="rg-title">
+  <div class="rg-plaster" aria-hidden="true"><span class="rg-plaster__a"></span><span class="rg-plaster__b"></span></div>
+  <div class="wrap">
+    <div class="rg-head">
+      <div class="rg-head__name">
+        <h1 class="t-title rg-h1" id="rg-title" data-sc-hide>Readings</h1>
+        <p class="twin rg-twin" data-sc-hide><svg class="star4" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 0c.6 3.7 1.6 5.6 3 6.4C12.2 7.1 14 7.6 16 8c-2 .4-3.8.9-5 1.6-1.4.8-2.4 2.7-3 6.4-.6-3.7-1.6-5.6-3-6.4C3.8 8.9 2 8.4 0 8c2-.4 3.8-.9 5-1.6C6.4 5.6 7.4 3.7 8 0z"/></svg><span lang="hi">हर प्रश्न के लिए परामर्श</span></p>
+      </div>
+      <div class="rg-head__say">
+        <p class="rg-note" data-sc-hide>{sameWays && <><span class="nowrap">{sameWays}</span>{' · '}</>}<a class="link" href="#not-sure">Not sure which one?</a></p>
+      </div>
+    </div>
+
+    <ul class="rg-niches" role="list" data-count={n}>
+      {readings.map((r, i) => {
+        const a = site.book({ label: BOOK, reading: r.reading_name, slug: r.slug });
+        const base = nicheBase(r.slug);
+        return (<><li class="rg-niche" data-reading={r.slug}>
+        <div class="rg-arch">
+          <picture class="rg-arch__wall"><source type="image/avif" srcset="/img/book/book-window-420w.avif 420w, /img/book/book-window-830w.avif 830w" sizes={sizes}><img src="/img/book/book-window-830w.webp" srcset="/img/book/book-window-420w.webp 420w, /img/book/book-window-830w.webp 830w" sizes={sizes} width="830" height="1112" alt="" decoding="async" loading={i < 3 ? 'eager' : 'lazy'}></picture>
+          <picture class="rg-arch__in" style={`view-transition-name: niche-${r.slug}`}><source type="image/avif" srcset={`${base}-320w.avif 320w, ${base}-633w.avif 633w`} sizes={sizes}><img src={`${base}-633w.webp`} srcset={`${base}-320w.webp 320w, ${base}-633w.webp 633w`} sizes={sizes} width="633" height="918" alt={NICHES[r.slug].alt} decoding="async" loading={i < 3 ? 'eager' : 'lazy'} fetchpriority={i === 0 ? 'high' : undefined}></picture>
+        </div>
+        <h2 class="rg-name"><a class="rg-link" href={r.path} set:html={r.name}></a></h2>
+        <p class="rg-q" set:html={r.question}></p>
+        <p class="rg-meta tnum">{site.on('fees') && <span data-feature="fees">{r.fee}&nbsp;· </span>}{r.length}{several && !sameWays && r.meetingsLine && <>&nbsp;· {r.meetingsLine}</>}</p>
+        <p class="rg-acts">{a && <a class="btn btn--ghost btn--sm rg-book" href={a.href} data-book data-feature="booking" data-wa-reading={r.reading_name} target={a.external ? '_blank' : undefined} rel={a.external ? 'noopener' : undefined}>{a.whatsappIcon && <svg class="icon" aria-hidden="true"><use href="#i-whatsapp-logo"/></svg>}<span class="btn__label">{a.label === BOOK ? <>Book<span class="rg-book__long"> this reading</span></> : a.label}</span><span class="visually-hidden">: {r.reading_name}</span></a>}<a class="link rg-more" href={r.path}>More about it<span class="visually-hidden">: {r.reading_name}</span></a></p>
+      </li>
+      </>);
+      })}
+    </ul>
+  </div>
+  <div class="rg-light" aria-hidden="true" data-loop><span class="rg-shade"></span></div>
+</section>

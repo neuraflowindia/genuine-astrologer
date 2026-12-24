@@ -1,27 +1,18 @@
 ---
-/* ReadingTop.astro — a reading page's first screen (was section 1 of pages/reading/reading.html,
-   "the planet makes its round"): the reading's picture with its ring and planet, the name and Hindi line, the lede, the
-   facts and the buttons. One template, three compositions, each with a variant, so that no two readings are laid out
-   alike (the reading's `first_screen`, src/content/readings.json; a composition is never used by two neighbours in the
-   reading order):
-     orbit       — the picture right in its card; the ring passes behind the card, the planet travels it and rests
-                   beside the card, never over the photograph (scene "rp-top"); orbit-left: the picture on the left;
-     band        — the picture as a wide band, the title on its wall; below it the lede on the left and the facts and
-                   buttons on the right, as far in from the band's right edge as the lede is from its left (scene
-                   "rp-top-band"; the band files are <base>-band-960w/1536w);
-     band-open   — the open sky first, across the column; the planet's arc spans the whole band; the title and the
-                   words centred below it, the facts and buttons in one row;
-     half        — the picture left, the words right; a half-ring under the picture, the planet rides it and rises at
-                   the far tip (scene "rp-top-half"); half-right: the picture on the right.
-   On phones every arrangement puts the title first, the fee, length and ways to talk under it, then the picture.
-   Styles css/page-reading.css §4; script js/page-reading.js (the rings are drawn there from the frame's real size).
-   Drawn by the server: the fee leaves with the fees switch; the ways to talk are the reading's own (settings); Book
-   turns into "Ask on WhatsApp" with booking off; the WhatsApp button stands beside it only while both are on; "Email
-   Vinay" (or "Call Vinay") only while both are off. */
+/* ReadingTop.astro — a reading page's first screen: the wall of Home and Readings seen closer, at this reading's own
+   niche (lib/niches.ts), its things in it; beside it, on the paper that leans there, the question a visitor comes with.
+   Every second reading is turned left to right. The photograph is Home's with the paper left empty
+   (img/readings/wall-v1-*, 2880 × 1920, made by 0003-generated-assets/00017-reading-niches/make-reading-wall.py); the
+   niche and the question are placed on it in its own pixels, so they stay where they belong at every size. On phones the
+   words come first and the photograph's near part stands under them. The drawn chart stays on Home only (owner).
+   Scene "rp-top" (first view of the address in a visit): the words at once, then the question is written on the paper.
+   Living layer: the branch's shadow stirs. Styles css/page-reading.css §1; script js/page-reading.js.
+   Drawn by the server: the fee leaves with the fees switch; the ways to talk are the reading's own (settings); Book turns
+   into "Ask on WhatsApp" with booking off; the WhatsApp button stands beside it only while both are on; "Email Vinay" (or
+   "Call Vinay") only while both are off. */
 import BookButton from '../site/BookButton.astro';
 import Fallback from './Fallback.astro';
-import World from '../site/World.astro';
-import { PLANET_OF } from '../../lib/planets.ts';
+import { nicheBase, NICHES } from '../../lib/niches.ts';
 import type { ReadingView, SiteState } from '../../lib/site-state.ts';
 
 export interface Props {
@@ -29,72 +20,46 @@ export interface Props {
   r: ReadingView;
 }
 const { site, r } = Astro.props;
-const motif = r.motif_first;
-const world = PLANET_OF[r.slug];
-const [layout, variant] = r.first_screen.split('-') as ['orbit' | 'band' | 'half', 'left' | 'right' | 'open' | undefined];
-const scene = layout === 'orbit' ? 'rp-top' : `rp-top-${layout}`;
-const band = layout === 'band';
-// a picture on the other side than the composition's own (orbit-left, half-right) is drawn mirrored (js/page-reading.js)
-const mirror = variant === 'left' || variant === 'right';
-const classes = ['section', 'rp-top', `rp-top--${layout}`, mirror && 'rp-top--mirror', variant === 'open' && 'rp-top--open'].filter(Boolean).join(' ');
-// the orbit's laptop-sized ring, ready drawn for a page without scripts (js/page-reading.js redraws it to size)
-const ring = layout === 'orbit'
-  ? { b1: 'M553.6 277.1A326.4 149.8 -8 0 0 -71.3 301.1', b2: 'M-92.8 368.0A326.4 149.8 -8 0 1 -71.3 301.1',
-      f1: 'M532.1 344.1A326.4 149.8 -8 0 0 553.6 277.1', f2: 'M532.1 344.1A326.4 149.8 -8 0 1 -92.8 368.0' }
-  : null;
-const pic = band
-  ? { files: (ext: string) => `/img/readings/${r.picture.base}-band-960w.${ext} 960w, /img/readings/${r.picture.base}-band-1536w.${ext} 1536w`,
-      src: `/img/readings/${r.picture.base}-band-1536w.webp`, sizes: '(min-width: 600px) min(1200px, 88vw), calc(100vw - 40px)', width: 1536, height: 860 }
-  : { files: (ext: string) => `/img/readings/${r.picture.base}-480w.${ext} 480w, /img/readings/${r.picture.base}-720w.${ext} 720w, /img/readings/${r.picture.base}-960w.${ext} 960w`,
-      src: `/img/readings/${r.picture.base}-960w.webp`, sizes: '(min-width: 1680px) and (min-height: 860px) 552px, (min-width: 1024px) 460px, 64vw', width: r.picture.width, height: r.picture.height };
+const { mirror, alt } = NICHES[r.slug];
+const wall = (ext: string) => [960, 1536, 2400, 2880].map((w) => `/img/readings/wall-v1-${w}w.${ext} ${w}w`).join(', ');
+const niche = nicheBase(r.slug);
+const nicheSizes = '(min-width: 1680px) and (min-height: 860px) 500px, (min-width: 1200px) 26vw, (min-width: 900px) 22vw, 50vw';
+const ways = r.meetingsLine || r.meetingItems[0]?.label;
 ---
-<section class={classes} id="reading" data-layout={layout} data-mirror={mirror ? '' : undefined} data-scene={scene} data-scene-trigger="load" data-scene-once="visit" data-ground="paper" aria-labelledby="rp-title">
-  <div class="rp-window" aria-hidden="true"><span class="rp-window__pool"></span><span class="rp-window__bars"></span></div>
-  <div class={`fk-motif fk-place--${motif} fk-motif--first rp-first-motif`} data-fk-motif={motif} data-fk-planet={r.planet.colour} aria-hidden="true"></div>
-  <div class="wrap">
-    <nav class="rp-crumbs" aria-label="Breadcrumb" data-sc-hide>
-      <ol role="list">
-        <li><a href="/">Home</a><svg class="rp-crumbs__sep" viewBox="0 0 6 10" width="6" height="10" aria-hidden="true" focusable="false"><path d="M1.2 1.2L4.8 5 1.2 8.8"/></svg></li>
-        <li><a href="/readings/">Readings</a><svg class="rp-crumbs__sep" viewBox="0 0 6 10" width="6" height="10" aria-hidden="true" focusable="false"><path d="M1.2 1.2L4.8 5 1.2 8.8"/></svg></li>
-        <li><span aria-current="page" set:html={r.name}></span></li>
-      </ol>
-    </nav>
-    <div class="rp-top__grid">
-      <div class="rp-top__title">
-        <h1 class="t-title rp-h1" id="rp-title" data-sc-hide set:html={r.name}></h1>
-        <p class="twin rp-twin" data-sc-hide><svg class="star4" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><use href="#rp-i-star"/></svg><span lang="hi">{r.hindi}</span></p>
-      </div>
-
-      <div class="rp-figure">
-        <div class="rp-stage">
-          <svg class="rp-ring rp-ring--back" viewBox="0 0 460.8 576" preserveAspectRatio="none" aria-hidden="true" focusable="false" data-sc-hide><path class="rp-ring__b1" d={ring?.b1}/><path class="rp-ring__b2" d={ring?.b2}/></svg>
-          <div class="rp-frame" data-sc-hide>
-            <picture>
-              <source type="image/avif" srcset={pic.files('avif')} sizes={pic.sizes}>
-              <source type="image/webp" srcset={pic.files('webp')} sizes={pic.sizes}>
-              <img src={pic.src} width={pic.width} height={pic.height} alt={r.picture.alt} decoding="async" loading="eager" fetchpriority="high">
-            </picture>
-          </div>
-          <svg class="rp-ring rp-ring--front" viewBox="0 0 460.8 576" preserveAspectRatio="none" aria-hidden="true" focusable="false" data-sc-hide><path class="rp-ring__f1" d={ring?.f1}/><path class="rp-ring__f2" d={ring?.f2}/><g class="rp-glints"></g></svg>
-          <span class="rp-planet" aria-hidden="true"><span class="rp-planet__in" data-sc-hide><World planet={world} /></span></span>
-        </div>
-        <p class="rp-caption" data-sc-hide><World planet={world} /><span set:html={r.planet.caption_html}></span></p>
-      </div>
-
-      <div class="rp-top__rest">
-        <p class="rp-lede" data-sc-hide set:html={r.lede}></p>
-        <div class="rp-top__do">
-        <dl class="rp-facts" data-sc-hide>
-          {site.on('fees') && <div class="rp-fact rp-fact--fee" data-feature="fees"><dt>Fee</dt><dd class="rp-fee tnum">{r.fee}</dd></div>}
-          <div class="rp-fact rp-fact--len"><dt>Length</dt><dd class="rp-len">{r.length}</dd></div>
-          <div class="rp-fact rp-fact--ways"><dt>{r.meetingItems.length === 1 ? 'Way to talk' : 'Ways to talk'}</dt><dd><span class="rp-ways">{r.meetingItems.map((m) => <span class="rp-way" data-format={m.key}>{m.label}</span>)}</span><span class="rp-lang">{r.languages}</span></dd></div>
-        </dl>
-        <div class="actions rp-actions" data-hide-action-bar="over" data-sc-hide>
-          <BookButton site={site} class="btn btn--shine" label="Book this reading" slug={r.slug} reading={r.reading_name} />
-          {site.on('wa-twin') && <a class="btn btn--ghost rp-wa" data-wa data-wa-reading={r.reading_name} data-wa-twin data-feature="whatsapp" href={site.details.waHref({ contact: true, reading: r.reading_name })} rel="noopener" target="_blank"><svg class="icon" aria-hidden="true"><use href="#i-whatsapp-logo"/></svg><span class="rp-wa__long">Ask on WhatsApp</span><span class="rp-wa__short">Ask Vinay</span></a>}
-          <Fallback site={site} class="btn btn--ghost" />
-        </div>
-        </div>
+<section class:list={['section rp-top', mirror && 'rp-top--mirror']} id="reading" data-scene="rp-top" data-scene-trigger="load" data-scene-once="visit" data-ground="paper" aria-labelledby="rp-title">
+  <div class="rp-scene">
+    <div class="rp-photo">
+      <picture class="rp-photo__pic">
+        <source media="(max-width: 899.98px)" type="image/avif" srcset="/img/readings/wall-v1-near2-1080w.avif" width="1080" height="1000">
+        <source media="(max-width: 899.98px)" type="image/webp" srcset="/img/readings/wall-v1-near2-1080w.webp" width="1080" height="1000">
+        <source type="image/avif" srcset={wall('avif')} sizes="118vw">
+        <img src="/img/readings/wall-v1-1536w.webp" srcset={wall('webp')} sizes="118vw" width="2880" height="1920" alt="" decoding="async" fetchpriority="high">
+      </picture>
+      <picture class="rp-niche" style={`view-transition-name: niche-${r.slug}`}>
+        <source type="image/avif" srcset={`${niche}-320w.avif 320w, ${niche}-633w.avif 633w`} sizes={nicheSizes}>
+        <img src={`${niche}-633w.webp`} srcset={`${niche}-320w.webp 320w, ${niche}-633w.webp 633w`} sizes={nicheSizes} width="633" height="918" alt={alt} decoding="async" fetchpriority="high">
+      </picture>
+      <p class="rp-ask" aria-hidden="true"><svg class="star4" viewBox="0 0 16 16" focusable="false"><use href="#rp-i-star"/></svg><span data-sc-hide set:html={r.asked ?? r.question}></span></p>
+    </div>
+    <span class="rp-light" aria-hidden="true" data-loop><span class="rp-shade"></span></span>
+  </div>
+  <div class="wrap rp-top__in">
+    <div class="rp-top__copy">
+      <nav class="rp-crumbs" aria-label="Breadcrumb">
+        <ol role="list">
+          <li><a href="/">Home</a><svg class="rp-crumbs__sep" viewBox="0 0 6 10" width="6" height="10" aria-hidden="true" focusable="false"><path d="M1.2 1.2L4.8 5 1.2 8.8"/></svg></li>
+          <li><a href="/readings/">Readings</a><svg class="rp-crumbs__sep" viewBox="0 0 6 10" width="6" height="10" aria-hidden="true" focusable="false"><path d="M1.2 1.2L4.8 5 1.2 8.8"/></svg></li>
+          <li><span aria-current="page" set:html={r.name}></span></li>
+        </ol>
+      </nav>
+      <h1 class="t-title rp-h1" id="rp-title" data-sc-hide set:html={r.name}></h1>
+      <p class="twin rp-twin" data-sc-hide><svg class="star4" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><use href="#rp-i-star"/></svg><span lang="hi">{r.hindi}</span></p>
+      <p class="rp-lede" data-sc-hide set:html={r.lede}></p>
+      <p class="rp-facts" data-sc-hide><span class="rp-facts__fee tnum">{site.on('fees') && <span data-feature="fees">{r.fee}&nbsp;· </span>}{r.length}</span><span class="rp-facts__ways">{ways && <>{ways}, in </>}{ways ? r.languages : `In ${r.languages}`}</span></p>
+      <div class="actions rp-actions" data-hide-action-bar="over" data-sc-hide>
+        <BookButton site={site} class="btn btn--shine" label="Book this reading" slug={r.slug} reading={r.reading_name} />
+        {site.on('wa-twin') && <a class="btn btn--ghost rp-wa" data-wa data-wa-reading={r.reading_name} data-wa-twin data-feature="whatsapp" href={site.details.waHref({ contact: true, reading: r.reading_name })} rel="noopener" target="_blank"><svg class="icon" aria-hidden="true"><use href="#i-whatsapp-logo"/></svg>Ask on WhatsApp</a>}
+        <Fallback site={site} class="btn btn--ghost" />
       </div>
     </div>
   </div>

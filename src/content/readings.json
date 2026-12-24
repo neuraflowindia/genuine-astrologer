@@ -15,14 +15,8 @@
     "planet": {
       "name": "The Sun",
       "hindi": "सूर्य",
-      "colour": "saffron",
       "css": "planet--saffron",
-      "token": "--planet-saffron",
-      "position": "lower right",
-      "house_note": "your 1st house (lagna) and the Sun",
-      "caption": "The Sun · सूर्य, for your self",
-      "caption_html": "The Sun&nbsp;· <span lang=\"hi\">सूर्य</span>, for your self",
-      "label_html": "The Sun&nbsp;· <span lang=\"hi\">सूर्य</span>"
+      "house_note": "your 1st house (lagna) and the Sun"
     },
     "covers": [
       {
@@ -72,21 +66,7 @@
       "width": 960,
       "height": 1200
     },
-    "motif_send": "breeze",
-    "motif_questions": "saptarishi",
-    "og_image": "/img/share/birth-chart-1200x630.jpg",
-    "motif_first": "saptarishi",
-    "motif_review": "moons",
-    "mirror": false,
-    "first_screen": "half",
-    "night": {
-      "sky": "b",
-      "glow": "0.78 0.78",
-      "dawn": "0.9",
-      "stars": "9",
-      "seed": "41",
-      "area": "0.5 0.06 0.97 0.4"
-    }
+    "og_image": "/img/share/birth-chart-1200x630.jpg"
   },
   {
     "id": "marriage-matching",
@@ -104,14 +84,8 @@
     "planet": {
       "name": "Venus",
       "hindi": "शुक्र",
-      "colour": "sand",
       "css": "planet--sand",
-      "token": "--planet-sand",
-      "position": "lower left",
-      "house_note": "the 7th house and Venus, in both charts",
-      "caption": "Venus · शुक्र, for partnership",
-      "caption_html": "Venus&nbsp;· <span lang=\"hi\">शुक्र</span>, for partnership",
-      "label_html": "Venus&nbsp;· <span lang=\"hi\">शुक्र</span>"
+      "house_note": "the 7th house and Venus, in both charts"
     },
     "covers": [
       {
@@ -128,7 +102,7 @@
       },
       {
         "title": "Your questions",
-        "line": "for the couple or the family, asked openly."
+        "line": "from the two of you, or from the families."
       }
     ],
     "send": [
@@ -161,21 +135,7 @@
       "width": 960,
       "height": 1200
     },
-    "motif_send": "saptarishi",
-    "motif_questions": "starline",
-    "og_image": "/img/share/marriage-matching-1200x630.jpg",
-    "motif_first": "starline",
-    "motif_review": "moons",
-    "mirror": true,
-    "first_screen": "orbit",
-    "night": {
-      "sky": "c",
-      "glow": "0.66 0.48",
-      "dawn": "0.5",
-      "stars": "16",
-      "seed": "7",
-      "area": "0.5 0.08 0.97 0.5"
-    }
+    "og_image": "/img/share/marriage-matching-1200x630.jpg"
   },
   {
     "id": "career-and-money",
@@ -193,14 +153,8 @@
     "planet": {
       "name": "Saturn",
       "hindi": "शनि",
-      "colour": "ink",
       "css": "planet--ink",
-      "token": "--planet-ink",
-      "position": "top",
-      "house_note": "the 10th house and Saturn",
-      "caption": "Saturn · शनि, for work",
-      "caption_html": "Saturn&nbsp;· <span lang=\"hi\">शनि</span>, for work",
-      "label_html": "Saturn&nbsp;· <span lang=\"hi\">शनि</span>"
+      "house_note": "the 10th house and Saturn"
     },
     "covers": [
       {
@@ -250,21 +204,7 @@
       "width": 960,
       "height": 1200
     },
-    "motif_send": "breeze",
-    "motif_questions": "moons",
-    "og_image": "/img/share/career-and-money-1200x630.jpg",
-    "motif_first": "moons",
-    "motif_review": "saptarishi",
-    "mirror": false,
-    "first_screen": "band",
-    "night": {
-      "sky": "d",
-      "glow": "0.88 0.32",
-      "dawn": "0.3",
-      "stars": "12",
-      "seed": "13",
-      "area": "0.48 0.1 0.97 0.6"
-    }
+    "og_image": "/img/share/career-and-money-1200x630.jpg"
   },
   {
     "id": "children-and-family",
@@ -282,14 +222,8 @@
     "planet": {
       "name": "Jupiter",
       "hindi": "गुरु",
-      "colour": "tan",
       "css": "planet--tan",
-      "token": "--planet-tan",
-      "position": "upper right",
-      "house_note": "the 5th house and Jupiter",
-      "caption": "Jupiter · गुरु, for children and growth",
-      "caption_html": "Jupiter&nbsp;· <span lang=\"hi\">गुरु</span>, for children and growth",
-      "label_html": "Jupiter&nbsp;· <span lang=\"hi\">गुरु</span>"
+      "house_note": "the 5th house and Jupiter"
     },
     "covers": [
       {
@@ -306,7 +240,7 @@
       },
       {
         "title": "Your questions",
-        "line": "as a parent, asked calmly."
+        "line": "anything you’d like to ask as a parent."
       }
     ],
     "send": [
@@ -342,21 +276,7 @@
       "width": 960,
       "height": 1200
     },
-    "motif_send": "moons",
-    "motif_questions": "starline",
-    "og_image": "/img/share/children-and-family-1200x630.jpg",
-    "motif_first": "starline",
-    "motif_review": "saptarishi",
-    "mirror": true,
-    "first_screen": "half-right",
-    "night": {
-      "sky": "a",
-      "glow": "0.72 0.62",
-      "dawn": "0.65",
-      "stars": "13",
-      "seed": "23",
-      "area": "0.5 0.06 0.97 0.45"
-    }
+    "og_image": "/img/share/children-and-family-1200x630.jpg"
   },
   {
     "id": "muhurat",
@@ -374,14 +294,8 @@
     "planet": {
       "name": "The Moon",
       "hindi": "चंद्र",
-      "colour": "sand",
       "css": "planet--sand",
-      "token": "--planet-sand",
-      "position": "upper left",
-      "house_note": "the Moon’s place on the day",
-      "caption": "The Moon · चंद्र, for timing",
-      "caption_html": "The Moon&nbsp;· <span lang=\"hi\">चंद्र</span>, for timing",
-      "label_html": "The Moon&nbsp;· <span lang=\"hi\">चंद्र</span>"
+      "house_note": "the Moon’s place on the day"
     },
     "covers": [
       {
@@ -431,21 +345,7 @@
       "width": 960,
       "height": 1200
     },
-    "motif_send": "moons",
-    "motif_questions": "saptarishi",
-    "og_image": "/img/share/muhurat-1200x630.jpg",
-    "motif_first": "saptarishi",
-    "motif_review": "breeze",
-    "mirror": false,
-    "first_screen": "band-open",
-    "night": {
-      "sky": "c",
-      "glow": "0.82 0.26",
-      "dawn": "0.25",
-      "stars": "18",
-      "seed": "31",
-      "area": "0.48 0.08 0.97 0.62"
-    }
+    "og_image": "/img/share/muhurat-1200x630.jpg"
   },
   {
     "id": "one-question",
@@ -458,19 +358,14 @@
     "line": "Ask one clear question; no birth time needed.",
     "card": "Vinay draws a chart for the moment you ask, and reads your answer from it.",
     "question": "Ask one clear question, without your birth time.",
+    "asked": "Will the new job suit me?",
     "lede": "Vinay draws a chart for the moment you ask (Prashna) and reads your answer from it. No birth time&nbsp;needed.",
     "languages": "{languages_or}",
     "planet": {
       "name": "Mercury",
       "hindi": "बुध",
-      "colour": "charcoal",
       "css": "planet--charcoal",
-      "token": "--planet-charcoal",
-      "position": "bottom",
-      "house_note": "the chart of the moment, and Mercury",
-      "caption": "Mercury · बुध, for your question",
-      "caption_html": "Mercury&nbsp;· <span lang=\"hi\">बुध</span>, for your question",
-      "label_html": "Mercury&nbsp;· <span lang=\"hi\">बुध</span>"
+      "house_note": "the chart of the moment, and Mercury"
     },
     "covers": [
       {
@@ -516,20 +411,6 @@
       "width": 960,
       "height": 1200
     },
-    "motif_send": "saptarishi",
-    "motif_questions": "moons",
-    "og_image": "/img/share/one-question-1200x630.jpg",
-    "motif_first": "moons",
-    "motif_review": "breeze",
-    "mirror": true,
-    "first_screen": "orbit-left",
-    "night": {
-      "sky": "b",
-      "glow": "0.7 0.22",
-      "dawn": "0.2",
-      "stars": "22",
-      "seed": "53",
-      "area": "0.46 0.06 0.97 0.66"
-    }
+    "og_image": "/img/share/one-question-1200x630.jpg"
   }
 ]

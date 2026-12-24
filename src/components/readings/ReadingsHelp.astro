@@ -1,0 +1,54 @@
+---
+/* ReadingsHelp — Readings, last section: "Not sure which one?". Vinay at his table, writing down a birth date
+   (img/readings/vinay-wall-v2, 0003-generated-assets/00012-portrait/make-wide-wall.py); his wall and his table run on
+   across the screen, and the words stand on the wall in the window's light: the quick answers (the bank's questions shown
+   on "readings"; they leave with the Questions switch) and the ways to go on. Scene "rg-help".
+   Drawn by the server: asking on WhatsApp comes first, since the line says "send him your question"; with only one way
+   on, the one button (BookButton turns into "Ask on WhatsApp" with booking off); "Email Vinay" (or "Call Vinay") and the
+   timings only while both are off. */
+import BookButton from '../site/BookButton.astro';
+import Fallback from '../reading/Fallback.astro';
+import CloseMeta from '../reading/CloseMeta.astro';
+import QuestionItem from '../reading/QuestionItem.astro';
+import type { SiteState } from '../../lib/site-state.ts';
+
+export interface Props {
+  site: SiteState;
+}
+const { site } = Astro.props;
+const ORDER = ['q-birth-time', 'q-length', 'q-someone-else'];
+const rank = (id: string) => (ORDER.includes(id) ? ORDER.indexOf(id) : ORDER.length);
+const answers = site.on('questions') ? [...site.questions('readings')].sort((a, b) => rank(a.id) - rank(b.id)) : [];
+const twin = site.on('wa-twin');
+const wall = '/img/readings/vinay-wall-v2';
+---
+<section class="section rg-help" id="not-sure" data-scene="rg-help" data-ground="mist" aria-labelledby="rg-help-title">
+  <div class="rg-help__pic" aria-hidden="true">
+    <picture>
+      <source media="(max-width: 599.98px)" type="image/avif" srcset={`${wall}-tall-480w.avif 480w, ${wall}-tall-1000w.avif 1000w`} sizes="100vw" width="1000" height="1429">
+      <source media="(max-width: 599.98px)" type="image/webp" srcset={`${wall}-tall-480w.webp 480w, ${wall}-tall-1000w.webp 1000w`} sizes="100vw" width="1000" height="1429">
+      <source type="image/avif" srcset={`${wall}-1600w.avif 1600w, ${wall}-2560w.avif 2560w`} sizes="100vw">
+      <img src={`${wall}-1600w.webp`} srcset={`${wall}-1600w.webp 1600w, ${wall}-2560w.webp 2560w`} sizes="100vw" width="2560" height="1396" alt="" loading="lazy" decoding="async">
+    </picture>
+  </div>
+  <div class="wrap rg-help__in">
+    <div class="rg-help__copy">
+      <h2 class="t-h2 rg-help__title" id="rg-help-title">Not sure which one?</h2>
+      <p class="rg-help__line">{site.phrase('readings.help-line')}</p>
+      <div class="actions rg-help__actions" data-hide-action-bar="over">
+        {twin && <a class="btn btn--primary" data-wa data-wa-twin data-feature="whatsapp" href={site.details.waHref({ contact: true })} rel="noopener" target="_blank"><svg class="icon" aria-hidden="true"><use href="#i-whatsapp-logo"/></svg>Ask on WhatsApp</a>}
+        <BookButton site={site} class={twin ? 'btn btn--ghost' : 'btn btn--shine'} label="Book a reading" />
+        <Fallback site={site} class="btn btn--ghost" />
+      </div>
+      <CloseMeta site={site} />
+      {answers.length > 0 && (
+      <div class="rg-help__answers" data-feature="questions">
+        <div class="qa-list">
+          {answers.map((q) => (<><QuestionItem q={q} name="readings-q" />{'\n          '}</>))}
+        </div>
+        <p class="rg-help__all"><a class="link" href="/questions/">All questions</a></p>
+      </div>
+      )}
+    </div>
+  </div>
+</section>

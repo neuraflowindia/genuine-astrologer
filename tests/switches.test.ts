@@ -117,7 +117,7 @@ test('phrases follow today’s rule: both > booking > WhatsApp > on', () => {
   assert.equal(phrase(board('booking'), 'how.send'), p.booking);
   assert.equal(phrase(board('booking', 'whatsapp'), 'how.send'), p.both);
   assert.equal(phrase(board('booking', 'whatsapp'), 'how.summary'), PHRASES['how.summary'].whatsapp);
-  assert.equal(phrase(board('booking'), 'readings.close-line'), PHRASES['readings.close-line'].on);
+  assert.equal(phrase(board('booking'), 'readings.help-line'), PHRASES['readings.help-line'].on);
   assert.equal(phrase(board('whatsapp'), 'legal.on-whatsapp'), 'by email');
   assert.equal(phrase(board('booking'), 'contact.visit'), 'Please contact Vinay first, so he can keep the time for you.');
   assert.equal(pick(board('booking', 'whatsapp'), { on: 'a', whatsapp: 'b' }), 'b');

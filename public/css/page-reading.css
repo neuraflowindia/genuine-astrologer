@@ -1,517 +1,303 @@
-/* Genuine Astrologer — a reading page (/readings/<slug>/)
-   1 ceramic planets · 2 the pale indigo wash · 3 the inner closing panel (1–3 as in css/page-readings.css; keep in step) ·
-   4 first screen: breadcrumbs, words, the picture with its 2.5D ring · 5 What this reading covers / Have ready ·
-   6 What people say · 7 Questions about this reading · 8 the closing's ring · 9 switch-off seams · 10 tablet ·
-   11 phones · 12 reduced motion, forced colours.
-   Type (laptop / phone, px): h1 52 / 36 · Hindi line 24 / 21 · lede 20 / 17.5 · fee 28 / 24 · length 20 / 18 ·
-   ways 17 · fact labels 15 · breadcrumbs, caption 15–16 / 14 · h2 46 / 32 · point titles 20 / 19 · point lines 17 ·
-   slips 17 · notes 16 · review 22–28 / 21 · questions 18 / 17 · closing line 20 / 17.5 · timings 16. */
+/* Genuine Astrologer — a reading page (/readings/<slug>/). Markup src/components/reading/; script js/page-reading.js.
+   1 the wall at this reading's niche · 2 the night: its planet · 3 "Have ready" · 4 the letters on the painted
+   wall · 5 questions · 6 the planet over the corner · 7 between the pages · 8 smaller screens · 9 forced colours.
+   Type (laptop / phone, px): h1 54 / 38 · Hindi line 24 / 21 · lede 20 / 18 · fee and length 20 / 18 · h2 40 / 28 ·
+   a point's name 21 / 20, its line 17 / 17 · "Have ready" 24 / 22, its items 17 · a letter 20 / 19 · questions 20 / 19. */
 
-/* 1. Ceramic planets: the Premium logo's finish (img/logo-seal.svg, v1s-body-* stops), lit from the upper left -------- */
-.orb {
-  --size: 1.625rem;
-  position: relative; display: block; flex: none; width: var(--size); height: var(--size); border-radius: 50%;
-  background: radial-gradient(circle calc(var(--size) * 0.83) at 31% 28%,
-    var(--o0) 0%, var(--o1) 14%, var(--o2) 34%, var(--o3) 52%, var(--o4) 70%, var(--o5) 84%, var(--o6) 93%, var(--o7) 100%);
-  box-shadow: calc(var(--size) * 0.07) calc(var(--size) * 0.12) calc(var(--size) * 0.22) calc(var(--size) * -0.03) rgba(42, 30, 18, 0.42),
-    0 0.5px 1px rgba(42, 30, 18, 0.3);
+/* 1. The wall at this reading's niche ---------------------------------------------------------------------------
+   The photograph (2880 × 1920) is laid so that the niche's opening (x 1903, y 432, 633 × 918) stands whole under the
+   header with its middle at 74 % of the screen's width; on a mirrored page the whole of it is turned left to right.
+   --w, --x, --y: the photograph's width and place; --col: the words' column, up to the paper that leans by the niche. */
+.rp-top.section { position: relative; isolation: isolate; overflow: clip; margin-top: calc(var(--header-h) * -1); padding: 0; background: #EFE4D8; container-type: inline-size; }
+.rp-top__in { display: flex; min-height: max(38rem, min(100svh, 61vw + var(--header-h))); padding-block: calc(var(--header-h) + 1.25rem) 2.5rem; }
+.rp-top {
+  --w: clamp(100cqw, (100svh - var(--header-h) - 6rem) / 0.31875, 112cqw);
+  --x: clamp(100cqw - var(--w), var(--at, 74cqw) - var(--w) * 0.7706, 0px);
+  --y: min(0px, var(--header-h) + clamp(2.75rem, (100svh - var(--header-h) - var(--w) * 0.31875) * 0.3, 5.5rem) - var(--w) * 0.15);
 }
-.orb::after {
-  content: ""; position: absolute; left: 17%; top: 13%; width: 32%; height: 24%; border-radius: 50%; rotate: -32deg;
-  background: radial-gradient(closest-side, rgba(255, 255, 255, 0.86), rgba(255, 255, 255, 0.26) 58%, rgba(255, 255, 255, 0));
+.rp-scene { position: absolute; inset: 0; z-index: -1; }
+.rp-photo { position: absolute; left: var(--x); top: var(--y); width: var(--w); aspect-ratio: 1.5; }
+.rp-photo__pic, .rp-niche { position: absolute; }
+.rp-photo__pic { inset: 0; }
+.rp-niche { left: 66.076%; top: 22.5%; width: 21.979%; height: 47.813%; }
+.rp-photo__pic img, .rp-niche img { display: block; width: 100%; height: 100%; max-width: none; }
+.rp-ask {      /* what the visitor comes with, on the paper that leans by the niche (1385, 898, 440 × 519 in the photograph) */
+  position: absolute; left: 48.09%; top: 46.77%; width: 15.28%; height: 27.03%; margin: 0; padding: 0 1.6% 0 1.5%;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: calc(var(--w) * 0.007);
+  font-family: var(--font-display); font-weight: 500; font-size: max(0.9375rem, var(--w) * 0.0142); line-height: 1.26; text-align: center; text-wrap: balance; color: var(--primary); mix-blend-mode: multiply;
 }
-.orb--ink { --o0: #463E39; --o1: #342E2A; --o2: #241F1C; --o3: #1E1A17; --o4: #13100E; --o5: #0A0807; --o6: #26201E; --o7: #3C3430; }
-.orb--charcoal { --o0: #8F817A; --o1: #776A64; --o2: #615550; --o3: #594E49; --o4: #403734; --o5: #2C2522; --o6: #4F4540; --o7: #6C5F58; }
-.orb--saffron { --o0: #F7BE88; --o1: #EEAC74; --o2: #E59C61; --o3: #E2965B; --o4: #C07340; --o5: #A4572A; --o6: #C17441; --o7: #D98B53; }
-.orb--sand { --o0: #F8EDDC; --o1: #F2E1C9; --o2: #ECD6B8; --o3: #EAD2B2; --o4: #D0B38F; --o5: #BA9A73; --o6: #CDB18D; --o7: #DCC4A2; }
-.orb--tan { --o0: #DDC4A1; --o1: #CDB28E; --o2: #BFA27C; --o3: #BA9C76; --o4: #967958; --o5: #785D40; --o6: #977B59; --o7: #B0936E; }
-.orb--rim { box-shadow: 0 0 0 1px rgba(244, 243, 241, 0.55); }
-
-/* 2. The pale indigo wash ------------------------------------------------------------------------------------------- */
-.ground-wash { isolation: isolate; background-color: var(--primary-tint); --ink-2: var(--ink-2-on-grey); }
-.ground-wash::before {
-  content: ""; position: absolute; inset: 0; z-index: -2; pointer-events: none;
-  background-image: var(--wash-tex, none); background-size: min(100rem, 140%) auto; background-position: 50% 30%;
-  mix-blend-mode: multiply; opacity: 0.32;
-}
-.ground-wash::after { content: ""; position: absolute; inset: 0; z-index: -2; pointer-events: none; background-image: var(--grain); }
-.ground-wash.is-near { --wash-tex: image-set(url("../img/textures/texture-handmade-paper-1600w.avif") type("image/avif"), url("../img/textures/texture-handmade-paper-1600w.webp") type("image/webp")); }
-@media (max-width: 899.98px) {
-  .ground-wash.is-near { --wash-tex: image-set(url("../img/textures/texture-handmade-paper-800w.avif") type("image/avif"), url("../img/textures/texture-handmade-paper-800w.webp") type("image/webp")); }
-}
-
-/* 3. The inner closing panel ------------------------------------------------------------------------------------------ */
-.close-panel {
-  --frame-r: var(--r-xl); border-radius: var(--r-xl);
-  box-shadow: 0 2px 0.25rem rgba(30, 26, 23, 0.06), 0 2.5rem 5rem -3rem rgba(var(--tint-shadow), 0.6);
-}
-.close-panel .brass-edge {
-  --brass-edge-inset: 0.625rem; opacity: 1;
-  background: linear-gradient(135deg, rgba(244, 243, 241, 0.16), rgba(244, 243, 241, 0.3) 30%, rgba(230, 210, 164, 0.42) 50%, rgba(244, 243, 241, 0.3) 70%, rgba(244, 243, 241, 0.16));
-}
-.close-panel > .nw-stars circle, .close-panel > .nw-stars .sparkle { fill: #FFFDF9; }
-.close-panel__in {
-  display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); align-items: center; column-gap: var(--s-6);
-  min-height: 28.75rem; padding: clamp(4rem, 9vh, 5.5rem) clamp(2.5rem, 6vw, 6rem);
-}
-.close-panel__copy { display: grid; gap: var(--s-4); justify-items: start; max-width: 34rem; }
-.close-panel__title { color: var(--on-night); max-width: 15em; }
-.close-panel__line { font-size: 1.25rem; line-height: 1.5; color: var(--on-night-2); max-width: 30em; }
-.close-panel__actions { margin-top: var(--s-4); }
-.close-panel__meta { display: flex; align-items: flex-start; gap: 0.625rem; margin-top: var(--s-2); font-size: 1rem; line-height: 1.55; color: var(--on-night-2); }
-.close-panel__meta .icon { width: 1.125rem; height: 1.125rem; margin-top: 0.1875rem; color: var(--on-night-2); }
-.close-panel__link { color: var(--on-night); text-decoration: none; background: linear-gradient(rgba(244, 243, 241, 0.45), rgba(244, 243, 241, 0.45)) 0 100% / 100% 1px no-repeat; padding-bottom: 2px; }
-
-/* 4. The first screen ------------------------------------------------------------------------------------------------ */
-.rp-sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
-.rp-top { padding-top: 1.25rem; padding-bottom: clamp(5rem, 11vh, 7rem); isolation: isolate; overflow: clip; }
-/* morning light from a window: a warm pool behind the picture and three soft window bars falling across the paper, the
-   same light as in the photographs; it drifts and breathes slowly while the first screen is on screen (.is-live) */
-.rp-window { position: absolute; inset: 0; z-index: -1; pointer-events: none; }
-.rp-window__pool {
-  position: absolute; inset: 0;
-  background: radial-gradient(42% 60% at 72% 34%, rgba(255, 228, 186, 0.42), rgba(255, 232, 196, 0.16) 52%, rgba(255, 236, 205, 0) 78%);
-}
-.rp-window__bars {      /* soft window bars: lit stripes with a warm shade between them */
-  position: absolute; top: -12%; bottom: -12%; left: 22%; width: 70%;
-  background: linear-gradient(118deg, rgba(140, 104, 62, 0.10) 0 17%, rgba(255, 250, 238, 0.95) 22% 27%, rgba(140, 104, 62, 0.10) 32% 42%,
-    rgba(255, 250, 238, 0.95) 47% 52%, rgba(140, 104, 62, 0.10) 57% 67%, rgba(255, 250, 238, 0.95) 72% 77%, rgba(140, 104, 62, 0.10) 82%);
-  /* faded out on every side: the second mask brings both ends to nothing before the layer's own edge */
-  -webkit-mask-image: radial-gradient(60% 52% at 62% 42%, #000 30%, transparent 100%), linear-gradient(90deg, transparent 0, #000 26% 66%, transparent 94%);
-  mask-image: radial-gradient(60% 52% at 62% 42%, #000 30%, transparent 100%), linear-gradient(90deg, transparent 0, #000 26% 66%, transparent 94%);
-  -webkit-mask-composite: source-in; mask-composite: intersect;
-  opacity: 0.7;
-}
-.rp-window::after {      /* the soft shade between the bars, so the light reads on the pale paper */
-  content: ""; position: absolute; inset: 0;
-  background: radial-gradient(55% 70% at 66% 40%, rgba(120, 92, 56, 0.06), rgba(120, 92, 56, 0) 70%);
+.rp-ask .star4 { flex: none; width: 0.875em; height: 0.875em; fill: var(--secondary); }
+.rp-light { position: absolute; inset: 0; pointer-events: none; mix-blend-mode: multiply; background: radial-gradient(60cqw 80svh at 0 0, rgba(255, 240, 214, 0.45), rgba(255, 238, 208, 0) 100%) no-repeat; }
+.rp-shade {
+  position: absolute; left: -7%; top: -2rem; width: min(66rem, 64%); aspect-ratio: 1.5; opacity: 0.4; transform-origin: 0 0;
+  background: image-set(url("../img/hero/hero-leaf-shadow-1024w.avif") type("image/avif"), url("../img/hero/hero-leaf-shadow-1024w.webp") type("image/webp")) 0 0 / 100% 100% no-repeat;
 }
 @media (prefers-reduced-motion: no-preference) {
-  .rp-top.is-live .rp-window__bars { animation: rp-light-drift 26s var(--ease-in-out) infinite alternate; }
-  .rp-top.is-live .rp-window__pool { animation: rp-light-breathe 11s var(--ease-in-out) infinite alternate; }
+  .rp-shade { animation: rp-branch 9.6s ease-in-out infinite; }
+  [data-loop]:not(.is-live) > .rp-shade { animation-play-state: paused; }
 }
-@keyframes rp-light-drift { from { transform: translateX(-14px) skewX(-1deg); opacity: 0.62; } to { transform: translateX(46px) skewX(1deg); opacity: 0.8; } }
-@keyframes rp-light-breathe { from { opacity: 0.8; } to { opacity: 1; } }
-.rp-top > .rp-first-motif { left: max(var(--gutter), (100% - var(--container)) / 2); right: auto; top: auto; bottom: clamp(1.25rem, 4vh, 2.75rem); width: clamp(11.25rem, 15vw, 14.375rem); }
-/* only where the first screen has air below the buttons (≥ 48 px from the words) */
-@media (max-width: 1279.98px), (max-height: 819.98px) { .rp-top > .rp-first-motif { display: none; } }
-.rp-top > .wrap { container-type: inline-size; }
-.rp-crumbs ol { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 0.625rem; margin: 0; padding: 0; list-style: none; font-size: 0.9375rem; line-height: 1.5; color: var(--ink-2); }
+@keyframes rp-branch { 0%, 100% { transform: none; } 27% { transform: translate(0.55%, 0.3%) rotate(0.42deg); } 52% { transform: translate(0.1%, -0.1%) rotate(0.05deg); } 76% { transform: translate(0.4%, 0.15%) rotate(0.26deg); } }
+.rp-top--mirror { --at: 75.5cqw; }
+.rp-top--mirror .rp-photo { left: auto; right: var(--x); }
+.rp-top--mirror :is(.rp-photo__pic, .rp-light) { scale: -1 1; }
+.rp-top--mirror .rp-niche { left: 11.945%; scale: -1 1; }
+.rp-top--mirror .rp-ask { left: 36.63%; }
+
+.rp-top__copy {
+  --side: max(var(--gutter), (100cqw - var(--container)) / 2);
+  --col: min(26rem, var(--w) * 0.4806 + var(--x) - var(--side) - 0.75rem);
+  display: flex; flex-direction: column; align-items: flex-start; width: var(--col);
+}
+.rp-top--mirror .rp-top__copy { margin-left: auto; }
+.rp-crumbs { margin-bottom: auto; white-space: nowrap; }
+.rp-crumbs ol { display: flex; align-items: center; gap: 0.25rem 0.625rem; margin: 0; padding: 0; list-style: none; font-size: 0.9375rem; line-height: 1.5; color: var(--ink-2); }
 .rp-crumbs li { display: inline-flex; align-items: center; gap: 0.625rem; }
 .rp-crumbs a { position: relative; color: var(--ink-2); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.25rem; text-decoration-color: color-mix(in srgb, currentColor 40%, transparent); transition: text-decoration-color 180ms var(--ease-out), color 180ms var(--ease-out); }
 .rp-crumbs a::before { content: ""; position: absolute; inset: -0.75rem -0.375rem; }
 .rp-crumbs a:hover { color: var(--ink); text-decoration-color: currentColor; }
 .rp-crumbs [aria-current] { color: var(--ink); }
 .rp-crumbs__sep { width: 0.375rem; height: 0.625rem; fill: none; stroke: var(--ink-3); stroke-width: 1.3; stroke-linecap: round; stroke-linejoin: round; }
-
-.rp-top__grid {
-  /* the picture's frame: 4:5, at most 64 % of the view's height, never so wide that its ring reaches the words */
-  --ring-x: 6rem; --fig-mr: 7rem; --orb: 3rem; --clear: 2rem;
-  --fig-w: min(min(64vh, 36rem) * 0.8, (100cqw - 16.5rem) * 7 / 12 + 9rem - var(--fig-mr) - var(--ring-x) - 2rem);
-  display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); grid-template-rows: 1fr auto auto 1fr; column-gap: var(--s-5);
-  margin-top: 1.5rem;
-}
-.rp-top__title { grid-column: 1 / span 5; grid-row: 2; }
-.rp-top__rest { grid-column: 1 / span 5; grid-row: 3; }
-.rp-figure { grid-column: 6 / span 7; grid-row: 1 / span 4; justify-self: end; width: var(--fig-w); margin-right: var(--fig-mr); }
-.rp-twin { margin-top: 0.875rem; font-family: var(--font-display); font-weight: 500; font-size: 1.5rem; line-height: 1.35; color: var(--primary); }
+.rp-h1 { width: max-content; max-width: calc(100% + 5rem); margin-top: 1.5rem; }
+.rp-top--mirror .rp-h1 { max-width: 100%; }
+.rp-twin { margin-top: 0.375rem; font-family: var(--font-display); font-weight: 500; font-size: 1.5rem; line-height: 1.4; color: var(--primary); }
 .rp-twin .star4 { width: 0.875rem; height: 0.875rem; fill: var(--secondary); }
-.rp-lede { margin-top: 1.25rem; max-width: 28rem; font-size: 1.25rem; line-height: 1.5; color: var(--ink-2); }
+.rp-lede { margin-top: 1.25rem; font-size: 1.25rem; line-height: 1.5; color: var(--ink); text-wrap: pretty; }
+.rp-facts { display: grid; gap: 0.125rem; margin-top: 1.25rem; }
+.rp-facts__fee { font-size: 1.25rem; font-weight: 600; line-height: 1.45; color: var(--ink); }
+.rp-facts__ways { font-size: 1.0625rem; line-height: 1.5; color: color-mix(in srgb, var(--ink-2) 60%, var(--ink)); }
+.rp-actions { margin-top: 1.75rem; margin-bottom: auto; }
 
-.rp-facts { display: flex; flex-wrap: wrap; align-items: flex-start; margin: 2rem 0 0; }
-.rp-fact { margin: 0; }
-.rp-fact:not([hidden]) ~ .rp-fact { margin-left: 1.5rem; padding-left: 1.5rem; border-left: 1px solid var(--brass-hairline); }
-.rp-fact dt { font-size: 0.9375rem; line-height: 1.4; color: var(--ink-2); }
-.rp-fact dd { margin: 0.375rem 0 0; }
-.rp-fee { font-family: var(--font-display); font-weight: 700; font-size: 1.75rem; line-height: 1.15; color: var(--ink); }
-.rp-len { font-family: var(--font-display); font-weight: 500; font-size: 1.25rem; line-height: 1.35; color: var(--ink); padding-top: 0.25rem; }
-.rp-ways { display: block; font-size: 1.0625rem; line-height: 1.45; color: var(--ink); padding-top: 0.25rem; }
-.rp-way:not([hidden]) ~ .rp-way:not([hidden])::before { content: "\00a0· "; }
-.rp-lang { display: block; margin-top: 2px; font-size: 0.96875rem; line-height: 1.45; color: var(--ink-2); }
-.rp-actions { margin-top: 2rem; }
-.rp-top__do { display: contents; }     /* the facts and the buttons as one group (a block of its own under a band) */
-.rp-wa__short { display: none; }
-
-/* the picture, and its ring in two layers: the back half under the frame, the front half over it */
-.rp-stage { position: relative; width: 100%; aspect-ratio: 4 / 5; }
-.rp-stage::before {               /* the frame's brass hairline, 8 px outside */
-  content: ""; position: absolute; inset: -0.5rem; z-index: 2; border: 1px solid var(--brass-hairline); border-radius: 2rem; pointer-events: none; opacity: 0.8;
+/* 2. The night: its planet ---------------------------------------------------------------------------- */
+.rp-night.section { display: flow-root; position: relative; z-index: 1; overflow-x: clip; padding-block: 6.5rem 0; color: var(--on-night); }
+.rp-night__ground {
+  position: absolute; inset: 0; z-index: -1; overflow: clip;
+  background: radial-gradient(46rem 40rem at var(--glow, 27%) 40%, rgba(127, 142, 198, 0.24), rgba(127, 142, 198, 0) 72%), linear-gradient(180deg, #19244F 0%, #1D295A 52%, #1F2B5F 100%);
 }
-.rp-frame {
-  position: absolute; inset: 0; z-index: 2; border-radius: 1.5rem; overflow: hidden; isolation: isolate; background: #E9E1D6;
-  box-shadow: 0 2px 0.25rem rgba(30, 26, 23, 0.06), 0 1.75rem 3.375rem -1.75rem rgba(var(--tint-shadow), 0.42), inset 0 0 0 1px rgba(30, 26, 23, 0.05);
+.rp-night--mirror { --glow: 73%; }
+.rp-night__ground::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0.6;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.96 0 0 0 0 0.95 0 0 0 0 0.94 0 0 0 0.12 -0.04'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23g)'/%3E%3C/svg%3E");
 }
-.rp-frame picture, .rp-frame img { display: block; width: 100%; height: 100%; }
-.rp-frame img { object-fit: cover; }
-.rp-frame::after { content: ""; position: absolute; inset: 0; pointer-events: none; background-image: var(--grain); opacity: 0.45; mix-blend-mode: multiply; }
-.rp-ring { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; overflow: visible; pointer-events: none; }
-.rp-ring--back { z-index: 1; }
-.rp-ring--front { z-index: 3; }
-.rp-ring path { fill: none; stroke: var(--brass-2); stroke-width: 1; stroke-linecap: round; vector-effect: non-scaling-stroke; }
-.rp-ring--back path { stroke-opacity: 0.62; }
-.rp-ring--front path { stroke-opacity: 0.92; }
-.rp-ring--front path { filter: drop-shadow(0 0.6px 0 rgba(255, 253, 246, 0.55)); }   /* a lit edge under the line, as the kit's brass */
-.rp-glint { fill: var(--brass-4); stroke: var(--brass-2); stroke-width: 0.4; transform-box: fill-box; transform-origin: center; }
-.rp-planet { position: absolute; left: var(--px, 115.48%); top: var(--py, 59.73%); z-index: 4; translate: -50% -50%; pointer-events: none; }
-.rp-planet .world { --size: var(--orb); }
-.rp-caption { display: flex; align-items: center; gap: 0.625rem; margin-top: 1.5rem; font-size: 1rem; line-height: 1.45; color: var(--ink-2-on-grey); }   /* ≥ 7:1 inside the window light */
-.rp-caption .world { --size: 1.125rem; }
-.rp-caption .world--saturn { margin: 0 0.8125rem; }     /* its rings reach past the ball */
-
-/* 4b. The other arrangements (ReadingTop.astro, `first_screen`): the band (career and money; muhurat as band-open) and
-   the half-ring (birth chart; children and family as half-right), and the orbit mirrored (one question). Same type
-   scale, words and buttons everywhere; js/page-reading.js draws their path and planet, mirrored where the picture is on
-   the composition's other side. Without scripts they show the picture and the words only. */
-html:not(.rp-js) :is(.rp-top--band, .rp-top--half, .rp-top--mirror) :is(.rp-ring, .rp-planet) { display: none; }
-.rp-top--band .rp-frame img { object-position: 50% var(--band-y, 58%); }
-.rp-top--band .rp-frame img { transform-origin: 50% 60%; }
-.rp-top--band .rp-figure { justify-self: stretch; width: auto; }
-.rp-top--band .rp-caption { justify-content: flex-end; margin-top: 1rem; }
-/* the morning light comes from behind the picture: from the left where the picture is on the left */
-:is(.rp-top--half:not(.rp-top--mirror), .rp-top--orbit.rp-top--mirror) .rp-window { transform: scaleX(-1); }
-.rp-top--half .rp-caption { justify-content: center; margin-top: calc(var(--fig-w) * 0.125 + 1.875rem); }   /* under the half-ring's dip */
-.rp-top--half .rp-figure .rp-caption { position: relative; left: 50%; translate: -50% 0; width: max-content; max-width: calc(100vw - 2 * var(--gutter)); }   /* one line, centred under the picture */
-:is(.rp-top--half:not(.rp-top--mirror), .rp-top--orbit.rp-top--mirror) > .rp-first-motif { left: auto; right: max(var(--gutter), (100% - var(--container)) / 2); }   /* under the words */
-.rp-top--half .rp-frame img { transform-origin: 50% 100%; }
-body[data-page-reading="career-and-money"] .rp-top--band { --band-y: 55%; }
-body[data-page-reading="muhurat"] .rp-top--band { --band-y: 58%; }
-.rp-top--band .rp-phase__dark { fill: color-mix(in srgb, var(--primary) 20%, var(--paper-white)); }   /* pale moons on the pale sky */
-.rp-top--band .rp-phase__rim { stroke-opacity: 0.8; }
-.rp-top--open .rp-caption { margin-bottom: 0.5rem; }
-.rp-top--open .rp-planet { display: none; }      /* muhurat: the photograph's own half moon ends the arc, so there is one moon */
-
-@media (min-width: 1024px) {
-  /* the band: the picture spans the column, at most 1 : 3.6 and about 40 % of the view's height; the title sits on its
-     open sky or wall, top left; below it the lede on the left, the facts and the buttons on the right */
-  .rp-top--band .rp-top__grid { --orb: 3.25rem; --band-in: clamp(2rem, 3.4vw, 3.25rem); grid-template-rows: auto auto; }
-  .rp-top--band .rp-figure { grid-column: 1 / -1; grid-row: 1; margin: 0; }
-  .rp-top--band .rp-stage { aspect-ratio: auto; height: clamp(16.25rem, max(40vh, 100cqw / 3.6), 29.375rem); }
-  .rp-top--band .rp-top__title { grid-column: 1 / span 6; grid-row: 1; align-self: start; position: relative; z-index: 5; padding: clamp(1.75rem, 4.4vh, 2.875rem) 0 0 var(--band-in); }
-  .rp-top--band .rp-top__rest { grid-column: 1 / -1; grid-row: 2; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--s-5); align-items: start; margin-top: clamp(1.75rem, 3.6vh, 2.5rem); }
-  .rp-top--band .rp-lede { margin-top: 0; }
-  .rp-top--band .rp-facts { margin-top: 0; }
-  .rp-top--band .rp-actions { margin-top: 1.5rem; }
-  /* career (band): under the band one block, edge to edge between the band's insets (left space = right space): on the
-     left the lede with the buttons under it, on the right the facts behind a brass hairline, so no dead gap opens in the
-     middle */
-  .rp-top--band:not(.rp-top--open) .rp-top__rest { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "lede facts" "acts facts"; column-gap: clamp(2.25rem, 4vw, 4rem); padding: 0 var(--band-in); }
-  .rp-top--band:not(.rp-top--open) .rp-lede { grid-area: lede; max-width: 36rem; }
-  .rp-top--band:not(.rp-top--open) .rp-top__do { display: contents; }
-  .rp-top--band:not(.rp-top--open) .rp-facts { grid-area: facts; align-self: stretch; align-content: flex-start; padding-left: clamp(1.75rem, 3vw, 2.75rem); border-left: 1px solid var(--brass-hairline); }
-  .rp-top--band:not(.rp-top--open) .rp-actions { grid-area: acts; }
-
-  /* band-open (muhurat): the open sky first, the planet's arc across it all; the title and the words centred below,
-     the facts and the buttons in one row */
-  .rp-top--open .rp-top__grid { grid-template-rows: auto auto auto; }
-  .rp-top--open .rp-stage { height: clamp(15rem, min(40vh, 100cqw / 3.4), 27.5rem); }
-  .rp-top--open .rp-caption { justify-content: center; margin-top: 1.25rem; }      /* like the title and the words: centred under the band */
-  .rp-top--open .rp-top__title { grid-column: 1 / -1; grid-row: 2; justify-self: center; padding: 0; margin-top: clamp(0.875rem, 2vh, 1.375rem); text-align: center; }
-  .rp-top--open .rp-twin { justify-content: center; }
-  .rp-top--open .rp-top__rest { grid-row: 3; display: flex; flex-direction: column; align-items: center; margin-top: 0; }
-  .rp-top--open .rp-lede { max-width: 36rem; margin-top: 0.75rem; padding: 0; text-align: center; }
-  .rp-top--open .rp-top__do { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 1.25rem 2.75rem; margin: 1.625rem 0 0; }
-  .rp-top--open .rp-actions { margin-top: 0; }
-  .rp-top--band > .rp-first-motif { display: none; }       /* no air beside the words: the band and the words fill the screen */
-
-  /* the half-ring: the picture on the left in seven columns, the words on the right in five (as the orbit); the ring's
-     tips reach --ring-x past the frame's sides, and the planet rests at the right tip, clear of the words. The picture
-     is as large as the orbit's card */
-  .rp-top--half .rp-top__grid {
-    --ring-x: 5.25rem; --fig-ml: 6rem;
-    --fig-w: min(min(64vh, 36rem) * 0.8, (100cqw - 16.5rem) * 7 / 12 + 9rem - var(--fig-ml) - var(--ring-x) - 3.75rem);
-  }
-  .rp-top--half .rp-top__title, .rp-top--half .rp-top__rest { grid-column: 8 / span 5; }
-  .rp-top--half .rp-figure { grid-column: 1 / span 7; justify-self: start; margin-right: 0; margin-left: var(--fig-ml); }
-  /* half-right (children and family): the picture on the right, the words on the left, the planet rests at the left tip */
-  .rp-top--half.rp-top--mirror .rp-top__title, .rp-top--half.rp-top--mirror .rp-top__rest { grid-column: 1 / span 5; }
-  .rp-top--half.rp-top--mirror .rp-figure { grid-column: 6 / span 7; justify-self: end; margin-left: 0; margin-right: var(--fig-ml); }
-  /* orbit-left (one question): the card on the left, the words on the right */
-  .rp-top--orbit.rp-top--mirror .rp-top__title, .rp-top--orbit.rp-top--mirror .rp-top__rest { grid-column: 8 / span 5; }
-  .rp-top--orbit.rp-top--mirror .rp-figure { grid-column: 1 / span 7; justify-self: start; margin-right: 0; margin-left: var(--fig-mr); }
-}
-@media (min-width: 1024px) and (max-width: 1279.98px) {
-  .rp-top--half .rp-top__grid { --ring-x: 3.75rem; --fig-ml: 4.25rem; }
-  .rp-top--band .rp-top__grid { --band-in: 1.75rem; }
-}
-@media (max-width: 1023.98px) {
-  /* tablets and phones: the title first, then the picture (the band, or the half-ring's picture), then the words */
-  .rp-top--band .rp-figure { order: 2; margin: 2rem 0 0; }
-  .rp-top--band .rp-stage { aspect-ratio: 2.1 / 1; }
-  .rp-top--band .rp-top__rest { order: 3; margin-top: 1.75rem; }
-  .rp-top--half .rp-figure { order: 2; margin: 2.5rem 0 0; }
-  .rp-top--half .rp-top__rest { margin-top: 1.75rem; }
-}
-@media (max-width: 599.98px) {
-  .rp-top--band .rp-stage { aspect-ratio: 3 / 2; }
-  /* muhurat's group fills the band's right two thirds: on the 3:2 crop the view moves right so the bowl stays in */
-  body[data-page-reading="muhurat"] .rp-top--band .rp-frame img { object-position: 85% var(--band-y); }
-  .rp-top--band .rp-caption { justify-content: center; margin-top: 1rem; }
-  .rp-top--half .rp-caption { margin-top: calc(var(--fig-w) * 0.125 + 1.375rem); }
-}
-
-/* 5. What this reading covers · Have ready (textured sand) ---------------------------------------------------- */
-.rp-covers { --fk-prev: var(--paper); --fk-next: #DFE2EA; --ink-2: #4A433E; isolation: isolate; background-color: var(--fk-sand); background-image: var(--grain); }
-.rp-covers__grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--s-5); align-items: start; }
-.rp-covers__main { grid-column: 1 / span 7; }
-.rp-send { grid-column: 9 / span 4; padding-top: 0.625rem; }
-.rp-covers--mirror .rp-covers__main { grid-column: 6 / span 7; grid-row: 1; }
-.rp-covers--mirror .rp-send { grid-column: 1 / span 4; grid-row: 1; }
-.rp-sheet { position: relative; margin-top: 2.25rem; padding: 2.5rem 2.75rem 3.375rem; isolation: isolate; }
-.rp-sheet::before {                /* the handmade sheet: paper-white, its texture at 35 %, a deckled lower edge */
-  content: ""; position: absolute; inset: 0; z-index: -2; border-radius: 1.25rem 1.25rem 0.375rem 0.375rem;
-  background-color: var(--paper-white); background-image: var(--sheet-tex, none), var(--grain); background-size: 56.25rem auto, auto;
-  -webkit-mask: linear-gradient(#000 0 0) top / 100% calc(100% - 0.8125rem) no-repeat, var(--fk-deckle) bottom / 22.5rem 1rem repeat-x;
-  mask: linear-gradient(#000 0 0) top / 100% calc(100% - 0.8125rem) no-repeat, var(--fk-deckle) bottom / 22.5rem 1rem repeat-x;
-}
-.rp-covers.is-near .rp-sheet { --sheet-tex: linear-gradient(rgba(252, 250, 247, 0.65), rgba(252, 250, 247, 0.65)), image-set(url("../img/textures/texture-handmade-paper-800w.avif") type("image/avif"), url("../img/textures/texture-handmade-paper-800w.webp") type("image/webp")); }
-.rp-sheet::after {                 /* its rest shadow, following the torn edge */
-  content: ""; position: absolute; inset: 0; z-index: -3; border-radius: 1.25rem 1.25rem 0.375rem 0.375rem; pointer-events: none;
-  box-shadow: 0 1px 2px rgba(30, 26, 23, 0.07), 0 0.625rem 1.625rem -0.75rem rgba(30, 26, 23, 0.2);
-  -webkit-mask: linear-gradient(#000 0 0) top / 100% calc(100% - 0.8125rem) no-repeat; mask: linear-gradient(#000 0 0) top / 100% calc(100% - 0.8125rem) no-repeat;
-}
-.rp-points { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.875rem 2.5rem; margin: 0; padding: 0; list-style: none; }
-.rp-point { display: grid; grid-template-columns: 0.75rem minmax(0, 1fr); column-gap: 0.875rem; align-items: start; }
-.rp-point__star { position: relative; width: 0.75rem; height: 0.75rem; margin-top: 0.5rem; }
-.rp-point__s { position: absolute; inset: 0; width: 0.75rem; height: 0.75rem; }
-.rp-point__s--ink { fill: var(--ink-3); opacity: 0.6; }
-.rp-point__s--lit { fill: var(--secondary); }
-.rp-point p { margin: 0; }
-.rp-point__t { display: block; font-family: var(--font-display); font-weight: 700; font-size: 1.25rem; line-height: 1.3; color: var(--ink); }
-.rp-point__l { display: block; margin-top: 0.25rem; font-size: 1.0625rem; line-height: 1.55; color: var(--ink-2); }
-.rp-point__l::first-letter { text-transform: uppercase; }
-.rp-looks { margin-top: 2rem; padding-top: 1.125rem; border-top: 1px solid var(--hairline); font-size: 1rem; line-height: 1.5; color: var(--ink-2); }
-
-.rp-send__h { font-family: var(--font-display); font-weight: 700; font-size: 1.5rem; line-height: 1.25; color: var(--ink); }
-.rp-sends { margin: 1.125rem 0 0; padding: 0; list-style: none; border-top: 1px solid rgba(168, 135, 78, 0.45); }
-.rp-send__item { display: flex; align-items: center; gap: 1rem; min-height: 3.625rem; padding: 0.75rem 2px; border-bottom: 1px solid rgba(30, 26, 23, 0.12); font-size: 1.0625rem; line-height: 1.4; color: var(--ink); }
-.rp-send__icon { width: 1.75rem; height: 1.75rem; flex: none; color: var(--primary); }
-.rp-send__note { margin-top: 1.25rem; font-size: 1rem; line-height: 1.55; color: var(--ink-2); max-width: 24em; }
-/* the motif sits in the air above the sheet's right end, clear of the heading and the sheet (mirrored pages: above the
-   sheet, at the content's right edge); on small laptops it moves under "Have ready" */
-.rp-covers > .fk-motif { top: calc(var(--section-pad) - 2.125rem); left: calc(max(var(--gutter), (100% - var(--container)) / 2) + min(100% - 2 * var(--gutter), var(--container)) * 0.575 - 12.25rem); width: 11.875rem; }
-.rp-covers--mirror > .fk-motif { left: auto; right: max(var(--gutter), (100% - var(--container)) / 2); }
-@media (min-width: 1024px) and (max-width: 1279.98px) {
-  .rp-covers > .fk-motif, .rp-covers--mirror > .fk-motif { top: auto; bottom: calc(var(--section-pad) - 0.625rem); left: auto; right: max(var(--gutter), (100% - var(--container)) / 2); width: 11.875rem; }
-  .rp-covers--mirror > .fk-motif { right: auto; left: max(var(--gutter), (100% - var(--container)) / 2); }
-}
-
-/* 6. What people say (the pale indigo wash) ----------------------------------------------------------------------- */
-.rp-review { --rv-pad: clamp(4.5rem, 10vh, 7rem); padding-block: var(--rv-pad); }
-.rp-review__in { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--s-5); align-items: center; }
-.rp-review__side { grid-column: 1 / span 5; grid-row: 1; display: grid; gap: 1.75rem; justify-items: start; }
-.rp-review__stage { position: relative; grid-column: 6 / span 7; grid-row: 1; justify-self: end; width: min(40rem, 100%); }
-.rp-review--mirror .rp-review__side { grid-column: 8 / span 5; justify-items: end; }
-.rp-review--mirror .rp-review__h { text-align: right; }
-.rp-review--mirror .rp-review__stage { grid-column: 1 / span 7; justify-self: start; }
-/* the reading's own still life beside the letter (css/base.css §21b) */
-.rp-still { width: calc(100% - 1rem); max-width: 29rem; aspect-ratio: 3 / 2; margin: 0.25rem 0.5rem 0; }
-.rp-letter {
-  position: relative; z-index: 1; width: 100%; margin: 0; padding: 3.25rem 3.5rem 2.75rem; border-radius: 1.25rem;
-  background-color: var(--paper-white);
-  box-shadow: 0 2px 0.25rem rgba(30, 26, 23, 0.06), 0 1.375rem 2.875rem -1.125rem rgba(var(--tint-shadow), 0.36);
-}
-.rp-letter::before { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; background-image: var(--grain); opacity: 0.9; }
-.rp-letter__edge { position: absolute; inset: 0.75rem; border-radius: 0.75rem; border: 1px solid rgba(168, 135, 78, 0.34); pointer-events: none; }
-.rp-letter__quote { position: relative; margin: 0; }
-.rp-letter__quote p { font-family: 'Vesper Libre Hindi', var(--font-display); font-weight: 500; font-size: clamp(1.375rem, 1vw + 0.9375rem, 1.75rem); line-height: 1.42; color: var(--ink); text-indent: -0.42em; text-wrap: pretty; }
-.q-open { color: var(--secondary-pressed); }
-.rp-letter__by { position: relative; display: flex; align-items: center; gap: 0.875rem; margin-top: 1.5rem; font-size: 1rem; line-height: 1.45; color: var(--ink); }
-.rp-disc { --size: 3rem; display: grid; place-items: center; }
-.rp-disc > span { position: relative; z-index: 1; font-family: var(--font-display); font-weight: 700; font-size: 1.0625rem; line-height: 1; letter-spacing: 0.03em; }
-.rp-disc::after { left: 14%; top: 10%; width: 24%; height: 17%; opacity: 0.7; }   /* a smaller light, clear of the initials */
-.rp-disc > span { padding-top: 2px; }
-.rp-disc.orb--ink > span, .rp-disc.orb--charcoal > span { color: var(--on-night); }
-.rp-disc.orb--sand > span, .rp-disc.orb--saffron > span, .rp-disc.orb--tan > span { color: var(--ink); }
-.rp-letter__name { font-weight: 600; }
-/* the second letter: smaller, set back to the other side, a little under the first */
-.rp-letter--second { z-index: 0; width: calc(100% - 5rem); margin: -0.625rem 0 0 auto; padding: 2.625rem 2.75rem 2.125rem; transform: rotate(0.7deg); background-color: #F9F6F1; }
-.rp-letter--second .rp-letter__quote p { font-size: clamp(1.1875rem, 0.6vw + 0.875rem, 1.375rem); line-height: 1.46; }
-.rp-letter--second .rp-disc { --size: 2.625rem; }
-.rp-letter--second .rp-disc > span { font-size: 0.9375rem; }
-.rp-review--mirror .rp-letter--second { margin-inline: 0 auto; transform: rotate(-0.7deg); }
-.rp-review__all { margin-top: 1.75rem; font-size: 1.0625rem; font-weight: 600; text-align: right; }
-.rp-review--mirror .rp-review__all { text-align: left; }
-
-/* 7. Questions about this reading -------------------------------------------------------------------------------------- */
-.rp-qs__grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--s-5); align-items: start; }
-.rp-qs__head { grid-column: 1 / span 4; display: grid; gap: 1.125rem; padding-bottom: 11.875rem; }
-.rp-qs__all { font-size: 1.0625rem; }
-.rp-qs__all .link { font-weight: 600; }
-.rp-qs__list { grid-column: 6 / span 7; }
-.rp-qs .qa__body { font-size: 1.09375rem; line-height: 1.6; max-width: 62ch; }
-.rp-qs > .fk-motif {
-  left: max(var(--gutter), (100% - var(--container)) / 2); bottom: calc(var(--section-pad) - 0.375rem); width: clamp(14.375rem, 21vw, 18.75rem);
-}
-.rp-close { background-color: var(--mist); background-image: var(--grain); }
-
-/* 8. The closing's planet: css/base.css §18c (components/site/NightGlobe.astro) ------------------------------------- */
-/* 8b. Each reading's own touch (js/page-reading.js draws them, keyed on <body data-page-reading>) ------------ */
-.rp-planet__in { position: relative; display: block; isolation: isolate; }
-.rp-planet--b .world { --size: calc(var(--orb) * 0.72); }
-.rp-ring path.rp-ring__g2 { stroke-opacity: 0.5; }
-.rp-ring--front path.rp-ring__g2 { stroke-opacity: 0.7; }
-/* children and family: a small moon circling Jupiter */
-.rp-moon { position: absolute; left: 50%; top: 50%; translate: -50% -50%; z-index: 2; pointer-events: none; }
-.rp-planet .rp-moon .world { --size: max(0.5625rem, calc(var(--orb) * 0.33)); }
-/* muhurat: a faint row of moon phases on the ring (one glows now and then); one question: a single bright star */
-.rp-phase__dark { fill: color-mix(in srgb, var(--primary) 48%, var(--paper-white)); }
-.rp-phase__lit { fill: var(--paper-white); }
-.rp-phase__rim { fill: none; stroke: var(--brass-2); stroke-width: 0.9; }
-.rp-phase__glow { fill: rgba(255, 230, 186, 0.75); opacity: 0; }
-.rp-qstar__glow { fill: rgba(255, 238, 205, 0.55); }
-.rp-qstar__ray { fill: var(--brass-4); stroke: var(--brass-2); stroke-width: 0.7; }
-.rp-qstar__ray--x { fill: var(--brass-3); stroke: none; }
-.rp-qstar__in { transform-box: fill-box; transform-origin: center; }
-.rp-glint--pearl { fill: #FFFDF8; stroke: var(--brass-3); }
+.rp-night__ground .star4 { position: absolute; fill: #F6E7C6; opacity: 0.8; }
+.rp-night__grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 33rem); align-items: center; column-gap: 4rem; min-height: 35rem; }
+.rp-night--mirror .rp-night__grid { grid-template-columns: minmax(0, 33rem) minmax(0, 1fr); }
+.rp-night--mirror .rp-orb { order: 2; }
+.rp-orb { position: relative; align-self: stretch; --d: min(46rem, 48vw); }
+.rp-planet { position: absolute; left: 14%; top: 54%; width: var(--d); translate: -50% -50%; }
+.rp-night--mirror .rp-planet { left: 86%; }
+.rp-planet--sun { width: calc(var(--d) * 1.2); }
+.rp-planet--saturn { left: 10%; width: calc(var(--d) * 1.56); rotate: -14deg; }      /* the planet's shadow on its ring stays outside the picture */
+.rp-planet img { display: block; width: 100%; height: auto; max-width: none; }
+.rp-planet__night { position: absolute; inset: 0; overflow: clip; -webkit-mask: var(--ball) 0 0 / 100% 100% no-repeat; mask: var(--ball) 0 0 / 100% 100% no-repeat; }
+.rp-planet__night i { position: absolute; inset: -2% -40%; background: linear-gradient(90deg, #18214A 78%, rgba(24, 33, 74, 0)); transform: translateX(-100%); }
+.rp-night--mirror .rp-planet__night i { background: linear-gradient(270deg, #18214A 78%, rgba(24, 33, 74, 0)); transform: translateX(100%); }
 @media (prefers-reduced-motion: no-preference) {
-  .rp-top.is-live .rp-qstar__glow { animation: rp-twinkle 5.5s var(--ease-in-out) infinite alternate; }
+  .rp-planet { animation: rp-drift 14s var(--ease-in-out) infinite alternate; }
+  .rp-orb:not(.is-live) .rp-planet { animation-play-state: paused; }
 }
-@keyframes rp-twinkle { from { opacity: 0.55; } to { opacity: 1; } }
+.rp-covers__say { margin-top: 0.75rem; font-size: 1.1875rem; line-height: 1.5; color: color-mix(in srgb, var(--on-night-2) 45%, var(--on-night)); text-wrap: pretty; }
+.rp-covers__h { max-width: none; color: var(--on-night); }
+.rp-points { display: grid; gap: 1.5rem; margin: 2rem 0 0; padding: 0; list-style: none; }
+.rp-point { display: grid; grid-template-columns: 0.8125rem minmax(0, 1fr); column-gap: 1.125rem; }
+.rp-point .star4 { width: 0.8125rem; height: 0.8125rem; margin-top: 0.5rem; fill: #F0B665; }
+.rp-point__t { font-family: var(--font-display); font-weight: 700; font-size: 1.3125rem; line-height: 1.3; color: var(--on-night); }
+.rp-point__l { grid-column: 2; margin-top: 0.125rem; font-size: 1.0625rem; line-height: 1.5; color: color-mix(in srgb, var(--on-night-2) 45%, var(--on-night)); }
+.rp-point__l::first-letter { text-transform: uppercase; }
 
-/* 9. Switch-off seams -------------------------------------------------------------------- */
-#covers:has(+ #review[hidden]) { --fk-next: var(--paper); }
-#review[hidden] + #reading-questions > .fk-seam--rule { display: none; }
-#covers:has(+ #review[hidden] + #reading-questions[hidden]) { --fk-next: var(--mist); }
-#review[hidden] + #reading-questions[hidden] + #closing > .fk-seam--rule { display: none; }
+/* 3. "Have ready": a torn sheet over the edge of the next section; the sheet is Home's letters' ----------------------- */
+.rp-sheet {
+  --fibre: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='320'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.035 0.16' numOctaves='2' seed='11' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.46 0 0 0 0 0.38 0 0 0 0 0.27 0 0 0 1.6 -1.02'/%3E%3C/filter%3E%3Crect width='320' height='320' filter='url(%23f)'/%3E%3C/svg%3E");
+  --sheet: #FCFAF5;
+  position: relative; isolation: isolate; color: var(--ink);
+  filter: drop-shadow(0 1px 1px rgba(30, 26, 23, 0.14)) drop-shadow(0 1rem 1.125rem rgba(var(--tint-shadow), 0.24));
+}
+.rp-sheet::before {          /* the sheet: its fibres, the fold across it, and the torn edges cut out of it */
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background:
+    var(--fold, linear-gradient(180deg, transparent calc(50% - 4rem), rgba(92, 72, 46, 0.045) calc(50% - 1px), rgba(255, 255, 255, 0.5) 50%, rgba(255, 255, 255, 0) calc(50% + 5rem))),
+    linear-gradient(color-mix(in srgb, var(--sheet) 72%, transparent) 0 0), var(--fibre), var(--grain), var(--sheet);
+  --tear: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='360' height='16' preserveAspectRatio='none'%3E%3Cpath d='M0 0H360V10.4l-4 0-4-2.4-4-0.5-4 0.1-4-0.8-4 1-4-1.8-4 0.7-4-0.8-4-1.1-4 0.1-4 0.5-4 1.2-4 0.1-4 1.1-4-0.6-4 0.7-4-0.8-4-0.5-4 0.2-4 0.4-4 0.2-4 0.3-4-1-4 0.4-4-1.5-4 0.9-4 0.5-4 0.7-4 1.2-4 0.7-4 0.3-4 0.3-4-0.4-4 0.6-4 1-4-0.2-4-0.4-4-0.2-4-1.1-4 0.6-4-2.2-4-0.2-4 0-4 0.3-4-0.2-4-0.1-4 1.6-4-0.5-4-0.7-4 0.5-4-1.2-4 0.5-4-0.1-4-0.3-4-0.2-4 0.1-4-1.9-4-0.7-4 0.5-4 0.1-4-0.2-4 0.5-4 0.5-4 0.6-4-0.7-4-0.4-4 1.8-4 1-4 0.1-4 1.2-4-0.8-4 1-4-0.4-4-1.1-4-0.6-4 1.1-4-0.1-4 0.4-4 0-4 0.4-4-0.2-4-0.9-4 0.5-4 0.9-4-0.2-4 0.7-4 1.5-4-1.9-4 0.3Z'/%3E%3C/svg%3E");
+  --torn: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='360' height='16' preserveAspectRatio='none'%3E%3Cpath transform='matrix(-1 0 0 -1 360 16)' d='M0 0H360V10.4l-4 0-4-2.4-4-0.5-4 0.1-4-0.8-4 1-4-1.8-4 0.7-4-0.8-4-1.1-4 0.1-4 0.5-4 1.2-4 0.1-4 1.1-4-0.6-4 0.7-4-0.8-4-0.5-4 0.2-4 0.4-4 0.2-4 0.3-4-1-4 0.4-4-1.5-4 0.9-4 0.5-4 0.7-4 1.2-4 0.7-4 0.3-4 0.3-4-0.4-4 0.6-4 1-4-0.2-4-0.4-4-0.2-4-1.1-4 0.6-4-2.2-4-0.2-4 0-4 0.3-4-0.2-4-0.1-4 1.6-4-0.5-4-0.7-4 0.5-4-1.2-4 0.5-4-0.1-4-0.3-4-0.2-4 0.1-4-1.9-4-0.7-4 0.5-4 0.1-4-0.2-4 0.5-4 0.5-4 0.6-4-0.7-4-0.4-4 1.8-4 1-4 0.1-4 1.2-4-0.8-4 1-4-0.4-4-1.1-4-0.6-4 1.1-4-0.1-4 0.4-4 0-4 0.4-4-0.2-4-0.9-4 0.5-4 0.9-4-0.2-4 0.7-4 1.5-4-1.9-4 0.3Z'/%3E%3C/svg%3E");
+  clip-path: inset(0.125rem 0);      /* the picture of the tear can leave a stray line of itself on the sheet's very edge */
+  -webkit-mask: var(--torn) var(--shift, 0) 0 / 22.5rem 1rem repeat-x, linear-gradient(#000 0 0) 0 0.9375rem / 100% calc(100% - 1.875rem) no-repeat, var(--tear) var(--shift, 0) 100% / 22.5rem 1rem repeat-x;
+  mask: var(--torn) var(--shift, 0) 0 / 22.5rem 1rem repeat-x, linear-gradient(#000 0 0) 0 0.9375rem / 100% calc(100% - 1.875rem) no-repeat, var(--tear) var(--shift, 0) 100% / 22.5rem 1rem repeat-x;
+}
+.rp-ready { --over: 5rem; --fold: linear-gradient(transparent 0 0); display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: baseline; gap: 1.25rem 3.5rem; margin: 4.5rem 0 calc(var(--over) * -1); padding: 2.75rem 3.25rem 2.5rem; }
+.rp-ready__h { font-family: var(--font-display); font-weight: 700; font-size: 1.5rem; line-height: 1.3; white-space: nowrap; }
+.rp-ready__list { display: grid; grid-template-columns: repeat(4, minmax(0, auto)); justify-content: space-between; gap: 1.25rem 2rem; margin: 0; padding: 0; list-style: none; }
+.rp-ready__item { display: grid; grid-template-columns: 1.75rem minmax(0, 1fr); align-items: center; column-gap: 0.75rem; max-width: 14rem; font-size: 1.0625rem; font-weight: 500; line-height: 1.35; }
+.rp-ready__icon { width: 1.75rem; height: 1.75rem; color: var(--primary); }
+.rp-ready__note { grid-column: 2; font-size: 1rem; line-height: 1.5; color: var(--ink-2); }
+.rp-night + .section { padding-top: 11.5rem; }
 
-/* 10. Tablet and small laptops ------------------------------------------------------------------------------------------ */
-@media (max-width: 1279.98px) {
-  .rp-top__grid { --ring-x: 4.5rem; --fig-mr: 5rem; }
+/* 4. The letters on the painted wall of the reading's niche --------------------------------------------------------------- */
+.rp-wall.section { position: relative; isolation: isolate; overflow: clip; padding-bottom: 6rem; --ink-2: var(--ink); background: linear-gradient(100deg, var(--p1), var(--p2) 62%, var(--p3)); }
+.rp-wall--indigo { --p1: #A9B5D4; --p2: #B7C1DB; --p3: #9FACCD; }
+.rp-wall--saffron { --p1: #EFCFA6; --p2: #F3DAB7; --p3: #E9C293; }
+.rp-wall::before { content: ""; position: absolute; inset: 0; z-index: -1; background-image: var(--grain); opacity: 0.6; mix-blend-mode: multiply; pointer-events: none; }
+.rp-wall__window { position: absolute; inset: -10% 4% -10% 46%; z-index: -1; pointer-events: none; opacity: 0.55; transform: skewY(24deg); --pane: rgba(255, 252, 244, 0.6);
+  background: repeating-linear-gradient(180deg, transparent 0, var(--pane) 1.8%, var(--pane) 15%, transparent 17%, transparent 18.8%);
+  -webkit-mask: linear-gradient(90deg, transparent, #000 5%, #000 44%, transparent 49%, transparent 51%, #000 56%, #000 94%, transparent); mask: linear-gradient(90deg, transparent, #000 5%, #000 44%, transparent 49%, transparent 51%, #000 56%, #000 94%, transparent);
 }
-/* small laptops: the words column is narrow, so the facts sit as Fee | Length, then Ways to talk (band-open keeps its
-   one row across the full width); the WhatsApp button's short words */
-@media (min-width: 1024px) and (max-width: 1279.98px) {
-  .rp-top:not(.rp-top--open) .rp-facts { display: grid; grid-template-columns: auto 1fr; gap: 1rem 0; }
-  .rp-top:not(.rp-top--open) .rp-fact:not([hidden]) ~ .rp-fact { margin-left: 0; }
-  .rp-top:not(.rp-top--open) .rp-fact--len:not(:first-child) { margin-left: 1.5rem !important; }
-  .rp-top:not(.rp-top--open) .rp-fact--ways { grid-column: 1 / -1; margin-left: 0 !important; padding-left: 0 !important; padding-top: 0.875rem; border-left: 0 !important; border-top: 1px solid var(--brass-hairline); }
-  .rp-wa__long { display: none; }
-  .rp-wa__short { display: inline; }
+.rp-wall__head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.5rem 2rem; }
+.rp-wall__head p { font-size: 1.0625rem; font-weight: 600; }
+.rp-letters { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); align-items: start; gap: 1.5rem; margin-top: 2.75rem; }
+.rp-letters[data-count="1"] { grid-template-columns: minmax(0, 40rem); justify-content: center; }
+.rp-letter { display: flex; flex-direction: column; gap: 2rem; margin: 0; padding: 3.25rem 3.25rem 2.75rem; rotate: -0.9deg; }
+.rp-letter + .rp-letter { --shift: -7rem; --sheet: #FDFBF8; margin-top: 2.25rem; rotate: 1.2deg; }
+.rp-letter__quote { margin: 0; }
+.rp-letter__quote p { font-family: 'Vesper Libre Hindi', var(--font-display); font-weight: 500; font-size: 1.25rem; line-height: 1.5; text-indent: -0.42em; text-wrap: pretty; }
+.q-open { color: var(--secondary-pressed); }
+.rp-letter__by { display: flex; align-items: center; gap: 0.875rem; font-size: 1rem; line-height: 1.4; }
+.rp-letter__name { font-weight: 600; }
+.rp-disc {
+  --c: var(--planet-sand); display: inline-grid; place-items: center; flex: none; width: 2.75rem; height: 2.75rem; border-radius: 50%;
+  font-family: var(--font-display); font-weight: 700; font-size: 1rem; line-height: 1; letter-spacing: 0.03em; color: var(--ink);
+  background: radial-gradient(circle at 33% 28%, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0) 38%), radial-gradient(circle at 42% 38%, var(--c) 52%, color-mix(in srgb, var(--c) 74%, #2A1E12) 100%);
+  box-shadow: 0 0.3125rem 0.625rem -0.3125rem rgba(42, 30, 18, 0.45), inset 0 0 0 0.5px rgba(42, 30, 18, 0.14);
 }
-/* three ways to talk are too long for one row beside the picture: the same two rows on every laptop */
-@media (min-width: 1280px) {
-  .rp-top:not(.rp-top--band) .rp-facts:has(.rp-way + .rp-way + .rp-way) { display: grid; grid-template-columns: auto 1fr; gap: 1rem 0; }
-  .rp-top:not(.rp-top--band) .rp-fact--ways:has(.rp-way + .rp-way + .rp-way) { grid-column: 1 / -1; margin-left: 0 !important; padding-left: 0 !important; padding-top: 0.875rem; border-left: 0 !important; border-top: 1px solid var(--brass-hairline); }
+.rp-disc--saffron { --c: var(--planet-saffron); }
+@media (prefers-reduced-motion: no-preference) {      /* until the scene lets them down they are held just off the wall (js/page-reading.js) */
+  html.sc-js .rp-wall:not(.sc-done):not(.sc-playing) .rp-letter { transform: translateY(-1.25rem) rotate(-1.4deg); }
 }
-@media (max-width: 1023.98px) {
-  .rp-top__grid {
-    --ring-x: 4.5rem; --fig-mr: 0px; --fig-w: min(64cqw, 25rem);
-    grid-template-columns: minmax(0, 1fr); grid-template-rows: none;
-  }
-  .rp-top__title, .rp-top__rest { grid-column: 1; grid-row: auto; }
-  .rp-figure { grid-column: 1; grid-row: auto; justify-self: center; margin: 3.5rem 0 0.75rem; }
-  .rp-lede { max-width: 34rem; }
-  .rp-top__rest { order: 3; }
-  .rp-figure { order: 4; }
-  .rp-covers__main, .rp-covers--mirror .rp-covers__main { grid-column: 1 / span 12; grid-row: auto; }
-  .rp-send, .rp-covers--mirror .rp-send { grid-column: 1 / span 12; grid-row: auto; padding-top: 3rem; max-width: 32.5rem; }
-  .rp-covers > .fk-motif, .rp-covers--mirror > .fk-motif { display: none; }     /* no clear air on tablets */
-  .rp-top > .rp-first-motif { display: none; }          /* no air beside the words on tablets */
-  .rp-review__in { grid-template-columns: minmax(0, 1fr); }
-  /* tablets: the heading and the drawing side by side above the letter */
-  .rp-review__side, .rp-review--mirror .rp-review__side { grid-column: 1; grid-row: auto; grid-template-columns: minmax(0, 1fr) auto; align-items: center; justify-items: start; }
-  .rp-review--mirror .rp-review__h { text-align: left; }
-  .rp-still { width: min(20rem, 42vw); }
-  .rp-review__stage, .rp-review--mirror .rp-review__stage { grid-column: 1; grid-row: auto; justify-self: start; width: min(40rem, 100%); margin-top: 2.25rem; }
-  .rp-qs__head { grid-column: 1 / span 5; }
-  .rp-qs__list { grid-column: 6 / span 7; }
-  .close-panel__in { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); }
+
+/* 5. Questions ---------------------------------------------------------------------------------------------------- */
+.rp-qs.section { padding-block: 6rem 5rem; }
+.rp-qs__grid { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); column-gap: 4.5rem; align-items: start; }
+.rp-qs__head { display: grid; gap: 1rem; }
+.rp-qs__all { font-size: 1.0625rem; font-weight: 600; }
+
+/* 6. The reading's planet over the corner of a night panel ---------------------------------------------------------- */
+.rp-close.section { padding-block: 0 6.5rem; }
+.rp-wall + .rp-close.section, .rp-night + .rp-close.section { padding-top: 6rem; }
+.rp-night + .rp-close.section { padding-top: 11rem; }
+.rp-close__panel { position: relative; isolation: isolate; border-radius: var(--r-xl); background: #1C2B52; box-shadow: 0 2px 0.25rem rgba(30, 26, 23, 0.06), 0 2.5rem 5rem -3rem rgba(var(--tint-shadow), 0.6); }
+.rp-close__panel .brass-edge {
+  --frame-r: var(--r-xl); --brass-edge-inset: 0.625rem; opacity: 1;
+  background: linear-gradient(135deg, rgba(244, 243, 241, 0.16), rgba(244, 243, 241, 0.3) 30%, rgba(230, 210, 164, 0.42) 50%, rgba(244, 243, 241, 0.3) 70%, rgba(244, 243, 241, 0.16));
+}
+.rp-close__night { position: absolute; inset: 0; z-index: -1; overflow: hidden; border-radius: inherit; background: radial-gradient(44rem 34rem at 82% 78%, rgba(127, 142, 198, 0.3), rgba(127, 142, 198, 0) 72%), linear-gradient(100deg, #19244F, #1D295A 55%, #22306A); }
+.rp-close__night .star4 { position: absolute; fill: #F6E7C6; opacity: 0.8; }
+/* --turn: each photograph turned until its lit side faces the words (at the upper left) */
+.rp-close__planet { --d: 45rem; --turn: 0deg; position: absolute; left: 83%; top: 90%; width: var(--d); }
+.rp-close__planet img { display: block; width: 100%; height: auto; max-width: none; translate: -50% -50%; rotate: var(--turn); }
+.rp-close__planet--sun { --d: 52rem; --turn: -70deg; }
+.rp-close__planet--moon { --turn: -118deg; }
+.rp-close__planet--jupiter { --d: 55rem; --turn: 45deg; left: 91%; top: 103%; }      /* photographed half lit: its dark half stays outside the panel */
+.rp-close__planet--saturn { --d: 66rem; --turn: 164deg; top: 74%; }
+@media (prefers-reduced-motion: no-preference) {
+  .rp-close__planet img { animation: rp-drift 11s var(--ease-in-out) infinite alternate; }
+  .rp-close__night:not(.is-live) .rp-close__planet img { animation-play-state: paused; }
+}
+@keyframes rp-drift { from { transform: none; } to { transform: translate(-1.5%, -3.5%); } }
+.rp-close__in { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); align-items: center; column-gap: var(--s-6); min-height: 32.5rem; padding: clamp(4rem, 9vh, 5.5rem) clamp(2.5rem, 6vw, 6rem); }
+.rp-close__copy { display: grid; gap: var(--s-4); justify-items: start; max-width: 34rem; }
+.rp-close__title { max-width: 15em; color: var(--on-night); }
+.rp-close__line { font-size: 1.25rem; line-height: 1.5; color: var(--on-night-2); }
+.rp-close__actions { margin-top: var(--s-4); }
+.close-panel__meta { display: flex; align-items: flex-start; gap: 0.625rem; margin-top: var(--s-2); font-size: 1rem; line-height: 1.55; color: var(--on-night-2); }
+.close-panel__meta .icon { width: 1.125rem; height: 1.125rem; margin-top: 0.1875rem; }
+.close-panel__link { color: var(--on-night); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.25rem; }
+
+/* 7. Between the pages: the niche travels from the wall of Readings and back (css/page-readings.css §4) ----------------- */
+@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }
+::view-transition-group(*) { animation-duration: 520ms; animation-timing-function: var(--ease-in-out); }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: 320ms; }
+
+/* 8. Smaller screens -------------------------------------------------------------------------------------------------- */
+@media (min-width: 900px) and (max-width: 1199.98px) {
+  .rp-top { --w: 100cqw; --x: 0px; }
+  .rp-ask { padding-inline: 0.9%; line-height: 1.2; }
+  .rp-lede { font-size: 1.125rem; }
+  .rp-night__grid { column-gap: 3rem; min-height: 32rem; }
+  .rp-planet--saturn { left: 4%; width: calc(var(--d) * 1.4); }
+  .rp-ready { grid-template-columns: minmax(0, 1fr); }
+  .rp-ready__note { grid-column: 1; }
+  .rp-letter { padding: 2.5rem 2.25rem 2.25rem; }
+  .rp-letter__quote p { font-size: 1.125rem; }
+  .rp-qs__grid { column-gap: 3rem; }
+  .rp-close__in { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); }
 }
 @media (max-width: 899.98px) {
-  .rp-qs__grid { grid-template-columns: minmax(0, 1fr); }
-  .rp-qs__head { grid-column: 1; padding-bottom: 0; display: contents; }
-  .rp-qs__head .t-h2 { order: 1; }
-  .rp-qs__list { grid-column: 1; order: 2; margin-top: 2rem; }
-  .rp-qs__all { order: 3; margin-top: 1.5rem; }
-  .rp-qs > .fk-motif { left: auto; right: var(--gutter); top: 2.75rem; bottom: auto; width: min(9.375rem, 38vw); }
-  .close-panel { --frame-r: 1.375rem; border-radius: 1.375rem; }
-  .close-panel .brass-edge { --brass-edge-inset: 0.5rem; }
-  .close-panel__in { grid-template-columns: minmax(0, 1fr); min-height: 0; row-gap: var(--s-2); padding: 3.5rem clamp(1.375rem, 6vw, 2.5rem) 1.75rem; }
-  .close-panel__copy { position: relative; }
-  .close-panel__copy::before {
-    content: ""; position: absolute; inset: -3rem -2.5rem -2.25rem; z-index: -1; pointer-events: none;
-    background: linear-gradient(180deg, rgba(27, 39, 84, 0) 0%, rgba(27, 39, 84, 0.42) 22%, rgba(27, 39, 84, 0.68) 62%, rgba(27, 39, 84, 0.6) 84%, rgba(27, 39, 84, 0) 100%);
-  }
-  .close-panel__line { font-size: 1.09375rem; }
+  /* the words on the wall, then the photograph's near part (x 1290 to 2640, y 250 to 1500; turned: from 240) */
+  .rp-top.section { display: flex; flex-direction: column; }
+  .rp-top { --w: 213.33cqw; --x: -95.56cqw; --y: -18.52cqw; }
+  .rp-top__in { display: block; min-height: 0; padding-block: calc(var(--header-h) + 0.75rem) 0; }
+  .rp-top__copy, .rp-top--mirror .rp-top__copy { width: 100%; margin: 0; }
+  .rp-crumbs { margin: 0; }
+  .rp-crumbs ol { font-size: 0.875rem; }
+  .rp-h1, .rp-top--mirror .rp-h1 { width: auto; max-width: 100%; margin-top: 0.75rem; }
+  .rp-twin { margin-top: 0.125rem; font-size: 1.3125rem; }
+  .rp-lede { margin-top: 0.75rem; font-size: 1.125rem; }
+  .rp-facts { margin-top: 0.875rem; }
+  .rp-facts__fee { font-size: 1.125rem; }
+  .rp-facts__ways { font-size: 1rem; }
+  .rp-actions { align-self: stretch; flex-direction: column; align-items: stretch; gap: 0.625rem; margin-top: 1.25rem; }
+  .rp-actions .btn { --btn-h: 3.5rem; }
+  body:has(.rp-wa) .menu-btn--wa { display: none; }      /* the first screen, the action bar and the last panel each have one */
+  .rp-scene { position: relative; inset: auto; order: 2; z-index: 0; height: 92.59cqw; margin-top: 0.25rem; overflow: clip; -webkit-mask: linear-gradient(transparent, #000 6%); mask: linear-gradient(transparent, #000 6%); }
+  .rp-photo__pic { left: 44.792%; top: 13.021%; right: auto; bottom: auto; width: 46.875%; height: 65.104%; }
+  .rp-top--mirror .rp-photo__pic { left: 8.333%; }
+  .rp-light { background: none; }
+  .rp-shade { left: -20%; top: 0; width: 110%; opacity: 0.3; }
+  .rp-ask { font-size: max(0.875rem, 3.1cqw); line-height: 1.22; padding-inline: 1.2%; gap: 0.25rem; }
+  .rp-ask .star4 { width: 0.85em; height: 0.85em; }
+
+  .rp-night.section { padding-top: 3.5rem; }
+  .rp-night { --glow: 50%; }
+  .rp-night__ground .star4:not(:nth-child(n+5):nth-child(-n+7)) { display: none; }      /* only those at the edges: none behind the words */
+  .rp-night__grid, .rp-night--mirror .rp-night__grid { grid-template-columns: minmax(0, 1fr); row-gap: 2.25rem; min-height: 0; }
+  .rp-orb, .rp-night--mirror .rp-orb { order: 2; }
+  .rp-orb { --d: 112vw; --rise: 60vw; height: calc(var(--rise) + 9rem); margin: 0 calc(var(--gutter) * -1) -9rem; -webkit-mask: linear-gradient(#000 calc(100% - 7rem), transparent); mask: linear-gradient(#000 calc(100% - 7rem), transparent); }      /* it goes on behind the sheet */
+  .rp-planet, .rp-night--mirror .rp-planet { left: 50%; top: var(--rise); }
+  .rp-planet--saturn { left: 41%; top: calc(var(--rise) * 0.54); width: 148vw; }
+  .rp-night--mirror .rp-planet--jupiter { left: 70%; }
+  .rp-planet--sun { width: 116vw; }
+  .rp-covers__say { font-size: 1.125rem; }
+  .rp-points { gap: 1.25rem; margin-top: 1.5rem; }
+  .rp-point__t { font-size: 1.25rem; }
+  .rp-ready { --over: 4rem; grid-template-columns: minmax(0, 1fr); gap: 1.125rem; margin-top: -1.75rem; margin-inline: -0.375rem; padding: 2.25rem 1.625rem 2rem; }
+  .rp-ready__h { font-size: 1.375rem; }
+  .rp-ready__list { grid-template-columns: minmax(0, 1fr); gap: 0.875rem; }
+  .rp-ready__item { max-width: none; }
+  .rp-ready__note { grid-column: 1; }
+  .rp-night + .section, .rp-night + .rp-close.section { padding-top: 7.5rem; }
+
+  .rp-wall.section { padding-bottom: 3.75rem; }
+  .rp-wall__window { inset: -4% -30% 20% 20%; }
+  .rp-letters, .rp-letters[data-count] { grid-template-columns: minmax(0, 1fr); gap: 1.25rem; margin: 1.5rem -0.375rem 0; }
+  .rp-letter { gap: 1.5rem; padding: 2.375rem 1.625rem 2rem; rotate: none; }
+  .rp-letter + .rp-letter { margin-top: 0; rotate: none; }
+  .rp-letter__quote p { font-size: 1.1875rem; text-indent: 0; }
+
+  .rp-qs.section { padding-block: 3.75rem 3rem; }
+  .rp-qs__grid { grid-template-columns: minmax(0, 1fr); row-gap: 1.5rem; }
+  .rp-qs__head { display: contents; }
+  .rp-qs__list { order: 1; }
+  .rp-qs__all { order: 2; }
+
+  .rp-close.section { padding-bottom: 4rem; }
+  .rp-wall + .rp-close.section { padding-top: 3.75rem; }
+  .rp-close__panel { border-radius: 1.375rem; }
+  .rp-close__panel .brass-edge { --frame-r: 1.375rem; --brass-edge-inset: 0.5rem; }
+  .rp-close__in { grid-template-columns: minmax(0, 1fr); min-height: 0; padding: 3rem clamp(1.375rem, 6vw, 2.5rem) calc(56vw + 1rem); }
+  .rp-close__line { font-size: 1.125rem; }
+  .rp-close__night { background: linear-gradient(180deg, #19244F, #1D295A 60%, #22306A); }
+  .rp-close__night .star4:not(:nth-child(4)) { display: none; }
+  .rp-close__planet { --d: 112vw; left: 62%; top: 100%; }
+  .rp-close__planet--sun { --d: 128vw; }
+  .rp-close__planet--jupiter { --d: 140vw; left: 88%; top: 108%; }
+  .rp-close__planet--saturn { --d: 156vw; left: 60%; top: calc(100% - 27vw); }
+  .rp-close__actions { flex-direction: column; align-self: stretch; justify-self: stretch; gap: 0.625rem; }
+  .rp-close__actions .btn { width: 100%; --btn-h: 3.5rem; }
   .close-panel__meta { font-size: 0.96875rem; color: var(--on-night); }
 }
-
-/* 11. Phones (under 600 px) ---------------------------------------------------------------------------------------------- */
-@media (max-width: 599.98px) {
-  .rp-top { padding-top: 1rem; }
-  .rp-crumbs ol { font-size: 0.875rem; }
-  .rp-top__grid { --ring-x: 2.75rem; --orb: 2.25rem; --clear: 1.375rem; --fig-w: 57cqw; margin-top: 1.375rem; }
-  .rp-twin { margin-top: 0.625rem; font-size: 1.3125rem; }
-  /* the fee, the length and the ways to talk stand right under the title, before the picture */
-  .rp-top__rest, .rp-top__do, .rp-top--band .rp-top__rest, .rp-top--half .rp-top__rest { display: contents; }
-  .rp-facts { order: 1; }
-  .rp-figure { order: 2; margin: 1.75rem 0 0; }
-  .rp-lede { order: 3; }
-  .rp-actions { order: 4; }
-  .rp-stage::before { inset: -0.375rem; border-radius: 1.625rem; }
-  .rp-frame { border-radius: 1.25rem; }
-  .rp-caption { margin-top: 1.25rem; font-size: 0.875rem; justify-content: center; }
-  /* a long caption may run wider than the picture (centred under it) rather than wrap */
-  .rp-figure .rp-caption { position: relative; left: 50%; translate: -50% 0; width: max-content; max-width: calc(100vw - 2 * var(--gutter)); }
-  .rp-lede { margin-top: 1.5rem; font-size: 1.09375rem; }
-  .rp-facts { display: grid; grid-template-columns: auto 1fr; align-items: baseline; gap: 0.25rem 0; margin-top: 0.875rem; }
-  .rp-fact dt { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-  .rp-fact dd { margin: 0; }
-  .rp-fact:not([hidden]) ~ .rp-fact { margin-left: 0; padding-left: 0; border-left: 0; }
-  .rp-fact--len:not(:first-child) .rp-len::before { content: "·"; margin: 0 0.5rem; color: var(--ink-3); }
-  .rp-fact--ways { grid-column: 1 / -1; }
-  .rp-fee { font-size: 1.375rem; }
-  .rp-len { padding: 0; font-size: 1.1875rem; }
-  .rp-ways, .rp-lang { display: inline; margin: 0; padding: 0; font-size: 1rem; line-height: 1.5; color: var(--ink-2); }
-  .rp-lang::before { content: "\00a0· "; }
-  .rp-actions { flex-wrap: nowrap; gap: 0.625rem; margin-top: 1.75rem; }
-  .rp-actions .btn { --btn-h: 3rem; flex: 1 1 auto; padding: 0 1rem; font-size: 1rem; }
-  .rp-actions .btn--shine { flex: 1.4 1 auto; }
-  .rp-wa__long { display: none; }
-  .rp-wa__short { display: inline; }
-  .rp-sheet { padding: 1.875rem 1.5rem 2.875rem; margin-top: 1.75rem; }
-  .rp-points { grid-template-columns: minmax(0, 1fr); gap: 1.375rem; }
-  .rp-point__t { font-size: 1.1875rem; }
-  .rp-letter { padding: 2.25rem 1.75rem 2rem; }
-  .rp-review__side, .rp-review--mirror .rp-review__side { grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 2rem; }
-  .rp-review__h { justify-self: start; }
-  .rp-still { width: calc(100% - 1rem); max-width: 25rem; }
-  .rp-review__stage, .rp-review--mirror .rp-review__stage { width: 100%; margin-top: 2.5rem; }
-  .rp-covers > .fk-motif { display: none; }     /* no 180 px of air beside the headings on phones */
-  .rp-letter__edge { inset: 0.5625rem; border-radius: 0.625rem; }
-  .rp-letter__quote p { font-size: 1.3125rem; }
-  .rp-letter--second { width: calc(100% - 1.25rem); padding: 2rem 1.625rem 1.75rem; }
-  .rp-letter--second .rp-letter__quote p { font-size: 1.1875rem; }
-  .rp-review__all, .rp-review--mirror .rp-review__all { text-align: left; }
-  /* the closing words and buttons keep to the panel's own width */
-  .close-panel__copy { grid-template-columns: minmax(0, 1fr); }
-  .close-panel__actions { flex-direction: column; align-self: stretch; justify-self: stretch; gap: 0.625rem; }
-  .close-panel__actions .btn { width: 100%; --btn-h: 3.25rem; }
-  /* no air of 180 px beside the questions' heading on phones: the motif rests */
-  .rp-qs > .fk-motif { display: none; }
-}
-@media (max-width: 379.98px) {
-  .rp-actions { flex-wrap: wrap; }
-  .rp-actions .btn { flex: 1 1 100%; }
-}
 @media (min-width: 600px) and (max-width: 899.98px) {
-  .close-panel__actions { flex-direction: row; flex-wrap: wrap; }
+  .rp-actions, .rp-close__actions { flex-direction: row; }
+  .rp-actions .btn, .rp-close__actions .btn { width: auto; min-width: 15rem; }
+  .rp-ready__list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
-
-/* 12. Reduced motion, forced colours; later views in a visit start settled with a short fade of the words only -------- */
-@media (prefers-reduced-motion: no-preference) {
-  .rp-top.sc-settled-at-once :is(.rp-crumbs, .rp-h1, .rp-twin, .rp-lede, .rp-facts, .rp-actions) { animation: rp-words-in 200ms var(--ease-out) both; }
-}
-@keyframes rp-words-in { from { opacity: 0; } }
-@media (forced-colors: active) {
-  .rp-ring, .rp-planet, .rp-window, .rp-still, .globe { display: none; }
-  .rp-sheet::before { border: 1px solid CanvasText; }
-}
-/* end of page-reading.css */
-
-/* Final check: on phones the breadcrumbs sat 16 px under the header; give them the same air as the other
-   inner pages' first lines (about 28 px). */
-@media (max-width: 599.98px) { .rp-crumbs { margin-top: 0.75rem; } }
-
-/* 320–359 px: the timings may wrap, so the line keeps to the panel's width */
 @media (max-width: 359.98px) { .close-panel__meta .nowrap { white-space: normal; } }
+
+/* 9. Forced colours ----------------------------------------------------------------------------------------------- */
+@media (forced-colors: active) { .rp-ready, .rp-letter { border: 1px solid CanvasText; } }

@@ -1,14 +1,13 @@
 ---
-/* ReadingClose.astro — "the round completes" (was section 5 of pages/reading/reading.html): an inset night panel on
-   mist, with the reading's own planet, as NASA photographed it, large in its lower right (site/NightGlobe.astro). Each reading has its own sky (`night`: where the glow
-   sits, how warm the dawn is, how many stars; js/night-window.js). Scene "rp-closing".
+/* ReadingClose.astro — the page's last picture: this reading's own planet (NASA's photograph, img/planets/*-large-*) comes
+   up over the corner of a night panel, turned so that its lit side faces the words. Scene "rp-closing": the planet
+   rises. Living layer: it drifts a little.
    Drawn by the server: the fee leaves with the fees switch; the length and ways to talk are the reading's own; Book
    turns into "Ask on WhatsApp" with booking off; the WhatsApp button stands beside it only while both are on; "Email
    Vinay" (or "Call Vinay") and the email address in the timings line only while both are off. */
 import BookButton from '../site/BookButton.astro';
 import Fallback from './Fallback.astro';
 import CloseMeta from './CloseMeta.astro';
-import NightGlobe from '../site/NightGlobe.astro';
 import { PLANET_OF } from '../../lib/planets.ts';
 import type { ReadingView, SiteState } from '../../lib/site-state.ts';
 
@@ -17,20 +16,25 @@ export interface Props {
   r: ReadingView;
 }
 const { site, r } = Astro.props;
+const planet = PLANET_OF[r.slug];
+const [near, far] = planet === 'saturn' ? [1000, 2000] : [700, 1400];
+const large = (w: number) => `/img/planets/${planet}-large-${w}w.webp`;
+/* still stars in the open part of the panel: [x %, y %, size] */
+const STARS = [[56, 13, 9], [69, 24, 6], [38, 12, 6], [93, 10, 8], [51, 78, 7], [4, 11, 6]] as const;
 ---
-<section class="section rp-close" id="closing" data-scene="rp-closing" data-ground="mist" aria-labelledby="rp-close-title">
-  <div class="fk-seam fk-seam--rule fk-acc--crescent" data-fk-draw aria-hidden="true"><span class="fk-line"></span><svg class="fk-orn" viewBox="-66 -14 132 28" width="132" height="28" focusable="false"><path class="fk-o-curl" d="M66 0H40C34 0 30-1 27-3.4C24.6-5.3 21.5-5 21-2.6C20.6-.6 22.6.6 24.2-.6M40 0C35.5 0 32.4 1.1 30.6 2.8C29.4 4 30.2 5.6 31.6 5.1M-66 0H-40C-34 0-30-1-27-3.4C-24.6-5.3-21.5-5-21-2.6C-20.6-.6-22.6.6-24.2-.6M-40 0C-35.5 0-32.4 1.1-30.6 2.8C-29.4 4-30.2 5.6-31.6 5.1"/><circle class="fk-o-dot" cx="14.6" r="1.3"/><circle class="fk-o-dot" cx="-14.6" r="1.3"/><circle class="fk-o-dot" cx="47.5" cy="-3.4" r=".85"/><circle class="fk-o-dot" cx="-47.5" cy="-3.4" r=".85"/><g class="fk-o-core" data-acc="crescent"><circle class="fk-o-ring" r="9.4"/><circle class="fk-o-ring2" r="7.9"/><path class="fk-o-cres" transform="scale(1.1)" d="M-1.73-4.69A5 5 0 1 0 4.69 1.73A4.6 4.6 0 0 1-1.73-4.69Z"/><circle class="fk-o-sun" cx="3.2" cy="-3.2" r="1"/></g></svg><span class="fk-line fk-line--r"></span></div>
+<section class="section rp-close" id="closing" data-scene="rp-closing" data-ground="paper" aria-labelledby="rp-close-title">
   <div class="wrap">
-    <div class="nw nw--panel on-night close-panel" data-nw-sky={r.night.sky} data-nw-glow={r.night.glow} data-nw-dawn={r.night.dawn} data-nw-stars={r.night.stars} data-nw-sparkles="2" data-nw-stars-area={r.night.area} data-nw-stars-area-phone="0.08 0.72 0.92 0.96" data-nw-seed={r.night.seed}>
-      <div class="nw-ink" aria-hidden="true"></div>
+    <div class="on-night rp-close__panel">
+      <div class="rp-close__night" data-loop aria-hidden="true">
+        {STARS.map(([x, y, size]) => <svg class="star4" viewBox="0 0 16 16" style={`left: ${x}%; top: ${y}%; width: ${size / 16}rem; height: ${size / 16}rem`} focusable="false"><use href="#rp-i-star"/></svg>)}
+        <span class={`rp-close__planet rp-close__planet--${planet}`}><img src={large(near)} srcset={`${large(near)} ${near}w, ${large(far)} ${far}w`} sizes={planet === 'saturn' ? '(max-width: 899.98px) 150vw, 60rem' : '(max-width: 899.98px) 120vw, 46rem'} width={far} height={planet === 'saturn' ? 875 : 1400} alt="" loading="lazy" decoding="async"></span>
+      </div>
       <span class="brass-edge" aria-hidden="true"></span>
-      <div class="fk-seam fk-seam--thread fk-seam--inset fk-seam--night" data-fk-draw aria-hidden="true"><span class="fk-line"></span><svg class="fk-orn" viewBox="-15 -11 30 22" width="30" height="22" focusable="false"><path class="fk-o-curl" d="M15 0H9.8M-15 0H-9.8"/><g class="fk-o-core"><circle class="fk-o-ring fk-o-medal" r="7.2"/><path class="fk-o-sun" transform="translate(-5.2 -5.2) scale(.65)" d="M8 0c.6 3.7 1.6 5.6 3 6.4C12.2 7.1 14 7.6 16 8c-2 .4-3.8.9-5 1.6-1.4.8-2.4 2.7-3 6.4-.6-3.7-1.6-5.6-3-6.4C3.8 8.9 2 8.4 0 8c2-.4 3.8-.9 5-1.6C6.4 5.6 7.4 3.7 8 0z"/></g></svg><span class="fk-line fk-line--r"></span></div>
-      <NightGlobe planet={PLANET_OF[r.slug]} />
-      <div class="nw-content close-panel__in">
-        <div class="close-panel__copy">
-          <h2 class="t-h2 close-panel__title" id="rp-close-title" data-sc-hide>Ready to book this&nbsp;reading?</h2>
-          <p class="close-panel__line" data-sc-hide>{site.on('fees') && <span data-feature="fees"><span class="tnum">{r.fee}</span>&nbsp;· </span>}{r.length}{r.meetingsLine && <>&nbsp;· {r.meetingsLine}</>}</p>
-          <div class="actions close-panel__actions" data-hide-action-bar="over" data-sc-hide>
+      <div class="rp-close__in">
+        <div class="rp-close__copy">
+          <h2 class="t-h2 rp-close__title" id="rp-close-title">Ready to book this&nbsp;reading?</h2>
+          <p class="rp-close__line">{site.on('fees') && <span data-feature="fees"><span class="tnum">{r.fee}</span>&nbsp;· </span>}{r.length}{r.meetingsLine && <>&nbsp;· {r.meetingsLine}</>}</p>
+          <div class="actions rp-close__actions" data-hide-action-bar="over">
             <BookButton site={site} class="btn btn--shine btn--shine-pearl" label="Book this reading" slug={r.slug} reading={r.reading_name} />
             {site.on('wa-twin') && <a class="btn btn--ghost-pearl" data-wa data-wa-reading={r.reading_name} data-wa-twin data-feature="whatsapp" href={site.details.waHref({ contact: true, reading: r.reading_name })} rel="noopener" target="_blank"><svg class="icon" aria-hidden="true"><use href="#i-whatsapp-logo"/></svg>Ask on WhatsApp</a>}
             <Fallback site={site} class="btn btn--ghost-pearl" />

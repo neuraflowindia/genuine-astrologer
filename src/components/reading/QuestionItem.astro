@@ -1,40 +1,17 @@
 ---
-/* QuestionItem.astro — one question of the Readings page's "A few quick answers" (class rg-qa, name readings-q) and of
-   a reading page's "Questions about this reading" (class rp-qa, name reading-q). The question arrives with its answer
-   variant already applied (site-state.ts); a question hidden by a switch never reaches this component.
-   The data attributes are today's (they were made ready by pages/reading/sync-data.py), worked out here from the
-   question's own `variants`: data-wa-off / data-oq-off / data-wq-off hold the WhatsApp, One question and combined
-   wording, data-hide-when the switches whose variant is null. public/js/page-readings.js and page-reading.js still read
-   them; with the answer drawn final they change nothing. */
-import { getEntry } from 'astro:content';
+/* QuestionItem.astro — one question of the Readings page's quick answers (name readings-q) and of a reading page's
+   "Questions about this reading" (name reading-q). The question arrives with its answer already worded for the switches
+   (site-state.ts); one hidden by a switch never reaches this component. */
 import type { QuestionView } from '../../lib/site-state.ts';
 
 export interface Props {
   q: QuestionView;
-  /** rg-qa (Readings) or rp-qa (a reading page) */
-  cls: string;
-  /** the accordion group: readings-q or reading-q */
+  /** the accordion group: one answer open at a time */
   name: string;
 }
-const { q, cls, name } = Astro.props;
-const entry = await getEntry('questions', q.id);
-if (!entry) throw new Error(`Unknown question "${q.id}"`);
-const v = entry.data.variants;
-/* The variants are HTML (`&nbsp;`); in an attribute the browser reads their entities as characters, so they are
-   decoded here and Astro writes them back safely. */
-const NAMED: Record<string, string> = { nbsp: ' ', amp: '&', lt: '<', gt: '>', quot: '"', apos: "'" };
-const attr = (s: string | null | undefined) =>
-  (s ?? '').replace(/&(#\d+|#x[0-9a-f]+|[a-z]+);/gi, (m, e: string) =>
-    e[0] === '#' ? String.fromCodePoint(e[1].toLowerCase() === 'x' ? parseInt(e.slice(2), 16) : parseInt(e.slice(1), 10)) : (NAMED[e.toLowerCase()] ?? m));
-const waOff = attr(v.whatsapp_off);
-const oqOff = attr(v.one_question_off);
-const wqOff = attr(v.whatsapp_one_question_off);
-const hideWhen = Object.entries(v)
-  .filter(([k, val]) => val === null && k.endsWith('_off') && k !== 'whatsapp_one_question_off')
-  .map(([k]) => k.slice(0, -4))
-  .join(' ');
+const { q, name } = Astro.props;
 ---
-<details class={`qa ${cls}`} name={name} id={q.anchor} data-hide-when={hideWhen} data-sc-hide>
+<details class="qa" name={name} id={q.anchor}>
         <summary><span set:html={q.question}></span><span class="qa__icon" aria-hidden="true"></span></summary>
-        <div class="qa__body"><p data-wa-off={waOff} data-oq-off={oqOff} data-wq-off={wqOff} set:html={q.answer}></p></div>
+        <div class="qa__body"><p set:html={q.answer}></p></div>
       </details>

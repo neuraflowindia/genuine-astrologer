@@ -1,5 +1,5 @@
 /* content.config.ts — the website's prose.
-   readings   src/content/readings.json: the words and art direction of the six readings, prose only. Whether a reading
+   readings   src/content/readings.json: the words of the six readings (their niches and houses: src/lib/niches.ts). Whether a reading
               is on, its fee, its length and its ways to talk live in the booking system's settings, read through the public read (src/lib/settings-source.ts),
               and are joined in by src/lib/site-state.ts. Each reading names its questions (`question_ids`, the questions
               collection) by id; its reviews are listed in src/data/review-places.json. Nothing is copied.
@@ -11,8 +11,6 @@ import { defineCollection } from 'astro:content';
 import { file } from 'astro/loaders';
 import { z } from 'astro/zod';
 import { READING_SLUGS } from './data/site-catalogue.ts';
-
-const motif = z.enum(['saptarishi', 'breeze', 'moons', 'starline']);
 
 const readings = defineCollection({
   loader: file('src/content/readings.json'),
@@ -28,20 +26,16 @@ const readings = defineCollection({
       line: z.string().min(1),
       card: z.string().min(1),
       question: z.string().min(1),
+      /** what stands on the paper beside the niche, where that is not the question itself */
+      asked: z.string().min(1).optional(),
       lede: z.string().min(1),
       languages: z.string().min(1),
       planet: z
         .object({
           name: z.string(),
           hindi: z.string(),
-          colour: z.string(),
           css: z.string(),
-          token: z.string(),
-          position: z.string(),
           house_note: z.string(),
-          caption: z.string(),
-          caption_html: z.string(),
-          label_html: z.string(),
         })
         .strict(),
       covers: z.array(z.object({ title: z.string(), line: z.string() }).strict()).min(1),
@@ -51,17 +45,6 @@ const readings = defineCollection({
       send_note: z.string(),
       picture: z.object({ base: z.string(), alt: z.string(), width: z.number().int(), height: z.number().int() }).strict(),
       question_ids: z.array(z.string().min(1)),
-      motif_first: motif,
-      motif_send: motif,
-      motif_review: motif,
-      motif_questions: motif,
-      mirror: z.boolean(),
-      /** the first screen's arrangement, three compositions with a variant each: orbit = the picture right in its card
-         with the full ring (orbit-left: the picture on the left); band = the picture as a wide band, the title on its wall
-         (band-open: the open sky first, the words centred below it); half = the picture left, a half-ring under it
-         (half-right: the picture on the right) */
-      first_screen: z.enum(['orbit', 'orbit-left', 'band', 'band-open', 'half', 'half-right']),
-      night: z.object({ sky: z.enum(['a', 'b', 'c', 'd']), glow: z.string(), dawn: z.string(), stars: z.string(), seed: z.string(), area: z.string() }).strict(),
       og_image: z.string().startsWith('/img/'),
     })
     .strict(),

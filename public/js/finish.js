@@ -242,15 +242,8 @@
   var PLAN = {     // per page: each kind's variants in the order the motifs appear (checked 24 Dec 2026)
     '/about': { moons: ['row'], orbits: ['three'], saptarishi: ['saptarishi'] },
     '/questions': { saptarishi: ['krittika'], moons: ['ring'] },
-    '/readings': { starline: ['swoop'], saptarishi: ['simha'] },
     '/reviews': { orbits: ['two'] },
-    '/contact': { moons: ['halfarc'], saptarishi: ['shravana'] },
-    '/readings/birth-chart': { saptarishi: ['rohini', 'mrigashira'], breeze: ['drift'], moons: ['row'] },
-    '/readings/career-and-money': { moons: ['cascade', 'scatter'], breeze: ['scroll'], saptarishi: ['vrishchika'] },
-    '/readings/children-and-family': { starline: ['rise', 'arc'], moons: ['ring'], saptarishi: ['punarvasu'] },
-    '/readings/marriage-matching': { starline: ['arc', 'swoop'], saptarishi: ['rohini'], moons: ['column'] },
-    '/readings/muhurat': { saptarishi: ['krittika', 'hasta'], moons: ['arc'], breeze: ['drift'] },
-    '/readings/one-question': { moons: ['halfarc', 'scatter'], saptarishi: ['simha'], breeze: ['cloud'] }
+    '/contact': { moons: ['halfarc'], saptarishi: ['shravana'] }
   };
   var path = location.pathname.replace(/index\.html$/, '').replace(/\/+$/, '') || '/';
   var plan = PLAN[path] || {}, seen = {}, count = {}, used = {}, rndPage = seeded(path);

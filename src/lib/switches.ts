@@ -223,10 +223,9 @@ export const PHRASES = {
     on: 'Please book first, so Vinay can keep the time for you.',
     booking: 'Please contact Vinay first, so he can keep the time for you.',
   },
-  'readings.close-title': { on: 'Book a reading, or ask Vinay first', booking: 'Ask Vinay which reading suits you' },
-  'readings.close-line': {
-    on: 'Not sure which? Send him your question and he’ll suggest one.',
-    whatsapp: 'Not sure which? Contact Vinay and he’ll suggest one.',
+  'readings.help-line': {
+    on: 'Send Vinay your question and he’ll suggest one.',
+    whatsapp: 'Contact Vinay and he’ll suggest one.',
   },
 } as const satisfies Record<string, Phrase>;
 export type PhraseKey = keyof typeof PHRASES;

@@ -1,8 +1,9 @@
 ---
-/* ReadingReview.astro — "What people say": the reading's first two reviews (src/data/review-places.json) as two letters on
-   the pale indigo wash, the second one smaller and set back; a link leads to the rest of this reading's reviews. Drawn only
-   while reviews are on and at least one of them is shown. Beside it, the reading's own still life in the site's
-   frame (css/base.css §21b): img/readings/review-<slug>-v2-<640|1024>w, a different picture from the page's first one. Mirrored on three readings. Scene "rp-review". */
+/* ReadingReview.astro — "What people say": the reading's first two reviews (src/data/review-places.json) as two torn
+   letters, as on Home, on the painted wall of the reading's own niche with the window's light across it; a link leads to
+   the rest of this reading's reviews. Drawn only while reviews are on and at least one of them is shown. Scene
+   "rp-review": the letters are let down. */
+import { NICHES } from '../../lib/niches.ts';
 import type { ReadingView } from '../../lib/site-state.ts';
 
 export interface Props {
@@ -11,30 +12,21 @@ export interface Props {
 const { r } = Astro.props;
 const letters = r.reviews.slice(0, 2);
 const rest = r.reviews.length > letters.length;
-const sizes = '(min-width: 1200px) 480px, (min-width: 900px) 40vw, 88vw';
 ---
-<section class={`section ground-wash rp-review${r.mirror ? ' rp-review--mirror' : ''}`} id="review" data-scene="rp-review" data-feature="reviews" data-ground="wash" aria-labelledby="rp-review-title">
-  <div class="wrap rp-review__in">
-    <div class="rp-review__side">
-      <h2 class="t-h2 rp-review__h" id="rp-review-title" data-sc-hide>What people say</h2>
-      <div class="still rp-still" aria-hidden="true" data-sc-hide>
-        <div class="still__pics">
-          <picture class="still__pic is-on">
-            <source type="image/avif" srcset={`/img/readings/review-${r.slug}-v2-640w.avif 640w, /img/readings/review-${r.slug}-v2-1024w.avif 1024w`} sizes={sizes}>
-            <img src={`/img/readings/review-${r.slug}-v2-1024w.webp`} srcset={`/img/readings/review-${r.slug}-v2-640w.webp 640w, /img/readings/review-${r.slug}-v2-1024w.webp 1024w`} sizes={sizes} width="1024" height="683" alt="" loading="lazy" decoding="async">
-          </picture>
-        </div>
-      </div>
+<section class={`section rp-wall rp-wall--${NICHES[r.slug].wall}`} id="review" data-scene="rp-review" data-feature="reviews" data-ground="mist" aria-labelledby="rp-review-title">
+  <div class="rp-wall__window" aria-hidden="true"></div>
+  <div class="wrap">
+    <div class="rp-wall__head">
+      <h2 class="t-h2" id="rp-review-title">What people say</h2>
+      {rest && <p><a class="link" href={`/reviews/#${r.slug}`}>Read all {r.reviews.length} about this reading</a></p>}
     </div>
-    <div class="rp-review__stage">
+    <div class="rp-letters" data-count={letters.length}>
       {letters.map((review, i) => (
-      <figure class={i ? 'rp-letter rp-letter--second' : 'rp-letter'} data-sc-hide>
-        <span class="rp-letter__edge" aria-hidden="true"></span>
+      <figure class="rp-sheet rp-letter">
         <blockquote class="rp-letter__quote" lang={review.lang}><p><span class="q-open">“</span>{review.quote}”</p></blockquote>
-        <figcaption class="rp-letter__by"><span class={`orb orb--${i ? 'sand' : r.planet.colour} rp-disc`} aria-hidden="true" data-sc-hide><span>{review.initials}</span></span><span class="rp-letter__who" data-sc-hide>—&nbsp;<span class="rp-letter__name">{review.name}</span>{review.place && `, ${review.place}`}</span></figcaption>
+        <figcaption class="rp-letter__by"><span class={`rp-disc rp-disc--${i ? 'sand' : 'saffron'}`} aria-hidden="true">{review.initials}</span><span class="rp-letter__name">{review.name}{review.place && `, ${review.place}`}</span></figcaption>
       </figure>
       ))}
-      {rest && <p class="rp-review__all" data-sc-hide><a class="link" href={`/reviews/#${r.slug}`}>Read all {r.reviews.length} about this reading</a></p>}
     </div>
   </div>
 </section>

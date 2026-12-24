@@ -1,15 +1,14 @@
 ---
-/* Readings (/readings/) — was pages/readings/ (page.json + 10-gallery, 20-answers, 30-closing).
-   The tiles, the answers and the structured data were copied into page.json by pages/reading/sync-data.py; they are
-   worked out here from the readings collection and the settings. A reading that is off has no tile and no place in the
-   ItemList; the first tile drawn is the one preloaded. "A few quick answers" leaves with the Questions switch. */
+/* Readings (/readings/): Vinay's wall with a niche for each reading (ReadingsWall), then "Not sure which one?" with him at
+   his table (ReadingsHelp). The structured data is worked out from the readings collection and the settings: a reading
+   that is off has no niche and no place in the ItemList. */
 import Base from '../../layouts/Base.astro';
-import ReadingsGallery from '../../components/readings/ReadingsGallery.astro';
-import ReadingsAnswers from '../../components/readings/ReadingsAnswers.astro';
-import ReadingsClose from '../../components/readings/ReadingsClose.astro';
+import ReadingsWall from '../../components/readings/ReadingsWall.astro';
+import ReadingsHelp from '../../components/readings/ReadingsHelp.astro';
 import { getSiteState } from '../../lib/site-state.ts';
 import { numberWord } from '../../lib/format.ts';
 import { facts } from '../../lib/facts.ts';
+import { nicheBase } from '../../lib/niches.ts';
 
 const site = await getSiteState(Astro);
 const o = site.origin;
@@ -19,7 +18,7 @@ const named = ['birth-chart', 'marriage-matching', 'muhurat'].every((s) => site.
 const description = `${numberWord(count, true)} ${count === 1 ? 'reading' : 'readings'} with Vinay${named ? ', from your birth chart to marriage matching and muhurat' : ''}. Lengths and ways to talk, in plain words.`;
 const first = site.readingsOn[0];
 const preloads = first
-  ? `<link rel="preload" as="image" type="image/avif" imagesrcset="/img/readings/${first.picture.base}-480w.avif 480w, /img/readings/${first.picture.base}-720w.avif 720w, /img/readings/${first.picture.base}-960w.avif 960w" imagesizes="(min-width: 1024px) 315px, (min-width: 600px) 45vw, 90vw" fetchpriority="high">`
+  ? `<link rel="preload" as="image" type="image/avif" imagesrcset="${nicheBase(first.slug)}-320w.avif 320w, ${nicheBase(first.slug)}-633w.avif 633w" imagesizes="(min-width: 1680px) and (min-height: 860px) 300px, (min-width: 900px) 260px, (min-width: 600px) 170px, 100px" fetchpriority="high">`
   : '';
 const jsonld = {
   '@context': 'https://schema.org',
@@ -60,10 +59,9 @@ const jsonld = {
 ---
 <Base site={site} id="readings" title="Readings with Vinay · Genuine Astrologer" description={description} path="/readings/"
   nav="readings" navCurrent="page" preloads={preloads}
-  css={['/css/page-readings.css']} js={['/js/night-window.js', '/js/page-readings.js']} jsonld={jsonld}>
+  css={['/css/page-readings.css']} js={['/js/page-readings.js']} jsonld={jsonld}>
 <main id="main" class="page" tabindex="-1">
-<ReadingsGallery site={site} />
-{site.on('questions') && <ReadingsAnswers site={site} />}
-<ReadingsClose site={site} />
+<ReadingsWall site={site} />
+<ReadingsHelp site={site} />
 </main>
 </Base>

@@ -44,6 +44,7 @@ import {
 import { contactChoice } from '../../appointment-system/browser/booking/format-3-contact.mjs';
 import { cancelRuleWords, type CancelRuleWords } from './cancellation.ts';
 import { fillFacts } from './facts.ts';
+import { nicheBase } from './niches.ts';
 import type { MessageChannel } from './booking-messages.ts';
 import { phoneDisplay as plainNumber, type Review, type SiteSettings } from './settings-source.ts';
 import {
@@ -355,7 +356,7 @@ export function joinSite(input: JoinInput): SiteState {
       meetingItems: meetingItems(s.meetings),
       meetingsLine: meetingsLine(s.meetings),
       inPerson: s.meetings.includes('in-person'),
-      preloads: `<link rel="preload" as="image" type="image/avif" imagesrcset="/img/readings/${p.picture.base}-480w.avif 480w, /img/readings/${p.picture.base}-720w.avif 720w, /img/readings/${p.picture.base}-960w.avif 960w" imagesizes="(min-width: 1680px) and (min-height: 860px) 552px, (min-width: 1024px) 460px, 64vw" fetchpriority="high">`,
+      preloads: `<link rel="preload" as="image" type="image/avif" imagesrcset="${nicheBase(slug)}-320w.avif 320w, ${nicheBase(slug)}-633w.avif 633w" imagesizes="(min-width: 1680px) and (min-height: 860px) 500px, (min-width: 1200px) 26vw, (min-width: 900px) 22vw, 50vw" fetchpriority="high">`,
       reviews: on('reviews') ? own.map((x) => reviewView(x, p)) : [],
       questions: on('questions') ? qs.filter((q): q is QuestionView => q !== null) : [],
     };

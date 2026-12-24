@@ -1,11 +1,14 @@
 ---
-/* ReadingCovers.astro — "What this reading covers" and "Have ready" on textured sand, the deckled edge (rosette) above
-   and its lower edge (bead) below (was section 2 of pages/reading/reading.html). Mirrored on three readings
-   (`mirror`). Scene "rp-covers".
+/* ReadingCovers.astro — "What this reading covers", on the night: the reading's own planet, large and half out of the
+   picture (NASA's photographs, 0003-generated-assets/00009-planets/make-large-planets.py), lit from the side the words
+   stand on; every second reading is turned left to right. Under them "Have ready" on a torn sheet of paper that lies over
+   the edge of the next section. Scene "rp-covers": the words at once, and the light comes round the planet (the Sun
+   itself rises instead). Living layer: the planet drifts.
    "Have ready": a line may have its own switch wording (`variants`, for example Children and family's "A parent or
-   guardian books for a child" while booking for someone else is off) and keeps today's data-off-someone-else
-   attribute; a line whose variant is null is not drawn. */
+   guardian books for a child" while booking for someone else is off); a line whose variant is null is not drawn. */
 import { getEntry } from 'astro:content';
+import { NICHES } from '../../lib/niches.ts';
+import { PLANET_OF } from '../../lib/planets.ts';
 import { answerFor } from '../../lib/switches.ts';
 import type { ReadingView, SiteState } from '../../lib/site-state.ts';
 
@@ -16,38 +19,38 @@ export interface Props {
 const { site, r } = Astro.props;
 const entry = await getEntry('readings', r.slug);
 if (!entry) throw new Error(`No prose for the reading "${r.slug}"`);
-/* entities in an attribute are read as characters by the browser; decode them so Astro writes them back safely */
-const NAMED: Record<string, string> = { nbsp: ' ', amp: '&', lt: '<', gt: '>', quot: '"', apos: "'" };
-const attr = (s: string) =>
-  s.replace(/&(#\d+|#x[0-9a-f]+|[a-z]+);/gi, (m, e: string) =>
-    e[0] === '#' ? String.fromCodePoint(e[1].toLowerCase() === 'x' ? parseInt(e.slice(2), 16) : parseInt(e.slice(1), 10)) : (NAMED[e.toLowerCase()] ?? m));
 const send = entry.data.send
-  .map((item) => {
-    const off = item.variants?.booking_for_someone_else_off;
-    return { icon: item.icon, label: answerFor({ answer: item.label, variants: item.variants }, site.board), offAttr: off ? attr(off) : undefined };
-  })
+  .map((item) => ({ icon: item.icon, label: answerFor({ answer: item.label, variants: item.variants }, site.board) }))
   .filter((item) => item.label !== null);
+
+const { mirror } = NICHES[r.slug];
+const planet = PLANET_OF[r.slug];
+const [near, far] = planet === 'saturn' ? [1000, 2000] : [700, 1400];
+const large = (w: number) => `/img/planets/${planet}-large-${w}w.webp`;
+/* a few still stars in the open night: [x %, y %, size] */
+const STARS = [[4, 12, 9], [31, 6, 6], [47, 17, 8], [71, 8, 6], [93, 15, 10], [97, 52, 6], [2, 58, 7], [52, 71, 6]] as const;
 ---
-<section class={`section rp-covers${r.mirror ? ' rp-covers--mirror' : ''}`} id="covers" data-scene="rp-covers" data-ground="sand" aria-labelledby="rp-covers-title">
-  <div class="fk-seam fk-seam--deckle" data-fk-draw aria-hidden="true"><span class="fk-deckle"></span><div class="fk-seam__thread"><span class="fk-line"></span><svg class="fk-orn" viewBox="-15 -11 30 22" width="30" height="22" focusable="false"><path class="fk-o-curl" d="M15 0H9.8M-15 0H-9.8"/><g class="fk-o-core"><circle class="fk-o-ring fk-o-medal" r="7.6"/><circle class="fk-o-dot" cx="4.4" cy="0" r=".95"/><circle class="fk-o-dot" cx="3.11" cy="3.11" r=".95"/><circle class="fk-o-dot" cx="0" cy="4.4" r=".95"/><circle class="fk-o-dot" cx="-3.11" cy="3.11" r=".95"/><circle class="fk-o-dot" cx="-4.4" cy="0" r=".95"/><circle class="fk-o-dot" cx="-3.11" cy="-3.11" r=".95"/><circle class="fk-o-dot" cx="0" cy="-4.4" r=".95"/><circle class="fk-o-dot" cx="3.11" cy="-3.11" r=".95"/><circle class="fk-o-sun" r="1.45"/></g></svg><span class="fk-line fk-line--r"></span></div></div>
-  <div class={`fk-motif fk-place--${r.motif_send}`} data-fk-motif={r.motif_send} data-fk-planet={r.planet.colour} aria-hidden="true"></div>
-  <div class="wrap rp-covers__grid">
-    <div class="rp-covers__main">
-      <h2 class="t-h2" id="rp-covers-title" data-sc-hide>What this reading covers</h2>
-      <div class="rp-sheet" data-sc-hide>
-        <ul class="rp-points" role="list">
-          {r.covers.map((c) => (<><li class="rp-point" data-sc-hide><span class="rp-point__star" aria-hidden="true"><svg class="rp-point__s rp-point__s--ink" viewBox="0 0 16 16" focusable="false"><use href="#rp-i-star"/></svg><svg class="rp-point__s rp-point__s--lit" viewBox="0 0 16 16" focusable="false"><use href="#rp-i-star"/></svg></span><p><strong class="rp-point__t" set:html={c.title}></strong><span class="rp-point__l" set:html={c.line}></span></p></li>{'\n          '}</>))}
-        </ul>
-        <p class="rp-looks" data-sc-hide>What Vinay looks at most: <Fragment set:html={r.planet.house_note} />.</p>
-      </div>
+<section class:list={['section rp-night on-night', mirror && 'rp-night--mirror']} id="covers" data-scene="rp-covers" data-ground="night" aria-labelledby="rp-covers-title">
+  <div class="rp-night__ground" aria-hidden="true">{STARS.map(([x, y, s]) => <svg class="star4" viewBox="0 0 16 16" style={`left: ${x}%; top: ${y}%; width: ${s / 16}rem; height: ${s / 16}rem`} focusable="false"><use href="#rp-i-star"/></svg>)}</div>
+  <div class="wrap rp-night__grid">
+    <div class="rp-orb" aria-hidden="true" data-loop>
+      <span class={`rp-planet rp-planet--${planet}`}><img src={large(near)} srcset={`${large(near)} ${near}w, ${large(far)} ${far}w`} sizes={planet === 'saturn' || planet === 'sun' ? '(max-width: 899.98px) 150vw, 58vw' : '(max-width: 899.98px) 112vw, 46vw'} width={far} height={planet === 'saturn' ? 875 : 1400} alt="" loading="lazy" decoding="async">{planet !== 'sun' && <span class="rp-planet__night" style={`--ball: url("${large(near)}")`}><i></i></span>}</span>
     </div>
-    <div class="rp-send">
-      <h3 class="rp-send__h" data-sc-hide>Have ready</h3>
-      <ul class="rp-sends" role="list">
-        {send.map((s) => (<><li class="rp-send__item" data-sc-hide><svg class="rp-send__icon" aria-hidden="true" focusable="false"><use href={`#rp-i-${s.icon}`}/></svg><span data-off-someone-else={s.offAttr} set:html={s.label}></span></li>{'\n        '}</>))}
+    <div class="rp-covers">
+      <h2 class="t-h2 rp-covers__h" id="rp-covers-title">What this reading covers</h2>
+      <p class="rp-covers__say">What Vinay looks at most: <Fragment set:html={r.planet.house_note} />.</p>
+      <ul class="rp-points" role="list">
+        {r.covers.map((c) => (<><li class="rp-point"><svg class="star4" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><use href="#rp-i-star"/></svg><strong class="rp-point__t" set:html={c.title}></strong><span class="rp-point__l" set:html={c.line}></span></li>{'\n        '}</>))}
       </ul>
-      <p class="rp-send__note" data-sc-hide set:html={r.send_note}></p>
     </div>
   </div>
-  <div class="fk-seam fk-seam--deckle fk-seam--bottom" data-fk-draw aria-hidden="true"><span class="fk-deckle"></span><div class="fk-seam__thread"><span class="fk-line"></span><svg class="fk-orn" viewBox="-8 -6 16 12" width="16" height="12" focusable="false"><path class="fk-o-curl" d="M8 0H3.4M-8 0H-3.4"/><g class="fk-o-core"><circle class="fk-o-ring fk-o-medal" r="2.6"/></g></svg><span class="fk-line fk-line--r"></span></div></div>
+  <div class="wrap">
+    <div class="rp-sheet rp-ready">
+      <h3 class="rp-ready__h">Have ready</h3>
+      <ul class="rp-ready__list" role="list">
+        {send.map((s) => (<><li class="rp-ready__item"><svg class="rp-ready__icon" aria-hidden="true" focusable="false"><use href={`#rp-i-${s.icon}`}/></svg><span set:html={s.label}></span></li>{'\n        '}</>))}
+      </ul>
+      <p class="rp-ready__note" set:html={r.send_note}></p>
+    </div>
+  </div>
 </section>
