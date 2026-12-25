@@ -47,6 +47,10 @@ class OldBookingSheetRowsSQL(unittest.TestCase):
                 rows[0]['preparation'] = dict(BIRTH)
         old_rows.hand_over(self.connection, imported, {})
         self.connection.execute('SELECT appointment_system.configure_worker_release(%s)', ('a' * 64,))
+        # A moved website keeps its spreadsheet's row; a copy is queued only for a sheet the website has (092).
+        self.connection.execute(
+            'INSERT INTO appointment_system.google_resources(resource,owner_email,active_client,retained_clients) VALUES('
+            "'client_sheet',appointment_system.installation_value('owners.client_email'),'synthetic-client',ARRAY['synthetic-client'])")
 
     def one(self, statement, parameters=()):
         return self.connection.execute(statement, parameters).fetchone()[0]

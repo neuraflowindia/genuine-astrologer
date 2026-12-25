@@ -100,6 +100,9 @@ class Seed(StaffFixture):
                literal(CASE['scopes'])+"::jsonb,"+literal('synthetic-encrypted'*20)+",'v2');"
                "INSERT INTO appointment_system.google_resources(resource,owner_email,active_client,retained_clients,grant_id) VALUES('calendar','practice@example.test',"+
                literal(CLIENT)+",ARRAY[]::text[],"+literal(grant)+") ON CONFLICT(resource) DO UPDATE SET grant_id=EXCLUDED.grant_id;")
+        # Its two sheets, as every 1.x website has them, their approvals not renewed: copies wait only for a sheet with a row (092).
+        db.sql("INSERT INTO appointment_system.google_resources(resource,owner_email,active_client,retained_clients) VALUES('client_sheet','practice@example.test',"+
+               literal(CLIENT)+",ARRAY[]::text[]),('agency_sheet','agency@example.test',"+literal(CLIENT)+",ARRAY[]::text[]) ON CONFLICT(resource) DO NOTHING;")
         self.set_policy(saved)
         for role,purpose in (('abs_maintenance','maintenance'),('abs_backup','backup')):
             db.scalar('SELECT appointment_system.provision_login('+literal(role)+','+literal(purpose)+');')

@@ -325,6 +325,7 @@ class FinishSQL(MeetV3Fixture):
 
     def test_done_on_her_calendar_records_the_link_the_sheet_rows_and_the_email_only_when_given(self):
         self.declare('asha')
+        self.sheets()  # taken in setUp; without them no sheet row is queued (092, `test_sql_sheet_copies`)
         # 053 (C8): a format 3 confirmation carries the link itself, so no booking_details email is queued, with or without email.
         for start,email,details in (('10:00',None,0),('11:00','visitor@example.test',0)):
             with self.subTest(email=email):

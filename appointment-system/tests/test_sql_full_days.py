@@ -107,7 +107,8 @@ class RoundTheClock(FullDayFixture):
             with self.subTest(duration=duration):
                 self.document['services'][0]['duration_minutes'] = duration
                 self.open(all_day())
-                days = self.db.value('SELECT appointment_system.available_times_range(' + literal('asha-first') + ',' + literal(str(self.local_day(1))) +
+                # From the day after tomorrow: late in the evening the notice already takes tomorrow's first starts.
+                days = self.db.value('SELECT appointment_system.available_times_range(' + literal('asha-first') + ',' + literal(str(self.local_day(2))) +
                                      '::date,28,1);', role=WEB)['days']
                 starts = [datetime.fromisoformat(slot['starts_at']) for day in days for slot in day['slots']]
                 self.assertEqual((len(starts), len(set(starts))), (28 * 48, 28 * 48))

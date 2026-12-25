@@ -110,6 +110,8 @@ It reads the value with the website's own parser, so what it accepts the website
 
 It is for a person's calendar only. The website's own `calendar` and the two spreadsheets' rows still have no command (a website moved from 1.x brings them along).
 
+**A website without the spreadsheets** (092, version 2.0.0-rc.4). Every confirmed, moved, corrected or cancelled booking and every enquiry is copied into the client's and the team's Google Sheet, where the website has them: where `google_resources` holds the row `client_sheet` or `agency_sheet`. Without that row no copy is queued, so nothing waits, nothing fails and nobody is asked to look; the booking or the enquiry itself, its emails and its calendar event are the same. With the row, copies are queued whatever the state of Google's approval, and wait for it. A sheet connected later starts with the bookings and enquiries that come, move or are cancelled from then on.
+
 `connect-person` and the installation's own cutover step queue calendar copies only for **in-person** bookings. A Meet job queued before her map entry existed has already gone to attention (`google_calendar_binding_invalid`, below); after mapping and connecting her, retry it from the staff inbox (`entry_studio_inbox_retry`, 001:4323ff).
 
 ## How she connects

@@ -12,7 +12,7 @@ from pathlib import Path
 import json,re
 from .package import DEVELOPMENT,MANIFEST,PackageError,_pairs,build,verify
 
-RELEASE='2.0.0-dev.3'
+RELEASE='2.0.0-dev.4'
 
 
 def seal(root,*,replacing=None):

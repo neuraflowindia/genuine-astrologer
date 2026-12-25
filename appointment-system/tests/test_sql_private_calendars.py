@@ -89,6 +89,7 @@ class PrivateCalendarSQL(ClinicFixture):
         self.assertEqual(self.db.scalar("SELECT grant_id::text FROM appointment_system.google_resources WHERE resource='calendar_first';"),identifier)
 
     def test_in_person_records_copy_can_complete_when_optional_calendar_map_is_absent(self):
+        self.sheets()  # taken in setUp; a copy is queued only for a sheet the website has (092)
         self.db.sql("UPDATE appointment_system.installation SET specification=specification-'resource_calendars';")
         self.clinic();self.assertEqual(self.calendar_jobs(),[])
         job=self.worker.claim_google_delivery('client_sheet');self.assertEqual(job['kind'],'sheet_booking')

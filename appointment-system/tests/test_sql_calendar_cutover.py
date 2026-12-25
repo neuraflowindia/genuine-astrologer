@@ -18,6 +18,7 @@ class CalendarCutoverSQL(ClinicFixture):
     def setUp(self):
         super().setUp()
         self.db.sql('TRUNCATE appointment_system.google_workbooks,appointment_system.google_resources,appointment_system.google_resource_grants CASCADE;')
+        self.sheets()  # taken with the rest above; the website keeps both spreadsheets (092)
         # Session 07 (plan section 4.4, MR-25; pass A1's reversed order): the cutover refuses while any work is under a
         # live lease (`setup_delivery_busy`). An earlier module's claimed enquiry email (`test_sql_enquiry_flow` leaves
         # one, 90 seconds) or claimed payment notice sits in a table the clinic fixture does not clear, so enquiries

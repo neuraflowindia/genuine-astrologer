@@ -11,7 +11,8 @@ backup works from the first day.
 that the stored installation is this one, `configure_worker_release` with the package's own content digest (the value
 the website and the worker's `BOOKING_RELEASE_DIGEST` carry), only when `worker_release` does not already name it.
 Until then every worker run answers `release_mismatch`. A database without all of this release's migrations is refused
-(2.0.0-rc.3): binding it would stop the worker of the website still published. Running it again changes nothing.
+(2.0.0-rc.3): binding it would stop the worker of the website still published. One with a later release's migrations as
+well is bound (2.0.0-rc.4): that is how a website goes back to this release. Running it again changes nothing.
 
 `connect-email --account <label> --key <label>` (2.0.0-rc.3) tells the database which account the website's emails leave
 from: it reads the hosting's own BOOKING_EMAIL_CONNECTION as the website does (this installation, environment and sender),
@@ -215,11 +216,12 @@ DIGEST=re.compile(r'[a-f0-9]{64}')
 
 
 def schema_current(connection):
-    """The database holds exactly this release's migrations (`install-schema` has run)."""
+    """The database holds each of this release's migrations as this release has it (`install-schema` has run); a later
+    release's may be there too, on the way back from it (2.0.0-rc.4)."""
     from appointment_system.migrate import migration_sources
     if not connection.execute("SELECT to_regclass('appointment_system.schema_migrations') IS NOT NULL").fetchone()[0]:return False
     applied=dict(connection.execute('SELECT version,sha256 FROM appointment_system.schema_migrations').fetchall())
-    return applied=={name:checksum for name,_,checksum in migration_sources()}
+    return applied.items()>={name:checksum for name,_,checksum in migration_sources()}.items()
 
 
 def bind_worker(connection,installation,digest):

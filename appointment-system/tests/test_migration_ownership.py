@@ -56,6 +56,11 @@ once, 24 December 2026):
    same change; at the last join `TO_COME` is empty.
 17. Every function an 085-091 file re-makes names, in the comments before it, the last of 001-084 that made it; the only
    functions dropped are the two whose argument list grows (`DROPPED_RC3`).
+
+Extended to 2.0.0-rc.4 (no copy waits for a Google Sheet the website does not have, 25 December 2026), 092:
+
+18. 001-091 are never edited: their texts are exactly those the sealed `2.0.0-rc.3` holds (`SEALED_001_091`), byte for byte.
+19. 092 makes exactly `queue_sheet_copy`, new, re-makes nothing and drops nothing.
 """
 import hashlib
 import os
@@ -497,8 +502,9 @@ class OneOwnerRC3(unittest.TestCase):
     def test_001_to_084_are_as_the_sealed_release_holds_them(self):
         self.assertEqual(digest(''.join(sealed_line(n) for n in range(1, 85))), SEALED_001_084)
 
-    def test_the_files_after_084_are_this_release_s(self):
-        later = sorted(p.name[:3] for p in path('084').parent.glob('[0-9][0-9][0-9]_*.sql') if p.name[:3] > '084')
+    def test_the_files_after_084_are_rc3_s(self):
+        # rc.4 adds 092, which `OneOwnerRC4` checks.
+        later = sorted(p.name[:3] for p in path('084').parent.glob('[0-9][0-9][0-9]_*.sql') if '084' < p.name[:3] < '092')
         self.assertEqual(later, sorted(RC3))
 
     def test_every_function_has_one_owner(self):
@@ -522,6 +528,30 @@ class OneOwnerRC3(unittest.TestCase):
     def test_nothing_else_is_dropped(self):
         self.assertEqual(dropped(['088']), {name for name in DROPPED_RC3 if name not in TO_COME['088']})
         self.assertEqual(dropped([number for number in RC3 if number != '088']), set())
+
+
+# 2.0.0-rc.4: no copy waits for a Google Sheet the website does not have.
+RC4 = {'092': {'queue_sheet_copy'}}
+# sha256 over the lines '<number> <sha256 of the file>' of 001-091, as the sealed 2.0.0-rc.3 holds them.
+SEALED_001_091 = 'c652ea14cd918465b270e6c99ed57c67336e8895228a76271629c9aa789487ef'
+
+
+class OneOwnerRC4(unittest.TestCase):
+    def test_001_to_091_are_as_the_sealed_release_holds_them(self):
+        lines = ''.join('%03d %s\n' % (n, hashlib.sha256(path('%03d' % n).read_bytes()).hexdigest()) for n in range(1, 92))
+        self.assertEqual(digest(lines), SEALED_001_091)
+
+    def test_the_files_after_091_are_this_release_s(self):
+        later = sorted(p.name[:3] for p in path('091').parent.glob('[0-9][0-9][0-9]_*.sql') if p.name[:3] > '091')
+        self.assertEqual(later, sorted(RC4))
+
+    def test_each_file_makes_its_new_functions_once_and_drops_nothing(self):
+        before = {name for n in range(1, 92) for name in functions(path('%03d' % n).read_text())}
+        for number, names in RC4.items():
+            made = created(number)
+            self.assertEqual({name: len(statements) for name, statements in made.items()}, dict.fromkeys(names, 1), number)
+            self.assertFalse(names & before, number)
+        self.assertEqual(dropped(list(RC4)), set())
 
 
 @unittest.skipUnless(os.environ.get('BOOKING_SQL_TEST_TARGET'), 'Owned isolated SQL target required.')

@@ -11,6 +11,7 @@ from .fixtures import installation
 from .format_3_twin import business_3
 from .test_application import environment,Reader
 from .test_contact_protection import keys
+from .sql_settings_v3 import SettingsV3Fixture
 from .sql_store import IsolatedStore
 from .test_mail_contracts import document
 from appointment_system.email_configuration import connection
@@ -41,6 +42,8 @@ class EnquiryFixture(unittest.TestCase):
         self.db.sql('TRUNCATE appointment_system.enquiries CASCADE;TRUNCATE appointment_system.request_limits;'
             'UPDATE appointment_system.contact_intake SET public_open=true;'
             'UPDATE appointment_system.control_product_state SET enabled=false;')
+        # A message is copied only to a sheet the website has (092, `test_sql_sheet_copies`).
+        SettingsV3Fixture.sheets(self);self.addCleanup(SettingsV3Fixture.forget_sheets,self)
         self.keys=keys();self.reference=str(uuid4());self.credential=self.keys.receipt_keys.issue()
         self.public=IsolatedStore(self.db,'appointment_system_web');self.worker=IsolatedStore(self.db,'abs_worker')
         self.client=self.make_client()

@@ -129,7 +129,7 @@ class SetupSQL(unittest.TestCase):
   with self.assertRaisesRegex(setup.SetupError,'installation_mismatch'):setup.bind_worker(self.connection,self.installation,'a'*64)
   self.assertEqual(self.worker_release(),[])
   setup.initialize(self.connection,self.installation,self.business)
-  # 2.0.0-rc.3: a database that does not have exactly this release's migrations is refused, and nothing is bound. This
+  # 2.0.0-rc.3: a database that does not have all of this release's migrations is refused, and nothing is bound. This
   # class runs the files without the installer's list of them, so the list is completed here, but for the last file first.
   listed=[(name,digest) for name,_,digest in migration_sources()]
   for rows in (listed[:-1],listed[-1:]):

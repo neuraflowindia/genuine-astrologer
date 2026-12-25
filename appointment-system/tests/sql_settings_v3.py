@@ -128,6 +128,20 @@ class SettingsV3Fixture(CompanyFixture):
                     "DELETE FROM appointment_system.google_resources WHERE resource ~ '^calendar_';"
                     "DELETE FROM appointment_system.google_resource_grants WHERE owner_role ~ '^doctor-';")
 
+    def sheets(self):
+        """The website has both spreadsheets, as one that moved from version 1.x has: their rows, their approvals not renewed
+        yet. Since 092 a copy is queued only for a sheet the website has; what a website without them does is
+        `test_sql_sheet_copies`'s."""
+        self.db.sql('INSERT INTO appointment_system.google_resources(resource,owner_email,active_client,retained_clients) '
+                    "SELECT resource,appointment_system.installation_value(owner),"+literal(GOOGLE_CLIENT)+',ARRAY['+literal(GOOGLE_CLIENT)+'] '
+                    "FROM (VALUES('client_sheet','owners.client_email'),('agency_sheet','owners.agency_email')) sheet(resource,owner) "
+                    'ON CONFLICT(resource) DO NOTHING;')
+
+    def forget_sheets(self):
+        """Both spreadsheets' rows, with the links that name them (063)."""
+        self.db.sql(''.join('DELETE FROM appointment_system.'+table+" WHERE resource IN ('client_sheet','agency_sheet');" for table in
+                            ('google_resource_connect_links','google_resource_owner_links','google_resource_attempts','google_resources')))
+
     def bookable(self,provider,merchant=None):
         """Her readiness (054 public_read_provider_ready): her own account and, under Google Meet, her calendar."""
         self.connect_account(provider,merchant or 'SyntheticMerchant'+(provider.capitalize() if provider!='asha' else ''))
@@ -214,6 +228,7 @@ class BookingV3Fixture(SettingsV3Fixture):
         self.db.sql('TRUNCATE appointment_system.checkout_contexts CASCADE;')
         self.connect_account('asha')
         self.calendar('asha')
+        self.sheets();self.addCleanup(self.forget_sheets)
         self.fill('asha',booking_profile())
         self.day=self.local_day(2)
 

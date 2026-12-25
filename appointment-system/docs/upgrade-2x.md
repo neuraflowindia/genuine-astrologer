@@ -1,7 +1,7 @@
 # Upgrading an installed 2.x website to this release
 
-For whom: the team member who takes a website that runs 2.0.0-rc.2 to 2.0.0-rc.3 in place, with its bookings, settings
-and messages. A 1.x website moves another way ([move-from-1x.md](move-from-1x.md)).
+For whom: the team member who takes a website that runs 2.0.0-rc.2 or 2.0.0-rc.3 to 2.0.0-rc.4 in place, with its
+bookings, settings and messages. A 1.x website moves another way ([move-from-1x.md](move-from-1x.md)).
 
 The project folder is the website's own folder, the one holding `appointment-system/` and `appointment-settings/`; run
 every command from inside it. The names here are invented.
@@ -16,6 +16,12 @@ every command from inside it. The names here are invented.
 
 **Online booking stays on the whole time.** The database goes first because the earlier website works completely on the
 upgraded database, while the new website on a database of before can do everything old and nothing new.
+
+**From 2.0.0-rc.3** the same steps, and less: this release adds one fix to it (092: a booking or an enquiry waits to be
+copied into a Google Sheet only where the website has that sheet; [format-3-meet.md](format-3-meet.md), "A website without
+the spreadsheets"). There is no new message pack and no new setting, so step 5 is the checks and section 6 does not apply;
+no background workflow is rewritten; and the website can go back at any time (section 5). What this guide says of new lines
+and new settings is for a website that comes from 2.0.0-rc.2.
 
 ## What the visitors and the team notice
 
@@ -44,7 +50,7 @@ lost and nothing is sent twice.
 - The website's encrypted daily copy is the second one, for the rows. Make one now: on GitHub open the website's
   repository, then Actions, "Appointment database backup", Run workflow, choose the branch the website is published from,
   and see it turn green, and then "Appointment stored backup verification", which starts after it by itself. Only the release that made a copy can check it,
-  so keep the 2.0.0-rc.2 folder.
+  so keep the folder of the release installed now.
 - Note: the release and the digest installed now (`release.json` in `appointment-system/`: `release`,
   `content_digest`); the commit that is published; the version of the worker that is published; whether online booking
   is on; the number of coming bookings the room shows, and the address of one booking to look at afterwards.
@@ -73,8 +79,8 @@ The two ids are in `appointment-settings/project.json`. The answer says `"status
 `release_digest`, `rollback` (where the earlier package was put; keep it until the end) and `workflows`. Settings and
 the website's own files are not touched, but for the background workflows it already has in `.github/workflows/`:
 
-- `written` names those brought to this release, for the website's own branch. This release changes the two of the daily
-  copy (`appointment-database-backup.yml` and `appointment-backup-validation.yml`): they hand on one more secret,
+- `written` names those brought to this release, for the website's own branch: none from 2.0.0-rc.3; from 2.0.0-rc.2 the two
+  of the daily copy (`appointment-database-backup.yml` and `appointment-backup-validation.yml`), which hand on one more secret:
   `BOOKING_PERSON_EMAILS`, which keeps people's addresses out of the project file
   ([contained-setup.md](contained-setup.md), "The people's addresses"). The secret itself is needed only once the
   project file marks a person.
@@ -105,6 +111,10 @@ python appointment-system/tools/setup.py check
 `install-schema` answers `"status": "schema_verified"`, within a few seconds. `check` must now name only
 `"missing": ["bind-worker"]`; it answers `incomplete` and ends with exit code 1, which is right here. Do **not** run
 `bind-worker` yet: it would stop the background work of the website that is still published.
+
+A website that keeps Google Sheets has their rows already (they come with the move from 1.x), and nothing changes for it.
+To be sure, look before this step: `SELECT resource FROM appointment_system.google_resources;` names `client_sheet` and
+`agency_sheet`. Copies that wait for a sheet without a row are closed in this step and are not written later.
 
 **Step 3. The website.** Publish the branch the way the website is always published, and wait until the new publication
 answers.
@@ -152,24 +162,29 @@ email keeps the key by which the provider recognises it, so nobody gets it twice
 
 ## 5. Going back, and until when
 
-**The website can go back until a new message pack or a new setting has been used** (section 6). Until then:
+**The website can go back until a new message pack or a new setting has been used** (section 6); to 2.0.0-rc.3, which
+has them all, at any time. Until then:
 
 1. publish the commit noted before, and the worker's version noted before;
 2. put the earlier package back in the folder (from `.appointment-rollbacks/`, or that commit) and run its own
-   `python appointment-system/tools/setup.py bind-worker`.
+   `python appointment-system/tools/setup.py bind-worker`. 2.0.0-rc.3's refuses here (`setup_schema_missing`), because it
+   accepts no migration later than its own. For that release, run this in the database as the migration login instead,
+   with the `content_digest` of its `release.json`:
+   `SELECT appointment_system.configure_worker_release('<content_digest>');`
 
 The database stays upgraded: the earlier website works on it completely, and reads every booking made or changed in the
 meantime. Two things do not work after going back, so make it short: the earlier package's daily copy refuses
 (`backup_source_migrations_mismatch`), and so does its `install-schema`.
 
-**Afterwards, only forward.** Once a new line, a new setting, a chat booking or a new refund rule is in use, the earlier
-website refuses to save its settings and fees and cannot show those bookings. Mend what is wrong and publish again.
+**Afterwards, only forward** (from 2.0.0-rc.2). Once a new line, a new setting, a chat booking or a new refund rule is
+in use, the earlier website refuses to save its settings and fees and cannot show those bookings. Mend what is wrong
+and publish again.
 
 **The database itself goes back only as a whole**, to the restore point of section 1, and every booking and payment
 since then is missing from it. That is for a damaged database, with booking switched off first, never for a fault on a
-page. The encrypted copy made by 2.0.0-rc.2 is checked and restored with that release's own folder. This release refuses
-it (`backup_identity_invalid`), and because such a copy holds the rows without the logins' rights, `install-schema`
-refuses to upgrade a database restored from it.
+page. The encrypted copy made by the earlier release is checked and restored with that release's own folder. This
+release refuses it (`backup_identity_invalid`), and because such a copy holds the rows without the logins' rights,
+`install-schema` refuses to upgrade a database restored from it.
 
 ## 6. Switching the new things on, afterwards
 
@@ -212,8 +227,10 @@ What each one does, with an example to copy: the first row, the refund rule and 
 
 ## Proof
 
-`tests/test_upgrade_from_2x.py` runs all of this on PostgreSQL 16 and 18: a database made and filled by 2.0.0-rc.2's own
-code (some twenty bookings of every kind, messages in hand, codes, links, settings, the room's sessions), upgraded with
-the installed copy's own commands while others read and write, also from a fifth of a second away. No earlier row changes
-but the list of installed files and, in step 4, the worker's release; more than twenty thousand stored answers are the
-same before and after, asked by either website; an upgrade killed before its end leaves everything as it was.
+`tests/test_upgrade_from_2x.py` runs all of this on PostgreSQL 16 and 18: a database made and filled by the earlier
+release's own code (2.0.0-rc.2 and 2.0.0-rc.3, one run for each; some twenty bookings of every kind, messages in hand,
+codes, links, settings, the room's sessions), upgraded with the installed copy's own commands while others read and
+write, also from a fifth of a second away. No earlier row changes but the list of installed files and, in step 4, the
+worker's release (and, on a website without a Google Sheet, the copies that waited for one, which are closed:
+`tests/test_sql_sheet_copies.py`); more than twenty thousand stored answers are the same before and after, asked by
+either website; an upgrade killed before its end leaves everything as it was.

@@ -66,6 +66,7 @@ class BookingFixture(unittest.TestCase):
         self.set_policy(self.spec)
         SettingsV3Fixture.connect_account(self,PROVIDER)
         SettingsV3Fixture.calendar(self,PROVIDER)
+        SettingsV3Fixture.sheets(self);self.addCleanup(SettingsV3Fixture.forget_sheets,self)
         self.account=self.accounts[PROVIDER]
         self.starts=self.offered_starts()
         self.assertGreaterEqual(len(self.starts),3)

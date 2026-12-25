@@ -1,7 +1,7 @@
 """One installed 2.x website upgraded in place to this release: its database made and filled by the earlier release's
 own code, this release's own upgrade applied to it, and both releases' websites run before, between and after.
 
-- The rows (`upgrade_2x_rows.py`) are made inside the sealed 2.0.0-rc.2 folder, by its own tools, engine functions and
+- The rows (`upgrade_2x_rows.py`) are made inside the earlier release's sealed folder, by its own tools, engine functions and
   fixtures: bookings of every way and route, held, expired, moved, cancelled, refunded, past and for someone else;
   codes, private links, enquiries, closures, saved settings under several cancelling rules, a message pack, the room's
   sessions, Google rows; a message, an email and a calendar event taken by the worker and not finished.
@@ -13,7 +13,8 @@ The order it proves is the one of `docs/upgrade-2x.md`: the database first, with
 and booking on; then the website; then the worker; then the message pack and the new settings.
 
 Runs only when asked: `BOOKING_UPGRADE_PROOF_TARGET` names one of `tools/checks/sql_target.py`'s targets (it is reset),
-the sealed 2.0.0-rc.2 folder sits beside this one and `BOOKING_AGE_BINARY` names the pinned age tool.
+`BOOKING_UPGRADE_PROOF_EARLIER` the release the website has (one of `EARLIER_RELEASES`; 2.0.0-rc.2 when it is not set), whose
+sealed folder sits beside this one, and `BOOKING_AGE_BINARY` the pinned age tool.
 """
 import hashlib
 import json
@@ -38,10 +39,15 @@ from tools.install.package import build, inventory
 from .test_move_interrupted_migration import SCHEMA
 
 RELEASE = Path(__file__).resolve().parents[1]
-EARLIER = RELEASE.parent / '2.0.0-rc.2'
+# What this release adds to each: the last migration it had, and whether the ways to talk, the refund rule and the
+# customer's own cancelling (085-091, 2.0.0-rc.3) are new to it.
+EARLIER_RELEASES = {'2.0.0-rc.2': ('084_', True), '2.0.0-rc.3': ('091_', False)}
+EARLIER = RELEASE.parent / os.environ.get('BOOKING_UPGRADE_PROOF_EARLIER', '2.0.0-rc.2')
 TARGET = os.environ.get('BOOKING_UPGRADE_PROOF_TARGET')
 AGE = os.environ.get('BOOKING_AGE_BINARY')
-LAST_EARLIER = '084_'
+LAST_EARLIER, WAYS_ARE_NEW = EARLIER_RELEASES[EARLIER.name]
+MIGRATIONS = RELEASE / 'engine/appointment_system/migrations'
+ADDED = sum(path.name > LAST_EARLIER + '~' for path in MIGRATIONS.glob('[0-9][0-9][0-9]_*.sql'))
 # The website's own limit on a lock (`connection.py`): a visitor who waits longer is told to try again.
 WEBSITE_WAIT = 2.0
 # The installed copy's `tools/setup.py <action>` as the operator runs it; only the network transport is replaced (the
@@ -81,7 +87,7 @@ with patch.object(connections, 'migration_connection', owned):
 TABLES = ("SELECT coalesce(jsonb_object_agg(t,names),'{}') FROM (SELECT c.relname t,jsonb_agg(a.attname ORDER BY a.attnum) names FROM "
           'pg_class c JOIN pg_attribute a ON a.attrelid=c.oid WHERE c.relnamespace=\'appointment_system\'::regnamespace AND '
           "c.relkind IN ('r','p') AND NOT c.relispartition AND a.attnum>0 AND NOT a.attisdropped GROUP BY c.relname) s")
-# What each of the three people of the room is told this website can do.
+# What each of the three people of the room is told about this website: its release, and what it can do.
 HELLO = {who + ' plug.hello' for who in ('master', 'owner', 'staff')}
 MOVE = "to_regprocedure('appointment_system.studio_appointment_reschedule(text,text,text,uuid,uuid,integer,text,timestamptz)')"
 
@@ -170,8 +176,8 @@ class Visitors:
             thread.join()
 
 
-@unittest.skipUnless(TARGET in IMAGES and AGE and EARLIER.is_dir(), 'A named proof target, the sealed 2.0.0-rc.2 folder beside '
-                     'this one and BOOKING_AGE_BINARY are required.')
+@unittest.skipUnless(TARGET in IMAGES and AGE and EARLIER.is_dir(), 'A named proof target, the earlier release\'s sealed folder '
+                     'beside this one and BOOKING_AGE_BINARY are required.')
 class UpgradeFrom2x(unittest.TestCase):
     maxDiff = 4000
 
@@ -251,7 +257,7 @@ class UpgradeFrom2x(unittest.TestCase):
         for name in inventory(RELEASE):
             (source / name).parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(RELEASE / name, source / name)
-        cls.digest = build(source, release='2.0.0-rc.3', test_copy=True)['content_digest']
+        cls.digest = build(source, release='2.0.0-rc.4', test_copy=True)['content_digest']
         cls.earlier_digest = json.loads((EARLIER / 'release.json').read_text())['content_digest']
         cls.project, cls.installed = project, []
         for release, action in ((EARLIER, 'install'), (source, 'upgrade')):
@@ -352,8 +358,9 @@ class UpgradeFrom2x(unittest.TestCase):
         kept = self.project / second['rollback']
         self.assertTrue(kept.name.startswith(self.earlier_digest))
         self.assertEqual(json.loads((kept / 'release.json').read_text())['content_digest'], self.earlier_digest)
-        # The review of 23 December 2026 (S8): the website's workflows come along, those this release changed.
-        self.assertEqual(second['workflows'], {'written': ['appointment-backup-validation.yml', 'appointment-database-backup.yml'], 'kept': []})
+        # The review of 23 December 2026 (S8): the website's workflows come along, those changed since (2.0.0-rc.3 did).
+        self.assertEqual(second['workflows'], {'written': ['appointment-backup-validation.yml', 'appointment-database-backup.yml']
+                                               if WAYS_ARE_NEW else [], 'kept': []})
         for template in (self.project / 'appointment-system/deploy/workflows').iterdir():
             self.assertEqual((self.project / '.github/workflows' / template.name).read_bytes(), template.read_bytes())
 
@@ -361,8 +368,8 @@ class UpgradeFrom2x(unittest.TestCase):
         self.assertEqual(self.upgrade_output['status'], 'schema_verified')
         self.assertTrue(max(self.checksums).startswith(LAST_EARLIER))
         self.back_to('upgraded')
-        files = {path.name: hashlib.sha256(path.read_bytes()).hexdigest() for path in (
-            RELEASE / 'engine/appointment_system/migrations').glob('[0-9][0-9][0-9]_*.sql')}
+        files = {path.name: hashlib.sha256(path.read_bytes()).hexdigest() for path in
+                 MIGRATIONS.glob('[0-9][0-9][0-9]_*.sql')}
         self.assertEqual(self.applied(), files)
         self.assertEqual({name: files[name] for name in self.checksums}, self.checksums)
         self.assertEqual(self.changed(), {'schema_migrations'})
@@ -403,7 +410,7 @@ class UpgradeFrom2x(unittest.TestCase):
                 self.assertEqual(visitors.refused, [])
                 self.assertGreater(len(visitors.waits), 50)
                 self.assertLess(max(visitors.waits), WEBSITE_WAIT)
-                self.assertEqual(len(self.applied()), len(self.checksums) + 7)
+                self.assertEqual(len(self.applied()), len(self.checksums) + ADDED)
 
     def test_an_upgrade_killed_before_its_commit_leaves_the_earlier_database_and_can_be_repeated(self):
         self.back_to('earlier')
@@ -420,10 +427,12 @@ class UpgradeFrom2x(unittest.TestCase):
         self.assertEqual(repeated, self.catalogue())
 
     def test_a_long_reader_stops_the_upgrade_cleanly(self):
-        """The nightly copy, for example, holds every table while it reads."""
+        """The nightly copy, for example, holds every table while it reads. What comes after 2.0.0-rc.3 waits for no
+        reader, only for someone who holds the waiting work."""
         self.back_to('earlier')
         with psycopg.connect(host=self.folder, dbname='postgres', user='postgres') as reader:
-            reader.execute('SELECT count(*) FROM appointment_system.bookings')
+            reader.execute('SELECT count(*) FROM appointment_system.bookings' if WAYS_ARE_NEW else
+                           'UPDATE appointment_system.delivery_jobs SET attempts=attempts WHERE false')
             refusal = self.setup('install-schema', code=1)
             self.assertEqual((self.applied(), self.catalogue(), self.digests()), (self.checksums, self.schema, self.rows))
             # How the operator tells this from a wrong address (docs/upgrade-2x.md, section 4): `check` waits for nobody.
@@ -437,7 +446,7 @@ class UpgradeFrom2x(unittest.TestCase):
         self.assertEqual(self.unlike(EARLIER, 'upgraded'), set())
 
     def test_every_answer_of_this_website_is_the_earlier_ones(self):
-        """But for the list of what it can do, which is this release's."""
+        """But for its release and the list of what it can do."""
         self.assertEqual(self.unlike(RELEASE, 'upgraded'), HELLO)
 
     # ---- the minutes between ----
@@ -469,6 +478,9 @@ class UpgradeFrom2x(unittest.TestCase):
         each = 'SELECT jsonb_object_agg(id,md5(b::text)) FROM appointment_system.bookings b;'
         before = self.db.value(each)
         steps = self.site(RELEASE, 'new_things')
+        if not WAYS_ARE_NEW:
+            self.everything_works(steps)
+            return
         self.assertEqual({name: steps[name] for name in ('move with who asked', 'website settings', 'ways and fees', 'customer cancels',
                                                          'chat: checkout')},
                          {'move with who asked': [503, 'plug_unavailable'], 'website settings': [422, 'invalid_request'],
@@ -517,31 +529,46 @@ class UpgradeFrom2x(unittest.TestCase):
         carried = self.site(RELEASE, 'carry_on')
         self.assertEqual({name: said for name, said in carried.items() if said[0] not in (200, 202)}, {})
         self.back_to('bound')
-        steps = self.site(RELEASE, 'new_things')
+        self.everything_works(self.site(RELEASE, 'new_things'))
+        self.assertEqual(self.site(RELEASE, 'worker')['plan'], [200, None])
+        # From here an earlier website that has no ways to talk cannot serve everything: it goes back only before the new
+        # settings are used.
+        steps = self.site(EARLIER, 'carry_on')
+        self.assertEqual({name: steps[name][0] for name in ('master fees.save', 'master website.save')},
+                         dict.fromkeys(('master fees.save', 'master website.save'), 422 if WAYS_ARE_NEW else 200))
+
+    def everything_works(self, steps):
         rows = steps.pop('rows')
         self.assertEqual(steps['message pack'], 'loaded')
         for name in ('move with who asked', 'website settings', 'ways and fees', 'my booking', 'customer cancels', 'pays late', 'chat: checkout'):
             self.assertEqual(steps[name][0], 200, (name, steps[name]))
         self.assertEqual((rows['paid_one_change']['state'], rows['paid_free_until']['state']), ('cancelled', 'confirmed'))
         self.assertIsNotNone(steps['my booking says'])
-        self.assertEqual(self.site(RELEASE, 'worker')['plan'], [200, None])
-        # From here the earlier website cannot serve everything: it goes back only before the new settings are used.
-        steps = self.site(EARLIER, 'carry_on')
-        self.assertEqual({name: steps[name][0] for name in ('master fees.save', 'master website.save')},
-                         {'master fees.save': 422, 'master website.save': 422})
+
+    def bind_earlier(self):
+        """The earlier release's own command; 2.0.0-rc.3's accepts no later migration, so the guide has a line for it."""
+        if WAYS_ARE_NEW:
+            bound = self.setup('bind-worker', project=self.earlier_project)
+            self.assertEqual((bound['before'], bound['release_digest']), ('other', self.earlier_digest))
+            return
+        before = self.digests()
+        self.assertIn('setup_schema_missing', str(self.setup('bind-worker', code=1, project=self.earlier_project)))
+        self.assertEqual(self.digests(), before)
+        guide = (RELEASE / 'docs/upgrade-2x.md').read_text()
+        line = guide[guide.index('SELECT appointment_system.configure_worker_release('):].split('`')[0]
+        self.db.sql(line.replace('<content_digest>', self.earlier_digest))
 
     def test_the_way_back_before_the_new_settings_are_used(self):
         """The earlier website published again and its worker bound again; the database stays as it is."""
         self.back_to('bound')
-        bound = self.setup('bind-worker', project=self.earlier_project)
-        self.assertEqual((bound['before'], bound['release_digest']), ('other', self.earlier_digest))
+        self.bind_earlier()
         self.assertEqual({name: said for name, said in self.site(EARLIER, 'carry_on').items() if said[0] not in (200, 202)}, {})
         self.assertEqual(self.site(EARLIER, 'worker')['plan'], [200, None])
         self.assertIn('setup_failed', str(self.setup('install-schema', code=1, project=self.earlier_project)))
         # What this release's website took and changed in the meantime is read there too, every booking of it.
         self.back_to('bound')
         self.site(RELEASE, 'carry_on')
-        self.setup('bind-worker', project=self.earlier_project)
+        self.bind_earlier()
         read = {tuple(path): value for path, value in self.site(EARLIER, 'answers')['answers']}
         first = {path[0]: value for path, value in read.items() if path[1:] == (0,)}
         self.assertGreater(len(first), 300)
@@ -560,7 +587,7 @@ class UpgradeFrom2x(unittest.TestCase):
         self.assertEqual(self.site(EARLIER, 'backup', UPGRADE_ARCHIVE=after), {'refused': 'backup_source_migrations_mismatch'})
         self.back_to('bound')
         self.assertEqual(self.site(RELEASE, 'backup', UPGRADE_ARCHIVE=after), made)
-        self.assertEqual(self.site(RELEASE, 'read_backup', UPGRADE_ARCHIVE=after)['migration_count'], len(self.checksums) + 7)
+        self.assertEqual(self.site(RELEASE, 'read_backup', UPGRADE_ARCHIVE=after)['migration_count'], len(self.checksums) + ADDED)
         # The copy of just before: refused by this release's check, read by the earlier one's.
         self.assertEqual(self.site(RELEASE, 'read_backup', UPGRADE_ARCHIVE=before), {'refused': 'backup_identity_invalid'})
         self.assertEqual(self.site(EARLIER, 'read_backup', UPGRADE_ARCHIVE=before)['migration_count'], len(self.checksums))

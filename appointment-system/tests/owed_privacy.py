@@ -97,6 +97,10 @@ class Journal:
 class PrivacyFixture(Journal, EventsFixture):
     """Format 3 bookings paid through the real path, each on a day of its own."""
 
+    def setUp(self):
+        super().setUp()
+        self.sheets()  # taken in `MeetV3Fixture`'s; what a removal does to the sheets' copies is part of these tests (092)
+
     def booking(self, *, local='10:00', days=None, name=NAME, phone=PHONE, email=EMAIL, **changes):
         self.orders += 1
         # A day of its own for each booking of a test, so no two meet at one time.

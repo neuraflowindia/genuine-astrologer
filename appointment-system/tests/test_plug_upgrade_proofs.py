@@ -5,8 +5,8 @@ A database is made and migrated (001-037, or 001-040) by the older release's own
 release's own engine functions and test fixtures, then 2.0's own upgrade path (`migrate.apply`) applies the rest, to
 the last migration, on it.
 
-- 1.0.1-rc.5: a version 1 document, past, upcoming and cancelled bookings, a payment review case, a contact message, a
-  Google resource row and company login attempts with a stored password.
+- 1.0.1-rc.5: a version 1 document, past, upcoming and cancelled bookings, a payment review case, a contact message, the
+  Google rows of the calendar and both sheets (without a sheet's row its waiting copies are closed: 092) and company login attempts with a stored password.
 - 1.2.0-rc.4: the same rows made under its own test document, then a version 2 document shaped like the clinic's (two
   doctors, three services, paid online or at the clinic, in person; `tests/fixtures/conversion/clinic.json`) with
   bookings at the clinic for both doctors, a closure of one doctor's time, a Google grant and its calendar.
@@ -87,7 +87,8 @@ class Seed(StaffFixture):
                "code_expires_at,resend_after) VALUES ("+literal(str(uuid4()))+","+literal('a'*64)+","+literal('b'*64)+","+
                literal('c'*64)+",'{}',clock_timestamp(),clock_timestamp());")
         db.sql("INSERT INTO appointment_system.google_resources(resource,owner_email,active_client,retained_clients) "
-               "VALUES('calendar','owner@example.test',"+literal(CLIENT)+",ARRAY[]::text[]) ON CONFLICT DO NOTHING;")
+               "SELECT resource,'owner@example.test',"+literal(CLIENT)+",ARRAY[]::text[] "
+               "FROM unnest(ARRAY['calendar','client_sheet','agency_sheet']) resource ON CONFLICT DO NOTHING;")
         db.scalar("SELECT appointment_system.provision_login('abs_company','company');")
         db.scalar("SELECT appointment_system.provision_company_password('company.owner',"+
                   literal(password_hash('Synthetic company password for the upgrade proof'))+");")

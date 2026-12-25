@@ -127,15 +127,23 @@ class SetupMigrationBoundaries(unittest.TestCase):
             with self.assertRaisesRegex(setup.SetupError,'setup_release_invalid'):setup.bind_worker(connection,profile.installation,wrong)
             connection.execute.assert_not_called();connection.transaction.assert_not_called()
 
-    def test_bind_worker_refuses_a_database_without_exactly_this_release_s_migrations(self):
+    def test_bind_worker_refuses_a_database_without_all_of_this_release_s_migrations(self):
         profile=self.profile();digest='d'*64
         ours={name:checksum for name,_,checksum in migrate.migration_sources()};last=max(ours)
-        for applied in ({},{name:value for name,value in ours.items() if name!=last},ours|{last:'0'*64},ours|{'999_foreign.sql':'0'*64}):
+        for applied in ({},{name:value for name,value in ours.items() if name!=last},ours|{last:'0'*64},
+                        {name:value for name,value in ours.items() if name!=last}|{'999_later.sql':'0'*64}):
             connection=self.bind_connection(profile,('e'*64,),applied=applied)
             with patch('appointment_system.site_purge.pending',return_value=None),patch('appointment_system.site_purge.committed') as committed:
                 with self.assertRaisesRegex(setup.SetupError,'^setup_schema_missing$'):setup.bind_worker(connection,profile.installation,digest)
             committed.assert_not_called()
             self.assertFalse(any('worker_release' in call.args[0] for call in connection.execute.call_args_list))
+
+    def test_bind_worker_goes_back_to_this_release_on_a_database_with_a_later_one_s_migrations(self):
+        profile=self.profile();digest='d'*64
+        ours={name:checksum for name,_,checksum in migrate.migration_sources()}
+        connection=self.bind_connection(profile,('e'*64,),applied=ours|{'999_later.sql':'0'*64})
+        with patch('appointment_system.site_purge.pending',return_value=None),patch('appointment_system.site_purge.committed'):
+            self.assertEqual(setup.bind_worker(connection,profile.installation,digest)['before'],'other')
 
     def test_setup_schema_wrong_database_is_refused_before_migration(self):
         profile=self.profile();connection=Mock();connection.execute.return_value.fetchone.return_value=('wrong','wrong')
