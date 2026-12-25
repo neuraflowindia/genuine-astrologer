@@ -91,6 +91,8 @@ export interface ReviewView {
   planetCss: string | null;
   /** "— Sunita M., Jaipur · Marriage matching" ("— Sunita M., Jaipur" when it is listed for no reading) */
   credit: string;
+  /** drawn with the small word "Sample" beside its credit (src/data/review-places.json → samples: id and name) */
+  sample: boolean;
 }
 
 /** A review drawn on the page of its reading: always credited to that reading. */
@@ -229,6 +231,7 @@ export function originOf(site: URL | undefined): string {
 }
 
 const placesOf = (slug: ReadingSlug): string[] => places.readings[slug];
+const samples: Record<string, string | undefined> = places.samples;
 
 /** One shown review, credited to its reading when it is listed for one. */
 function reviewView(r: Review, rd: ReadingProse): ReadingReviewView;
@@ -247,6 +250,7 @@ function reviewView(r: Review, rd: ReadingProse | undefined): ReviewView {
     readingName: rd ? rd.name : null,
     planetCss: rd ? rd.planet.css : null,
     credit: rd ? `${who}${NBSP}· ${rd.name}` : who,
+    sample: samples[r.id] === r.name,
   };
 }
 

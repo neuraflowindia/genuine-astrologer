@@ -1,5 +1,5 @@
 {
-  "_about": "Which reviews the pages draw, by the id each has in the booking system, in this order: Home's letters; the reviews of each reading (its page draws the first two; the Reviews page credits each one to its reading); and the order of the Reviews page (the first one shown there, of all or of one reading, is the large letter). A shown review that is listed nowhere here still stands on the Reviews page, after the others, with its name and place only.",
+  "_about": "Which reviews the pages draw, by the id each has in the booking system, in this order: Home's letters; the reviews of each reading (its page draws the first two; the Reviews page credits each one to its reading); and the order of the Reviews page (the first one shown there, of all or of one reading, is the large letter). A shown review that is listed nowhere here still stands on the Reviews page, after the others, with its name and place only. `samples`: the reviews that carry the small word Sample beside their credit, by id and name; a review whose name is changed in the control room, or a new one, carries none.",
   "home": [
     "r1",
     "r10",
@@ -67,5 +67,29 @@
       "r15",
       "r21"
     ]
+  },
+  "samples": {
+    "r1": "Sunita M.",
+    "r2": "Rohit K.",
+    "r3": "Meena S.",
+    "r4": "Kavita R.",
+    "r5": "Arvind T.",
+    "r6": "Neha P.",
+    "r7": "Harpreet G.",
+    "r8": "Priya N.",
+    "r9": "Sandeep Y.",
+    "r10": "Anjali D.",
+    "r11": "R. K. Gupta",
+    "r12": "Vikram S.",
+    "r13": "Pooja and Nikhil",
+    "r14": "Lakshmi V.",
+    "r15": "Deepak J.",
+    "r16": "Shalini B.",
+    "r17": "Manju Devi",
+    "r18": "Aman B.",
+    "r19": "Thomas W.",
+    "r20": "Geeta A.",
+    "r21": "Suresh P.",
+    "r22": "Ritu C."
   }
 }

@@ -2,7 +2,8 @@
 /* ReadingReview.astro — "What people say": the reading's first two reviews (src/data/review-places.json) as two torn
    letters, as on Home, on the painted wall of the reading's own niche with the window's light across it; a link leads to
    the rest of this reading's reviews. Drawn only while reviews are on and at least one of them is shown. Scene
-   "rp-review": the letters are let down. */
+   "rp-review": the letters are let down. A sample says so in small letters after its credit (as on Home). */
+import { NBSP } from '../../lib/format.ts';
 import { NICHES } from '../../lib/niches.ts';
 import type { ReadingView } from '../../lib/site-state.ts';
 
@@ -23,8 +24,8 @@ const rest = r.reviews.length > letters.length;
     <div class="rp-letters" data-count={letters.length}>
       {letters.map((review, i) => (
       <figure class="paper-sheet rp-letter">
-        <blockquote class="rp-letter__quote" lang={review.lang}><p><span class="q-open">“</span>{review.quote}”</p></blockquote>
-        <figcaption class="rp-letter__by"><span class={`rp-disc rp-disc--${i ? 'sand' : 'saffron'}`} aria-hidden="true">{review.initials}</span><span class="rp-letter__name">{review.name}{review.place && `, ${review.place}`}</span></figcaption>
+        <blockquote class="rp-letter__quote" lang={review.lang}><p><span data-nosnippet><span class="q-open">“</span>{review.quote}”</span></p></blockquote>
+        <figcaption class="rp-letter__by"><span class={`rp-disc rp-disc--${i ? 'sand' : 'saffron'}`} aria-hidden="true">{review.initials}</span><span class="rp-letter__name">{review.name}{review.place && `, ${review.place}`}{review.sample && <span class="sample-tag" lang="en">{NBSP}· Sample</span>}</span></figcaption>
       </figure>
       ))}
     </div>

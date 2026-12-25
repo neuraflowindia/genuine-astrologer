@@ -252,6 +252,8 @@ input:focus-visible + .chip { outline: 2px solid var(--primary); outline-offset:
 .section { padding-block: var(--section-pad); }
 @media (max-width: 899.98px) { .section { padding-block: 3.75rem; } }
 .t-h2 { max-width: 18ch; }
+/* the small word beside the credit of a review that is a sample */
+.sample-tag { font-size: 0.8125rem; font-weight: 400; color: var(--ink-2); white-space: nowrap; }
 .section-line { font-size: 1.25rem; line-height: 1.5; color: var(--ink-2); max-width: 34rem; }
 @media (max-width: 599.98px) { .section-line { font-size: 1.09375rem; } }
 

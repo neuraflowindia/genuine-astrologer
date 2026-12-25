@@ -7,7 +7,8 @@
    only (site.reviewsFor('home')); the section is drawn only while the `reviews` switch is on and at least one is
    shown (index.astro). A review that is listed for no reading ends with its name and place. A review longer than a
    letter holds is cut at a word; "Read all 22 reviews" leads to the Reviews page while it holds more than Home does.
-   The last word of each quote is kept with the one before it (a no-break space). */
+   The last word of each quote is kept with the one before it (a no-break space). A sample says so in small letters after
+   its credit; search engines never show a quote on its own (data-nosnippet), only the page's description. */
 import { NBSP, shortQuote } from '../../lib/format.ts';
 import type { SiteState } from '../../lib/site-state.ts';
 
@@ -48,8 +49,8 @@ const all = site.on('reviews-page') && total > letters.length;
     <div class="kind__letters" data-count={String(Math.min(letters.length, SHOWN))}>
       {letters.map(({ r, disc, quote }, i) => (
         <figure class="letter" data-slot={i < SHOWN ? String(i) : undefined} lang={r.lang}>
-          <blockquote class="letter__quote"><p><span class="q-open">&ldquo;</span>{quote}&rdquo;</p></blockquote>
-          <figcaption class="letter__by"><span class={`letter__disc letter__disc--${disc}`} aria-hidden="true">{r.initials}</span><span class="letter__who"><span class="letter__name">{r.name}{r.place ? `, ${r.place}` : ''}</span>{r.readingName && <span class="letter__reading">{r.readingName}</span>}</span></figcaption>
+          <blockquote class="letter__quote"><p><span data-nosnippet><span class="q-open">&ldquo;</span>{quote}&rdquo;</span></p></blockquote>
+          <figcaption class="letter__by"><span class={`letter__disc letter__disc--${disc}`} aria-hidden="true">{r.initials}</span><span class="letter__who"><span class="letter__name">{r.name}{r.place ? `, ${r.place}` : ''}</span>{(r.readingName || r.sample) && <span class="letter__reading">{r.readingName}{r.sample && <span class="sample-tag" lang="en">{r.readingName ? `${NBSP}· ` : ''}Sample</span>}</span>}</span></figcaption>
         </figure>
       ))}
     </div>

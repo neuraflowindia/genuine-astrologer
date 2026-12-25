@@ -88,6 +88,16 @@ test('reviews removed from the settings: their reading draws no review section, 
   assert.equal(site.reviews.length, 22 - gone.length);
 });
 
+test('the small word Sample: every review listed under `samples` by id and name; one renamed in the room, or a new one, carries none', () => {
+  assert.ok(join(today()).reviews.every((r) => r.sample));
+  assert.ok(join(today()).readings.every((r) => r.reviews.every((x) => x.sample)));
+  const site = join(changed((d) => {
+    d.reviews.find((r: { id: string }) => r.id === 'r1').name = 'Asha T.';
+    d.reviews.push({ id: 'r91', name: 'Pooja D.', place: null, text: { en: 'Kind and clear.' }, stars: null, shown: true });
+  }));
+  assert.deepEqual(ids(site.reviews.filter((r) => !r.sample)), ['r1', 'r91']);
+});
+
 test('a hidden review: gone from its reading, from Home and from the Reviews page; no page of reviews when all are hidden', () => {
   const site = join(changed((d) => { d.reviews.find((r: { id: string }) => r.id === 'r10').shown = false; }));
   assert.deepEqual(ids(site.reading('birth-chart').reviews), places.readings['birth-chart'].filter((id) => id !== 'r10'));

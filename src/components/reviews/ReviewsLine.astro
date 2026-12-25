@@ -5,9 +5,10 @@
    reading's page can lead straight to its own). The last card on the line is the invitation to book.
    src/lib/letter-rows.ts says which cards are two columns wide, so that every line is full; the script applies the same
    to a choice (data-rows). Without scripts the stamps are not drawn and every card hangs. Phones open with the first
-   eight; one button shows the rest. Scene "rvpage"; the pictures: 0003-generated-assets/00021-reviews-line/. */
+   eight; one button shows the rest. A sample says so in small letters after its place (as on Home). Scene "rvpage"; the pictures: 0003-generated-assets/00021-reviews-line/. */
 import BookButton from '../site/BookButton.astro';
 import Postmark from './Postmark.astro';
+import { NBSP } from '../../lib/format.ts';
 import { letterRows, rowsNote } from '../../lib/letter-rows.ts';
 import type { SiteState } from '../../lib/site-state.ts';
 
@@ -49,9 +50,9 @@ const four = letterRows(reviews.length, 4), three = letterRows(reviews.length, 3
         <span class="rl-cord" aria-hidden="true"></span>
         <article class:list={['rl-card', `rl-card--${cut(r.quote)}`]}>
           <span class="rl-pegs" aria-hidden="true"></span>
-          <blockquote class="rl-quote" lang={r.lang}><p><span class="q-open">“</span>{r.quote}”</p></blockquote>
+          <blockquote class="rl-quote" lang={r.lang}><p><span data-nosnippet><span class="q-open">“</span>{r.quote}”</span></p></blockquote>
           <div class="rl-foot">
-            <p class="rl-by"><span class="rl-name">{r.name}</span>{r.place && <span class="rl-place">{r.place}</span>}{r.readingName && r.readingSlug && (live.has(r.readingSlug) ? <a class="rl-reading" href={`/readings/${r.readingSlug}/`}>{r.readingName}</a> : <span class="rl-reading">{r.readingName}</span>)}</p>
+            <p class="rl-by"><span class="rl-name">{r.name}</span>{(r.place || r.sample) && <span class="rl-place">{r.place}{r.sample && <span class="sample-tag" lang="en">{r.place ? `${NBSP}· ` : ''}Sample</span>}</span>}{r.readingName && r.readingSlug && (live.has(r.readingSlug) ? <a class="rl-reading" href={`/readings/${r.readingSlug}/`}>{r.readingName}</a> : <span class="rl-reading">{r.readingName}</span>)}</p>
             <span class="rl-post" aria-hidden="true"><span class="rl-stamp" style={stamp(r.readingSlug)}></span><Postmark place={r.place ?? undefined} id={`pm-${i + 1}`} /></span>
           </div>
         </article>
