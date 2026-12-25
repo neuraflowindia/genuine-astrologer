@@ -9,7 +9,8 @@
                          readings are on; empty: no page names one
      portrait            null, or his photograph as made by the project's make-portrait.py: { base, alt, wall, desk }, and
                          `morning`, the wide picture of him that opens About (make-morning.py); left out, About shows
-                         the photograph itself in a frame */
+                         the photograph itself in a frame
+     search              google_tag: the code of Google's ownership tag, drawn in Home's head; empty: no tag */
 import { joinWords } from './format.ts';
 import content from '../data/site-content.json' with { type: 'json' };
 
@@ -32,6 +33,7 @@ export interface FactsFile {
   languages: string[];
   office: { line1: string; line2: string; maps_query: string };
   portrait: Portrait | null;
+  search?: { google_tag: string };
 }
 
 /** The widths make-portrait.py makes of his photograph (4:5), and the width it is drawn at in About's frame, where there is
@@ -81,6 +83,7 @@ export function factsFrom(file: FactsFile) {
     languagesAnd: joinWords(file.languages, 'and'),
     languageCodes: file.languages.map((l) => CODES[l] ?? l),
     portrait: file.portrait,
+    googleTag: file.search?.google_tag ?? '',
   };
 }
 

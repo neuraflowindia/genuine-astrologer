@@ -1,6 +1,6 @@
 ---
 /* Home (was parts/00-head.html and parts/02-hero.html … 09-closing.html, joined by build.py). Home keeps its own head
-   (Base with id="home": its own styles, scripts, the hero's two picture preloads and its hand-written JSON-LD) and a
+   (Base with id="home": its own styles, scripts and the hero's two picture preloads) and a
    bare <body>. Each section is a component in src/components/home/, drawn in today's order.
 
    Switches, worked out here on the server:
@@ -23,6 +23,7 @@ import Closing from '../components/home/Closing.astro';
 import { getSiteState } from '../lib/site-state.ts';
 import { settleGrounds } from '../lib/switches.ts';
 import { facts } from '../lib/facts.ts';
+import { pageJsonLd } from '../lib/jsonld.ts';
 
 const site = await getSiteState(Astro);
 
@@ -50,16 +51,14 @@ const preloads = [
   '<link rel="preload" as="image" type="image/avif" media="(max-aspect-ratio: 4/5)" imagesrcset="/img/hero/hero-niche2-portrait-noplant-640w.avif 640w, /img/hero/hero-niche2-portrait-noplant-1024w.avif 1024w, /img/hero/hero-niche2-portrait-noplant-1536w.avif 1536w" imagesizes="130vw" fetchpriority="high">',
   '<link rel="preload" as="image" type="image/avif" media="(min-aspect-ratio: 4.0001/5)" imagesrcset="/img/hero/hero-niche4-landscape-noplant-960w.avif 960w, /img/hero/hero-niche4-landscape-noplant-1536w.avif 1536w, /img/hero/hero-niche4-landscape-noplant-2400w.avif 2400w, /img/hero/hero-niche4-landscape-noplant-2880w.avif 2880w" imagesizes="(max-aspect-ratio: 3/2) 150vh, 100vw" fetchpriority="high">',
 ].join('\n');
-const jsonld = `{"@context":"https://schema.org","@graph":[
- {"@type":"Person","@id":"#vinay","name":${JSON.stringify(facts.fullName)},"jobTitle":"Vedic astrologer","knowsLanguage":${JSON.stringify(facts.languageCodes)}},
- {"@type":"ProfessionalService","name":"Genuine Astrologer","founder":{"@id":"#vinay"},"description":"Birth chart readings explained in plain, calm words, ${site.ways}.","availableLanguage":${JSON.stringify(facts.languages)}}
-]}`;
+const description = `Vedic astrologer ${facts.fullName} reads your kundli and explains it in plain, calm words. Readings ${site.ways}, in ${facts.languagesOr}.`;
+const jsonld = pageJsonLd(site, { name: `Vedic astrologer ${facts.fullName}`, description, path: '/' });
 ---
 <Base
   site={site}
   id="home"
-  title="Vinay, Vedic astrologer · Genuine Astrologer"
-  description={`Vinay reads your birth chart and explains it in plain, calm words. Readings ${site.ways}, in ${facts.languagesOr}.`}
+  title={`Vedic astrologer ${facts.fullName}: kundli readings · Genuine Astrologer`}
+  description={description}
   ogDescription={`Your birth chart, explained in plain, calm words. Readings ${site.ways}, in ${facts.languagesOr}.`}
   preloads={preloads}
   jsonld={jsonld}

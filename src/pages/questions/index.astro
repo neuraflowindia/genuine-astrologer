@@ -3,17 +3,19 @@
    structured data lists every question drawn on the page. */
 import Base from '../../layouts/Base.astro';
 import QuestionsAsk from '../../components/questions/QuestionsAsk.astro';
-import { faqJsonLd } from '../../components/questions/faq.ts';
+import { faqEntities } from '../../components/questions/faq.ts';
+import { pageJsonLd } from '../../lib/jsonld.ts';
 import { getSiteState } from '../../lib/site-state.ts';
 import { offForward } from '../../lib/nav.ts';
 
 const site = await getSiteState(Astro);
 const off = offForward(site.on, { page: 'questions' });
 if (off) return off;
-const jsonld = faqJsonLd(site.origin, site.questionGroups.flatMap((g) => g.questions));
+const description = 'Before a reading with Vinay: which one to choose, birth time, marriage matching, timings, fees, changing a booking and privacy.';
+const jsonld = pageJsonLd(site, { type: 'FAQPage', name: 'Questions', description, path: '/questions/', more: { mainEntity: faqEntities(site.questionGroups.flatMap((g) => g.questions)) } });
 ---
-<Base site={site} id="questions" title="Questions about readings · Genuine Astrologer"
-  description="Clear answers about readings, birth details, booking, payment and privacy." path="/questions/"
+<Base site={site} id="questions" title="Questions about Vedic astrology readings · Genuine Astrologer"
+  description={description} path="/questions/"
   nav="questions" navCurrent="page" pageFeature="questions" pageOff="/"
   css={['/css/sheet.css', '/css/page-questions.css']} js={['/js/page-questions.js']} jsonld={jsonld}>
 <main id="main" class="page" tabindex="-1">

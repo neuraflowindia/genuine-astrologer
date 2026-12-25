@@ -19,12 +19,19 @@
     {
       "source": "/(.*)",
       "headers": [
-        { "key": "X-Robots-Tag", "value": "noindex, nofollow" },
         { "key": "X-Content-Type-Options", "value": "nosniff" },
         { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" },
         { "key": "Permissions-Policy", "value": "camera=(), microphone=(), geolocation=(), usb=()" },
         { "key": "Content-Security-Policy", "value": "frame-ancestors 'none'" }
       ]
+    },
+    {
+      "source": "/(admin|api|company|my-booking|board)(.*)",
+      "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }]
+    },
+    {
+      "source": "/site/(.*)",
+      "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }]
     },
     {
       "source": "/pack/(.*)",
@@ -40,11 +47,6 @@
     }
   ],
   "redirects": [
-    { "source": "/index.html", "destination": "/", "permanent": true },
-    { "source": "/sections.html", "destination": "/board/sections.html", "permanent": true },
-    { "source": "/effects.html", "destination": "/board/effects.html", "permanent": true },
-    { "source": "/foundations.html", "destination": "/board/foundations.html", "permanent": true },
-    { "source": "/components.html", "destination": "/board/components.html", "permanent": true },
-    { "source": "/logo.html", "destination": "/board/logo.html", "permanent": true }
+    { "source": "/index.html", "destination": "/", "permanent": true }
   ]
 }

@@ -8,29 +8,15 @@ import AboutShelf from '../../components/about/AboutShelf.astro';
 import AboutClose from '../../components/about/AboutClose.astro';
 import { getSiteState } from '../../lib/site-state.ts';
 import { offForward } from '../../lib/nav.ts';
+import { pageJsonLd } from '../../lib/jsonld.ts';
 import { ABOUT_SIZES, facts, MORNING_SIZES, morningSet, portraitSet, roomSet } from '../../lib/facts.ts';
 
 const site = await getSiteState(Astro);
 const off = offForward(site.on, { page: 'about' });
 if (off) return off;
 
-const description = `Vinay reads birth charts${facts.tradition ? ` in the ${facts.tradition} tradition` : ''} and explains them in plain ${facts.languagesOr}. No fear, and no remedies to buy.`;
-const jsonld = {
-  '@context': 'https://schema.org',
-  '@type': 'AboutPage',
-  name: 'About Vinay',
-  description,
-  url: `${site.origin}/about/`,
-  inLanguage: 'en-IN',
-  isPartOf: { '@type': 'WebSite', name: 'Genuine Astrologer', url: `${site.origin}/` },
-  mainEntity: {
-    '@type': 'Person',
-    name: facts.fullName,
-    jobTitle: 'Vedic astrologer',
-    knowsLanguage: facts.languageCodes,
-    url: `${site.origin}/about/`,
-  },
-};
+const description = `${facts.fullName} ${facts.experience ? `has practised Vedic astrology${facts.tradition ? ` (${facts.tradition})` : ''} for ${facts.experience}` : 'is a Vedic astrologer'} and explains birth charts in plain ${facts.languagesOr}. No fear, and no remedies to buy.`;
+const jsonld = pageJsonLd(site, { type: 'AboutPage', name: 'About Vinay', description, path: '/about/', main: 'vinay' });
 // the first screen's picture is asked for at once (AboutTop.astro, same sizes)
 const ask = (set: string, sizes: string, media = '') => `<link rel="preload" as="image" type="image/avif"${media && ` media="${media}"`} imagesrcset="${set}" imagesizes="${sizes}">`;
 const morning = facts.portrait?.morning;
@@ -38,7 +24,7 @@ const preloads = morning
   ? ask(morningSet(morning, 'avif'), MORNING_SIZES, '(min-width: 900px)') + ask(morningSet(morning, 'avif', true), '100vw', '(max-width: 899.98px)')
   : ask(facts.portrait ? portraitSet(facts.portrait, 'avif') : roomSet('avif'), ABOUT_SIZES);
 ---
-<Base site={site} id="about" title="About Vinay, Vedic astrologer · Genuine Astrologer" description={description} path="/about/"
+<Base site={site} id="about" title={`About ${facts.fullName}, Vedic astrologer · Genuine Astrologer`} description={description} path="/about/"
   nav="about" navCurrent="page" pageFeature="about" pageOff="/" preloads={preloads}
   css={['/css/sheet.css', '/css/page-about.css']} js={['/js/page-about.js']} jsonld={jsonld}>
 <main id="main" class="page" tabindex="-1">

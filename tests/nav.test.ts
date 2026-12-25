@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { pyJson, readingJsonLd } from '../src/lib/jsonld.ts';
+import { pyJson } from '../src/lib/jsonld.ts';
 import { FOOTER_LINKS, HEADER_LINKS, MENU_LINKS, navHref, offForward, sitemapPaths, sitemapXml } from '../src/lib/nav.ts';
 import { applyOff, deriveBoard, makeOn } from '../src/lib/switches.ts';
 import { today } from './helpers.ts';
@@ -47,13 +47,8 @@ test('the sitemap lists only drawn pages', () => {
   assert.match(xml, /<loc>https:\/\/example\.org\/readings\/<\/loc>/);
 });
 
-test('structured data written as today', () => {
+test('search data is written so that no text can end its script early', () => {
   assert.equal(pyJson({ a: [1, 'b', null, true], c: { d: 'é' }, u: undefined }), '{"a": [1, "b", null, true], "c": {"d": "é"}}');
   assert.equal(pyJson('</script>'), '"<\\/script>"');
   assert.throws(() => pyJson(() => 1), TypeError);
-  const o = 'https://genuine-astrologer.vercel.app';
-  const r = { slug: 'birth-chart', namePlain: 'Birth chart reading', description: 'Vinay draws your kundli and explains your nature, your strengths and the year ahead, in plain Hindi or English.', feeRupees: 1500 };
-  const today = '{"@context": "https://schema.org", "@graph": [{"@type": "Service", "name": "Birth chart reading", "serviceType": "Vedic astrology reading", "description": "Vinay draws your kundli and explains your nature, your strengths and the year ahead, in plain Hindi or English.", "url": "https://genuine-astrologer.vercel.app/readings/birth-chart/", "provider": {"@type": "Person", "name": "Vinay Verma", "jobTitle": "Vedic astrologer"}, "availableLanguage": ["en", "hi"], "offers": {"@type": "Offer", "price": "1500", "priceCurrency": "INR", "url": "https://genuine-astrologer.vercel.app/readings/birth-chart/"}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://genuine-astrologer.vercel.app/"}, {"@type": "ListItem", "position": 2, "name": "Readings", "item": "https://genuine-astrologer.vercel.app/readings/"}, {"@type": "ListItem", "position": 3, "name": "Birth chart reading", "item": "https://genuine-astrologer.vercel.app/readings/birth-chart/"}]}]}';
-  assert.equal(pyJson(readingJsonLd(o, r, true)), today);
-  assert.doesNotMatch(pyJson(readingJsonLd(o, r, false)), /Offer/);
 });

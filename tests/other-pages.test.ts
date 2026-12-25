@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { fillLinks } from '../src/components/questions/fill-links.ts';
-import { faqJsonLd, plain } from '../src/components/questions/faq.ts';
+import { faqEntities, plain } from '../src/components/questions/faq.ts';
 import { shortFirst } from '../src/components/questions/short-first.ts';
 import { officeLine, placeLine, wayLines } from '../src/components/legal/legal.ts';
 import questionFile from '../src/content/questions.json' with { type: 'json' };
@@ -48,13 +48,7 @@ test('fillLinks fills only an answer’s data-tel and data-mail links from the s
 test('plain() and the FAQ structured data', () => {
   assert.equal(plain(' Yes.&nbsp;A <a href="#">link</a> &amp; &#8220;quote&#x201D; &rsquo;s &unknown; '), 'Yes. A link & “quote” ’s &unknown;');
   const q = { question: 'Why?', answer: 'Because&nbsp;so.' } as QuestionView;
-  assert.deepEqual(faqJsonLd('https://a.in', [q]), {
-    '@context': 'https://schema.org',
-    '@type': 'FAQPage',
-    url: 'https://a.in/questions/',
-    inLanguage: 'en-IN',
-    mainEntity: [{ '@type': 'Question', name: 'Why?', acceptedAnswer: { '@type': 'Answer', text: 'Because so.' } }],
-  });
+  assert.deepEqual(faqEntities([q]), [{ '@type': 'Question', name: 'Why?', acceptedAnswer: { '@type': 'Answer', text: 'Because so.' } }]);
 });
 
 test('shortFirst sets an answer’s first sentence apart when it is short and plain', () => {

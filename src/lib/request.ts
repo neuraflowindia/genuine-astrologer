@@ -14,6 +14,7 @@
    - the one address: on Vercel's production only, a page asked under any other host name (a deployment's own
      address) gets a 308 to the same path on the website's address;
    - the methods: a page answers GET and HEAD only, anything else 405 with `Allow: GET, HEAD`, never cached.
+   robots.txt needs no settings: a failed read can never close the website to search engines.
    The booking system's page-clearing link (POST /site/clear-pages) is passed straight to its endpoint: it reads no
    settings, so a failed read can never stop pages from being cleared. */
 
@@ -29,6 +30,9 @@ export interface Prepared {
 
 /** The page-clearing link's address (src/pages/site/clear-pages.ts), with or without its closing slash. */
 export const CLEAR_PAGES = /^\/site\/clear-pages\/?$/;
+
+/** What search engines may read (src/pages/robots.txt.ts): the same whatever the settings say, so it never waits for them. */
+export const ROBOTS = '/robots.txt';
 
 export interface RequestOptions {
   /** true only under astro dev */
@@ -74,6 +78,7 @@ export async function handleRequest(
   }
   const target = forwardTarget(url, opts);
   if (target) return permanentForward(target);
+  if (url.pathname === ROBOTS) return draw(null);
 
   let settings: SiteSettings;
   try {

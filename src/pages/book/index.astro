@@ -18,6 +18,8 @@ import BookDone from '../../components/book/BookDone.astro';
 import BookTemplates from '../../components/book/BookTemplates.astro';
 import { getSiteState } from '../../lib/site-state.ts';
 import { bookReading, bookWays } from '../../lib/book-ways.ts';
+import { facts } from '../../lib/facts.ts';
+import { pageJsonLd } from '../../lib/jsonld.ts';
 import { offForward } from '../../lib/nav.ts';
 import { waysOn } from '../../lib/switches.ts';
 import { turnstileSiteKey } from '../../lib/turnstile-key.ts';
@@ -37,10 +39,12 @@ const bkData = block({ ways, items: site.readings.map(bookReading) });
 /* The booking block for src/scripts/book-client.ts: public values only (the installation's id is the one /admin names,
    and Cloudflare's site key is shown to every visitor's browser by design). */
 const bkBooking = block({ installation_id, environment, turnstile_site_key: turnstileSiteKey() });
+const description = `Book a reading with Vinay: choose your reading, ${site.ways.replace(/^by /, '')}, and a time that suits you.`;
+const jsonld = pageJsonLd(site, { name: 'Book a reading', description, path: '/book/' });
 ---
-<Base site={site} id="book" title="Book a reading · Genuine Astrologer" description="Choose a reading and a time with Vinay."
-  path="/book/" robots="noindex, nofollow" nav="" pageFeature="booking" pageOff="/contact/" actionBar="off"
-  css={['/css/page-book.css']} js={['/js/booking-window.js', '/js/page-book.js']}>
+<Base site={site} id="book" title={`Book a reading with ${facts.fullName} · Genuine Astrologer`} description={description}
+  path="/book/" nav="" pageFeature="booking" pageOff="/contact/" actionBar="off"
+  css={['/css/page-book.css']} js={['/js/booking-window.js', '/js/page-book.js']} jsonld={jsonld}>
 <main id="main" class="page" tabindex="-1">
 <BookDefs />
 

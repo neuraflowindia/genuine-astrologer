@@ -12,7 +12,7 @@ import ReadingQuestions from '../../components/reading/ReadingQuestions.astro';
 import ReadingClose from '../../components/reading/ReadingClose.astro';
 import { getSiteState } from '../../lib/site-state.ts';
 import { offForward } from '../../lib/nav.ts';
-import { readingJsonLd } from '../../lib/jsonld.ts';
+import { pageJsonLd, readingService } from '../../lib/jsonld.ts';
 import { READING_SLUGS, type ReadingSlug } from '../../data/site-catalogue.ts';
 
 const slug = Astro.params.slug ?? '';
@@ -22,11 +22,14 @@ const off = offForward(site.on, { reading: slug as ReadingSlug });
 if (off) return off;
 const r = site.reading(slug);
 
-const jsonld = readingJsonLd(site.origin, { slug: r.slug, namePlain: r.name_plain, description: r.description, feeRupees: r.feeRupees }, site.on('fees'));
+const description = `${r.description} ${r.meetingsLine}.`;
+const jsonld = pageJsonLd(site, {
+  name: r.name_plain, description, path: r.path, under: [{ name: 'Readings', path: '/readings/' }], image: r.og_image, main: { '@id': `${site.origin}${r.path}#reading` },
+}, [readingService(site, r)]);
 ---
-<Base site={site} id="reading" title={r.title} description={r.description} path={r.path}
+<Base site={site} id="reading" title={r.title} description={description} path={r.path}
   nav="readings" navCurrent="true" pageReading={r.slug} pageOff="/readings/" readingName={r.reading_name}
-  preloads={r.preloads} ogImage={r.og_image}
+  preloads={r.preloads} ogImage={r.og_image} ogImageAlt={`${r.name_plain} with Vinay`}
   css={['/css/sheet.css', '/css/page-reading.css']} js={['/js/page-reading.js']} jsonld={jsonld}>
 <main id="main" class="page" tabindex="-1">
 <ReadingSprite />

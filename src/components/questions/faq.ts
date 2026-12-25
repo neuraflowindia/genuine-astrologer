@@ -16,16 +16,10 @@ export function plain(html: string): string {
     .trim();
 }
 
-export function faqJsonLd(origin: string, questions: readonly QuestionView[]): Record<string, unknown> {
-  return {
-    '@context': 'https://schema.org',
-    '@type': 'FAQPage',
-    url: `${origin}/questions/`,
-    inLanguage: 'en-IN',
-    mainEntity: questions.map((q) => ({
-      '@type': 'Question',
-      name: plain(q.question),
-      acceptedAnswer: { '@type': 'Answer', text: plain(q.answer) },
-    })),
-  };
+export function faqEntities(questions: readonly QuestionView[]): Record<string, unknown>[] {
+  return questions.map((q) => ({
+    '@type': 'Question',
+    name: plain(q.question),
+    acceptedAnswer: { '@type': 'Answer', text: plain(q.answer) },
+  }));
 }

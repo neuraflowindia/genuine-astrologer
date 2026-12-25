@@ -21,4 +21,5 @@ export function linked(list: string[], own: string[], packs: Record<string, stri
 export const SITE_NAME = 'Genuine Astrologer';
 export const THEME_COLOUR = '#F6F3EE';
 export const DEFAULT_OG_IMAGE = '/img/share-1200x630.jpg';
-export const DEFAULT_ROBOTS = 'noindex, nofollow';
+/** Every page may be listed by search engines, with a large picture; My booking and the 404 page say otherwise themselves. */
+export const DEFAULT_ROBOTS = 'index, follow, max-image-preview:large';

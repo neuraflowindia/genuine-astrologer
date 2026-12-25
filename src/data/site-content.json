@@ -1,5 +1,5 @@
 {
-  "_about": "The facts and words the website shows that the booking system does not keep, all in this one file (read by src/lib/facts.ts and src/lib/settings-source.ts): his name on the legal lines, his experience, tradition and how he learned, his languages, an address (empty: no page names one), his photograph, and the opening lines of the WhatsApp messages. Everything else the pages show (switches, fees, contact lines, hours, how far ahead to book, reviews) comes from the booking system's public read.",
+  "_about": "The facts and words the website shows that the booking system does not keep, all in this one file (read by src/lib/facts.ts and src/lib/settings-source.ts): his name on the legal lines, his experience, tradition and how he learned, his languages, an address (empty: no page names one), his photograph, the opening lines of the WhatsApp messages, and the code of Google's ownership tag (search). Everything else the pages show (switches, fees, contact lines, hours, how far ahead to book, reviews) comes from the booking system's public read.",
   "person": {
     "full_name": "Vinay Verma",
     "experience": "about 15 years",
@@ -28,6 +28,9 @@
     ],
     "desk": 0.0961,
     "morning": "vinay-morning-v1"
+  },
+  "search": {
+    "google_tag": ""
   },
   "wa_text": {
     "book": "Namaste Vinay ji, I would like to book a reading.",

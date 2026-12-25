@@ -3,20 +3,12 @@
    Its switch wording, contact details and office address come from the settings (components/legal/). */
 import Base from '../../layouts/Base.astro';
 import PolicyPage from '../../components/legal/PolicyPage.astro';
+import { pageJsonLd } from '../../lib/jsonld.ts';
 import { getSiteState } from '../../lib/site-state.ts';
 
 const site = await getSiteState(Astro);
-const description = 'What you pay, how readings are given, and how to change or cancel a booking.';
-const jsonld = {
-  '@context': 'https://schema.org',
-  '@type': 'WebPage',
-  name: 'Booking and cancellations',
-  description,
-  url: `${site.origin}/booking-policy/`,
-  dateModified: '2026-12-24',
-  inLanguage: 'en-IN',
-  isPartOf: { '@type': 'WebSite', name: 'Genuine Astrologer', url: `${site.origin}/` },
-};
+const description = 'What a reading with Vinay costs, how readings are given, and how to change or cancel your booking.';
+const jsonld = pageJsonLd(site, { name: 'Booking and cancellations', description, path: '/booking-policy/', dateModified: '2026-12-24' });
 ---
 <Base site={site} id="booking-policy" title="Booking and cancellations · Genuine Astrologer" description={description} path="/booking-policy/"
   actionBar="off" css={['/css/page-legal.css']} js={['/js/page-legal.js']} jsonld={jsonld}>

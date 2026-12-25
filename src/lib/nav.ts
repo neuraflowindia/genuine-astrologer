@@ -1,5 +1,5 @@
 /* nav.ts — the header's, menu's and footer's links (was the `nav` map of site.json and build.py's fix_nav), the
-   switched-off pages' forwards (302) and the sitemap's list.
+   switched-off pages' forwards (302), the sitemap's list and robots.txt.
 
    Section anchors in the shared parts become real addresses: #readings → /readings/, #about → /about/,
    #reviews → /reviews/, #questions → /questions/, #contact → /contact/; #top and #how stay anchors on Home (they are Home's own sections)
@@ -83,7 +83,7 @@ export function offForward(on: (k: OnKey) => boolean, guard: Guard): Response | 
   return on(g.key) ? null : switchedOffForward(g.to);
 }
 
-/* ---------- sitemap ---------- */
+/* ---------- search engines: sitemap.xml and robots.txt ---------- */
 
 /** Every address that is drawn today, in the website's order (the 404 page is never listed). */
 export function sitemapPaths(on: (k: OnKey) => boolean): string[] {
@@ -101,4 +101,10 @@ export function sitemapXml(origin: string, paths: readonly string[]): string {
   const base = origin.replace(/\/+$/, '');
   const urls = paths.map((p) => `  <url><loc>${base}${p}</loc></url>`).join('\n');
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`;
+}
+
+/** robots.txt: every page is open. The team's screens and the booking system's own addresses are not pages. My booking
+    stays readable on purpose: a search engine has to open it to see that it says "noindex". */
+export function robotsTxt(origin: string): string {
+  return `User-agent: *\nDisallow: /admin\nDisallow: /api/\nDisallow: /company/\n\nSitemap: ${origin.replace(/\/+$/, '')}/sitemap.xml\n`;
 }

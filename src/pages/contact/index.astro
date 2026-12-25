@@ -6,30 +6,18 @@ import ContactLetter from '../../components/contact/ContactLetter.astro';
 import ContactBusiness from '../../components/contact/ContactBusiness.astro';
 import { getSiteState } from '../../lib/site-state.ts';
 import { facts } from '../../lib/facts.ts';
+import { pageJsonLd } from '../../lib/jsonld.ts';
 
 const site = await getSiteState(Astro);
-/* the description, og:description and JSON-LD name only the ways that are on (and the visit only while in-person is on) */
+/* the description, og:description and JSON-LD name only the ways that are on and say his hours */
 const ways = [site.on('whatsapp') ? 'WhatsApp' : '', site.on('call') ? 'call' : '', site.on('email') ? 'email' : ''].filter(Boolean);
-const waysLine = ways.length ? `${ways.length > 1 ? `${ways.slice(0, -1).join(', ')} or ${ways[ways.length - 1]}` : ways[0]} Vinay. ` : '';
-const reach = waysLine.charAt(0).toUpperCase() + waysLine.slice(1);
-const description = `${reach}Consultation timings${site.on('format:in-person') ? ' and how to visit' : ''}.`;
-const jsonld = {
-  '@context': 'https://schema.org',
-  '@type': 'ContactPage',
-  name: 'Contact Vinay',
-  description,
-  url: `${site.origin}/contact/`,
-  inLanguage: 'en-IN',
-  isPartOf: { '@type': 'WebSite', name: 'Genuine Astrologer', url: `${site.origin}/` },
-  about: {
-    '@type': 'Person',
-    name: facts.fullName,
-    jobTitle: 'Vedic astrologer',
-  },
-};
+const reach = ways.length ? `${ways.length > 1 ? `${ways.slice(0, -1).join(', ')} or ${ways[ways.length - 1]}` : ways[0]} ${facts.fullName}, Vedic astrologer` : `${facts.fullName}, Vedic astrologer`;
+const { timings, timingsZone } = site.details;
+const description = `${reach.charAt(0).toUpperCase()}${reach.slice(1)}. Readings: ${timings}${timingsZone}.`;
+const jsonld = pageJsonLd(site, { type: 'ContactPage', name: 'Contact', description, path: '/contact/', main: 'vinay' });
 const preloads = '<link rel="preload" as="image" type="image/avif" media="(max-width: 899.98px)" href="/img/contact/saffron-wall-tall-v1.avif"><link rel="preload" as="image" type="image/avif" media="(min-width: 900px)" href="/img/contact/saffron-wall-v1.avif"><link rel="preload" as="image" type="image/avif" href="/img/contact/envelope-front-v1.avif">';
 ---
-<Base site={site} id="contact" title="Contact Vinay · Genuine Astrologer" description={description} path="/contact/"
+<Base site={site} id="contact" title={`Contact ${facts.fullName}, Vedic astrologer · Genuine Astrologer`} description={description} path="/contact/"
   nav="contact" navCurrent="page" actionBar="off" preloads={preloads}
   css={['/css/sheet.css', '/css/page-contact.css']} js={['/js/page-contact.js']} jsonld={jsonld}>
 <main id="main" class="page" tabindex="-1">

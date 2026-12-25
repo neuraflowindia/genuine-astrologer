@@ -1,20 +1,25 @@
 ---
 /* Reviews (/reviews/) — every shown review as a card on the line, sorted by its reading's stamp. Reviews switched off, or none shown: 302 to /.
-   No structured data about reviews. */
+   The search data names the page only: never a review, a star or a rating. */
 import Base from '../../layouts/Base.astro';
 import ReviewsLine from '../../components/reviews/ReviewsLine.astro';
 import { getSiteState } from '../../lib/site-state.ts';
+import { pageJsonLd } from '../../lib/jsonld.ts';
 import { offForward } from '../../lib/nav.ts';
 
 const site = await getSiteState(Astro);
 const off = offForward(site.on, { page: 'reviews' });
 if (off) return off;
+const reviews = site.reviewsFor('page');
+const about = site.readings.filter((r) => reviews.some((x) => x.readingSlug === r.slug)).map((r) => r.name.charAt(0).toLowerCase() + r.name.slice(1));
+const description = `${reviews.every((r) => r.sample) ? 'Sample reviews' : 'Reviews'} of readings with Vinay${about.length ? `: ${about.join(', ')}` : ''}.`;
+const jsonld = pageJsonLd(site, { type: 'CollectionPage', name: 'Reviews', description, path: '/reviews/' });
 const preloads = '<link rel="preload" as="image" type="image/avif" href="/img/reviews/wall-v1.avif"><link rel="preload" as="image" type="image/avif" href="/img/reviews/stamps-v1.avif">';
 ---
-<Base site={site} id="reviews" title="Reviews · Genuine Astrologer"
-  description="What people say after a reading with Vinay: birth charts, marriage matching, career, children, muhurat and single questions." path="/reviews/"
+<Base site={site} id="reviews" title="Reviews of readings with Vinay · Genuine Astrologer"
+  description={description} path="/reviews/"
   nav="reviews" navCurrent="page" pageFeature="reviews" pageOff="/" preloads={preloads}
-  css={['/css/page-reviews.css']} js={['/js/page-reviews.js']}>
+  css={['/css/page-reviews.css']} js={['/js/page-reviews.js']} jsonld={jsonld}>
 <main id="main" class="page" tabindex="-1">
 <ReviewsLine site={site} />
 </main>

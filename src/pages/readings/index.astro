@@ -7,57 +7,30 @@ import ReadingsWall from '../../components/readings/ReadingsWall.astro';
 import ReadingsHelp from '../../components/readings/ReadingsHelp.astro';
 import { getSiteState } from '../../lib/site-state.ts';
 import { numberWord } from '../../lib/format.ts';
-import { facts } from '../../lib/facts.ts';
+import { pageJsonLd } from '../../lib/jsonld.ts';
 import { nicheBase } from '../../lib/niches.ts';
 
 const site = await getSiteState(Astro);
-const o = site.origin;
-/* the description names the count of readings that are on, and the three it lists only while all three are on */
+/* the description names every reading that is on */
 const count = site.readingsOn.length;
-const named = ['birth-chart', 'marriage-matching', 'muhurat'].every((s) => site.readingsOn.some((r) => r.slug === s));
-const description = `${numberWord(count, true)} ${count === 1 ? 'reading' : 'readings'} with Vinay${named ? ', from your birth chart to marriage matching and muhurat' : ''}. Lengths and ways to talk, in plain words.`;
+const names = site.readingsOn.map((r) => r.name.charAt(0).toLowerCase() + r.name.slice(1));
+const description = `${numberWord(count, true)} Vedic astrology ${count === 1 ? 'reading' : 'readings'} with Vinay: ${names.join(', ')}. ${site.on('fees') ? 'Fees and lengths' : 'Lengths and ways to talk'}.`;
 const first = site.readingsOn[0];
 const preloads = first
   ? `<link rel="preload" as="image" type="image/avif" imagesrcset="${nicheBase(first.slug)}-320w.avif 320w, ${nicheBase(first.slug)}-633w.avif 633w" imagesizes="(min-width: 1680px) and (min-height: 860px) 300px, (min-width: 900px) 260px, (min-width: 600px) 170px, 100px" fetchpriority="high">`
   : '';
-const jsonld = {
-  '@context': 'https://schema.org',
-  '@graph': [
-    {
-      '@type': 'CollectionPage',
-      name: 'Readings with Vinay',
-      url: `${o}/readings/`,
-      description,
-      inLanguage: 'en-IN',
-      isPartOf: { '@type': 'WebSite', name: 'Genuine Astrologer', url: `${o}/` },
-      mainEntity: {
-        '@type': 'ItemList',
-        numberOfItems: site.readingsOn.length,
-        itemListElement: site.readingsOn.map((r, i) => ({
-          '@type': 'ListItem',
-          position: i + 1,
-          url: o + r.path,
-          item: {
-            '@type': 'Service',
-            name: r.name_plain,
-            url: o + r.path,
-            serviceType: 'Vedic astrology reading',
-            provider: { '@type': 'Person', name: facts.fullName, jobTitle: 'Vedic astrologer' },
-          },
-        })),
-      },
+const jsonld = pageJsonLd(site, {
+  type: 'CollectionPage', name: 'Readings', description, path: '/readings/',
+  more: {
+    mainEntity: {
+      '@type': 'ItemList',
+      numberOfItems: count,
+      itemListElement: site.readingsOn.map((r, i) => ({ '@type': 'ListItem', position: i + 1, name: r.name_plain, url: site.origin + r.path })),
     },
-    {
-      '@type': 'BreadcrumbList',
-      itemListElement: [
-        { '@type': 'ListItem', position: 1, name: 'Home', item: `${o}/` },
-        { '@type': 'ListItem', position: 2, name: 'Readings', item: `${o}/readings/` },
-      ],
-    },
-  ],
-};
+  },
+});
 ---
-<Base site={site} id="readings" title="Readings with Vinay · Genuine Astrologer" description={description} path="/readings/"
+<Base site={site} id="readings" title={`Vedic astrology readings${site.on('fees') ? ' and fees' : ''} · Genuine Astrologer`} description={description} path="/readings/"
   nav="readings" navCurrent="page" preloads={preloads}
   css={['/css/page-readings.css']} js={['/js/page-readings.js']} jsonld={jsonld}>
 <main id="main" class="page" tabindex="-1">

@@ -5,7 +5,6 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import content from '../src/data/site-content.json' with { type: 'json' };
 import { facts, factsFrom, fillFacts, morningSet, portraitSet, roomSet, wallPaint, PORTRAIT_WIDTHS, type FactsFile } from '../src/lib/facts.ts';
-import { readingJsonLd } from '../src/lib/jsonld.ts';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const file = (over: Partial<FactsFile> = {}): FactsFile => ({ ...(structuredClone(content) as FactsFile), ...over });
@@ -49,12 +48,6 @@ test('About says only what is known of his practice', () => {
   assert.equal(person('', 'KP').traditionShort, 'Vedic (KP)');
   assert.equal(person('', '').story, '', 'with nothing known of how he learned, his letter begins without it');
   assert.equal(factsFrom(file({ person: { full_name: 'Vinay', experience: '', tradition: '', story: 'I learned at home.' } })).story, 'I learned at home.');
-});
-
-test('a reading’s search data names him and his languages from the facts', () => {
-  const service = (readingJsonLd('https://a.example', { slug: 'muhurat', namePlain: 'Muhurat', description: 'x', feeRupees: 1 }, false) as any)['@graph'][0];
-  assert.equal(service.provider.name, facts.fullName);
-  assert.deepEqual(service.availableLanguage, facts.languageCodes);
 });
 
 test('the texts’ facts come from the same file', () => {
