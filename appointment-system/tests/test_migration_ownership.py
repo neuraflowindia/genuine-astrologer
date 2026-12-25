@@ -61,6 +61,12 @@ Extended to 2.0.0-rc.4 (no copy waits for a Google Sheet the website does not ha
 
 18. 001-091 are never edited: their texts are exactly those the sealed `2.0.0-rc.3` holds (`SEALED_001_091`), byte for byte.
 19. 092 makes exactly `queue_sheet_copy`, new, re-makes nothing and drops nothing.
+
+Extended to 2.0.0-rc.5 (a payment kept on purpose; chats and calls in the person's calendar, 25 December 2026), 093:
+
+20. 001-092 are never edited: their texts are exactly those the sealed `2.0.0-rc.4` holds (`SEALED_001_092`), byte for byte.
+21. 093 makes exactly `RC5_NEW`, new, and re-makes exactly `RC5_REMADE`, each once, naming in the comments before it the last
+   of 001-092 that made it; it drops nothing.
 """
 import hashlib
 import os
@@ -541,8 +547,9 @@ class OneOwnerRC4(unittest.TestCase):
         lines = ''.join('%03d %s\n' % (n, hashlib.sha256(path('%03d' % n).read_bytes()).hexdigest()) for n in range(1, 92))
         self.assertEqual(digest(lines), SEALED_001_091)
 
-    def test_the_files_after_091_are_this_release_s(self):
-        later = sorted(p.name[:3] for p in path('091').parent.glob('[0-9][0-9][0-9]_*.sql') if p.name[:3] > '091')
+    def test_the_files_after_091_are_rc4_s(self):
+        # rc.5 adds 093, which `OneOwnerRC5` checks.
+        later = sorted(p.name[:3] for p in path('091').parent.glob('[0-9][0-9][0-9]_*.sql') if '091' < p.name[:3] < '093')
         self.assertEqual(later, sorted(RC4))
 
     def test_each_file_makes_its_new_functions_once_and_drops_nothing(self):
@@ -552,6 +559,37 @@ class OneOwnerRC4(unittest.TestCase):
             self.assertEqual({name: len(statements) for name, statements in made.items()}, dict.fromkeys(names, 1), number)
             self.assertFalse(names & before, number)
         self.assertEqual(dropped(list(RC4)), set())
+
+
+# 2.0.0-rc.5: a payment kept on purpose, and chats and calls in the person's calendar.
+RC5_NEW = {'payment_money', 'entry_studio_inbox_payment_kept', 'studio_inbox_payment_kept', 'calendar_copy', 'calendar_copy_snapshot',
+           'queue_calendar_copies'}
+RC5_REMADE = {'plug_money_to_do', 'capture_in_person_calendar_revision', 'enqueue_in_person_calendar_revision', 'finish_resource_consent',
+              'configure_worker_release', 'entry_finish_google_delivery', 'entry_studio_inbox_retry', 'studio_site_retry'}
+# sha256 over the lines '<number> <sha256 of the file>' of 001-092, as the sealed 2.0.0-rc.4 holds them.
+SEALED_001_092 = 'd5bf0f5610e27a70a06cd3c558e483b9f15669e1a6cea9173f9c498338acb69c'
+
+
+class OneOwnerRC5(unittest.TestCase):
+    def test_001_to_092_are_as_the_sealed_release_holds_them(self):
+        lines = ''.join('%03d %s\n' % (n, hashlib.sha256(path('%03d' % n).read_bytes()).hexdigest()) for n in range(1, 93))
+        self.assertEqual(digest(lines), SEALED_001_092)
+
+    def test_the_files_after_092_are_this_release_s(self):
+        later = sorted(p.name[:3] for p in path('092').parent.glob('[0-9][0-9][0-9]_*.sql') if p.name[:3] > '092')
+        self.assertEqual(later, ['093'])
+
+    def test_it_makes_exactly_its_functions_once_and_drops_none(self):
+        last = {name: '%03d' % n for n in range(1, 93) for name in functions(path('%03d' % n).read_text())}
+        made, text, before = created('093'), path('093').read_text(), 0
+        self.assertEqual({name: len(statements) for name, statements in made.items()}, dict.fromkeys(RC5_NEW | RC5_REMADE, 1))
+        self.assertEqual({name for name in made if name not in last}, RC5_NEW)
+        for start, name, length in sorted((text.index(s[0]), name, len(s[0])) for name, s in made.items()):
+            comments = ' '.join(COMMENT.findall(text[before:start]))
+            before = start + length
+            if name in RC5_REMADE:
+                self.assertIn(last[name], set(SOURCE_04.findall(comments)), name)
+        self.assertEqual(dropped(['093']), set())
 
 
 @unittest.skipUnless(os.environ.get('BOOKING_SQL_TEST_TARGET'), 'Owned isolated SQL target required.')

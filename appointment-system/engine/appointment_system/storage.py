@@ -286,6 +286,9 @@ class Store:
     def studio_inbox_refund_verified(self,session,client,origin,operation,item,revision,note):
         return self._call('SELECT appointment_system.studio_inbox_refund_verified(%s,%s,%s,%s,%s,%s,%s)',(session,client,origin,operation,item,revision,note))
 
+    def studio_inbox_payment_kept(self,session,client,origin,operation,item,revision,note):
+        return self._call('SELECT appointment_system.studio_inbox_payment_kept(%s,%s,%s,%s,%s,%s,%s)',(session,client,origin,operation,item,revision,note))
+
     def studio_inbox_resource_reviewed(self,session,client,origin,operation,item,revision,note):
         return self._call('SELECT appointment_system.studio_inbox_resource_reviewed(%s,%s,%s,%s,%s,%s,%s)',(session,client,origin,operation,item,revision,note))
 

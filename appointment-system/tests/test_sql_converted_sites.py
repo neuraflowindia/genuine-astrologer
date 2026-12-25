@@ -407,6 +407,11 @@ class OnlyMaintenance(ConvertedFixture):
 class ContactMessage(ConvertedFixture):
     """G5: the email-code enquiry under format 3, switched by `site.enquiry`; its emails follow the enquiry lines."""
 
+    def setUp(self):
+        super().setUp()
+        # A message is copied only to a sheet the website has (092, `test_sql_sheet_copies`).
+        self.sheets();self.addCleanup(self.forget_sheets)
+
     def jobs(self, request):
         return self.db.value("SELECT coalesce(jsonb_agg(kind ORDER BY kind),'[]'::jsonb) FROM appointment_system.enquiry_delivery_jobs "
                              'WHERE request_id=' + literal(request) + ';')

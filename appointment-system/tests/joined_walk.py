@@ -163,7 +163,9 @@ class Walk(site.Joined):
                 ('direct without a check', ('asha-first', 'phone', self.at(7)), {'payment': 'direct', 'promise': told.json()['promise_digest']}))):
             ask = Customer(self, phone=f'+91987650007{place}')
             self.keep('refused ' + name, ask.checkout(ask.body(*values, **changes)))
-        self.assertEqual(self.meetings_made(), 3)  # two meetings and a visit in her calendar
+        # Two meetings and a visit in her calendar; since 093 her two calls too (the older release has no copies of them).
+        calls = self.db.scalar("SELECT to_regprocedure('appointment_system.calendar_copy(appointment_system.bookings)') IS NOT NULL;")
+        self.assertEqual(self.meetings_made(), 5 if calls == 't' else 3)
         self.keep_letters('letters booked')
         self.form('booked', one)
         self.reads('booked', made)

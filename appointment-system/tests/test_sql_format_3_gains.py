@@ -132,8 +132,8 @@ class VectorsSQL(SettingsV3Fixture):
         is the resource pattern itself (google_resource_owner, resource_scopes_valid, calendar_provider)."""
         built = self.db.value("SELECT jsonb_agg(p.proname ORDER BY p.proname) FROM pg_proc p WHERE p.pronamespace="
                               "'appointment_system'::regnamespace AND p.prosrc ~ $q$'calendar_'\\s*\\|\\|$q$;")
-        self.assertEqual(built, ['capture_in_person_calendar_revision', 'enqueue_in_person_calendar_revision',
-                                 'entry_finish_google_delivery', 'provider_calendar_resource'])
+        # 093: the two triggers of 040 go by `calendar_copy`, the one place that names a visit's calendar for them.
+        self.assertEqual(built, ['calendar_copy', 'entry_finish_google_delivery', 'provider_calendar_resource'])
         tested = self.db.value("SELECT jsonb_agg(p.proname ORDER BY p.proname) FROM pg_proc p WHERE p.pronamespace="
                                "'appointment_system'::regnamespace AND p.prosrc ~ $q$\\^calendar_$q$;")
         self.assertEqual(tested, ['calendar_provider', 'google_resource_owner', 'resource_scopes_valid'])
@@ -340,7 +340,7 @@ class DirectPerPhoneSQL(BookingV3Fixture):
         self.assertIsNone(self.db.value("SELECT to_jsonb(to_regprocedure('appointment_system.direct_open_limit(jsonb)'));"))
 
 class PrivateCopySQL(MeetV3Fixture):
-    """G1b: a format 3 visit with a provider the private map names queues 040's private copy; nothing else does."""
+    """G1b: a format 3 visit with a provider the private map names queues 040's private copy."""
 
     def offer(self, meetings):
         doc = base()
@@ -354,7 +354,7 @@ class PrivateCopySQL(MeetV3Fixture):
         return int(self.db.scalar("SELECT count(*) FROM appointment_system.delivery_jobs WHERE kind='booking_calendar' "
                                   "AND recipient_role='calendar' AND booking_id=" + literal(booking['booking']) + ';'))
 
-    def test_a_mapped_visit_queues_her_private_copy_and_a_call_queues_nothing(self):
+    def test_a_mapped_visit_queues_her_private_copy_and_so_does_a_call_since_093(self):
         self.offer(['in_person', 'phone', 'google_meet'])
         self.declare('asha')
         visit = self.paid(meeting='in_person')
@@ -364,7 +364,8 @@ class PrivateCopySQL(MeetV3Fixture):
         self.assertEqual((job['service_snapshot']['meeting'], job['service_snapshot']['location'], job['resource_id']),
                          ('in_person', PLACE, 'asha'))
         call = self.paid(meeting='phone', start=self.at('11:00'), order='order_call', payment='pay_call')
-        self.assertEqual(self.copies(call), 0)
+        # Changed behaviour (093, her calendar connected; `test_sql_calendar_copies`): until then a call queued nothing.
+        self.assertEqual(self.copies(call), 1)
         meet = self.paid(meeting='google_meet', start=self.at('10:00', self.local_day(3)), order='order_meet', payment='pay_meet')
         self.assertEqual(self.copies(meet), 1)
 
@@ -388,9 +389,8 @@ class PrivateCopySQL(MeetV3Fixture):
                          {'asha': NOTIFY['asha'], 'bina': NOTIFY['bina']})
 
 
-class ConvertedCalendarSQL(MeetV3Fixture):
-    """G7: on a converted one-provider website (its provider is `default`), her calendar is the website's own
-    `calendar` with the grant 1.x stored, alone or combined with the sheet; nothing about the grant changes."""
+class ConvertedFixture(MeetV3Fixture):
+    """A converted one-provider website (its provider is `default`): her calendar is the website's own `calendar`."""
 
     def converted(self, combined=False, **state):
         self.document = converted()
@@ -409,6 +409,11 @@ class ConvertedCalendarSQL(MeetV3Fixture):
 
     def ready(self):
         return self.db.scalar("SELECT appointment_system.meeting_ready('default','google_meet');")
+
+
+class ConvertedCalendarSQL(ConvertedFixture):
+    """G7: on a converted one-provider website (its provider is `default`), her calendar is the website's own
+    `calendar` with the grant 1.x stored, alone or combined with the sheet; nothing about the grant changes."""
 
     def test_readiness_and_the_owner_s_pages_name_provider_default(self):
         for combined in (False, True):

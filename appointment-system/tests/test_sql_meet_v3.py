@@ -159,6 +159,10 @@ class MeetV3Fixture(StaffV3Fixture):
 
     def connect(self,name):
         """Her one-time consent through the owner's real routes: start, consume, stage, finish."""
+        return self.company._call('SELECT appointment_system.finish_resource_consent(%s,%s,%s,%s)',('company',self.token,self.csrf,self.consented(name)))
+
+    def consented(self,name):
+        """Her consent given and staged, not finished yet; the attempt."""
         attempt,grant,state,browser=str(uuid4()),str(uuid4()),uuid4().hex*2,uuid4().hex*2
         # Since 064 no login calls start_resource_consent (the plug starts consents through its connection link): the attempt
         # is recorded as that start records it; consume, stage and finish run as the company login, as before.
@@ -167,7 +171,7 @@ class MeetV3Fixture(StaffV3Fixture):
         self.assertEqual(self.company._call('SELECT appointment_system.consume_resource_consent(%s,%s,%s)',('company',state,browser))['resource'],'calendar_'+name)
         self.assertTrue(self.company._call('SELECT appointment_system.stage_resource_consent(%s,%s,%s,%s,%s,%s,%s,%s)',
             ('company',attempt,state,'synthetic-'+name,NOTIFY[name],'encrypted-grant'*20,Jsonb(sorted(RESOURCE_SCOPES['calendar'])),None)))
-        return self.company._call('SELECT appointment_system.finish_resource_consent(%s,%s,%s,%s)',('company',self.token,self.csrf,attempt))
+        return attempt
 
 
 class MapSQL(MeetV3Fixture):

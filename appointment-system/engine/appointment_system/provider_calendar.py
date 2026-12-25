@@ -1,7 +1,7 @@
 """One confined Google Calendar client for a provider's own declared calendar.
 
-Shared by the in-person private copy and the format-3 Meet adapter. A request may
-reach only the declared owner's events URL or one deterministic event below it,
+Shared by the in-person private copy, the format-3 Meet adapter and its chat and
+call copies. A request may reach only the declared owner's events URL or one deterministic event below it,
 with GET, POST or DELETE, an `If-Match` header only on DELETE, and exactly the
 query parameters its adapter declares for that method. Nothing here retries.
 """
@@ -23,9 +23,9 @@ MAX_RESPONSE = 262144
 
 class ProviderCalendar:
     def __init__(self, access, resource, *, post_params, delete_params, transport=None, legacy_default=False):
-        """`legacy_default` (G7, gains section 8): only a Meet for the legacy provider `default` of a converted
-        one-provider website may use the website's own `calendar`, with its `client` role and the 1.x grant as it was
-        stored; every other resource keeps the exact one-resource rule."""
+        """`legacy_default` (G7, gains section 8): only a Meet (since 093 also a chat's or a call's copy) for the legacy
+        provider `default` of a converted one-provider website may use the website's own `calendar`, with its `client`
+        role and the 1.x grant as it was stored; every other resource keeps the exact one-resource rule."""
         if type(resource) is not str:
             raise WorkspaceFailure('google_calendar_binding_invalid')
         role = resource_roles().get(resource)

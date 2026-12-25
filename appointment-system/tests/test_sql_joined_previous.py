@@ -2,7 +2,8 @@
 (`joined_walk.py`), whose answers must be the same: the public read, the free times, the checkout and its refusals, "My
 booking", every action of the plug it uses, as the master, the owner and two advisers, and every email with its files. Only
 `plug.hello` may say more: its `features`, by which the room knows this release. And one thing is less: the part of the money
-given back in the walk was the same "Payment to check" twice, and is one email now (091).
+given back in the walk was the same "Payment to check" twice, and is one email now (091). A payment to check also names its
+payment and what of it was paid and went back (093).
 Then the same with a database that 2.0.0-rc.2 filled and this release's migrations brought up.
 
 Runs only when asked, because it takes about twenty minutes and starts its target afresh several times:
@@ -35,6 +36,16 @@ def differences(old, new, at=''):
         return [f'{at} {when}: {str(item)[:300]}' for when, here, there in (('only before', old, new), ('only now', new, old))
                 for item in here if item not in there] or [f'{at}: {len(old)} | {len(new)}']
     return [] if old == new else [f'{at}: {str(old)[:160]} | {str(new)[:160]}']
+
+
+MONEY = {'payment_id', 'paid_paise', 'returned_paise', 'paid_at'}
+
+
+def before_093(answer):
+    """The answer without what 093 adds to a payment case."""
+    if type(answer) is dict:
+        return {name: before_093(value) for name, value in answer.items() if not (MONEY <= answer.keys() and name in MONEY)}
+    return [before_093(item) for item in answer] if type(answer) is list else answer
 
 
 @unittest.skipUnless(TARGET and (PREVIOUS / 'release.json').is_file(), 'An owned target of its own and 2.0.0-rc.2 beside this one are required.')
@@ -80,6 +91,8 @@ class Previous(unittest.TestCase):
             if ' plug.hello' in name:
                 self.assertLess(*(set(answer['body']['features']) for answer in pair), name)
                 pair = [answer | {'body': {key: value for key, value in answer['body'].items() if key != 'features'}} for answer in pair]
+            if ' payments.list' in name or ' site.state' in name:
+                pair = pair[0], before_093(pair[1])
             if name == 'letters cancelled twice':
                 self.assertEqual(pair, (1, 0), 'one refund, one letter')
                 continue

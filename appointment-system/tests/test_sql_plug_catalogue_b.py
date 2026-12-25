@@ -519,8 +519,9 @@ class Retry(PartB):
         jobs = {(row['recipient_role']): row['id'] for row in self.db.value(
             "SELECT jsonb_agg(jsonb_build_object('id',id,'recipient_role',recipient_role)) FROM appointment_system.delivery_jobs "
             'WHERE booking_id=' + literal(booking['booking']) + ';')}
-        self.db.sql("UPDATE appointment_system.delivery_jobs SET state='needs_review' WHERE booking_id=" +
-                    literal(booking['booking']) + ';')
+        # Every try used up, as the worker leaves them: "Try again" starts the count afresh (093).
+        self.db.sql("UPDATE appointment_system.delivery_jobs SET state='needs_review',attempts=20,last_error_code='job_attempt_limit' "
+                    'WHERE booking_id=' + literal(booking['booking']) + ';')
         self.assertEqual(self.call('client_owner', 'studio_site_retry', str(uuid4()), 'delivery:' + jobs['agency_sheet'], 0,
                                    NOTE), {'code': 'item_unavailable'})
         self.assertEqual(self.call('client_staff', 'studio_site_retry', str(uuid4()), 'delivery:' + jobs['agency_sheet'], 0,
@@ -530,8 +531,9 @@ class Retry(PartB):
         operation = str(uuid4())
         self.assertEqual(self.call('client_staff', 'studio_site_retry', operation, 'delivery:' + jobs['client'], 0, NOTE),
                          {'code': 'retry_queued', 'revision': 1})
-        self.assertEqual(self.db.scalar('SELECT state FROM appointment_system.delivery_jobs WHERE id=' +
-                                        literal(jobs['client']) + ';'), 'pending')
+        for role in ('client', 'agency_sheet'):
+            self.assertEqual(self.db.value('SELECT jsonb_build_array(state,attempts) FROM appointment_system.delivery_jobs WHERE id=' +
+                                           literal(jobs[role]) + ';'), ['pending', 0], role)
         self.assertEqual(self.call('client_staff', 'studio_site_retry', operation, 'delivery:' + jobs['client'], 0, NOTE),
                          {'code': 'retry_queued', 'revision': 1})
         # Back to a needs-review state: within the minute the same item waits.
@@ -757,6 +759,27 @@ class PlugHandlers(PartB):
             wiring=SimpleNamespace(company=CompanyStatus(self.db), portal_store=Portal(self.db), wake=None, publisher=None,
                                    studio=None))
         return part_b.HANDLERS[action](ctx)
+
+    def test_the_master_closes_a_payment_that_is_kept(self):
+        """093: the case names its payment on Home and in Payments alike, and `payments.done` closes it as kept."""
+        booking = self.book('asha', local(3, '10:00'), payment='online', paid=True)
+        payment = self.db.scalar('SELECT payment_id FROM appointment_system.accepted_payments WHERE booking_id=' + literal(booking['booking']) + ';')
+        case = str(uuid4())
+        self.db.sql('INSERT INTO appointment_system.payment_cases(id,booking_id,event_key,reason) VALUES(' + literal(case) + ',' +
+                    literal(booking['booking']) + ',' + literal(payment + ':additional_payment') + ",'additional_payment');")
+        self.addCleanup(self.db.sql, 'DELETE FROM appointment_system.payment_cases WHERE id=' + literal(case) + ';')
+        status, listed = self.run_action('master', 'payments.list', {})
+        item, = listed['to_do']['cases']
+        self.assertEqual((status, item['case_id'], item['payment_id'], item['paid_paise'], item['returned_paise'], item['revision']),
+                         (200, case, payment, 60000, 0, 0))
+        self.assertIsNotNone(item['paid_at'])
+        shown, = self.kinds(self.state('master'), 'payment_case')
+        self.assertEqual({name: shown[name] for name in item}, item)
+        body = {'operation_id': str(uuid4()), 'kind': 'kept', 'case_id': case, 'expected_revision': 0, 'reason': NOTE}
+        self.assertEqual(self.run_action('master', 'payments.done', body), (200, {'code': 'payment_kept', 'revision': 1}))
+        self.assertEqual(self.run_action('master', 'payments.done', body), (200, {'code': 'payment_kept', 'revision': 1}))
+        self.assertEqual(self.run_action('master', 'payments.list', {})[1]['to_do']['cases'], [])
+        self.assertEqual(self.kinds(self.state('master'), 'payment_case'), [])
 
     def test_every_new_action_for_each_role_it_has(self):
         booking = self.book('asha', local(3, '10:00'), payment='online', paid=True)

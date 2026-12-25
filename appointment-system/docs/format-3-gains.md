@@ -59,13 +59,14 @@ The plug's client projection (`plug_settings_projection`, 063; its Python twin i
 
 **Public read.** For a service carrying `meetings`, the service entry gains `meetings: [{"kind": …, "bookable": true|false}]` in the document's order; a service without `meetings` gets no new member (byte-identical answers). Per-service `location` is served where today's website `location` is served.
 
-**Messages.** Messages, calendar files and both languages' pack words follow the chosen kind. The Meet lane (`booking_calendar` with a Meet) runs only for `google_meet`.
+**Messages.** Messages, calendar files and both languages' pack words follow the chosen kind. The Meet lane (`booking_calendar` with a Meet) runs only for `google_meet`; the private entries of the other kinds are in §3.
 
 ## 3. G1b — in-person visits copied to the provider's own calendar
 
 Under format 3, when `resource_calendars` maps a provider id, an `in_person` booking with that provider queues 040's private copy (booking reference and times only; no visitor details, no Meet, no attendee) and completes it through the same private-copy branch. Without a map nothing is queued and booking is unaffected.
 - `resource_calendar_map_valid` (046:18, re-made in 065) admits format 3 provider ids (active or draft providers of the saved document), **never `default`**. Before chunk 02 it refused a private calendar map on format 3 ("until P2"), and the settings save calls it (`company_save_settings`, 064:355-357, and its re-make in 066), so 065's re-make lifts the refusal for format 3 only.
 - A map entry never changes a `google_meet` booking: the Meet lane keeps using `provider_calendar_resource`.
+- Since 093 (2.0.0-rc.5) a `chat` and a `phone` booking have a private entry in her calendar too, once she connected it ([format-3-meet.md](format-3-meet.md), "Chats and audio calls in her calendar").
 
 ## 4. G2 — the legacy provider id `default`
 

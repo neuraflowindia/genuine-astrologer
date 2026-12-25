@@ -39,7 +39,7 @@ CONFLICT = frozenset({'appointment_unavailable', 'booking_unavailable', 'revisio
                       'timezone_changed', 'upgrade_required', 'original_time_review_required', 'resource_unavailable',
                       'service_unavailable', 'closure_not_found', 'support_verification_unavailable', 'support_wait',
                       # Chunk 04 (078, A2, RD-89): `direct_limit_reached` is no longer an engine answer.
-                      'item_unavailable', 'refund_not_verified', 'resource_not_verified',
+                      'item_unavailable', 'refund_not_verified', 'resource_not_verified', 'payment_not_kept',
                       'record_unavailable', 'check_running', 'consent_unavailable', 'consent_changed',
                       'cancel_not_started', 'cancel_too_late', 'retry_unavailable', 'retry_wait'})
 # The engine's answer when it no longer accepts the lease's session.

@@ -55,7 +55,7 @@ class Announced(unittest.TestCase):
     def test_the_names_are_these(self):
         self.assertEqual(PLUG_FEATURES, {'filled_profile', 'meeting_chat', 'contact_rule', 'email_required', 'online_only',
                                          'notice_bands', 'full_day', 'fee_per_way', 'refund_then_move', 'self_cancel',
-                                         'cancelled_row'})
+                                         'cancelled_row', 'payment_kept'})
 
     def test_the_contract_s_table_gives_a_client_every_member_the_code_does(self):
         """Section 7's table is what the room is built from: a member without a row reads as the master's alone (rc.3's S3)."""

@@ -208,8 +208,9 @@ class BookingNumber(BaseModel):
 
 
 class PaymentDone(CalendarAction):
-    """`payments.done` for one payment case: a refund made and seen (`refund`) or a dispute reviewed (`dispute`)."""
-    kind: str = Field(pattern=r'^(?:refund|dispute)$')
+    """`payments.done` for one payment case: a refund made and seen (`refund`), a dispute reviewed (`dispute`) or a payment
+    that is kept (`kept`)."""
+    kind: str = Field(pattern=r'^(?:refund|dispute|kept)$')
     case_id: UUID
     expected_revision: int = Field(ge=0, lt=2147483647, strict=True)
 
@@ -574,14 +575,19 @@ def fees_save(ctx):
 
 # ---------- payments ----------
 
+# `payments.done`'s kinds for a payment case, each with its function and the answer that says it is closed.
+CASE_KINDS = {'refund': ('studio_inbox_refund_verified', 'refund_verified'),
+              'dispute': ('studio_inbox_resource_reviewed', 'resource_reviewed'),
+              'kept': ('studio_inbox_payment_kept', 'payment_kept')}
+
+
 @_checked('payments.done')
 def payment_done(ctx):
-    """The master's To do for one payment case: `refund` (a refund made, seen in a full-refund observation) or
-    `dispute` (a dispute reviewed)."""
+    """The master's To do for one payment case: `refund` (a refund made, seen in a full-refund observation), `dispute`
+    (a dispute reviewed) or `kept` (the money stays, as the business and the customer agreed; 093)."""
     _company(ctx)
     body = _model(PaymentDone, ctx.body)
-    name, success = (('studio_inbox_refund_verified', 'refund_verified') if body.kind == 'refund'
-                     else ('studio_inbox_resource_reviewed', 'resource_reviewed'))
+    name, success = CASE_KINDS[body.kind]
     value = _staff_call(ctx, name, body.operation_id, 'payment:' + str(body.case_id), body.expected_revision,
                         body.reason)
     return _woken(ctx, _engine(value, {success}))

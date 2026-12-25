@@ -7,6 +7,7 @@ from .google_workspace import Workspace, WorkspaceFailure
 from .booking_format import format_3
 from .in_person_calendar import InPersonCalendar, calendar_resource
 from .provider_meeting import ProviderMeeting, meeting_resource
+from .provider_talk import ProviderTalk
 from .recovery import delay_for
 
 ATTENTION = frozenset({'google_appointment_ended','google_event_mismatch','google_meeting_invalid','google_meeting_unavailable',
@@ -56,12 +57,14 @@ def run_google_delivery_once(store, services, *, transport=None,resource=None,me
                 if format_3(payload):
                     # Her own declared calendar only; a format-3 Meet reaches the owner's calendar only for the
                     # legacy provider `default` of a converted one-provider website (G7: provider_calendar_resource).
-                    resource_name=meeting_resource(payload)
+                    # A chat or an audio call has a private copy there and no Meet (093).
+                    adapter=ProviderTalk if payload['service_snapshot'].get('meeting') in ProviderTalk.MEETINGS else ProviderMeeting
+                    resource_name=meeting_resource(payload,adapter.MEETINGS)
                     resources=getattr(services,'resources',None)
                     if resources is None:raise GoogleFailure('google_connection_unavailable')
                     access=refresh_resource_connection(store,resources,resource_name)
-                    workspace=ProviderMeeting(access,resource_name,transport=transport,pack=meeting_pack(store),
-                                              mode=message_mode if message_mode is not None else getattr(services,'message_mode',None))
+                    workspace=adapter(access,resource_name,transport=transport,pack=meeting_pack(store),
+                                      mode=message_mode if message_mode is not None else getattr(services,'message_mode',None))
                 else:
                     access = refresh_connection(store, services, 'client',resource='calendar')
                     workspace = Workspace(access, transport=transport)

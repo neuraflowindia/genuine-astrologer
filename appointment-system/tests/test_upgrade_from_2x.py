@@ -39,13 +39,14 @@ from tools.install.package import build, inventory
 from .test_move_interrupted_migration import SCHEMA
 
 RELEASE = Path(__file__).resolve().parents[1]
-# What this release adds to each: the last migration it had, and whether the ways to talk, the refund rule and the
-# customer's own cancelling (085-091, 2.0.0-rc.3) are new to it.
-EARLIER_RELEASES = {'2.0.0-rc.2': ('084_', True), '2.0.0-rc.3': ('091_', False)}
+# What this release adds to each: the last migration it had, whether the ways to talk, the refund rule and the
+# customer's own cancelling (085-091, 2.0.0-rc.3) are new to it, and whether its own `bind-worker` takes a database that is
+# further than itself (2.0.0-rc.3's refuses one, so the guide has a line for the way back).
+EARLIER_RELEASES = {'2.0.0-rc.2': ('084_', True, True), '2.0.0-rc.3': ('091_', False, False), '2.0.0-rc.4': ('092_', False, True)}
 EARLIER = RELEASE.parent / os.environ.get('BOOKING_UPGRADE_PROOF_EARLIER', '2.0.0-rc.2')
 TARGET = os.environ.get('BOOKING_UPGRADE_PROOF_TARGET')
 AGE = os.environ.get('BOOKING_AGE_BINARY')
-LAST_EARLIER, WAYS_ARE_NEW = EARLIER_RELEASES[EARLIER.name]
+LAST_EARLIER, WAYS_ARE_NEW, BINDS_BACK = EARLIER_RELEASES[EARLIER.name]
 MIGRATIONS = RELEASE / 'engine/appointment_system/migrations'
 ADDED = sum(path.name > LAST_EARLIER + '~' for path in MIGRATIONS.glob('[0-9][0-9][0-9]_*.sql'))
 # The website's own limit on a lock (`connection.py`): a visitor who waits longer is told to try again.
@@ -89,6 +90,9 @@ TABLES = ("SELECT coalesce(jsonb_object_agg(t,names),'{}') FROM (SELECT c.relnam
           "c.relkind IN ('r','p') AND NOT c.relispartition AND a.attnum>0 AND NOT a.attisdropped GROUP BY c.relname) s")
 # What each of the three people of the room is told about this website: its release, and what it can do.
 HELLO = {who + ' plug.hello' for who in ('master', 'owner', 'staff')}
+# What 093 (2.0.0-rc.5) tells of every open payment case besides, in the two answers of the room that hold them: which
+# payment it is about, what was paid with it and when, and what went back.
+MONEY, CASES = {'payment_id', 'paid_paise', 'returned_paise', 'paid_at'}, {'master payments.list', 'master site.state'}
 MOVE = "to_regprocedure('appointment_system.studio_appointment_reschedule(text,text,text,uuid,uuid,integer,text,timestamptz)')"
 
 
@@ -257,7 +261,7 @@ class UpgradeFrom2x(unittest.TestCase):
         for name in inventory(RELEASE):
             (source / name).parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(RELEASE / name, source / name)
-        cls.digest = build(source, release='2.0.0-rc.4', test_copy=True)['content_digest']
+        cls.digest = build(source, release='2.0.0-rc.5', test_copy=True)['content_digest']
         cls.earlier_digest = json.loads((EARLIER / 'release.json').read_text())['content_digest']
         cls.project, cls.installed = project, []
         for release, action in ((EARLIER, 'install'), (source, 'upgrade')):
@@ -343,11 +347,24 @@ class UpgradeFrom2x(unittest.TestCase):
             self.assertGreater(len(one), 20000)
             # The room's own key, met for the first time by each process, is noted when it is used.
             differing = {path[0] for path in one.keys() | two.keys() if one.get(path, ...) != two.get(path, ...)
-                         and path not in moving | moving_too and path[:2] != ('plug state', 'seen_kids')}
+                         and path not in moving | moving_too and path[:2] != ('plug state', 'seen_kids')
+                         and not (path[0] in CASES and path[-1] in MONEY and path not in one)}
             found = differing if found is None else found & differing
             if found <= HELLO:
                 break
         return found
+
+    def every_case_tells_its_money(self, folder):
+        """The four facts that `unlike` lets pass stand in each open payment case, and are new nowhere else."""
+        told = self.answers(folder, 'upgraded')[0]
+        new = told.keys() - self.answers(EARLIER, 'earlier')[0].keys()
+        cases = {path[:-1] for path in told if path[0] in CASES and path[-1] == 'case_id'}
+        self.assertEqual({path[0] for path in cases}, CASES)
+        self.assertEqual({path for path in new if path[0] in CASES}, {case + (name,) for case in cases for name in MONEY})
+
+    def delivery_jobs(self):
+        """Every row by its id."""
+        return {row['id']: row for row in self.db.value('SELECT jsonb_agg(to_jsonb(d)) FROM appointment_system.delivery_jobs d;')}
 
     # ---- the upgrade itself ----
 
@@ -379,10 +396,21 @@ class UpgradeFrom2x(unittest.TestCase):
             self.assertGreater(self.rows[table][0], 0, table)
 
     def test_bind_worker_changes_only_the_workers_release(self):
+        """And gives the coming calls the entry in her calendar that 093 brings; no work of before is touched."""
         self.assertEqual({name: self.bind_output[name] for name in ('status', 'before', 'changed', 'release_digest')},
                          {'status': 'bound', 'before': 'other', 'changed': True, 'release_digest': self.digest})
+        self.back_to('upgraded')
+        before = self.delivery_jobs()
         self.back_to('bound')
-        self.assertEqual(self.changed(), {'schema_migrations', 'worker_release'})
+        self.assertEqual(self.changed(), {'schema_migrations', 'worker_release', 'delivery_jobs'})
+        after = self.delivery_jobs()
+        self.assertEqual({job: after.get(job) for job in before}, before)
+        calls = self.db.value("SELECT jsonb_agg(id) FROM appointment_system.bookings WHERE state='confirmed' AND starts_at>clock_timestamp() "
+                              "AND resource_id='meera' AND service_snapshot->>'meeting'='phone';")
+        self.assertGreater(len(calls), 1)
+        self.assertEqual(sorted((job['booking_id'], job['kind'], job['recipient_role'], job['state'], job['attempts'])
+                                for name, job in after.items() if name not in before),
+                         sorted((booking, 'booking_calendar', 'calendar', 'pending', 0) for booking in calls))
 
     def test_the_check_names_each_step_until_it_is_done_and_a_second_run_changes_nothing(self):
         for stage, missing in (('earlier', ['install-schema']), ('upgraded', ['bind-worker']), ('bound', [])):
@@ -427,12 +455,12 @@ class UpgradeFrom2x(unittest.TestCase):
         self.assertEqual(repeated, self.catalogue())
 
     def test_a_long_reader_stops_the_upgrade_cleanly(self):
-        """The nightly copy, for example, holds every table while it reads. What comes after 2.0.0-rc.3 waits for no
-        reader, only for someone who holds the waiting work."""
+        """The nightly copy, for example, holds every table while it reads. What comes after 2.0.0-rc.3 waits for a reader of
+        the room's notes only (093)."""
         self.back_to('earlier')
         with psycopg.connect(host=self.folder, dbname='postgres', user='postgres') as reader:
             reader.execute('SELECT count(*) FROM appointment_system.bookings' if WAYS_ARE_NEW else
-                           'UPDATE appointment_system.delivery_jobs SET attempts=attempts WHERE false')
+                           'SELECT count(*) FROM appointment_system.staff_reviews')
             refusal = self.setup('install-schema', code=1)
             self.assertEqual((self.applied(), self.catalogue(), self.digests()), (self.checksums, self.schema, self.rows))
             # How the operator tells this from a wrong address (docs/upgrade-2x.md, section 4): `check` waits for nobody.
@@ -444,10 +472,12 @@ class UpgradeFrom2x(unittest.TestCase):
 
     def test_every_answer_of_the_earlier_website_is_the_same_on_the_upgraded_database(self):
         self.assertEqual(self.unlike(EARLIER, 'upgraded'), set())
+        self.every_case_tells_its_money(EARLIER)
 
     def test_every_answer_of_this_website_is_the_earlier_ones(self):
         """But for its release and the list of what it can do."""
         self.assertEqual(self.unlike(RELEASE, 'upgraded'), HELLO)
+        self.every_case_tells_its_money(RELEASE)
 
     # ---- the minutes between ----
 
@@ -457,6 +487,9 @@ class UpgradeFrom2x(unittest.TestCase):
         for stage in ('earlier', 'upgraded'):
             self.back_to(stage)
             said[stage] = [self.site(EARLIER, command) for command in ('half_way', 'carry_on', 'worker')]
+        # The two calls booked meanwhile have their entry in her calendar to make (093); the rest is the same.
+        waiting = [said[stage][2]['due'].pop('booking_records') for stage in ('earlier', 'upgraded')]
+        self.assertEqual(waiting[1] - waiting[0], 2)
         self.assertEqual(said['upgraded'], said['earlier'])
         half_way, steps, worker = said['upgraded']
         self.assertEqual(half_way, {'message': True, 'email': True, 'calendar': True, 'states': ['sent', 'completed', 'retry_wait']})
@@ -547,7 +580,7 @@ class UpgradeFrom2x(unittest.TestCase):
 
     def bind_earlier(self):
         """The earlier release's own command; 2.0.0-rc.3's accepts no later migration, so the guide has a line for it."""
-        if WAYS_ARE_NEW:
+        if BINDS_BACK:
             bound = self.setup('bind-worker', project=self.earlier_project)
             self.assertEqual((bound['before'], bound['release_digest']), ('other', self.earlier_digest))
             return

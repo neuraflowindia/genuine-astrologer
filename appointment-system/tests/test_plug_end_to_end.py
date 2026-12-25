@@ -524,8 +524,8 @@ class Journeys(Website):
 
         # The payments To do: the engine judges each case; the plug passes its answer on and records the booking.
         case = self.case(asha)
-        # No refund or dispute was ever observed on it, so the engine refuses both; the plug passes that on.
-        for kind, code in (('refund', 'refund_not_verified'), ('dispute', 'resource_not_verified')):
+        # No payment, refund or dispute was ever observed on it, so the engine refuses all three; the plug passes that on.
+        for kind, code in (('refund', 'refund_not_verified'), ('dispute', 'resource_not_verified'), ('kept', 'payment_not_kept')):
             self.refused(session, 'payments.done', {'operation_id': room.operation(), 'kind': kind, 'case_id': case,
                                                     'expected_revision': 0, 'reason': 'Reviewed from the room'},
                          code=code, status=409)

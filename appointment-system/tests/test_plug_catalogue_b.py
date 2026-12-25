@@ -175,6 +175,7 @@ class Shapes(TestCase):
             ('inquiries.answered', BODIES['inquiries.answered'] | {'expected_revision': None}),
             ('payments.list', {'before': 7}),
             ('payments.done', BODIES['payments.done'] | {'kind': 'refund'}),
+            ('payments.done', BODIES['payments.done'] | {'kind': 'kept'}),
             ('payments.done', PART_A_BODIES['payments.done'] | {'kind': 'refund_owed'}),
             ('payments.done', BODIES['payments.done'] | {'case_id': CLAIM}), ('website.read', {'a': 1}),
             ('connections.finish', {}), ('plug.hello', {}), ('site.retry', [])]

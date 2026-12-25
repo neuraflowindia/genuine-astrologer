@@ -1,6 +1,6 @@
 # Upgrading an installed 2.x website to this release
 
-For whom: the team member who takes a website that runs 2.0.0-rc.2 or 2.0.0-rc.3 to 2.0.0-rc.4 in place, with its
+For whom: the team member who takes a website that runs 2.0.0-rc.2, 2.0.0-rc.3 or 2.0.0-rc.4 to 2.0.0-rc.5 in place, with its
 bookings, settings and messages. A 1.x website moves another way ([move-from-1x.md](move-from-1x.md)).
 
 The project folder is the website's own folder, the one holding `appointment-system/` and `appointment-settings/`; run
@@ -17,11 +17,21 @@ every command from inside it. The names here are invented.
 **Online booking stays on the whole time.** The database goes first because the earlier website works completely on the
 upgraded database, while the new website on a database of before can do everything old and nothing new.
 
-**From 2.0.0-rc.3** the same steps, and less: this release adds one fix to it (092: a booking or an enquiry waits to be
-copied into a Google Sheet only where the website has that sheet; [format-3-meet.md](format-3-meet.md), "A website without
-the spreadsheets"). There is no new message pack and no new setting, so step 5 is the checks and section 6 does not apply;
-no background workflow is rewritten; and the website can go back at any time (section 5). What this guide says of new lines
-and new settings is for a website that comes from 2.0.0-rc.2.
+**From 2.0.0-rc.4** the same steps, and less. This release adds three things to it (093):
+
+- a payment that is kept on purpose (paid twice, or another amount) can be closed as kept, not only as refunded
+  ([room-plug.md](room-plug.md), `payments.done`);
+- text chats and audio calls stand in the person's Google Calendar once it is connected
+  ([format-3-meet.md](format-3-meet.md), "Chats and audio calls in her calendar"). A website whose calendar is connected
+  already gets the coming ones in step 4, when the worker is bound; the others notice nothing;
+- "Try again" on an entry that failed 20 times works: the count starts afresh.
+
+There is no new message pack and no new setting, so step 5 is the checks and section 6 does not apply; no background
+workflow is rewritten; and the website can go back at any time (section 5).
+
+**From 2.0.0-rc.3** the same as from 2.0.0-rc.4, with one fix more (092: a booking or an enquiry waits to be copied into a
+Google Sheet only where the website has that sheet; [format-3-meet.md](format-3-meet.md), "A website without the
+spreadsheets"). What this guide says of new lines and new settings is for a website that comes from 2.0.0-rc.2.
 
 ## What the visitors and the team notice
 
@@ -34,6 +44,11 @@ and new settings is for a website that comes from 2.0.0-rc.2.
 
 So do steps 2, 3 and 4 one after the other, before the next daily copy, and 3 and 4 within minutes. Nothing that waits is
 lost and nothing is sent twice.
+
+One thing may show for these minutes, only where a calendar is connected already, or is connected between steps 2 and 4,
+and only for a chat or a call that is booked, moved, corrected or cancelled then: the earlier worker does not know such a
+calendar entry, so the room lists it as not in the calendar. Step 4 puts it right by itself: binding the new worker starts
+those entries afresh. The booking and its emails are right all the time.
 
 ## 1. Before
 
@@ -79,7 +94,7 @@ The two ids are in `appointment-settings/project.json`. The answer says `"status
 `release_digest`, `rollback` (where the earlier package was put; keep it until the end) and `workflows`. Settings and
 the website's own files are not touched, but for the background workflows it already has in `.github/workflows/`:
 
-- `written` names those brought to this release, for the website's own branch: none from 2.0.0-rc.3; from 2.0.0-rc.2 the two
+- `written` names those brought to this release, for the website's own branch: none from 2.0.0-rc.3 or later; from 2.0.0-rc.2 the two
   of the daily copy (`appointment-database-backup.yml` and `appointment-backup-validation.yml`), which hand on one more secret:
   `BOOKING_PERSON_EMAILS`, which keeps people's addresses out of the project file
   ([contained-setup.md](contained-setup.md), "The people's addresses"). The secret itself is needed only once the
@@ -162,8 +177,8 @@ email keeps the key by which the provider recognises it, so nobody gets it twice
 
 ## 5. Going back, and until when
 
-**The website can go back until a new message pack or a new setting has been used** (section 6); to 2.0.0-rc.3, which
-has them all, at any time. Until then:
+**The website can go back until a new message pack or a new setting has been used** (section 6); to 2.0.0-rc.3 and
+2.0.0-rc.4, which have them all, at any time. Until then:
 
 1. publish the commit noted before, and the worker's version noted before;
 2. put the earlier package back in the folder (from `.appointment-rollbacks/`, or that commit) and run its own
@@ -174,7 +189,10 @@ has them all, at any time. Until then:
 
 The database stays upgraded: the earlier website works on it completely, and reads every booking made or changed in the
 meantime. Two things do not work after going back, so make it short: the earlier package's daily copy refuses
-(`backup_source_migrations_mismatch`), and so does its `install-schema`.
+(`backup_source_migrations_mismatch`), and so does its `install-schema`. Where a calendar is connected, coming chats and
+calls are listed in the room as not in the calendar while the earlier worker runs, and one that is moved or cancelled then
+keeps its old entry in the calendar; the person looks at the website's own list meanwhile. Binding this release's worker
+again puts both right.
 
 **Afterwards, only forward** (from 2.0.0-rc.2). Once a new line, a new setting, a chat booking or a new refund rule is
 in use, the earlier website refuses to save its settings and fees and cannot show those bookings. Mend what is wrong
@@ -228,7 +246,7 @@ What each one does, with an example to copy: the first row, the refund rule and 
 ## Proof
 
 `tests/test_upgrade_from_2x.py` runs all of this on PostgreSQL 16 and 18: a database made and filled by the earlier
-release's own code (2.0.0-rc.2 and 2.0.0-rc.3, one run for each; some twenty bookings of every kind, messages in hand,
+release's own code (2.0.0-rc.2, 2.0.0-rc.3 and 2.0.0-rc.4, one run for each; some twenty bookings of every kind, messages in hand,
 codes, links, settings, the room's sessions), upgraded with the installed copy's own commands while others read and
 write, also from a fifth of a second away. No earlier row changes but the list of installed files and, in step 4, the
 worker's release (and, on a website without a Google Sheet, the copies that waited for one, which are closed:

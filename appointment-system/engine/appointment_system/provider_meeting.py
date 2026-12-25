@@ -39,6 +39,7 @@ def event_words(booking, pack):
     try:
         snapshot = booking['service_snapshot']
         language = snapshot.get('message_language')
+        meeting = snapshot['meeting']
         if language not in pack.languages:
             return None
         values = {'service': message_pack._localised(snapshot.get('names'), language) or snapshot['name']}
@@ -47,7 +48,7 @@ def event_words(booking, pack):
             values['number'] = message_pack.form(pack, language, 'number', a=number[:4], b=number[4:])
             values['bookingNo'] = number
         words = {}
-        for key in pack.index[message_pack.calendar_key(pack, language, 'google_meet')]:
+        for key in pack.index[message_pack.calendar_key(pack, language, meeting, booking.get('contact_channel'))]:
             template = pack.templates[key]
             if template.part in ('gTitle', 'gDesc'):
                 if any(values.get(name) in (None, '') for name in template.gaps):
@@ -60,16 +61,17 @@ def event_words(booking, pack):
         return None
 
 
-def meeting_resource(booking):
+def meeting_resource(booking, meetings=('google_meet',)):
     """Her declared calendar, selected only by the immutable format-3 booking itself (G7: through
-    provider_calendar_resource; the legacy provider `default` needs no resource_calendars entry and never has one)."""
+    provider_calendar_resource; the legacy provider `default` needs no resource_calendars entry and never has one).
+    `meetings`: the kinds the asking adapter is for."""
     try:
         resource = booking['resource_id']
         snapshot = booking['service_snapshot']
         calendars = installation().get('resource_calendars', {})
         if (type(resource) is not str or (resource in calendars) == (resource == 'default')
                 or type(snapshot['settings_version']) is not int or snapshot['settings_version'] != 3
-                or snapshot['meeting'] != 'google_meet' or snapshot['resource_id'] != resource
+                or snapshot['meeting'] not in meetings or snapshot['resource_id'] != resource
                 or booking.get('calendar_protocol', 'v1') != 'v1'):
             raise ValueError()
         return provider_calendar_resource(resource)
@@ -78,15 +80,19 @@ def meeting_resource(booking):
 
 
 class ProviderMeeting(ProviderCalendar):
+    # The kinds of booking this adapter is for, and the query parameters of its one POST.
+    MEETINGS = ('google_meet',)
+    POST = {'conferenceDataVersion': 1, 'sendUpdates': 'none'}
+
     def __init__(self, access, resource, *, transport=None, pack=None, mode=None):
-        super().__init__(access, resource, post_params={'conferenceDataVersion': 1, 'sendUpdates': 'none'},
+        super().__init__(access, resource, post_params=self.POST,
                          delete_params={'sendUpdates': 'none'}, transport=transport, legacy_default=True)
         self.pack = pack
         self.mode = mode
 
     def identity(self, booking):
         """The event id and private properties; the email plays no part, so a delete never depends on it."""
-        if meeting_resource(booking) != self.resource:
+        if meeting_resource(booking, self.MEETINGS) != self.resource:
             raise WorkspaceFailure('google_calendar_binding_invalid')
         try:
             reference_id = UUID(str(booking['request_id']))
@@ -123,7 +129,8 @@ class ProviderMeeting(ProviderCalendar):
                 return []
         return [] if email.lower() == self.owner else [{'email': email}]
 
-    def body(self, booking):
+    def shown(self, booking):
+        """What stands in her calendar whatever the kind: the words, the time, her own reminders, and who the event is."""
         identity = self.identity(booking)
         name = booking['service_snapshot'].get('name')
         if type(name) is not str or not name.strip():
@@ -139,10 +146,15 @@ class ProviderMeeting(ProviderCalendar):
             'start': {'dateTime': identity['start'].isoformat(), 'timeZone': booking['practice_timezone']},
             'end': {'dateTime': identity['end'].isoformat(), 'timeZone': booking['practice_timezone']},
             'visibility': 'private', 'reminders': {'useDefault': True},
-            'attendees': self.guests(booking),
             'guestsCanInviteOthers': False, 'guestsCanModify': False, 'guestsCanSeeOtherGuests': False,
             'extendedProperties': {'private': identity['private']},
-            'conferenceData': {'createRequest': {'requestId': identity['id'],
+        }
+
+    def body(self, booking):
+        event = self.shown(booking)
+        return event | {
+            'attendees': self.guests(booking),
+            'conferenceData': {'createRequest': {'requestId': event['id'],
                                                  'conferenceSolutionKey': {'type': 'hangoutsMeet'}}},
         }
 
@@ -179,16 +191,21 @@ class ProviderMeeting(ProviderCalendar):
         except (KeyError, TypeError, ValueError, AttributeError):
             raise WorkspaceFailure('google_event_mismatch') from None
 
-    def ensure_meeting(self, booking):
-        body = self.body(booking)
-        if timestamp(booking['ends_at']) <= datetime.now(timezone.utc):
-            raise WorkspaceFailure('google_appointment_ended')
+    def found_or_made(self, body):
+        """The event under its own identity: read first, made once if absent, read again if another attempt made it."""
         url = self.events + '/' + body['id']
         status, event = self.request('GET', url, statuses=(200, 404))
         if status == 404:
             status, event = self.request('POST', self.events, body=body, statuses=(200, 201, 409))
             if status == 409:
                 _, event = self.request('GET', url)
+        return event
+
+    def ensure_meeting(self, booking):
+        body = self.body(booking)
+        if timestamp(booking['ends_at']) <= datetime.now(timezone.utc):
+            raise WorkspaceFailure('google_appointment_ended')
+        event = self.found_or_made(body)
         self.validate_created(event, booking)
         try:
             conference = event.get('conferenceData', {})

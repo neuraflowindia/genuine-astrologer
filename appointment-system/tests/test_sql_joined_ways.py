@@ -69,7 +69,7 @@ class Journeys(Joined):
         paid = answer.json()['receipt']
         self.assertEqual((paid['appointment_state'], paid['payment_state'], paid['captured_paise'], paid['contact_channel'] if channel else None),
                          ('confirmed', 'captured', fee, channel))
-        self.assertEqual(self.meetings_made(), 1 if way == 'google_meet' else 0)
+        self.assertEqual(self.meetings_made(), 1, 'the video call, the chat or the call in her calendar (093)')
 
         # The emails: the customer's in her language, the adviser's in hers, one of each.
         letters = self.posted()

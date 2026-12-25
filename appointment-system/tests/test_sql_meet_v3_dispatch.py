@@ -1,4 +1,5 @@
-"""P2 end to end on a real database: her Meet from payment to link (plan chunk 04 part A, review R-5), all invented.
+"""P2 end to end on a real database: her Meet from payment to link (plan chunk 04 part A, review R-5), and since 093 the
+private copy of a chat and an audio call; all invented.
 
 One format 3 booking confirmed through the real payment path, its `booking_calendar` job claimed by
 the real worker lane, the real Python dispatch (`run_google_delivery_once`) with the real refresh of a
@@ -7,6 +8,7 @@ an `httpx.MockTransport` that answers like her calendar: not there yet, made wit
 pending, then made with one Meet link. The owner's calendar is connected too, so a fallback to it would
 be possible and would show up as a request; it never does.
 """
+from datetime import datetime,timedelta
 from types import SimpleNamespace
 from unittest.mock import patch
 from uuid import uuid4
@@ -19,6 +21,7 @@ from appointment_system.google_oauth import Grant,RESOURCE_SCOPES,TOKEN,USERINFO
 from appointment_system.google_resources import Resources
 from appointment_system.settings import BusinessSettings,Installation
 from tools.checks.sql_target import literal
+from .settings_v3_cases import base,service
 from .test_google_resources import WEB,cipher,spec
 from .test_sql_meet_v3 import MEET,NOTIFY,MeetV3Fixture
 
@@ -26,6 +29,8 @@ HERS='asha@example.test'
 OWNER='practice@example.test'
 CALENDAR_SCOPES=sorted(RESOURCE_SCOPES['calendar'])
 HER_EVENTS='/calendar/v3/calendars/'+HERS+'/events'
+# Asha's messages are in Hindi, and so are her calendar's places (`calendar_file.CALENDAR_WAYS`).
+CHAT,CALL='व्हाट्सऐप चैट','फ़ोन कॉल'
 
 
 def conference(state):
@@ -35,7 +40,9 @@ def conference(state):
             'entryPoints':[{'entryPointType':'video','uri':MEET},{'entryPointType':'phone','uri':'tel:+1-555-0100'}]}
 
 
-class MeetDispatchSQL(MeetV3Fixture):
+class DispatchFixture(MeetV3Fixture):
+    """The process's own installation, her sealed grant and the owner's, and one Google that answers as her calendar."""
+
     def setUp(self):
         super().setUp()
         self.requests=[];self.created=None
@@ -75,6 +82,10 @@ class MeetDispatchSQL(MeetV3Fixture):
         if url==USERINFO:
             return httpx.Response(200,json={'sub':'synthetic-asha','email':HERS,'email_verified':True})
         self.assertTrue(request.url.path.startswith(HER_EVENTS),request.url.path)
+        return self.events(request)
+
+    def events(self,request):
+        """Her calendar: an event made with its conference pending, then ready."""
         if request.method=='POST':
             body=json.loads(request.content)
             self.created=body|{'organizer':{'email':HERS},'etag':'"synthetic-etag"','status':'confirmed'}
@@ -89,6 +100,8 @@ class MeetDispatchSQL(MeetV3Fixture):
         self.db.sql('UPDATE appointment_system.delivery_jobs SET next_attempt_at=clock_timestamp() WHERE booking_id='+literal(booking['booking'])+
                     " AND kind='booking_calendar';")
 
+
+class MeetDispatchSQL(DispatchFixture):
     def test_her_meet_goes_from_payment_to_a_ready_link_on_her_calendar(self):
         self.bind(mapped=True)
         booking=self.paid(email='visitor@example.test')
@@ -141,3 +154,84 @@ class MeetDispatchSQL(MeetV3Fixture):
         self.assertEqual(owner,[1,None,None])
         self.assertEqual(self.db.scalar("SELECT count(*) FROM appointment_system.google_resources WHERE resource ~ '^calendar_';"),'0')
         self.assertEqual(self.turn(),{'processed':0})
+
+
+class TalkDispatchSQL(DispatchFixture):
+    """093: a chat and an audio call stand on her calendar as private events, follow the booking and leave it."""
+
+    def setUp(self):
+        super().setUp()
+        self.standing={}
+        self.document=base()|{'contact_rule':{'phone':['phone_in','whatsapp']}}
+        self.document['services']=[service(meetings=['chat','phone'])]
+        self.use(self.document)
+
+    def events(self,request):
+        """Her calendar, keeping what it is given; no conference is ever asked for or answered."""
+        self.assertNotIn('conferenceDataVersion',request.url.params)
+        identifier=request.url.path.removeprefix(HER_EVENTS).strip('/')
+        if request.method=='POST':
+            body=json.loads(request.content);self.assertNotIn(body['id'],self.standing)
+            self.standing[body['id']]=body|{'organizer':{'email':HERS,'self':True},'etag':'"synthetic-etag"','status':'confirmed'}
+            return httpx.Response(200,json=self.standing[body['id']])
+        if identifier not in self.standing:return httpx.Response(404)
+        if request.method=='DELETE':
+            del self.standing[identifier];return httpx.Response(204)
+        return httpx.Response(200,json=self.standing[identifier])
+
+    def everything(self):
+        """The worker's turns until her calendar's lane is empty; each one done or no longer needed."""
+        states=[]
+        while (answer:=self.turn())['processed']:states.append(answer['state'])
+        return states
+
+    def shown(self):
+        """What stands there: the place in her message language, start and end."""
+        return sorted((event['location'],*(datetime.fromisoformat(event[key]['dateTime']) for key in ('start','end'))) for event in self.standing.values())
+
+    def test_a_chat_and_a_call_appear_move_and_leave(self):
+        self.bind(mapped=True)
+        chat=self.talked('chat','10:00');call=self.talked('phone','11:15')
+        self.assertEqual(self.everything(),['done','done'])
+        self.assertEqual(self.shown(),[(CALL,*self.times('11:15')),(CHAT,*self.times('10:00'))])
+        for event in self.standing.values():
+            self.assertEqual((event['visibility'],event.get('attendees'),event.get('conferenceData')),('private',None,None))
+            for private in ('Synthetic Visitor','9876543212','visitor@example.test','1990-04-12','Synthetic town'):
+                self.assertNotIn(private,json.dumps(event))
+        for booking in (chat,call):
+            self.assertEqual(self.meetings(booking),[])
+            self.assertEqual(self.job_row(self.calendar_job(booking,'booking_calendar',1))['state'],'completed')
+        # Moved by a day: the old entry leaves, the new one stands; then cancelled: nothing is left of it.
+        self.assertEqual(self.move(chat,'10:00',day=self.local_day(3))['code'],'rescheduled')
+        self.assertEqual(self.everything(),['done','done'])
+        self.assertEqual([place for place,_,_ in self.shown()],[CALL,CHAT])
+        self.assertEqual(self.shown()[1],(CHAT,*self.times('10:00',self.local_day(3))))
+        self.assertEqual(self.cancel(call)['code'],'cancelled')
+        self.assertEqual(self.everything(),['done'])
+        self.assertEqual([place for place,_,_ in self.shown()],[CHAT])
+        self.assertEqual(self.cancel(chat,revision=2)['code'],'cancelled')
+        self.assertEqual(self.everything(),['done'])
+        self.assertEqual(self.standing,{})
+        self.assertFalse([request for request in self.requests if OWNER in str(request.url)])
+
+    def test_moved_between_the_claim_and_the_answer_nothing_stays_behind(self):
+        """The worker made the entry while the booking was moved: its answer comes late, and the entry is taken out again."""
+        self.bind(mapped=True)
+        chat=self.talked('chat','10:00')
+        ordinary=self.events
+        def slow(request):
+            answer=ordinary(request)
+            if request.method=='POST' and self.revision(chat)==1:self.assertEqual(self.move(chat,'11:00')['code'],'rescheduled')
+            return answer
+        with patch.object(self,'events',slow):self.assertEqual(self.turn(),{'processed':1,'state':'done'})
+        self.assertEqual(self.job_row(self.calendar_job(chat,'booking_calendar',1))['state'],'suppressed')
+        self.assertEqual(len(self.standing),1)
+        self.assertEqual(sorted(self.everything()),['done','done'])
+        self.assertEqual(self.shown(),[(CHAT,*self.times('11:00'))])
+
+    def times(self,local,day=None):
+        start=datetime.fromisoformat(self.at(local,day))
+        return start,start+timedelta(minutes=45)
+
+    def talked(self,meeting,local):
+        return self.paid(meeting=meeting,email='visitor@example.test',start=self.at(local),order='order_'+meeting,payment='pay_'+meeting)

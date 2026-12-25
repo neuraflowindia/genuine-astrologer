@@ -58,7 +58,9 @@ PLUG_FEATURES = frozenset({
     # hours round the clock (086); a fee per way and `payment.online_only` (087); the cancellation rule, customers
     # cancelling by themselves and the `booking_cancelled` row (088).
     'meeting_chat', 'contact_rule', 'email_required', 'notice_bands', 'full_day', 'fee_per_way', 'online_only',
-    'refund_then_move', 'self_cancel', 'cancelled_row'})
+    'refund_then_move', 'self_cancel', 'cancelled_row',
+    # 2.0.0-rc.5: `payments.done`'s kind `kept`, and what was paid and went back on each payment case (093).
+    'payment_kept'})
 MISSING = object()
 
 

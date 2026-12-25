@@ -9,8 +9,9 @@ Under settings format 3 (version 2.0) the same map also works, since migration 0
 queues this same private copy (booking reference and times only; no visitor details, no Meet, no attendee) through the
 040 triggers, and completes it through the same private-copy branch, in neutral words for any kind of business: "<label> ·
 Appointment <booking number>" and "Details stay in the private appointment record." (`in_person_calendar.py`; version 2's
-clinic words are unchanged); a call or a Meet of the same provider queues none
-(a Meet keeps using her calendar through `provider_calendar_resource`). Without a map entry nothing is queued and
+clinic words are unchanged). A Meet of the same provider keeps using her calendar through `provider_calendar_resource`,
+and since 093 a chat and an audio call have a private entry of their own there once she connected it
+([format-3-meet.md](format-3-meet.md), "Chats and audio calls in her calendar"). Without a map entry nothing is queued and
 booking is unaffected. The map never names the legacy provider `default` (its calendar is the website's own, G7), and an
 entry added by the owner's set-up step names an active or draft provider of the saved document (entries already saved
 stay while she is listed, so archiving her never needs the map changed). Both layers: `resource_calendar_map_valid` and

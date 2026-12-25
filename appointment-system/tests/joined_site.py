@@ -543,7 +543,7 @@ class Joined(Website):
                               literal(service.split('-')[0]) + ',' + literal(service) + '));')
 
     def meetings_made(self):
-        """Google makes every waiting Meet (the calendar lane's own claim and finish)."""
+        """Google makes every waiting entry, a Meet or the private copy of a chat, a call or a visit (the calendar lane's own claim and finish)."""
         made = 0
         while (job := self.worker.claim_google_delivery('calendar')) is not None:
             made_now = job['kind'] == 'booking_calendar'
