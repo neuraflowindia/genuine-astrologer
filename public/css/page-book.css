@@ -97,13 +97,10 @@ html:not(.sc-js) .bk-form, html:not(.sc-js) .bk-list { display: none; }
 .bk-seal__light { position: absolute; inset: -30%; border-radius: 50%; pointer-events: none; opacity: 0;
   background: radial-gradient(closest-side, rgba(255, 238, 206, 0.95), rgba(255, 224, 178, 0.5) 60%, rgba(255, 226, 184, 0) 100%); }
 .bk-seal__svg { position: relative; width: 100%; height: 100%; overflow: visible; }
-.bk-seal__plate { fill: url(#bk-moon); stroke: rgba(255, 246, 222, 0.9); stroke-width: 1.2; }
-.bk-seal__ring { fill: none; stroke: url(#bk-brass); stroke-width: 1.1; }
-.bk-seal__ring--in { stroke-width: 1; }
-.bk-seal__dots circle { fill: var(--brass-2); opacity: 0.6; }
+.bk-seal__plate { fill: url(#bk-moon); }
 .bk-seal__ghosts { opacity: 0.34; }      /* the planets still to come: Vinay's logo from the first moment, faint */
-.bk-ghost-ring { fill: none; stroke: var(--brass-1); stroke-width: 1.4; }
-.bk-sock { fill: url(#bk-hollow); stroke: rgba(122, 98, 66, 0.42); stroke-width: 0.8; }
+.bk-sock { fill: url(#bk-hollow); stroke: rgba(122, 98, 66, 0.42); stroke-width: 0.8; transition: opacity 500ms var(--ease-out) 300ms; }
+.is-complete .bk-sock { opacity: 0; }      /* complete, the seal is the logo exactly */
 .bk-glow { fill: rgba(227, 145, 58, 0.16); stroke: var(--secondary); stroke-width: 1.5; opacity: 0; transform-box: fill-box; transform-origin: center; }
 .bk-glow.is-on { animation: bk-glow 700ms var(--ease-out) 1 both; }
 @keyframes bk-glow { 0% { opacity: 0; transform: scale(0.86); } 40% { opacity: 0.9; transform: scale(1); } 100% { opacity: 0; transform: scale(1.12); } }
@@ -119,7 +116,7 @@ html:not(.sc-js) .bk-form, html:not(.sc-js) .bk-list { display: none; }
 
 /* The centre: the ringed tan planet arrives and its ring closes once it is booked: the seal is Vinay's logo */
 .bk-centre-pl { opacity: 0; transform: scale(0.6); transform-box: fill-box; transform-origin: center; transition: opacity 500ms var(--ease-out) 300ms, transform 500ms var(--ease-out) 300ms; }
-.bk-centre-ring { fill: none; stroke: url(#bk-brass); stroke-width: 1.2; stroke-dasharray: 1 1; stroke-dashoffset: 1; transition: stroke-dashoffset 600ms var(--ease-in-out) 500ms; }
+.bk-centre-ring { fill: none; stroke: url(#bk-brass); stroke-width: 0.8; stroke-dasharray: 1 1; stroke-dashoffset: 1; transition: stroke-dashoffset 600ms var(--ease-in-out) 500ms; }
 .is-complete .bk-centre-pl { opacity: 1; transform: none; }
 .is-complete .bk-centre-ring { stroke-dashoffset: 0; }
 .is-complete .bk-seal__light { animation: bk-light 1500ms var(--ease-out) 600ms both; }
@@ -135,22 +132,20 @@ html:not(.sc-js) .bk-form, html:not(.sc-js) .bk-list { display: none; }
 
 /* The little planets of the list and of a phone's closed steps: an empty ring, saffron on the step's turn; the planet once it is done */
 .bk-ldot {
-  --c: var(--planet-ink); --shade: var(--planet-ink-shade);
   display: block; width: 0.75rem; height: 0.75rem; border-radius: 50%; flex: none;
-  background: radial-gradient(circle at 34% 30%, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0) 45%), var(--c);
-  box-shadow: inset -1.2px -1.2px 0 var(--shade), 0 2px 0.25rem -2px rgba(30, 26, 23, 0.45);
+  background: url("../img/genuine-astrologer-logo.svg") var(--at, 50.00% 30.83%) / 1025.78% no-repeat;      /* that planet, out of the logo itself */
 }
-.bk-ldot--ink { --c: var(--planet-ink); --shade: var(--planet-ink-shade); }
-.bk-ldot--char { --c: var(--planet-charcoal); --shade: var(--planet-charcoal-shade); }
-.bk-ldot--saff { --c: var(--planet-saffron); --shade: var(--planet-saffron-shade); }
-.bk-ldot--sand { --c: var(--planet-sand); --shade: var(--planet-sand-shade); }
+.bk-ldot--ink { --at: 50.00% 30.83%; }
+.bk-ldot--char { --at: 66.60% 40.41%; }
+.bk-ldot--saff { --at: 66.60% 59.59%; }
+.bk-ldot--sand { --at: 33.40% 40.41%; }
 
 /* The steps in the window: a thread of little planets, each with its name, or its answer and Change */
 .bk-list { position: absolute; left: 19.5%; right: 13%; top: 57.5%; bottom: 7.5%; display: flex; flex-direction: column; justify-content: space-evenly; list-style: none; margin: 0; padding: 0; transition: opacity 260ms var(--ease-out), visibility 0s; }
 .is-last .bk-list { opacity: 0 !important; visibility: hidden; transition: opacity 260ms var(--ease-out), visibility 0s 260ms; }
 .bk-row { position: relative; display: grid; grid-template-columns: 1.5rem minmax(0, 1fr) auto; align-items: center; column-gap: 0.75rem; }
 .bk-row:not(:last-child)::after { content: ""; position: absolute; left: 0.75rem; top: calc(50% + 0.875rem); height: calc(100% + 1rem); width: 1px; translate: -0.5px 0; background: rgba(244, 243, 241, 0.22); z-index: -1; }
-.bk-row > .bk-ldot { justify-self: center; width: 1.375rem; height: 1.375rem; box-shadow: 0 0 0 2.5px #F6F1E8, inset -1.6px -1.6px 0 var(--shade); }
+.bk-row > .bk-ldot { justify-self: center; width: 1.375rem; height: 1.375rem; box-shadow: 0 0 0 2.5px #F6F1E8; }
 .bk-row:not([data-state="done"]) > .bk-ldot { width: 0.875rem; height: 0.875rem; background: #1B2550; box-shadow: 0 0 0 1.5px rgba(244, 243, 241, 0.55); }
 .bk-row[data-state="open"] > .bk-ldot { box-shadow: 0 0 0 2px var(--secondary), 0 0 0 0.375rem rgba(227, 145, 58, 0.28); }
 .bk-row__text { display: grid; gap: 1px; min-width: 0; text-shadow: 0 1px 0.375rem rgba(14, 22, 56, 0.75); }
@@ -250,7 +245,7 @@ input:checked ~ .bk-pickring .bk-ldot { opacity: 1; transform: none; }
   .bk-step__foot { margin-top: 1.25rem; padding-bottom: 1.375rem; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .bk-pl, .bk-centre-pl, .bk-centre-ring, .bk-seal, .bk-tulsi, .bk-win__light, .bk-list, .bk-pickring .bk-ldot { transition: none !important; }
+  .bk-pl, .bk-centre-pl, .bk-centre-ring, .bk-sock, .bk-seal, .bk-tulsi, .bk-win__light, .bk-list, .bk-pickring .bk-ldot { transition: none !important; }
   .bk-glow.is-on { animation: none; }
   .is-complete .bk-seal__light { animation: none; opacity: 0.55; }
   .is-complete .bk-glint { animation: none; }

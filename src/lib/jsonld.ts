@@ -67,7 +67,7 @@ function common(site: SearchSite): Node[] {
       '@id': id.business,
       name: SITE_NAME,
       url: `${o}/`,
-      logo: { '@type': 'ImageObject', url: `${o}/img/favicon-192.png`, width: 192, height: 192 },
+      logo: { '@type': 'ImageObject', url: `${o}/img/genuine-astrologer-logo-512.png`, width: 512, height: 512 },
       image: o + DEFAULT_OG_IMAGE,
       description: `Vedic astrology readings with ${facts.fullName}, ${site.ways}.`,
       founder: { '@id': id.vinay },

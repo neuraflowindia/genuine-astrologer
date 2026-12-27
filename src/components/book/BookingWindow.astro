@@ -17,12 +17,15 @@ export interface Props {
 }
 const { title, titleId, hindi, steps = [] } = Astro.props;
 const whole = !steps.length;
-const PLACES = [[0, -48], [41.57, -24], [41.57, 24], [0, 48], [-41.57, 24], [-41.57, -24]] as const;
+/* The seal is the logo's own file, laid in and cut: its lettering and rings always there, its planets one by one. The file is
+   780 units wide round its middle; here its plate is 117.5 in radius. */
+const LOGO = '/img/genuine-astrologer-logo.svg';
+const K = 117.5 / 381, u = (n: number) => +(n * K).toFixed(2);
+const side = u(780), PLANET = u(38.02) + 0.1, CENTRE = u(50.99) + 0.1, RING = u(81.17), ROD = u(130);
+const PLACES = ([[0, -134.95], [116.87, -67.48], [116.87, 67.48], [0, 134.95], [-116.87, 67.48], [-116.87, -67.48]] as const).map(([x, y]) => [u(x), u(y)]);
 const STONES = ['ink', 'char', 'saff', 'char', 'ink', 'sand'] as const;
 const at = (i: number) => PLACES[i].join(' ');
 const tulsi = (part: string, file: string) => `/img/hero/hero-niche5-landscape-plant-${part}-${file}`;
-/* 27 brass dots between the two rings */
-const dots = Array.from({ length: 27 }, (_, i) => { const a = (i / 27) * 2 * Math.PI; return [(98 * Math.sin(a)).toFixed(2), (-98 * Math.cos(a)).toFixed(2)]; });
 /* a few of the painted stars that twinkle: place in % of the picture, size, delay */
 const STARS = [[44.6, 21.2, 0.8, 0], [28.4, 40.6, 0.7, 2.1], [77.4, 45.2, 0.75, 3.4], [66.8, 27.8, 0.6, 5.2], [22.4, 44.8, 0.55, 1.2], [58.6, 17.6, 0.5, 4.3]];
 const star = 'M8 0c.6 3.7 1.6 5.6 3 6.4C12.2 7.1 14 7.6 16 8c-2 .4-3.8.9-5 1.6-1.4.8-2.4 2.7-3 6.4-.6-3.7-1.6-5.6-3-6.4C3.8 8.9 2 8.4 0 8c2-.4 3.8-.9 5-1.6C6.4 5.6 7.4 3.7 8 0z';
@@ -43,25 +46,28 @@ const star = 'M8 0c.6 3.7 1.6 5.6 3 6.4C12.2 7.1 14 7.6 16 8c-2 .4-3.8.9-5 1.6-1
         <div class="bk-seal" aria-hidden="true">
           <span class="bk-seal__light"></span>
           <svg class="bk-seal__svg" viewBox="-120 -120 240 240" focusable="false">
+            <defs>
+              <clipPath id="bk-cut-rim"><path clip-rule="evenodd" d="M-121 -121H121V121H-121ZM-76 0A76 76 0 1 0 76 0A76 76 0 1 0 -76 0Z"/></clipPath>
+              <clipPath id="bk-cut-all">{PLACES.map(([x, y]) => <circle cx={x} cy={y} r={PLANET}/>)}<circle r={RING + 1}/><rect x={-ROD} y="-0.6" width={2 * ROD} height="1.2"/></clipPath>
+              <clipPath id="bk-cut-mid"><circle r={CENTRE}/><rect x={-ROD} y="-0.6" width={2 * ROD} height="1.2"/></clipPath>
+              {PLACES.map(([x, y], i) => <clipPath id={`bk-cut-${i + 1}`}><circle cx={x} cy={y} r={PLANET}/></clipPath>)}
+            </defs>
             <g class="bk-seal__frame" data-sc-hide>
               <circle class="bk-seal__plate" r="117.5"/>
-              <circle class="bk-seal__ring" r="112"/>
-              <circle class="bk-seal__ring bk-seal__ring--in" r="84"/>
-              <g class="bk-seal__dots">{dots.map(([x, y]) => <circle cx={x} cy={y} r=".95"/>)}</g>
-              {PLACES.map((_, i) => <g transform={`translate(${at(i)})`}><circle class="bk-sock" r="15"/><circle class="bk-glow" data-n={i + 1} r="17.5"/></g>)}
+              <image href={LOGO} x={-side / 2} y={-side / 2} width={side} height={side} clip-path="url(#bk-cut-rim)"/>
+              {PLACES.map((_, i) => <g transform={`translate(${at(i)})`}><circle class="bk-sock" r="13.2"/><circle class="bk-glow" data-n={i + 1} r="15.4"/></g>)}
             </g>
             <g class="bk-seal__ghosts" data-sc-hide>
-              {PLACES.map((_, i) => <use href={`#bk-p-${STONES[i]}`} transform={`translate(${at(i)})`}/>)}
-              <use href="#bk-p-tan"/><circle class="bk-ghost-ring" r="21"/>
+              <image href={LOGO} x={-side / 2} y={-side / 2} width={side} height={side} clip-path="url(#bk-cut-all)"/>
             </g>
             <g class="bk-seal__planets" data-sc-hide>
-              {PLACES.map(([x, y], i) => <g transform={`translate(${at(i)})`}><g class:list={['bk-pl', whole && 'is-set']} data-n={i + 1} data-sx={x} data-sy={y} style={`--n:${i};--wx:${(x * 0.2915).toFixed(2)}px;--wy:${(y * 0.2915).toFixed(2)}px`}><use href={`#bk-p-${STONES[i]}`}/></g></g>)}
+              {PLACES.map(([x, y], i) => <g transform={`translate(${at(i)})`}><g class:list={['bk-pl', whole && 'is-set']} data-n={i + 1} data-sx={x} data-sy={y} style={`--n:${i};--wx:${(x * 0.2915).toFixed(2)}px;--wy:${(y * 0.2915).toFixed(2)}px`}><g transform={`translate(${-x} ${-y})`}><image href={LOGO} x={-side / 2} y={-side / 2} width={side} height={side} clip-path={`url(#bk-cut-${i + 1})`}/></g></g></g>)}
             </g>
             <g class="bk-seal__centre">
-              <g class="bk-centre-pl"><use href="#bk-p-tan"/></g>
-              <circle class="bk-centre-ring" r="21" pathLength="1"/>
+              <circle class="bk-centre-ring" r={RING} pathLength="1"/>
+              <g class="bk-centre-pl"><image href={LOGO} x={-side / 2} y={-side / 2} width={side} height={side} clip-path="url(#bk-cut-mid)"/></g>
             </g>
-            <g class="bk-seal__glint"><circle class="bk-glint bk-glint--wide" r="112" pathLength="1"/><circle class="bk-glint" r="112" pathLength="1"/></g>
+            <g class="bk-seal__glint"><circle class="bk-glint bk-glint--wide" r="110.1" pathLength="1"/><circle class="bk-glint" r="110.1" pathLength="1"/></g>
           </svg>
         </div>
 
