@@ -11,9 +11,12 @@ import { fileURLToPath } from 'node:url';
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const HINDI = /[\u0900-\u097f][\u0900-\u097f\u200c\u200d]*/g;
 
+/* the list itself, and the Hindi Privacy page: that page is drawn in the whole Hindi set */
+const OTHERS = new Set(['hindi-lines.json', 'hindi.ts', 'PrivacyHindi.astro']);
+
 function files(dir: string, kinds: Set<string>): string[] {
   return readdirSync(join(root, dir), { withFileTypes: true }).flatMap((e) =>
-    e.isDirectory() ? files(join(dir, e.name), kinds) : kinds.has(extname(e.name)) && e.name !== 'hindi-lines.json' ? [join(dir, e.name)] : [],
+    e.isDirectory() ? files(join(dir, e.name), kinds) : kinds.has(extname(e.name)) && !OTHERS.has(e.name) ? [join(dir, e.name)] : [],
   );
 }
 

@@ -23,3 +23,7 @@ export const THEME_COLOUR = '#F6F3EE';
 export const DEFAULT_OG_IMAGE = '/img/share-1200x630.jpg';
 /** Every page may be listed by search engines, with a large picture; My booking and the 404 page say otherwise themselves. */
 export const DEFAULT_ROBOTS = 'index, follow, max-image-preview:large';
+
+/** Privacy is there in English and in Hindi: each page names both to search engines. */
+export const privacyAlternates = (origin: string): string =>
+  [['en-IN', '/privacy/'], ['hi-IN', '/hi/privacy/'], ['x-default', '/privacy/']].map(([lang, path]) => `<link rel="alternate" hreflang="${lang}" href="${origin}${path}">`).join('');

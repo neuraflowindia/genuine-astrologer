@@ -11,7 +11,7 @@ import { offForward } from '../../lib/nav.ts';
 const site = await getSiteState(Astro);
 const off = offForward(site.on, { page: 'questions' });
 if (off) return off;
-const description = 'Before a reading with Vinay: which one to choose, birth time, marriage matching, timings, fees, changing a booking and privacy.';
+const description = 'Before a reading with Vinay Verma: which one to choose, birth details, marriage matching, timings, fees, changing a booking and privacy.';
 const jsonld = pageJsonLd(site, { type: 'FAQPage', name: 'Questions', description, path: '/questions/', more: { mainEntity: faqEntities(site.questionGroups.flatMap((g) => g.questions)) } });
 ---
 <Base site={site} id="questions" title="Questions about Vedic astrology readings · Genuine Astrologer"

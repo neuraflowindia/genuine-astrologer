@@ -16,13 +16,13 @@ export interface WayLine {
 }
 
 export function wayLines(site: SiteState): WayLine[] {
-  /* the link travels with the booking's own messages; while none are sent, Vinay sends it himself */
+  /* the link travels with the booking's own messages; while none are sent, Vinay Verma sends it himself */
   const linkComes = sentBy(site.confirmationBy) || site.phrase('legal.on-whatsapp');
   const text: Record<Meeting, string> = {
-    chat: 'Vinay writes to you on WhatsApp at the booked time. The chat ends when its time is over.',
-    phone: `Vinay calls you at the booked time, ${site.reachedBy.call}.`,
+    chat: 'Vinay Verma writes to you on WhatsApp at the booked time. The chat ends when its time is over.',
+    phone: `Vinay Verma calls you at the booked time, ${site.reachedBy.call}.`,
     video: `The Google Meet link comes to you ${linkComes} before your reading. Open it at the booked time on your phone or computer.`,
-    'in-person': `At Vinay’s office, ${officeLine(site.details)}. Please arrive a few minutes early.`,
+    'in-person': `At Vinay Verma’s office, ${officeLine(site.details)}. Please arrive a few minutes early.`,
   };
   return site.meetings.map((key) => ({ key, label: WAY_WORDS[key].label, text: text[key] }));
 }

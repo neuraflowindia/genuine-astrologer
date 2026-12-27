@@ -16,13 +16,14 @@ export function changed(fn: (doc: Record<string, any>) => void): SiteSettings {
   return parseSettings(doc);
 }
 
-/** Every part on: online payment and the phone code on, and the six readings offered by text chat, audio call, video call
-    and (the four longer readings) in person. Today's read has online payment and the code off, video waiting for his
+/** Every part on: online payment, the phone code and messages kept by the booking system on, and the six readings offered by text chat, audio call, video call
+    and (the four longer readings) in person. Today's read has online payment, the code and those messages off, video waiting for his
     Google connection and in-person readings off; the wording tests cover every part either way. */
 export const everythingOn = (): SiteSettings =>
   changed((d) => {
     d.booking.online_payment = true;
     d.booking.verify_code = true;
+    d.booking.enquiry = true;
     for (const slug of Object.keys(d.readings)) {
       d.readings[slug].meetings = slug === 'muhurat' || slug === 'one-question' ? ['chat', 'phone', 'video'] : ['chat', 'phone', 'video', 'in-person'];
     }

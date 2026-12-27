@@ -29,10 +29,10 @@ export interface BookWay {
 }
 
 const CARD: Record<Meeting, { icon: string; line: string; alone: string }> = {
-  chat: { icon: 'i-chat-circle-text', line: 'On WhatsApp.', alone: 'Vinay writes to you on WhatsApp at your booked time.' },
-  phone: { icon: 'i-phone', line: 'Vinay calls you.', alone: 'Vinay calls you at your booked time.' },
+  chat: { icon: 'i-chat-circle-text', line: 'On WhatsApp.', alone: 'Vinay Verma writes to you on WhatsApp at your booked time.' },
+  phone: { icon: 'i-phone', line: 'He calls you.', alone: 'Vinay Verma calls you at your booked time.' },
   video: { icon: 'i-video-camera', line: 'On Google Meet.', alone: 'You talk on Google Meet at your booked time.' },
-  'in-person': { icon: 'i-map-pin', line: 'You meet Vinay.', alone: 'You meet Vinay at your booked time.' },
+  'in-person': { icon: 'i-map-pin', line: 'You meet him.', alone: 'You meet Vinay Verma at your booked time.' },
 };
 
 /** On what a call comes, by the booking system's rule: at home or abroad (any code but India's); no line of its own while

@@ -1,7 +1,7 @@
 ---
-/* AboutShelf — About 3 · "No fear, no remedies to buy". A saffron wall in evening light with a stone ledge across it. Over
+/* AboutShelf — About 3 · "No fear, no false hopes". A saffron wall in evening light with a stone ledge across it. Over
    the things that stand on it (his notebook, his almanac with an hourglass, a lit lamp): what he suggests, each thing
-   under its own words. Over the part of the ledge that is left empty: what he never sells.
+   under its own words. Over the part of the ledge that is left empty: what nobody finds with him.
    The pictures: 0003-generated-assets/00018-about-day/make-shelf.py. Scene "ab-shelf" in js/page-about.js; styles
    css/page-about.css §3. */
 const things = [
@@ -10,9 +10,9 @@ const things = [
   { name: 'lamp', w: 560, h: 480, sizes: '(max-width: 899.98px) 26vw, 13rem', title: 'Honest answers', line: 'Including when your chart can’t answer a question.' },
 ];
 const never = [
-  { title: 'Gemstones, yantras or pujas', line: 'If you want one, the choice is yours. I don’t sell them.' },
-  { title: 'Fear', line: 'No talk of curses, doom or “bad” charts.' },
-  { title: 'Promises', line: 'No guarantees about health, money, marriage or children.' },
+  { title: 'Fear', line: 'No talk of curses or doom.' },
+  { title: 'False hopes', line: 'I don’t promise results.' },
+  { title: 'Things to buy', line: 'I don’t sell any products.' },
 ];
 const set = (name: string, w: number, kind: string) => `/img/about/shelf-${name}-v1-${w / 2}w.${kind} ${w / 2}w, /img/about/shelf-${name}-v1-${w}w.${kind} ${w}w`;
 ---
@@ -23,7 +23,7 @@ const set = (name: string, w: number, kind: string) => `/img/about/shelf-${name}
   </picture>
   <span class="ab-ledge ab-ledge--foot" aria-hidden="true"></span>
   <div class="wrap ab-shelf__in">
-    <h2 class="t-h2 ab-shelf__title" id="about-shelf-title">No fear, no remedies to&nbsp;buy</h2>
+    <h2 class="t-h2 ab-shelf__title" id="about-shelf-title">No fear, no false&nbsp;hopes</h2>
     <div class="ab-yes">
       <h3 class="ab-shelf__h">What I suggest</h3>
       <ul class="ab-yes__list" role="list">
@@ -42,7 +42,7 @@ const set = (name: string, w: number, kind: string) => `/img/about/shelf-${name}
       </div>
     </div>
     <div class="ab-no">
-      <h3 class="ab-shelf__h">What I never sell</h3>
+      <h3 class="ab-shelf__h">What you won’t find here</h3>
       <ul class="ab-no__list" role="list">
         {never.map((t) => <li><h4 class="ab-item__t">{t.title}</h4><p class="ab-item__l">{t.line}</p></li>)}
       </ul>

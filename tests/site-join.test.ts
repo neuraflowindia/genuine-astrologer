@@ -125,10 +125,11 @@ test('the timings and the notices follow his hours', () => {
   const site = join(today());
   assert.equal(site.details.timings, `24${NBSP}hours, every day`);
   assert.equal(site.details.timingsZone, '');
-  assert.match(site.details.bookAhead, /24.hours ahead for a time between 10.pm and 6.am/);
+  assert.deepEqual(site.details.bookAhead.map((x) => x.replaceAll(NBSP, ' ')), ['By day, 6 am to 10 pm: book at least 90 minutes ahead.', 'At night, 10 pm to 6 am: book at least 24 hours ahead.']);
+  assert.match(site.questions('questions').find((x) => x.id === 'q-when')?.answer ?? '', /^24.hours, every day\. <span class="ln">By day.*<span class="ln">Every time is subject to availability\.<\/span> <span class="ln">Vinay Verma may reschedule or cancel\. If he cancels, you get a full refund\.<\/span>$/);
   const days = join(changed((d) => { Object.assign(d.booking.rules, { days: [1, 2, 3], open: '10:00', close: '19:00' }); }));
   assert.equal(days.details.timingsZone, ', Indian time');
-  assert.equal(days.details.bookAhead, `Book at least 90${NBSP}minutes ahead.`, 'the night notice is outside these hours');
+  assert.deepEqual(days.details.bookAhead, [`Book at least 90${NBSP}minutes ahead.`], 'the night notice is outside these hours');
   assert.ok(site.questions('questions').every((q) => !/\{[a-z_]+\}/.test(q.answer)), 'every fact in the answers is filled in');
   assert.ok(!join(changed((d) => { d.booking.on = false; })).questions('questions').some((q) => q.id === 'q-abroad'));
 });
@@ -203,7 +204,7 @@ test('“Can I change or cancel?”: in My booking, or by a message to Vinay on 
   };
   assert.equal(
     answer(),
-    'Please message Vinay on <a class="link" data-wa href="https://wa.me/918950575678?text=Namaste%20Vinay%20ji%2C%20I%20have%20a%20question." rel="noopener" target="_blank">WhatsApp</a> as early as you can. The details are in <a class="link" href="/booking-policy/">Booking and&nbsp;cancellations</a>.',
+    'Please message Vinay Verma on <a class="link" data-wa href="https://wa.me/918950575678?text=Namaste%20Vinay%20ji%2C%20I%20have%20a%20question." rel="noopener" target="_blank">WhatsApp</a> as early as you can. The details are in <a class="link" href="/booking-policy/">Booking and&nbsp;cancellations</a>.',
     'while customers cannot cancel by themselves',
   );
   assert.equal(answer('self'), 'Yes. Cancel or move it in <a class="link" href="/my-booking/">My booking</a>. The details are in <a class="link" href="/booking-policy/">Booking and&nbsp;cancellations</a>.');
@@ -234,7 +235,6 @@ test('details, links and wording helpers', () => {
   assert.equal(site.fallback(), null);
   assert.equal(typeof site.phrase('how.send'), 'string');
   assert.equal(typeof site.legalPhoneLabel('contact'), 'string');
-  assert.equal(typeof site.policyReach(), 'string');
   assert.equal(site.legalPhoneShown(), true);
   assert.equal(typeof site.timingsMeta(), 'string');
   assert.equal(site.on('reviews'), true);
@@ -259,7 +259,6 @@ test('a WhatsApp number of its own: each line shows the number it opens', () => 
   assert.equal(both.details.phoneDisplay, `+91${NBSP}89505${NBSP}75678`);
   assert.equal(both.details.whatsappDisplay, `+91${NBSP}94460${NBSP}12345`);
   assert.equal(both.legalPhoneLabel('contact'), 'Call', 'the number for calls is not offered for WhatsApp');
-  assert.equal(both.policyReach(), 'by phone and WhatsApp');
   const noCalls = two('call');
   assert.equal(noCalls.details.phoneDisplay, noCalls.details.whatsappDisplay, 'with calls off the number is the WhatsApp one');
   assert.equal(noCalls.details.telHref, 'tel:+919446012345');
@@ -306,5 +305,5 @@ test('email off: no line offers it as a way to write to him', () => {
   assert.deepEqual(writtenWays(at(['email']).board), ['on WhatsApp']);
   assert.deepEqual(writtenWays(at(['whatsapp', 'email']).board), []);
   const followUp = at(['whatsapp', 'email']).questions('questions').find((x) => x.id === 'q-follow-up')?.answer;
-  assert.match(followUp ?? '', /^Yes\. A short follow-up within a week is welcome\./);
+  assert.match(followUp ?? '', /^Yes\. A follow-up consultation is easy to&nbsp;schedule\.$/);
 });

@@ -20,12 +20,12 @@ const morning = facts.portrait?.morning;
 <section class:list={['section ab-top', !morning && 'ab-top--framed']} id="about-top" data-scene="ab-top" data-scene-trigger="load" data-scene-once="visit" data-ground="wall" aria-labelledby="about-title">
   <div class="wrap ab-top__in">
     <div class="ab-top__words">
-      <h1 class="t-title ab-h1" id="about-title">Namaste, I’m&nbsp;Vinay</h1>
+      <h1 class="t-title ab-h1" id="about-title">Namaste, I’m Vinay&nbsp;Verma</h1>
       <p class="twin ab-top__twin"><svg class="star4" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 0c.6 3.7 1.6 5.6 3 6.4C12.2 7.1 14 7.6 16 8c-2 .4-3.8.9-5 1.6-1.4.8-2.4 2.7-3 6.4-.6-3.7-1.6-5.6-3-6.4C3.8 8.9 2 8.4 0 8c2-.4 3.8-.9 5-1.6C6.4 5.6 7.4 3.7 8 0z"/></svg><span class="t-twin" lang="hi">सरल बात, सच्ची सलाह</span></p>
       <p class="ab-top__lede">{facts.opening} I read your chart myself and explain it to you, in {facts.languagesOr}.</p>
       <div class="actions ab-top__actions" data-hide-action-bar>
         <BookButton site={site} class="btn btn--shine" label="Book a reading" />
-        {site.on('wa-twin') && <a class="btn btn--ghost ab-top__wa" href={d.waHref({ contact: true })} data-wa data-wa-twin data-feature="whatsapp" rel="noopener" target="_blank"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-whatsapp-logo"/></svg><span class="ab-top__wa-long">Ask on WhatsApp</span><span class="ab-top__wa-short">Ask Vinay</span></a>}
+        {site.on('wa-twin') && <a class="btn btn--ghost ab-top__wa" href={d.waHref({ contact: true })} data-wa data-wa-twin data-feature="whatsapp" rel="noopener" target="_blank"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-whatsapp-logo"/></svg><span class="ab-top__wa-long">Ask on WhatsApp</span><span class="ab-top__wa-short">WhatsApp</span></a>}
         <FallbackButton site={site} class="btn btn--ghost" />
       </div>
     </div>
@@ -33,7 +33,7 @@ const morning = facts.portrait?.morning;
       {facts.portrait ? <Portrait portrait={facts.portrait} class="ab-frame__photo" sizes={ABOUT_SIZES} first /> : (
       <picture class="ab-frame__photo">
         <source type="image/avif" srcset={roomSet('avif')} sizes={ABOUT_SIZES}>
-        <img src="/img/about/about-room-v1-760w.webp" srcset={roomSet('webp')} sizes={ABOUT_SIZES} width="760" height="1045" alt="Vinay’s reading room in morning light: a wooden desk by the window with a tied scroll, a brass star dial and a small plant" fetchpriority="high" decoding="async">
+        <img src="/img/about/about-room-v1-760w.webp" srcset={roomSet('webp')} sizes={ABOUT_SIZES} width="760" height="1045" alt="Vinay Verma’s reading room in morning light: a wooden desk by the window with a tied scroll, a brass star dial and a small plant" fetchpriority="high" decoding="async">
       </picture>
       )}
     </div>}

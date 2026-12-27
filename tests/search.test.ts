@@ -45,11 +45,11 @@ test('pages may be listed; the team’s screens, the booking system’s addresse
   const closed = vercel.headers.filter((h) => h.headers.some((x) => x.key === 'X-Robots-Tag' && /noindex/.test(x.value))).map((h) => new RegExp(`^${h.source}$`));
   const isClosed = (path: string) => closed.some((r) => r.test(path));
   for (const p of ['/admin', '/admin/', '/admin/bookings', '/api/x', '/company/google-repair', '/my-booking/', '/site/clear-pages', '/board/sections.html']) assert.ok(isClosed(p), p);
-  for (const p of ['/', '/readings/', '/readings/muhurat/', '/book/', '/about/', '/reviews/', '/questions/', '/contact/', '/privacy/', '/terms/', '/booking-policy/', '/sitemap.xml', '/robots.txt', '/img/share-1200x630.jpg']) assert.ok(!isClosed(p), p);
+  for (const p of ['/', '/readings/', '/readings/muhurat/', '/book/', '/about/', '/reviews/', '/questions/', '/contact/', '/privacy/', '/hi/privacy/', '/terms/', '/booking-policy/', '/sitemap.xml', '/robots.txt', '/img/share-1200x630.jpg']) assert.ok(!isClosed(p), p);
   const own = (page: string) => /robots="([^"]+)"/.exec(readFileSync(new URL(`src/pages/${page}`, root), 'utf8'))?.[1];
   assert.equal(own('my-booking/index.astro'), 'noindex, nofollow');
   assert.equal(own('404.astro'), 'noindex');
-  for (const page of ['index', 'book/index', 'about/index', 'reviews/index', 'questions/index', 'contact/index', 'readings/index', 'readings/[slug]', 'terms/index', 'privacy/index', 'booking-policy/index']) {
+  for (const page of ['index', 'book/index', 'about/index', 'reviews/index', 'questions/index', 'contact/index', 'readings/index', 'readings/[slug]', 'terms/index', 'privacy/index', 'hi/privacy/index', 'booking-policy/index']) {
     assert.equal(own(`${page}.astro`), undefined, page);
   }
 });

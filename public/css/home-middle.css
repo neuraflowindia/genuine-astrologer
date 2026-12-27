@@ -79,6 +79,7 @@
   position: relative; display: inline-flex; align-items: center; gap: 0.5625rem; padding: 0 1.25rem;
   font-size: 1rem; line-height: 1.5; font-weight: 500; color: var(--ink-2); letter-spacing: 0.005em;
 }
+.about__long { flex: none; width: 100%; }          /* a line of its own */
 .about__facts li::before { content: ""; position: absolute; left: 0; top: 50%; width: 1px; height: 1.125rem; margin-top: -0.5625rem; background: var(--brass-hairline); }
 .about__fi { width: 1.1875rem; height: 1.1875rem; flex: none; color: var(--primary); }
 .about__fi--star { width: 0.8125rem; height: 0.8125rem; color: var(--secondary); }

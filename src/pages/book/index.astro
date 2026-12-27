@@ -39,7 +39,7 @@ const bkData = block({ ways, items: site.readings.map(bookReading) });
 /* The booking block for src/scripts/book-client.ts: public values only (the installation's id is the one /admin names,
    and Cloudflare's site key is shown to every visitor's browser by design). */
 const bkBooking = block({ installation_id, environment, turnstile_site_key: turnstileSiteKey() });
-const description = `Book a reading with Vinay: choose your reading, ${site.ways.replace(/^by /, '')}, and a time that suits you.`;
+const description = `Book a reading with Vinay Verma: choose your reading, ${site.ways.replace(/^by /, '')}, and a time that suits you.`;
 const jsonld = pageJsonLd(site, { name: 'Book a reading', description, path: '/book/' });
 ---
 <Base site={site} id="book" title={`Book a reading with ${facts.fullName} · Genuine Astrologer`} description={description}
@@ -54,7 +54,7 @@ const jsonld = pageJsonLd(site, { name: 'Book a reading', description, path: '/b
 <BookingWindow title="Book a reading" titleId="bk-title" hindi="परामर्श बुक करें" steps={['Your reading', 'Day and time', 'Your details', 'Birth details', 'Review and pay']} />
 
     <div class="bk-main">
-      <noscript><p class="bk-noscript">Booking here needs JavaScript, which is switched off in your browser. Vinay’s details are at the foot of this page: please contact him to book.</p></noscript>
+      <noscript><p class="bk-noscript">Booking here needs JavaScript, which is switched off in your browser. Vinay Verma’s details are at the foot of this page: please contact him to book.</p></noscript>
 
 <BookForm site={site} ways={waysNow} />
 

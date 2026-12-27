@@ -130,8 +130,8 @@ test('a list line names the reading, its day and time and number; the state show
 test('one booking’s rows: day and time, way to talk, fee (the reading and its length are the heading)', () => {
   assert.deepEqual(detailRows(RECEIPT, NOW), [
     { label: 'Day and time', value: `Saturday 19${NB}December 2026, 11:00${NB}am` },
-    { label: 'Way to talk', value: 'Audio call', sub: 'Vinay will call you on the number you booked with.' },
-    { label: 'Fee', value: '₹2,100', sub: 'Vinay sends you the payment details.' },
+    { label: 'Way to talk', value: 'Audio call', sub: 'Vinay Verma will call you on the number you booked with.' },
+    { label: 'Fee', value: '₹2,100', sub: 'Vinay Verma sends you the payment details.' },
   ]);
   assert.equal(detailRows(RECEIPT, NOW, 'Europe/London')[0].sub, `Indian time${NB}· 5:30${NB}am your time`);
   assert.equal(detailRows(RECEIPT, NOW, 'Asia/Kolkata')[0].sub, undefined, 'nothing about time zones on Indian time');
@@ -141,7 +141,7 @@ test('one booking’s rows: day and time, way to talk, fee (the reading and its 
 
 test('every way to talk, in the pages’ own words', () => {
   const way = (over: Partial<Receipt>, now = NOW) => detailRows({ ...RECEIPT, ...over }, now).find((r) => r.label === 'Way to talk');
-  assert.deepEqual(way({ meeting_mode: 'chat', contact_channel: 'whatsapp' }), { label: 'Way to talk', value: 'Text chat on WhatsApp', sub: 'Vinay will write to you on the number you booked with.' });
+  assert.deepEqual(way({ meeting_mode: 'chat', contact_channel: 'whatsapp' }), { label: 'Way to talk', value: 'Text chat on WhatsApp', sub: 'Vinay Verma will write to you on the number you booked with.' });
   assert.equal(way({ contact_channel: 'whatsapp' })?.value, 'WhatsApp call');
   assert.equal(way({ contact_channel: 'phone' })?.value, 'Phone call');
   assert.deepEqual(way({ meeting_mode: 'google_meet' }), { label: 'Way to talk', value: 'Video call', sub: 'The Google Meet link comes before your reading.' });
@@ -187,25 +187,25 @@ test('what cancelling gives back, said before the press', () => {
   assert.equal(moneyBefore(offer('full', 100000), 150000), 'You’ll get ₹1,000 back.', 'a part was returned before');
   assert.equal(moneyBefore(offer('full'), 150000), 'Your payment was already returned.');
   assert.equal(moneyBefore(offer('none'), 150000), 'No refund now.');
-  assert.equal(moneyBefore(offer('talk'), 150000), 'Vinay will talk to you about your payment.');
-  assert.equal(moneyBefore(offer('nothing_paid'), 0), 'If you have already paid, contact Vinay about your fee.');
+  assert.equal(moneyBefore(offer('talk'), 150000), 'Vinay Verma will talk to you about your payment.');
+  assert.equal(moneyBefore(offer('nothing_paid'), 0), 'If you have already paid, contact Vinay Verma about your fee.');
 });
 
 test('a cancelled booking says what happens to its money, whatever the booking system answers', () => {
   const paid: Receipt = { ...RECEIPT, ...ONLINE, ...CANCELLED };
   const line = (money?: CancelledMoney, over: Partial<Receipt> = {}) => cancelledLine({ ...paid, ...over }, money);
-  assert.equal(line({ refund: 'full', amount_paise: 210000 }), `Your ₹2,100 comes back within 7${NB}working days of cancelling.`);
-  assert.equal(line({ refund: 'full', amount_paise: 160000 }, { refunded_paise: 50000 }), `₹1,600 comes back within 7${NB}working days of cancelling.`);
+  assert.equal(line({ refund: 'full', amount_paise: 210000 }), `Your ₹2,100 comes back 10 to 12${NB}working days after cancelling.`);
+  assert.equal(line({ refund: 'full', amount_paise: 160000 }, { refunded_paise: 50000 }), `₹1,600 comes back 10 to 12${NB}working days after cancelling.`);
   assert.equal(line({ refund: 'full', amount_paise: 0 }), 'Your ₹2,100 has been returned.');
   assert.equal(line({ refund: 'none', amount_paise: 0 }), 'There is no refund.');
-  assert.equal(line({ refund: 'talk', amount_paise: 0 }), 'Vinay will talk to you about your payment.');
-  const direct = 'If you have already paid, contact Vinay about your fee.';
+  assert.equal(line({ refund: 'talk', amount_paise: 0 }), 'Vinay Verma will talk to you about your payment.');
+  const direct = 'If you have already paid, contact Vinay Verma about your fee.';
   assert.equal(line({ refund: 'nothing_paid', amount_paise: 0 }, { payment_method: 'direct', captured_paise: 0 }), direct);
   // the booking system says nothing of it: the receipt does
   assert.equal(line(undefined, { payment_method: 'direct', captured_paise: 0 }), direct);
   assert.equal(line(undefined, { refunded_paise: 210000 }), 'Your ₹2,100 has been returned.');
   assert.equal(line(undefined, { refunded_paise: 50000 }), '₹500 of your ₹2,100 has been returned.');
-  assert.equal(line(), 'Contact Vinay about your payment.');
+  assert.equal(line(), 'Contact Vinay Verma about your payment.');
 });
 
 test('what can still be done: cancel or move, moving first when cancelling gives nothing back', () => {

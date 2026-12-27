@@ -27,7 +27,7 @@ import places from '../data/review-places.json' with { type: 'json' };
 import questionFile from '../content/questions.json' with { type: 'json' };
 import { READING_SLUGS, type Meeting, type ReadingSlug } from '../data/site-catalogue.ts';
 import {
-  bookAheadLine,
+  bookAheadLines,
   byMeetings,
   feeText,
   initials,
@@ -59,7 +59,6 @@ import {
   mailHref,
   makeOn,
   phrase,
-  policyReach,
   reachPhrase,
   reachWords,
   remotePhrase,
@@ -171,8 +170,8 @@ export interface SiteState {
     timings: string;
     /** ", Indian time" after the timings; "" while he is open day and night */
     timingsZone: string;
-    /** "Book at least 90 minutes ahead, or at least 24 hours ahead for a time between 10 pm and 6 am." */
-    bookAhead: string;
+    /** One short line for each notice: "By day, 6 am to 10 pm: book at least 90 minutes ahead." */
+    bookAhead: string[];
     waHref: (opts?: { reading?: string; contact?: boolean }) => string;
     telHref: string;
     mailHref: string;
@@ -205,7 +204,6 @@ export interface SiteState {
   fallback: () => Action | null;
   phrase: (key: PhraseKey) => string;
   legalPhoneLabel: (kind: 'contact' | 'grievance') => string | null;
-  policyReach: () => string | null;
   legalPhoneShown: () => boolean;
   timingsMeta: () => string;
   publicJson: string;
@@ -232,6 +230,10 @@ export function originOf(site: URL | undefined): string {
 
 const placesOf = (slug: ReadingSlug): string[] => places.readings[slug];
 const samples: Record<string, string | undefined> = places.samples;
+
+/** Said after his hours and how late a reading can be booked. */
+const AVAILABLE = 'Every time is subject to availability.';
+const HIS_CHANGES = 'Vinay Verma may reschedule or cancel. If he cancels, you get a full refund.';
 
 /** One shown review, credited to its reading when it is listed for one. */
 function reviewView(r: Review, rd: ReadingProse): ReadingReviewView;
@@ -265,7 +267,8 @@ export function joinSite(input: JoinInput): SiteState {
   const oneNumber: Board = d.phone === `+${d.whatsapp}` ? board : { ...board, whatsapp: false };
   const timings = timingsLine(settings.booking.rules);
   const timingsZone = roundTheClock(settings.booking.rules) ? '' : ', Indian time';
-  const bookAhead = bookAheadLine(settings.booking.rules);
+  const bookAhead = bookAheadLines(settings.booking.rules);
+  const whenLines = [`${timings}${timingsZone}.`, ...[...bookAhead, AVAILABLE, HIS_CHANGES].map((line) => `<span class="ln">${line}</span>`)].join(' ');
 
   const prose = new Map(input.readings.map((p) => [p.id as string, p]));
   for (const slug of READING_SLUGS) if (!prose.has(slug)) throw new Error(`No prose for the reading "${slug}"`);
@@ -291,13 +294,14 @@ export function joinSite(input: JoinInput): SiteState {
   for (const q of inFileOrder) {
     /* `{reach}`: how to reach Vinay; `{remote}`: how to talk without a visit. Both name only what is on (switches.ts).
        `{in_person_readings}`, `{lengths}`: which readings can be in person, and how long the readings are.
-       `{timings}`, `{timings_zone}`, `{book_ahead}`: his hours and how late a reading can be booked (format.ts).
+       `{timings}`, `{timings_zone}`: his hours; `{when_lines}`: the same with how late a reading can be booked, a line for
+       each part of the day (format.ts).
        `{languages_or}`, `{languages_and}`: his facts (facts.ts) */
     const lengths = lengthsPhrase(settings.readings);
     const written = q.answer.includes('{lengths}') && lengths === null ? null : answerFor(q, board);
     const answer = fillFacts(written)?.replaceAll('{reach}', reachPhrase(board, d)).replaceAll('{remote}', remotePhrase(board))
       .replaceAll('{in_person_readings}', inPersonPhrase(settings.readings)).replaceAll('{lengths}', lengths ?? '')
-      .replaceAll('{timings}', timings).replaceAll('{timings_zone}', timingsZone).replaceAll('{book_ahead}', bookAhead).trim() ?? null;
+      .replaceAll('{timings}', timings).replaceAll('{timings_zone}', timingsZone).replaceAll('{when_lines}', whenLines).trim() ?? null;
     const name = groupName.get(q.group);
     if (!name) throw new Error(`Unknown question group "${q.group}"`);
     allQuestions.set(q.id, {
@@ -474,7 +478,6 @@ export function joinSite(input: JoinInput): SiteState {
     fallback: () => fallbackAction(board, d),
     phrase: (key) => phrase(board, key),
     legalPhoneLabel: (kind) => legalPhoneLabel(oneNumber, kind),
-    policyReach: () => policyReach(board),
     legalPhoneShown: () => legalPhoneShown(board),
     timingsMeta: () => timingsMeta(board, timings, d.email),
     publicJson: JSON.stringify(publicSite).replace(/</g, '\\u003c'),

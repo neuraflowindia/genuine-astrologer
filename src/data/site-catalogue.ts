@@ -22,7 +22,7 @@ export interface CatalogueEntry {
 }
 
 export const SITE_CATALOGUE = [
-  { key: 'about', group: 'content', label: { en: 'About Vinay page' }, off_text: null },
+  { key: 'about', group: 'content', label: { en: 'About Vinay Verma page' }, off_text: null },
   { key: 'how-it-works', group: 'content', label: { en: 'How a reading works' }, off_text: null },
   { key: 'chart', group: 'content', label: { en: 'The sky on the day you were born' }, off_text: null },
   { key: 'reviews', group: 'content', label: { en: 'Kind words (reviews)' }, off_text: null },

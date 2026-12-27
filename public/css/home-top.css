@@ -343,11 +343,19 @@ html.sc-js:not(.hero-settled) .hero.sc-playing .hero__light { display: block; }
 .hero__twin { margin-top: 0.875rem; }
 .hero__twin .star4 { width: 1.125rem; height: 1.125rem; fill: var(--secondary); }
 .hero__lede { margin-top: 1.375rem; max-width: 26em; font-size: 1.25rem; line-height: 1.5; color: var(--ink); text-wrap: balance; }
+.hero__help, .hero__no { display: block; }
+.hero__help { font-weight: 500; }
+.hero__comet { display: inline-block; width: 1.75rem; height: 1.3125rem; margin: 0 0 -0.0625rem 0.4375rem; vertical-align: baseline; fill: var(--secondary); }
+.hero__comet-tail { fill: none; stroke: var(--secondary); stroke-width: 1.75; stroke-linecap: round; }
+.hero__no { margin-top: 0.25rem; }
+.hero__dot { margin-inline: 0.1875rem; color: var(--secondary-pressed); }
 .hero__actions { display: flex; flex-wrap: wrap; gap: 0.875rem; margin-top: 2.125rem; }
 .hero__wa .icon { color: var(--primary); }
 .hero__wa-short { display: none; }
 .hero__meta { margin-top: 1.375rem; font-size: 1rem; line-height: 1.45; font-weight: 500; color: var(--ink); letter-spacing: 0.005em; }
 .hero__meta--quiet { margin-top: 1.875rem; max-width: 30em; }
+.hero__years { display: block; }          /* on a line of its own */
+.hero__years .hero__sep { display: none; }
 .hero__sep { color: var(--secondary-pressed); font-weight: 700; }
 .hero__meta--quiet .link { font-weight: 500; }
 
@@ -364,8 +372,6 @@ html.sc-js:not(.hero-settled) .hero.sc-playing .hero__light { display: block; }
   .hero__actions .btn { --btn-h: 3rem; flex: 1 1 0; min-width: 0; padding: 0 0.875rem; font-size: 1rem; }
   .hero__actions .btn--shine { flex-grow: 1.35; }
   .hero__meta { margin-top: 1rem; font-size: 0.96875rem; }
-  .hero__years { display: block; }          /* on a line of its own */
-  .hero__years .hero__sep { display: none; }
 }
 @media (max-width: 1099.98px) {
   .hero__wa-long { display: none; }

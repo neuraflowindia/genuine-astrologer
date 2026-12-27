@@ -334,9 +334,9 @@ function start(card: HTMLElement, token: string | null) {
     askCancel(false);
   }
 
-  /** A line on the money, its "contact Vinay" opening WhatsApp with a question about this booking's fee. */
+  /** A line on the money, its "contact Vinay Verma" opening WhatsApp with a question about this booking's fee. */
   function sayMoney(el: HTMLElement, text: string) {
-    el.innerHTML = esc(text).replace(/contact Vinay/i, '<a class="link">$&</a>');
+    el.innerHTML = esc(text).replace(/contact Vinay Verma/i, '<a class="link">$&</a>');
     const a = el.querySelector('a');
     if (a) pointTo(a, 'fee');
   }

@@ -1,7 +1,7 @@
 ---
 /* 06 How a reading works. The page's one full-width deep indigo band: the planet's journey through the night, over four
-   photographs of the four steps (the birth details written down, the chart, the desk where they talk, the sealed
-   summary), each in a cusped arch like the niches of an old haveli, edged with a pale-brass line. Above them a
+   photographs of the four steps (the birth details written down, the chart, the desk where they talk, the notebook kept
+   for next time), each in a cusped arch like the niches of an old haveli, edged with a pale-brass line. Above them a
    pale-brass thread hangs between four small pins. Lead move: the travelling planet (the logo's tan ceramic sphere, its
    ring and level line in pearl) glides along the thread, and as it rests on each pin that step's arch is drawn in light;
    it stays on the fourth. The words and photographs never wait for it. Phones: one step under the other, each coming
@@ -11,7 +11,7 @@
    0003-generated-assets/00010-step-pictures/ and, for the painted walls, 00013-painted-walls/.
 
    Drawn only while the `how-it-works` switch is on (index.astro). The first and last steps' lines follow the
-   switches (switches.ts PHRASES 'how.send' and 'how.summary'); the third is made from the readings that are on:
+   switches (switches.ts PHRASES 'how.send' and 'how.follow-up'); the third is made from the readings that are on:
    their ways to talk and their shortest and longest length ("By text chat, audio call or video call, for 30 to 60 minutes."). */
 import { capital, NBSP } from '../../lib/format.ts';
 import type { SiteState } from '../../lib/site-state.ts';
@@ -28,9 +28,9 @@ const span = lo === hi ? `${lo}${NBSP}minutes` : `${lo} to ${hi}${NBSP}minutes`;
 const talkLine = !mins.length ? null : site.ways ? `${capital(site.ways)}, for ${span}.` : `For ${span}.`;
 const steps = [
   { pic: 'details-v3', title: 'Send your birth details', line: site.phrase('how.send') },
-  { pic: 'chart', title: 'Vinay draws your chart', line: `Your kundli is ready before you${NBSP}talk.` },
+  { pic: 'chart', title: `Your chart is${NBSP}studied`, line: `Vinay${NBSP}Verma reads it attentively and cross\u2011checks every${NBSP}detail.` },
   { pic: 'talk-v4', title: 'Talk it through', line: talkLine },
-  { pic: 'summary-v3', title: 'A written summary', line: site.phrase('how.summary') },
+  { pic: 'summary-v3', title: 'Follow up when you need', line: site.phrase('how.follow-up') },
 ];
 const set = (pic: string, ext: string) => [272, 408, 544].map((w) => `/img/steps/step-${pic}-${w}w.${ext} ${w}w`).join(', ');
 const SIZES = '(max-width: 899px) 8.5rem, (min-width: 1680px) 21rem, 17rem';
@@ -111,7 +111,7 @@ const ARCH = 'M10 299V124A37 37 0 0 1 25 79A35 35 0 0 1 56 43A36 36 0 0 1 96 24Q
   <div class="wrap how__grid">
     <div class="how__head">
       <h2 class="t-h2" id="how-title" data-sc-hide>How a reading works</h2>
-      <p class="how__line" data-sc-hide>Four simple steps, from your birth details to a written&nbsp;summary.</p>
+      <p class="how__line" data-sc-hide>Four simple steps, from your birth details to your&nbsp;answers.</p>
     </div>
 
     <div class="how__journey">

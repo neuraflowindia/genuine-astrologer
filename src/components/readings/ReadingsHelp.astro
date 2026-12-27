@@ -16,7 +16,7 @@ export interface Props {
   site: SiteState;
 }
 const { site } = Astro.props;
-const ORDER = ['q-birth-time', 'q-length', 'q-someone-else'];
+const ORDER = ['q-length', 'q-someone-else'];
 const rank = (id: string) => (ORDER.includes(id) ? ORDER.indexOf(id) : ORDER.length);
 const answers = site.on('questions') ? [...site.questions('readings')].sort((a, b) => rank(a.id) - rank(b.id)) : [];
 const twin = site.on('wa-twin');

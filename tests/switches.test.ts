@@ -5,7 +5,7 @@ import readingsJson from '../src/content/readings.json' with { type: 'json' };
 import { SITE_CATALOGUE, SWITCH_KEYS, KEY_PATTERN } from '../src/data/site-catalogue.ts';
 import {
   activeVariants, answerFor, applyOff, bookAction, deriveBoard, fallbackAction,
-  legalPhoneLabel, legalPhoneShown, mailHref, makeOn, OFF_WORDING, phrase, PHRASES, pick, policyReach, reachPhrase, reachWords,
+  legalPhoneLabel, legalPhoneShown, mailHref, makeOn, OFF_WORDING, phrase, PHRASES, pick, reachPhrase, reachWords,
   settleGrounds, telHref, timingsMeta, waHref, waysOn, type PhraseKey,
 } from '../src/lib/switches.ts';
 import { changed, everythingOn, today } from './helpers.ts';
@@ -47,8 +47,6 @@ test('derived keys', () => {
   assert.equal(board('verify-code', 'online-payment')['code-step'], false, 'paying at the reading needs no code: Cloudflare checks the visitor');
   assert.equal(deriveBoard(today())['code-step'], false, 'today: the phone code is off');
   assert.equal(board('contact-form')['contact-form-shown'], false);
-  assert.equal(board('whatsapp', 'email')['contact-form-shown'], false);
-  assert.equal(board('whatsapp')['contact-form-shown'], true);
   // a way to talk is "on" while any reading that is on offers it
   b = board('birth-chart', 'marriage-matching', 'career-and-money', 'children-and-family');
   assert.equal(b['format:in-person'], false);
@@ -105,9 +103,22 @@ test('Book buttons', () => {
 test('the fallback when booking and WhatsApp are off', () => {
   assert.equal(fallbackAction(board(), details), null);
   assert.equal(fallbackAction(board('booking'), details), null);
-  assert.deepEqual(fallbackAction(board('booking', 'whatsapp'), details), { label: 'Email Vinay', href: 'mailto:email@email.com', external: false, whatsappIcon: false });
-  assert.equal(fallbackAction(board('booking', 'whatsapp', 'email'), details)?.label, 'Call Vinay');
+  assert.deepEqual(fallbackAction(board('booking', 'whatsapp'), details), { label: 'Email Vinay Verma', href: 'mailto:email@email.com', external: false, whatsappIcon: false });
+  assert.equal(fallbackAction(board('booking', 'whatsapp', 'email'), details)?.label, 'Call Vinay Verma');
   assert.equal(fallbackAction(board('booking', 'whatsapp', 'email', 'call'), details), null);
+});
+
+test('Contact’s form: kept by the booking system while it takes messages, else sent by WhatsApp or email', () => {
+  const at = (enquiry: boolean, ...off: string[]) => {
+    const settings = applyOff(everythingOn(), off).settings;
+    const b = deriveBoard({ ...settings, booking: { ...settings.booking, enquiry } });
+    return [b['contact-records'], b['contact-form-shown']];
+  };
+  assert.deepEqual(at(true), [true, true]);
+  assert.deepEqual(at(true, 'whatsapp', 'email'), [true, true], 'the booking system needs neither');
+  assert.deepEqual(at(false), [false, true]);
+  assert.deepEqual(at(false, 'whatsapp', 'email'), [false, false]);
+  assert.deepEqual(at(true, 'contact-form'), [false, false]);
 });
 
 test('phrases follow today’s rule: both > booking > WhatsApp > on', () => {
@@ -116,10 +127,10 @@ test('phrases follow today’s rule: both > booking > WhatsApp > on', () => {
   assert.equal(phrase(board('whatsapp'), 'how.send'), p.whatsapp);
   assert.equal(phrase(board('booking'), 'how.send'), p.booking);
   assert.equal(phrase(board('booking', 'whatsapp'), 'how.send'), p.both);
-  assert.equal(phrase(board('booking', 'whatsapp'), 'how.summary'), PHRASES['how.summary'].whatsapp);
+  assert.equal(phrase(board('booking', 'whatsapp'), 'how.follow-up'), PHRASES['how.follow-up'].whatsapp);
   assert.equal(phrase(board('booking'), 'readings.help-line'), PHRASES['readings.help-line'].on);
   assert.equal(phrase(board('whatsapp'), 'legal.on-whatsapp'), 'by email');
-  assert.equal(phrase(board('booking'), 'contact.visit'), 'Please contact Vinay first, so he can keep the time for you.');
+  assert.equal(phrase(board('booking'), 'contact.visit'), 'Please contact Vinay Verma first, so he can keep the time for you.');
   assert.equal(pick(board('booking', 'whatsapp'), { on: 'a', whatsapp: 'b' }), 'b');
   assert.throws(() => phrase(board(), 'nope' as PhraseKey), /Unknown phrase/);
   assert.equal(OFF_WORDING.readingUnavailable, 'That reading isn’t available at the moment. Choose another.');
@@ -132,14 +143,10 @@ test('the legal pages’ channel wording', () => {
   assert.equal(legalPhoneLabel(board('whatsapp'), 'grievance'), 'Phone');
   assert.equal(legalPhoneLabel(board('call'), 'grievance'), 'WhatsApp');
   assert.equal(legalPhoneLabel(board('call', 'whatsapp'), 'contact'), null);
-  assert.equal(policyReach(board()), 'by phone and WhatsApp');
-  assert.equal(policyReach(board('whatsapp')), 'by phone');
-  assert.equal(policyReach(board('call')), 'on WhatsApp');
   assert.equal(legalPhoneShown(board()), true);
   assert.equal(legalPhoneShown(board('whatsapp')), true);
   assert.equal(legalPhoneShown(board('call')), true);
   assert.equal(legalPhoneShown(board('call', 'whatsapp')), false);
-  assert.equal(policyReach(board('call', 'whatsapp')), null);
   const t = 'Monday to Saturday, 10 am to 7 pm';
   assert.equal(timingsMeta(board(), t, 'email@email.com'), `Consultation timings: ${t}`);
   assert.equal(timingsMeta(board('booking', 'whatsapp'), t, 'email@email.com'), `Consultation timings: ${t} · email@email.com`);
@@ -163,9 +170,6 @@ test('answers: variants of §0.13', () => {
   // every variant name in the data is one the switches know
   for (const x of questions) answerFor(x, board());
   for (const r of readings) for (const s of r.send) answerFor({ answer: s.label, variants: s.variants }, board());
-  const child = readings.find((r) => r.id === 'children-and-family')?.send.find((s) => s.variants);
-  assert.ok(child);
-  assert.equal(answerFor({ answer: child.label, variants: child.variants }, board('for-someone-else')), OFF_WORDING.childSlipSomeoneElseOff);
 });
 
 test('never three paper grounds in a row', () => {
@@ -180,18 +184,18 @@ test('how to reach Vinay: on WhatsApp while that is on, else by the ways that ar
   const mail = '<a class="link" data-mail data-setting="email" href="mailto:email@email.com">email@email.com</a>';
   const wa = '<a class="link" data-wa href="https://wa.me/918950575678?text=Namaste%20Vinay%20ji%2C%20I%20have%20a%20question." rel="noopener" target="_blank">WhatsApp</a>';
   const cases: [string[], string][] = [
-    [[], `message Vinay on ${wa}`],
-    [['call'], `message Vinay on ${wa}`],
-    [['email'], `message Vinay on ${wa}`],
-    [['whatsapp'], `contact Vinay at ${tel} or ${mail}`],
-    [['whatsapp', 'email'], `contact Vinay at ${tel}`],
-    [['call', 'whatsapp'], `contact Vinay at ${mail}`],
+    [[], `message Vinay Verma on ${wa}`],
+    [['call'], `message Vinay Verma on ${wa}`],
+    [['email'], `message Vinay Verma on ${wa}`],
+    [['whatsapp'], `contact Vinay Verma at ${tel} or ${mail}`],
+    [['whatsapp', 'email'], `contact Vinay Verma at ${tel}`],
+    [['call', 'whatsapp'], `contact Vinay Verma at ${mail}`],
   ];
   for (const [off, phrase] of cases) assert.equal(reachPhrase(board(...off), details), phrase, off.join(',') || 'all on');
   const number = '+91 89505 75678';
-  assert.equal(reachWords(board(), details, number), 'message Vinay on WhatsApp at +91 89505 75678');
-  assert.equal(reachWords(board('whatsapp'), details, number), 'contact Vinay at +91 89505 75678 or email@email.com');
-  assert.equal(reachWords(board('whatsapp', 'call'), details, number), 'contact Vinay at email@email.com');
+  assert.equal(reachWords(board(), details, number), 'message Vinay Verma on WhatsApp at +91 89505 75678');
+  assert.equal(reachWords(board('whatsapp'), details, number), 'contact Vinay Verma at +91 89505 75678 or email@email.com');
+  assert.equal(reachWords(board('whatsapp', 'call'), details, number), 'contact Vinay Verma at email@email.com');
   const odd = { ...details, email: 'a"b<c>&d@x.in' };
   assert.match(reachPhrase(board('whatsapp'), odd), /href="mailto:a&quot;b&lt;c&gt;&amp;d@x\.in">a&quot;b&lt;c&gt;&amp;d@x\.in</);
 });

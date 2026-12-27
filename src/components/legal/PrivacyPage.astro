@@ -1,11 +1,14 @@
 ---
 /* PrivacyPage — Privacy, on the long scroll (LegalScroll). WhatsApp, Google and Razorpay are named for their part only while it
-   is in use (the ways to talk and online payment, read each time); the agreement is quoted in Book's own words (book-words.ts). */
+   is in use (the ways to talk and online payment, read each time); the agreement is quoted in Book's own words (book-words.ts).
+   PrivacyHindi.astro says the same in Hindi: change both together. */
 import Grievance from './Grievance.astro';
 import LegalContact from './LegalContact.astro';
 import LegalScroll from './LegalScroll.astro';
+import { IN_HINDI } from './hindi.ts';
 import { messageCarriers } from './legal.ts';
 import { agreement } from '../../lib/book-words.ts';
+import { facts } from '../../lib/facts.ts';
 import { meetingWords } from '../../lib/format.ts';
 import { orList, writtenWays } from '../../lib/switches.ts';
 import type { SiteState } from '../../lib/site-state.ts';
@@ -20,7 +23,7 @@ const mail = site.on('email');
 const written = writtenWays(site.board);
 const ways = [...written, ...(site.on('call') ? ['by phone'] : [])];
 ---
-<LegalScroll title="Privacy" picture="sealed"
+<LegalScroll title="Privacy" picture="sealed" other={IN_HINDI}
   lede="How Genuine Astrologer collects, uses, keeps and protects your details, and how to use your rights."
   parts={[
     { id: 'who-we-are', label: 'Who we are' },
@@ -38,35 +41,37 @@ const ways = [...written, ...(site.on('call') ? ['by phone'] : [])];
     { id: 'contact-details', label: 'Contact' },
   ]}>
   <Fragment slot="short">
-    <li>We ask only for what Vinay needs to book and prepare your reading: your name and contact details, birth details and your question.</li>
+    <li>We ask only for what Vinay Verma needs to book and prepare your reading: your name and contact details, birth details and your question.</li>
     <li>We use them only for your reading. We never sell them and never use them for advertising.</li>
     <li>A child’s details come only from a parent or guardian.</li>
-    <li>Ask, and we delete your details. We keep only what the law requires, such as payment records.</li>
-    <li>Questions about your details? Vinay answers them himself: {phone && <><a class="link" data-tel href={d.telHref}><span class="nowrap" data-setting="phoneDisplay">{d.phoneDisplay}</span></a></>}{phone && mail && ' or '}{mail && <a class="link" data-mail href={d.mailHref}><span data-setting="email">{d.email}</span></a>}.</li>
+    <li>We keep your bookings and messages, with a locked safety copy. Ask, and we delete your details, except what the law requires us to keep.</li>
+    <li>Questions about your details? {phone && <><a class="link" data-tel href={d.telHref}><span class="nowrap" data-setting="phoneDisplay">{d.phoneDisplay}</span></a></>}{phone && mail && ' or '}{mail && <a class="link" data-mail href={d.mailHref}><span data-setting="email">{d.email}</span></a>}.</li>
   </Fragment>
 
   <section class="lg-sec" id="who-we-are" aria-labelledby="who-we-are-h" tabindex="-1">
     <h2 id="who-we-are-h">Who we are</h2>
-    <p>This website, Genuine Astrologer, is run by Vinay, a Vedic astrologer. In this policy, “we” and “us” mean Vinay and Genuine Astrologer, and “you” means anyone who uses the site or books a reading.</p>
-    <p>Vinay collects and keeps your details, decides how they are used, and is the person to talk to about them (see “Questions and complaints” below).</p>
+    <p>This website, Genuine Astrologer, is run by {facts.fullName}, a Vedic astrologer. In this policy, “we” and “us” mean Vinay Verma and Genuine Astrologer, and “you” means anyone who uses the site, writes to us or books a reading.</p>
+    <p>He decides how your details are used, and is the person to talk to about them (see “Questions and complaints” below).</p>
   </section>
 
   <section class="lg-sec" id="what-we-collect-and-why" aria-labelledby="what-we-collect-and-why-h" tabindex="-1">
     <h2 id="what-we-collect-and-why-h">What we collect, and why</h2>
     <p>We ask only for what each step needs.</p>
-    <p><strong>To book your reading and keep you informed about it.</strong> Your name, mobile number and email address, the reading you choose, how you want to talk ({meetingWords(site.meetings)}) and your time. We use these to confirm your booking{site.on('format:video') && ', send you the video link'} and reach you if anything changes.{site.on('code-step') && <span data-feature="verifyCode"> We send a short code to your mobile to check that the number is yours.</span>}{site.on('lookup-code') && ' When you look up your booking, we send you a short code, so that only you can open it.'}</p>
-    <p><strong>To prepare your reading.</strong> Your date, time and place of birth, and your question. For marriage matching, the same birth details for the other person. For a Children and family reading, the child’s name and birth details. Vinay uses these only to prepare and give your reading, and to write your summary.</p>
+    <ul class="lg-list" role="list">
+      <li><strong>To book your reading and keep you informed:</strong> your name, mobile number and email address, the reading you choose, how you want to talk ({meetingWords(site.meetings)}) and your time.{site.on('code-step') && <span data-feature="verifyCode"> We send a short code to your mobile to check that the number is yours.</span>}{site.on('lookup-code') && ' When you look up your booking, we send you a short code, so that only you can open it.'}</li>
+      <li><strong>To prepare your reading:</strong> your date, time and place of birth, and your question. For marriage matching, the same for the other person. For a Children and family reading, the child’s name and birth details.</li>
+      <li><strong>To take your payment:</strong> the amount, the reading paid for, and the payment’s reference and status.{site.on('online-payment') && <span data-feature="onlinePayment"> Your card, bank or UPI details go straight to our payment company, Razorpay. We never see or keep them.</span>}</li>
+      <li><strong>To give your reading:</strong> it takes place {site.waysFull}.{site.reachedBy.any && ` Vinay Verma reaches you on the number you give, ${site.reachedBy.any}.`}</li>
+      <li><strong>To answer your messages:</strong> your name and email, your mobile number if you give it, and what you write on our Contact page or tell us{ways.length > 0 && ` ${orList(ways)}`}, with our replies.{site.on('contact-records') && ' We send a short code to your email to check that the address is yours.'}</li>
+      <li><strong>To keep the website working and safe:</strong> our website host records basic technical details of each visit, such as the internet address, the browser and the time.</li>
+    </ul>
     <p>Please do not send medical reports or other health records. Readings do not cover medical matters.</p>
-    <p><strong>To take your payment.</strong> The amount, the reading paid for, and the payment’s reference and status.{site.on('online-payment') && <span data-feature="onlinePayment"> Your card, bank or UPI details go straight to our payment company, Razorpay. We never see or keep them.</span>}</p>
-    <p><strong>To give your reading and send your summary.</strong> Your reading takes place {site.waysFull}.{site.reachedBy.any && ` Vinay reaches you on the number you give, ${site.reachedBy.any}.`} Vinay does not record readings. Your written summary comes to you <span data-off-whatsapp="by email">{site.phrase('legal.on-whatsapp')}</span>.</p>
-    <p><strong>To answer your messages and requests.</strong> What you send or tell us{ways.length > 0 && ` ${orList(ways)}`}, and our replies.</p>
-    <p><strong>To keep the website working and safe.</strong> Our website host automatically records basic technical details of each visit, such as the internet address, the browser and the time. These help us find faults and stop misuse.</p>
     <p>We do not send offers or marketing messages, we do not show advertising, and we do not use cookies that track you.</p>
   </section>
 
   <section class="lg-sec" id="a-childs-details" aria-labelledby="a-childs-details-h" tabindex="-1">
     <h2 id="a-childs-details-h">A child’s details</h2>
-    <p>The Children and family reading uses a child’s birth details. Only a parent or legal guardian aged 18 or over may share them. When you book this reading, we ask you to confirm that you are the child’s parent or legal guardian and that you are 18 or older. Your name and mobile number identify you, and Vinay talks with you, not with the child.{written.length > 0 && <> If you send a child’s details {orList(written)} instead, Vinay asks you to confirm the same before he uses them.</>}</p>
+    <p>The Children and family reading uses a child’s birth details. Only a parent or legal guardian aged 18 or over may share them, and we ask you to confirm this when you book.{written.length > 0 && <> If you send a child’s details {orList(written)} instead, Vinay Verma asks you to confirm the same before he uses them.</>}</p>
     <p>We use a child’s details only for that reading. We never track children, study their behaviour or show them advertising. Anyone under 18 who would like a reading should ask a parent to book it.</p>
     <p>If you are the lawful guardian of an adult in your care, please tell us before booking. We may ask to see the guardianship order.</p>
   </section>
@@ -79,31 +84,30 @@ const ways = [...written, ...(site.on('call') ? ['by phone'] : [])];
   <section class="lg-sec" id="your-agreement" aria-labelledby="your-agreement-h" tabindex="-1">
     <h2 id="your-agreement-h">Your agreement, and changing your mind</h2>
     <p>When you book, we ask you to tick a box that is never ticked for you: “{agreement(site.confirmationBy, site.on('whatsapp'))}”{written.length > 0 && <> If you send your details {orList(written)} instead, we use them in the same way, only for your reading.</>}</p>
-    <p>You can withdraw your agreement at any time, just as easily: send a message to {phone && <><a class="link" data-tel href={d.telHref}><span class="nowrap" data-setting="phoneDisplay">{d.phoneDisplay}</span></a></>}{phone && mail && ' or '}{mail && <a class="link" data-mail href={d.mailHref}><span data-setting="email">{d.email}</span></a>}. We then stop using your details and delete them, apart from anything the law requires us to keep. What was done before stays valid. If you withdraw before your reading, Vinay cannot prepare it; please contact him about your booking.</p>
+    <p>You can withdraw your agreement at any time, just as easily: send a message to {phone && <><a class="link" data-tel href={d.telHref}><span class="nowrap" data-setting="phoneDisplay">{d.phoneDisplay}</span></a></>}{phone && mail && ' or '}{mail && <a class="link" data-mail href={d.mailHref}><span data-setting="email">{d.email}</span></a>}. We then stop using your details and delete them, apart from anything the law requires us to keep. What was done before stays valid. If you withdraw before your reading, Vinay Verma cannot prepare it; please contact him about your booking.</p>
   </section>
 
   <section class="lg-sec" id="how-long-we-keep-your-details" aria-labelledby="how-long-we-keep-your-details-h" tabindex="-1">
     <h2 id="how-long-we-keep-your-details-h">How long we keep your details</h2>
     <ul class="lg-list" role="list">
-      <li><strong>Your booking’s personal details</strong> (your name, mobile number and email, the birth details and question you gave, and the details of anyone you booked for or asked about): for one year after the reading, then wiped automatically. For a cancelled booking, the year counts from the time it was booked for.</li>
-      <li><strong>Written summaries Vinay sends you:</strong> until you ask us to delete them, or one year after your last reading, whichever comes first.</li>
-      <li><strong>What tax law needs from a booking</strong> (its booking number, the reading, the day, the fee, how it was paid and any receipt number): for as long as tax and accounting laws require, at least eight years. Nothing else about you is kept with it.</li>
-      <li><strong>Records of how your details were handled</strong> (which messages and codes were sent and when, and who opened or changed a booking) <strong>and technical records of visits:</strong> for one year, as Indian law requires, then deleted.</li>
-      <li><strong>Backup copies of the booking records:</strong> encrypted, and only the latest 30 daily copies are kept; each older copy is deleted as a new one is made.</li>
+      <li><strong>Your bookings and messages,</strong> with the details you gave: until you ask us to delete them. They let us find your earlier readings and questions when you come back.</li>
+      <li><strong>What tax law needs from a booking</strong> (its booking number, the reading, the day, the fee, how it was paid and any receipt number): for as long as tax and accounting laws require, at least eight years.</li>
+      <li><strong>Records of how your details were handled</strong> (which messages and codes were sent and when, and who opened or changed a booking): with the booking, and for at least one year.</li>
+      <li><strong>Safety copies of our records:</strong> locked (encrypted), and opened only if the records themselves are ever lost.</li>
     </ul>
-    <p>When you ask us to delete your details, we wipe them from the booking records at the next daily clean-up, and the last copies leave the backups as those are replaced, within about a month. We ask the companies that help us to do the same. A booking still to come is cancelled first. What tax law needs, and the records of how your details were handled, stay until their time ends; they are locked away and used for nothing else.</p>
+    <p>When you ask us to delete your details, we remove them from our records and stop using them, and ask the companies that help us to do the same. A booking still to come is cancelled first. If a safety copy made earlier ever has to be opened, we remove them from it too. What the law requires us to keep is used for nothing else.</p>
   </section>
 
   <section class="lg-sec" id="who-else-handles-your-details" aria-labelledby="who-else-handles-your-details-h" tabindex="-1">
     <h2 id="who-else-handles-your-details-h">Who else handles your details</h2>
-    <p>We share your details only with companies that help us run the service, and only what each one needs:</p>
+    <p>We share your details only with those who help us run the service, and only what each one needs:</p>
     <ul class="lg-list" role="list">
       {site.on('online-payment') && <li data-feature="onlinePayment">our payment company, Razorpay, to take payments and send refunds;</li>}
-      <li>the companies that host this website and our booking records;</li>
+      <li>the companies that host this website, our records and their safety copies;</li>
       <li>the services that carry our messages: {messageCarriers(site)};</li>
-      <li>Cloudflare, to check that each booking is made{site.on('lookup-code') && ' or looked up'} by a person, not a program;</li>
-      <li>Google, {site.on('format:video') && 'for video readings on Google Meet, for Vinay’s calendar and '}to store the encrypted backups;</li>
-      <li>the people who build and look after this website for us, under a written agreement.</li>
+      <li>Cloudflare, to check that each booking is made{site.on('lookup-code') && ', and looked up,'} by a person, not a program;</li>
+      {site.on('format:video') && <li>Google, for video readings on Google Meet and for Vinay Verma’s calendar;</li>}
+      <li>the people who look after this website and its records for us.</li>
     </ul>
     <p>Some of these companies keep data on servers outside India, in Singapore and the United States. Indian law allows this. We choose well-established companies that protect data with strong security.</p>
     <p>We share details with the police, a court or a government body only when the law requires it. We never sell your details or share them for advertising.</p>
@@ -112,7 +116,7 @@ const ways = [...written, ...(site.on('call') ? ['by phone'] : [])];
 
   <section class="lg-sec" id="how-we-keep-your-details-safe" aria-labelledby="how-we-keep-your-details-safe-h" tabindex="-1">
     <h2 id="how-we-keep-your-details-safe-h">How we keep your details safe</h2>
-    <p>This website uses encrypted connections. Only Vinay, and the few people who help him run the service, can see booking records, and only when they need to.</p>
+    <p>This website uses encrypted connections. Only Vinay Verma, and the few people who help him run the service, can see our records, and only when they need to.</p>
     <p>If your details are ever exposed in a security incident, we will tell you without delay: what happened, what it may mean for you, what we are doing about it, and what you can do.</p>
   </section>
 
@@ -126,13 +130,13 @@ const ways = [...written, ...(site.on('call') ? ['by phone'] : [])];
       <li>to stop using your details, by withdrawing your agreement;</li>
       <li>to let a person you name use these rights for you if you die or become unable to act.</li>
     </ul>
-    <p>To ask, contact Vinay at {phone && <><a class="link" data-tel href={d.telHref}><span class="nowrap" data-setting="phoneDisplay">{d.phoneDisplay}</span></a></>}{phone && mail && ' or '}{mail && <a class="link" data-mail href={d.mailHref}><span data-setting="email">{d.email}</span></a>}, and give your name with your mobile number or booking number, so we can find your records. We reply within one month.</p>
+    <p>To ask, contact Vinay Verma at {phone && <><a class="link" data-tel href={d.telHref}><span class="nowrap" data-setting="phoneDisplay">{d.phoneDisplay}</span></a></>}{phone && mail && ' or '}{mail && <a class="link" data-mail href={d.mailHref}><span data-setting="email">{d.email}</span></a>}, and give your name with your mobile number or booking number, so we can find your records.</p>
     <p>Please give true information when you use these rights, and make requests only for yourself, or for your child as their parent.</p>
   </section>
 
   <section class="lg-sec" id="cookies-and-your-browser" aria-labelledby="cookies-and-your-browser-h" tabindex="-1">
     <h2 id="cookies-and-your-browser-h">Cookies and your browser</h2>
-    <p>We do not use cookies for tracking or advertising. While you browse, your browser remembers, for that visit only, that a page’s opening animation has played, so it does not play again.{(site.on('booking') || site.on('my-booking')) && ' While you book or look up a booking, a cookie and a small record in your browser keep it together, for up to a day.'}</p>
+    <p>We do not use cookies for tracking or advertising. While you browse, your browser remembers, for that visit only, that a page’s opening animation has played, so it does not play again.{(site.on('booking') || site.on('my-booking')) && ' While you book, look up a booking or send a message, a cookie and a small record in your browser keep it together, for up to a day.'}</p>
   </section>
 
   <section class="lg-sec" id="changes-to-this-policy" aria-labelledby="changes-to-this-policy-h" tabindex="-1">
@@ -142,10 +146,9 @@ const ways = [...written, ...(site.on('call') ? ['by phone'] : [])];
 
   <section class="lg-sec" id="questions-and-complaints" aria-labelledby="questions-and-complaints-h" tabindex="-1">
     <h2 id="questions-and-complaints-h">Questions and complaints</h2>
-    <p>Vinay answers questions about your details himself. He is also our Grievance Officer.</p>
+    <p>{facts.fullName} is also our Grievance Officer.</p>
     <Grievance site={site} />
-    <p>We confirm your message within 48&nbsp;hours with a reference number, and send a full reply within one month.</p>
-    <p>If you are not satisfied with our reply, you may complain to the Data Protection Board of India, set up under the Digital Personal Data Protection Act,&nbsp;2023.</p>
+    <p>To complain, write to us on the <a class="link" href="/contact/#complaint">Contact page</a>. If you are not satisfied with our reply, you may complain to the Data Protection Board of India, set up under the Digital Personal Data Protection Act,&nbsp;2023.</p>
   </section>
 
   <LegalContact site={site} />

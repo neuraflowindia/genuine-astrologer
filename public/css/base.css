@@ -228,6 +228,8 @@ input:focus-visible + .chip { outline: 2px solid var(--primary); outline-offset:
 .qa[open] .qa__icon::after { transform: rotate(0deg) scaleX(0); }
 @media (max-width: 599.98px) { .qa summary { min-height: 4.25rem; font-size: 1.1875rem; } }
 .qa__body { padding: 0 3rem 1.5rem 0; color: var(--ink-2); max-width: 42rem; }
+.ln { position: relative; display: block; margin-top: 0.375rem; padding-left: 1.625rem; }          /* a line of its own inside an answer, behind the site's star */
+.ln::before { content: ''; position: absolute; left: 0; top: 0.3em; width: 0.9375rem; height: 0.9375rem; background: var(--secondary-pressed); -webkit-mask: var(--star4) center / contain no-repeat; mask: var(--star4) center / contain no-repeat; }
 .qa::details-content { block-size: 0; overflow: clip; transition: block-size var(--dur-ui) var(--ease-out), content-visibility var(--dur-ui) allow-discrete; }
 .qa[open]::details-content { block-size: auto; }
 

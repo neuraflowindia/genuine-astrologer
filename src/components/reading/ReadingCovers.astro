@@ -38,7 +38,7 @@ const STARS = [[4, 12, 9], [31, 6, 6], [47, 17, 8], [71, 8, 6], [93, 15, 10], [9
     </div>
     <div class="rp-covers">
       <h2 class="t-h2 rp-covers__h" id="rp-covers-title">What this reading covers</h2>
-      <p class="rp-covers__say">What Vinay looks at most: <Fragment set:html={r.planet.house_note} />.</p>
+      <p class="rp-covers__say"><Fragment set:html={r.planet.house_note} /></p>
       <ul class="rp-points" role="list">
         {r.covers.map((c) => (<><li class="rp-point"><svg class="star4" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><use href="#rp-i-star"/></svg><strong class="rp-point__t" set:html={c.title}></strong><span class="rp-point__l" set:html={c.line}></span></li>{'\n        '}</>))}
       </ul>

@@ -171,15 +171,20 @@ function reaches(rules: DayRules, band: NoticeBand): boolean {
   return band.start < band.end ? early && late : early || late;
 }
 
-/** How late a reading can still be booked: "Book at least 90 minutes ahead, or at least 24 hours ahead for a time between
-    10 pm and 6 am."; with one notice for every hour "Book at least 2 hours ahead."; "" when no notice is asked. A band
-    outside his hours, or with the ordinary notice, is not worth a word. */
-export function bookAheadLine(rules: DayRules & { notice_minutes: number; notice_bands: readonly NoticeBand[] }): string {
+/** How late a reading can still be booked, a line for each part of the day: "By day, 6 am to 10 pm: book at least 90
+    minutes ahead." and "At night, 10 pm to 6 am: book at least 24 hours ahead."; with one notice for every hour "Book at
+    least 2 hours ahead."; none when no notice is asked. A band outside his hours, or with the ordinary notice, is not
+    worth a word. */
+export function bookAheadLines(rules: DayRules & { notice_minutes: number; notice_bands: readonly NoticeBand[] }): string[] {
   const ahead = (minutes: number) => (minutes ? `at least ${noticeText(minutes)} ahead` : 'right up to the start');
   const bands = rules.notice_bands.filter((b) => b.notice_minutes !== rules.notice_minutes && reaches(rules, b));
-  if (!bands.length) return rules.notice_minutes ? `Book ${ahead(rules.notice_minutes)}.` : '';
-  const own = bands.map((b) => `${ahead(b.notice_minutes)} for a time between ${clockText(b.start)} and ${clockText(b.end)}`);
-  return `Book ${[ahead(rules.notice_minutes), ...own].join(', or ')}.`;
+  if (!bands.length) return rules.notice_minutes ? [`Book ${ahead(rules.notice_minutes)}.`] : [];
+  const hours = (from: string, to: string) => `${clockText(from)} to ${clockText(to)}`;
+  const night = bands.length === 1 && bands[0].start > bands[0].end ? bands[0] : null;
+  return [
+    `${night ? `By day, ${hours(rules.open > night.end ? rules.open : night.end, night.start)}` : 'Most times'}: book ${ahead(rules.notice_minutes)}.`,
+    ...bands.map((b) => `${b.start > b.end ? 'At night' : 'In between'}, ${hours(b.start, b.end)}: book ${ahead(b.notice_minutes)}.`),
+  ];
 }
 
 /** "Sunita M." → "SM", "Pooja and Nikhil" → "PN", "R. K. Gupta" → "RG": never more than two letters */

@@ -14,7 +14,7 @@ Astro.response.headers.set('Cache-Control', 'no-store');
 Astro.response.headers.set('X-Settings-Revision', String(site.revision));
 ---
 <Base site={site} id="notfound" title="Page not found · Genuine Astrologer"
-  description="This page isn’t here. Find your way back to Vinay’s readings, or get in touch." path="/404.html" robots="noindex"
+  description="This page isn’t here. Find your way back to Vinay Verma’s readings, or get in touch." path="/404.html" robots="noindex"
   actionBar="off" css={['/css/page-notfound.css']} js={['/js/page-notfound.js']}>
 <main id="main" class="page" tabindex="-1">
 <section class="nf on-night" id="not-found" data-scene="notfound" data-scene-trigger="load" data-scene-once="visit" data-ground="night" aria-labelledby="nf-title">
@@ -28,7 +28,7 @@ Astro.response.headers.set('X-Settings-Revision', String(site.revision));
         <p class="nf__hindi"><svg class="star4" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 0c.6 3.7 1.6 5.6 3 6.4C12.2 7.1 14 7.6 16 8c-2 .4-3.8.9-5 1.6-1.4.8-2.4 2.7-3 6.4-.6-3.7-1.6-5.6-3-6.4C3.8 8.9 2 8.4 0 8c2-.4 3.8-.9 5-1.6C6.4 5.6 7.4 3.7 8 0z"/></svg><span lang="hi">यह पृष्ठ यहाँ नहीं है</span></p>
         <p class="nf__line">The link may be old, or the address may have a typo.</p>
         <div class="actions nf__actions"><a class="btn btn--shine" href="/"><span class="btn__label">Back to Home</span></a></div>
-        <p class="nf__links"><a class="link" href="/readings/">Readings</a><span class="nf__sep" aria-hidden="true">&nbsp;·</span> {site.on('about') && <><a class="link" href="/about/" data-nav-for="about">About Vinay</a><span class="nf__sep" aria-hidden="true" data-nav-for="about">&nbsp;·</span> </>}{site.on('questions') && <><a class="link" href="/questions/" data-nav-for="questions">Questions</a><span class="nf__sep" aria-hidden="true" data-nav-for="questions">&nbsp;·</span> </>}<a class="link" href="/contact/">Contact</a></p>
+        <p class="nf__links"><a class="link" href="/readings/">Readings</a><span class="nf__sep" aria-hidden="true">&nbsp;·</span> {site.on('about') && <><a class="link" href="/about/" data-nav-for="about">About Vinay Verma</a><span class="nf__sep" aria-hidden="true" data-nav-for="about">&nbsp;·</span> </>}{site.on('questions') && <><a class="link" href="/questions/" data-nav-for="questions">Questions</a><span class="nf__sep" aria-hidden="true" data-nav-for="questions">&nbsp;·</span> </>}<a class="link" href="/contact/">Contact</a></p>
       </div>
     </div>
     <div class="nf-hang nf-hang--gone" aria-hidden="true">

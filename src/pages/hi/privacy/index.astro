@@ -1,0 +1,19 @@
+---
+/* Privacy in Hindi (/hi/privacy/): the same quiet page as /privacy/, each with a link to the other. */
+import Base from '../../../layouts/Base.astro';
+import PrivacyHindi from '../../../components/legal/PrivacyHindi.astro';
+import { privacyAlternates } from '../../../lib/head.ts';
+import { pageJsonLd } from '../../../lib/jsonld.ts';
+import { getSiteState } from '../../../lib/site-state.ts';
+
+const site = await getSiteState(Astro);
+const description = 'Genuine Astrologer’s privacy policy in Hindi: what is collected when you book a reading, why, how long it is kept, and your rights over your details.';
+const jsonld = pageJsonLd(site, { name: 'Privacy in Hindi', description, path: '/hi/privacy/', dateModified: '2026-12-27', more: { inLanguage: 'hi' } });
+---
+<Base site={site} id="privacy-hindi" title="Privacy in Hindi · Genuine Astrologer" description={description} path="/hi/privacy/"
+  preloads={`<link rel="preload" as="font" type="font/woff2" href="/fonts/vesper-libre-500-hindi-full.woff2" crossorigin>${privacyAlternates(site.origin)}`}
+  actionBar="off" css={['/css/page-legal.css']} js={['/js/page-legal.js']} jsonld={jsonld}>
+<main id="main" class="page lg-hindi" lang="hi" tabindex="-1">
+<PrivacyHindi site={site} />
+</main>
+</Base>

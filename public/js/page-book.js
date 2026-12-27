@@ -130,7 +130,7 @@
   function wayOf(key) { for (var i = 0; i < WAYS.length; i++) if (WAYS[i].key === key) return WAYS[i]; return null; }
   function waysNow() { return WAYS.filter(function (w) { return w.on; }); }
   function langText() { var i = document.querySelector('[name="language"]:checked'); return i ? i.getAttribute('data-say') : ''; }
-  var WHOSE = {     // the readings that ask "Whose chart should Vinay read?": [label, what 2.0 receives]
+  var WHOSE = {     // the readings that ask "Whose chart should Vinay Verma read?": [label, what 2.0 receives]
     'birth-chart': { a: ['Mine', 'self'], b: ['Someone else’s in my family', 'other'] },
     'career-and-money': { a: ['Mine', 'self'], b: ['Someone else’s in my family', 'other'] },
     'children-and-family': { a: ['My child’s', 'other'], b: ['Mine and my family’s', 'self'] }
@@ -139,8 +139,8 @@
   // The ways to reach Vinay that are on: the public block leaves out a switched-off channel (the number while calls and
   // WhatsApp are both off, the email while email is off), so every line is worded from what is there.
   function phoneText() { return (S.phoneDisplay || '').replace(/\u00a0/g, ' '); }
-  function reachText(short) {          // "message Vinay on WhatsApp at +91 …" (short: beside a button that does it), or by a call or an email while that is off
-    return WA ? 'message Vinay on WhatsApp' + (short ? '' : ' at ' + phoneText()) : on('call') ? 'call Vinay on ' + phoneText() : on('email') && S.email ? 'write to Vinay at ' + S.email : 'contact Vinay';
+  function reachText(short) {          // "message Vinay Verma on WhatsApp at +91 …" (short: beside a button that does it), or by a call or an email while that is off
+    return WA ? 'message Vinay Verma on WhatsApp' + (short ? '' : ' at ' + phoneText()) : on('call') ? 'call Vinay Verma on ' + phoneText() : on('email') && S.email ? 'write to Vinay Verma at ' + S.email : 'contact Vinay Verma';
   }
   function cap(t) { return t.charAt(0).toUpperCase() + t.slice(1); }
 
@@ -497,7 +497,7 @@
     if (ccNow() === '91' && v.charAt(0) !== '+' && !/^00/.test(d)) return 'Enter a 10-digit mobile number, for example 98765 43210.';
     return 'Check the number.';
   }
-  function cantCall() { return 'Vinay can’t call this number. Enter an Indian number' + (st.r && st.r.formats.length > 1 ? ', or choose another way to talk.' : '.'); }
+  function cantCall() { return 'Vinay Verma can’t call this number. Enter an Indian number' + (st.r && st.r.formats.length > 1 ? ', or choose another way to talk.' : '.'); }
   function codeNeeded() { return TERMS.code && !TERMS.online; }
   var resendT = 0;
   function startResend(seconds) {
@@ -634,7 +634,6 @@
     legend.parentNode.classList.toggle('is-alone', !st.members);
     setBday('bk-main', whose() === 'self');
     fillFromSky(whose() === 'self');
-    $$('[data-oq-link]').forEach(function (el) { el.hidden = !offers(find('one-question'), st.way) || (st.r && st.r.slug === 'one-question'); });
     var h = birthHead();
     $('[data-head="4"]').textContent = h;
     $('[data-head-copy="4"]').textContent = whose() === 'other' && val('bk-their-name') ? h : h.charAt(0).toLowerCase() + h.slice(1);
@@ -815,7 +814,7 @@
       if (a.occasion) return [a.occasion.what, a.occasion.city || ''];
       if (a.pair) return [a.pair[0].name + ' and ' + a.pair[1].name];
       if (a.birth) return [CLIENT.birthText(a.birth)];
-      return [a.notes ? 'A note for Vinay' : 'Nothing to add'];
+      return [a.notes ? 'A note for Vinay Verma' : 'Nothing to add'];
     }
     return [];
   }
@@ -1254,7 +1253,7 @@
       b.phone ? 'Booked by: ' + [val('bk-name'), b.phone, b.email].filter(Boolean).join(' · ') : '',
       rc.meet_url ? 'Google Meet: ' + rc.meet_url : '',
       paid ? (rc.receipt_number ? 'Receipt ' + rc.receipt_number + ' · ' : '') + 'Paid online on ' + paid.d + ' ' + MON[paid.mo] + ' ' + paid.y + '.' : '',
-      ['Genuine Astrologer', 'Vinay', (on('call') || WA) ? phoneText() : '', on('email') ? (S.email || '') : ''].filter(Boolean).join(' · ')
+      ['Genuine Astrologer', 'Vinay Verma', (on('call') || WA) ? phoneText() : '', on('email') ? (S.email || '') : ''].filter(Boolean).join(' · ')
     ];
     $('[data-bk="print"]').textContent = lines.filter(Boolean).join('\n');
     $('.bk-done__card', done).setAttribute('data-print', paid ? 'Receipt' : 'Booking');
@@ -1294,7 +1293,7 @@
     var b = st.booked, rc = b.rc, place = rc.location ? rc.location.name + ', ' + rc.location.address : '';
     var where = rc.meet_url || place || (rc.meeting_mode === 'chat' ? 'WhatsApp' : rc.meeting_mode === 'google_meet' ? 'Google Meet' : CLIENT.callName(rc.contact_channel));
     return CLIENT.calendarFile({ number: st.ref, name: b.name, startsAt: b.starts, endsAt: b.ends, where: where, now: Date.now(), notes: [
-      rc.meet_url ? 'Join on Google Meet: ' + rc.meet_url : place ? 'You meet Vinay at ' + place + '.' : b.next,
+      rc.meet_url ? 'Join on Google Meet: ' + rc.meet_url : place ? 'You meet Vinay Verma at ' + place + '.' : b.next,
       'Booking number: ' + CLIENT.bookingNumber(st.ref),
       B.selfCancel ? 'Cancel or move it: ' + location.origin + '/my-booking/' : 'To change something, ' + reachText() + '.'
     ] });
@@ -1325,11 +1324,6 @@
     }
     else if (t.hasAttribute('data-add-member')) addMember();
     else if (t.hasAttribute('data-remove-member')) removeMember(t.closest('.bk-member'));
-    else if (t.hasAttribute('data-choose-oq')) {
-      var oq = byId('bk-r-one-question'); if (!oq) return;
-      oq.checked = true; setReading(find('one-question'));
-      openStep(1, { focus: true, remember: true });
-    }
     else if (t.hasAttribute('data-part')) {
       st.part = t.getAttribute('data-part'); st.slot = 0;
       paint({ box: byId('bk-time'), ok: true, inputs: [], errEl: byId('bk-time-err') }, false);

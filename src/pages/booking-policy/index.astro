@@ -7,8 +7,8 @@ import { pageJsonLd } from '../../lib/jsonld.ts';
 import { getSiteState } from '../../lib/site-state.ts';
 
 const site = await getSiteState(Astro);
-const description = 'What a reading with Vinay costs, how readings are given, and how to change or cancel your booking.';
-const jsonld = pageJsonLd(site, { name: 'Booking and cancellations', description, path: '/booking-policy/', dateModified: '2026-12-24' });
+const description = 'What a reading with Vinay Verma costs, how readings are given, and how to change or cancel your booking.';
+const jsonld = pageJsonLd(site, { name: 'Booking and cancellations', description, path: '/booking-policy/', dateModified: '2026-12-27' });
 ---
 <Base site={site} id="booking-policy" title="Booking and cancellations · Genuine Astrologer" description={description} path="/booking-policy/"
   actionBar="off" css={['/css/page-legal.css']} js={['/js/page-legal.js']} jsonld={jsonld}>

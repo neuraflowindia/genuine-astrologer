@@ -14,10 +14,10 @@ test('section links (build.py’s nav map)', () => {
   assert.equal(navHref('#how', false), '/#how');
   assert.equal(navHref('#readings', true), '/readings/');
   assert.equal(navHref('#contact', false), '/contact/');
-  assert.deepEqual(HEADER_LINKS.map((l) => l.label), ['Readings', 'About Vinay', 'Questions', 'Contact', 'My booking']);
+  assert.deepEqual(HEADER_LINKS.map((l) => l.label), ['Readings', 'About Vinay Verma', 'Questions', 'Contact', 'My booking']);
   assert.equal(navHref('#my-booking', true), '/my-booking/');
-  assert.deepEqual(MENU_LINKS.map((l) => l.label), ['Readings', 'About Vinay', 'How it works', 'Reviews', 'Questions', 'Contact', 'My booking']);
-  assert.deepEqual(FOOTER_LINKS.map((l) => l.label), ['Readings', 'About Vinay', 'How it works', 'Reviews', 'Questions', 'Contact', 'My booking']);
+  assert.deepEqual(MENU_LINKS.map((l) => l.label), ['Readings', 'About Vinay Verma', 'How it works', 'Reviews', 'Questions', 'Contact', 'My booking']);
+  assert.deepEqual(FOOTER_LINKS.map((l) => l.label), ['Readings', 'About Vinay Verma', 'How it works', 'Reviews', 'Questions', 'Contact', 'My booking']);
   for (const list of [HEADER_LINKS, MENU_LINKS, FOOTER_LINKS]) assert.equal(list.find((l) => l.label === 'My booking')?.for, 'my-booking');
 });
 
@@ -37,11 +37,11 @@ test('switched-off pages answer 302', () => {
 });
 
 test('the sitemap lists only drawn pages', () => {
-  assert.equal(sitemapPaths(on()).length, 16);
+  assert.equal(sitemapPaths(on()).length, 17);
   assert.ok(sitemapPaths(on()).includes('/reviews/') && !sitemapPaths(on('reviews')).includes('/reviews/'));
   const fewer = sitemapPaths(on('muhurat', 'booking', 'about', 'questions'));
   assert.ok(!fewer.includes('/readings/muhurat/') && !fewer.includes('/book/') && !fewer.includes('/about/') && !fewer.includes('/questions/'));
-  assert.equal(fewer.length, 12);
+  assert.equal(fewer.length, 13);
   const xml = sitemapXml('https://example.org/', ['/', '/readings/']);
   assert.match(xml, /<loc>https:\/\/example\.org\/<\/loc>/);
   assert.match(xml, /<loc>https:\/\/example\.org\/readings\/<\/loc>/);

@@ -1,6 +1,6 @@
-/* Genuine Astrologer — Contact: the envelope opens, the sheet comes out, and the message goes to WhatsApp or email.
-   Markup src/components/contact/ContactLetter.astro; styles css/page-contact.css. Nothing typed here is stored or sent by the
-   website: Send opens WhatsApp (a new tab) or the visitor's own email app with the greeting and the message in it. With
+/* Genuine Astrologer — Contact: the envelope opens and the sheet comes out. Markup src/components/contact/ContactLetter.astro;
+   styles css/page-contact.css. While the booking system keeps the messages, src/scripts/contact-form.ts sends them and this file
+   only moves things. Otherwise nothing typed here is stored or sent by the website: Send opens WhatsApp (a new tab) or the visitor's own email app with the greeting and the message in it. With
    nothing written it opens the chat with the usual greeting, so an empty sheet is never an error. The words stay on the
    sheet afterwards. Scene through window.Scenes: once a visit, everything usable within a second. Classic script, no globals. */
 (function () {
@@ -35,7 +35,8 @@
     if (!text) return;
     var hello = q('.cl-sheet__hello', f).textContent.trim(), wa = q('[data-send="whatsapp"]', f), mail = q('[data-send="email"]', f);
     function message() { var t = text.value.trim(); return t ? hello + '\n\n' + t : ''; }
-    f.addEventListener('submit', function (e) {
+    var keeps = f.hasAttribute('data-keeps');
+    if (!keeps) f.addEventListener('submit', function (e) {
       e.preventDefault();
       if (!wa) { if (mail) mail.click(); return; }
       var m = message(), url = m ? 'https://wa.me/' + wa.getAttribute('data-number') + '?text=' + encodeURIComponent(m) : wa.getAttribute('data-empty');
@@ -43,17 +44,17 @@
       if (w) { try { w.opener = null; } catch (err) { /* already separate */ } } else window.location.href = url;      // a blocked new tab: here
     });
     // On a phone the keyboard takes half the screen: bring Send above it, as far as the first line may go up
-    var view = window.visualViewport, send = wa || mail;
+    var view = window.visualViewport, send = q('[data-send="website"]', f) || wa || mail;
     if (view && send) view.addEventListener('resize', function () {
       if (document.activeElement !== text || window.innerWidth >= 960) return;
       var under = send.getBoundingClientRect().bottom + 12 - view.offsetTop - view.height, room = text.getBoundingClientRect().top - view.offsetTop - 84;
       if (under > 0 && room > 0) window.scrollBy(0, Math.min(under, room));
     });
-    if (mail) {
+    if (mail && !keeps) {
       var to = mail.getAttribute('href').split('?')[0];
       mail.addEventListener('click', function () {
         var m = message();
-        mail.setAttribute('href', m ? to + '?subject=' + encodeURIComponent('A question for Vinay') + '&body=' + encodeURIComponent(m) : to);
+        mail.setAttribute('href', m ? to + '?subject=' + encodeURIComponent('A question for Vinay Verma') + '&body=' + encodeURIComponent(m) : to);
       });
     }
   }

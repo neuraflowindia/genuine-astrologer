@@ -34,6 +34,14 @@ html { scroll-padding-bottom: 6.5rem; }                    /* the keyboard never
 .lg-lede { margin-top: 1.125rem; max-width: 27rem; font-size: 1.1875rem; line-height: 1.5; color: #E4E7F1; }
 .lg-date { margin-top: 0.875rem; font-size: 1rem; line-height: 1.4; color: var(--on-night-2); }
 .lg-date time { font-variant-numeric: lining-nums; }
+.lg-other { margin-top: 0.375rem; font-size: 1.0625rem; color: var(--on-night); }
+.lg-other .link { --primary: var(--on-night); display: inline-flex; color: inherit; align-items: center; min-height: 2.75rem; }
+.lg-other [lang="hi"] { font-family: 'Vesper Libre Hindi', var(--font-display); font-weight: 500; font-size: 1.1875rem; }
+
+/* The Hindi page: the whole Hindi set, with room for its marks above and below the line */
+.lg-hindi { --font-display: 'Vesper Libre Hindi', 'Vesper Libre', 'Vesper Stand-in', serif; font-family: 'Vesper Libre Hindi', var(--font-text); font-weight: 500; }
+.lg-hindi .lg-text, .lg-hindi .lg-short__list { line-height: 1.75; }
+.lg-hindi :lang(en) { font-family: var(--font-text); }
 .lg-toc__title { margin: 0 0 0.375rem; font-size: 1rem; font-weight: 600; line-height: 1.4; color: var(--on-night); }
 .lg-toc__list { margin: 0; padding: 0; list-style: none; }
 .lg-toc__list a {                                            /* 44 px rows */

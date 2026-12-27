@@ -37,7 +37,7 @@ export interface NavLink {
 
 export const HEADER_LINKS: NavLink[] = [
   { label: 'Readings', anchor: '#readings', nav: 'readings' },
-  { label: 'About Vinay', anchor: '#about', nav: 'about', for: 'about' },
+  { label: 'About Vinay Verma', anchor: '#about', nav: 'about', for: 'about' },
   { label: 'Questions', anchor: '#questions', nav: 'questions', for: 'questions' },
   { label: 'Contact', anchor: '#contact', nav: 'contact' },
   { label: 'My booking', anchor: '#my-booking', nav: 'my-booking', for: 'my-booking' },
@@ -45,7 +45,7 @@ export const HEADER_LINKS: NavLink[] = [
 
 export const MENU_LINKS: NavLink[] = [
   { label: 'Readings', anchor: '#readings', nav: 'readings' },
-  { label: 'About Vinay', anchor: '#about', nav: 'about', for: 'about' },
+  { label: 'About Vinay Verma', anchor: '#about', nav: 'about', for: 'about' },
   { label: 'How it works', anchor: '#how', for: 'how-it-works' },
   { label: 'Reviews', anchor: '#reviews', nav: 'reviews', for: 'reviews-page' },
   { label: 'Questions', anchor: '#questions', nav: 'questions', for: 'questions' },
@@ -55,7 +55,7 @@ export const MENU_LINKS: NavLink[] = [
 
 export const FOOTER_LINKS: NavLink[] = [
   { label: 'Readings', anchor: '#readings' },
-  { label: 'About Vinay', anchor: '#about', for: 'about' },
+  { label: 'About Vinay Verma', anchor: '#about', for: 'about' },
   { label: 'How it works', anchor: '#how', for: 'how-it-works' },
   { label: 'Reviews', anchor: '#reviews', for: 'reviews-page' },
   { label: 'Questions', anchor: '#questions', for: 'questions' },
@@ -93,7 +93,7 @@ export function sitemapPaths(on: (k: OnKey) => boolean): string[] {
   if (on('about')) paths.push('/about/');
   if (on('reviews-page')) paths.push('/reviews/');
   if (on('questions')) paths.push('/questions/');
-  paths.push('/contact/', '/booking-policy/', '/privacy/', '/terms/');
+  paths.push('/contact/', '/booking-policy/', '/privacy/', '/hi/privacy/', '/terms/');
   return paths;
 }
 

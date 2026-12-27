@@ -72,10 +72,10 @@ const fall = () => {
     <div class="qp-ask" data-hide-action-bar="over">
       <div class="qp-cloth qp-cloth--foot" aria-hidden="true"><span class="qp-cloth__weave"></span><span class="qp-cloth__fringe"></span></div>
       <h2 class="qp-ask__h">Still have a question?</h2>
-      <p class="qp-ask__line">Vinay replies himself.</p>
+      <p class="qp-ask__line">Ask Vinay&nbsp;Verma.</p>
       <div class="qp-ask__ways">
         {site.on('whatsapp') && <a class="btn btn--shine btn--shine-pearl" data-wa data-feature="whatsapp" href={d.waHref({ contact: true })} rel="noopener" target="_blank"><svg class="icon" aria-hidden="true"><use href="#i-whatsapp-logo"/></svg><span class="btn__label">Ask on WhatsApp</span></a>}
-        {!site.on('whatsapp') && <a class="btn btn--shine btn--shine-pearl" data-mail href={d.mailHref}><svg class="icon" aria-hidden="true"><use href="#i-envelope-simple"/></svg><span class="btn__label">Email Vinay</span></a>}
+        {!site.on('whatsapp') && <a class="btn btn--shine btn--shine-pearl" data-mail href={d.mailHref}><svg class="icon" aria-hidden="true"><use href="#i-envelope-simple"/></svg><span class="btn__label">Email Vinay Verma</span></a>}
         <BookButton site={site} class="btn btn--ghost-pearl qp-ask__book" label="Book a reading" />
       </div>
     </div>

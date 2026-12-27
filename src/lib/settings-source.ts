@@ -85,6 +85,8 @@ const bookingSchema = z
     lookup: z.enum(['code', 'name_phone']),
     /** customers can cancel by themselves on My booking, also while booking is switched off */
     self_cancel: z.boolean(),
+    /** the booking system takes and keeps the Contact page's messages */
+    enquiry: z.boolean(),
     /** what a customer who cancels gets back (src/lib/cancellation.ts has the words); null while the read says nothing */
     cancellation: z.object({ rule: z.string(), hours: z.number().int().nullable() }).nullable(),
   })
@@ -357,6 +359,7 @@ export function fromPublicRead(read: unknown, own: SiteContent = SITE_CONTENT, l
       email_required: site.email_required === true,
       lookup: site.lookup === 'code' ? 'code' : 'name_phone',
       self_cancel: site.self_cancel === true,
+      enquiry: site.enquiry === true,
       cancellation: typeof vinay.cancellation?.rule === 'string' ? { rule: vinay.cancellation.rule, hours: vinay.cancellation.hours ?? null } : null,
     },
     readings,

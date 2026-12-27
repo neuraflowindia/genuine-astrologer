@@ -3,40 +3,22 @@
     "id": "q-which",
     "group": "before",
     "question": "Which reading should I choose?",
-    "answer": "The birth chart, if you’re not sure. It looks at your whole chart and the year ahead. For one clear question, or if you don’t know your birth time, choose the One question reading. You can also ask Vinay on WhatsApp first.",
+    "answer": "The birth chart, if you’re not sure. It looks at your whole chart and the year ahead. For one clear question, choose the One question reading. You can also ask Vinay Verma on WhatsApp first.",
     "variants": {
-      "whatsapp_off": "The birth chart, if you’re not sure. It looks at your whole chart and the year ahead. For one clear question, or if you don’t know your birth time, choose the One question reading. You can also contact Vinay first.",
-      "one_question_off": "The birth chart, if you’re not sure. It looks at your whole chart and the year ahead. You can also ask Vinay on WhatsApp first.",
-      "whatsapp_one_question_off": "The birth chart, if you’re not sure. It looks at your whole chart and the year ahead. You can also contact Vinay first."
-    },
-    "shown_on": [
-      "birth-chart",
-      "one-question",
-      "questions"
-    ]
-  },
-  {
-    "id": "q-birth-time",
-    "group": "before",
-    "question": "What if I don’t know my birth time?",
-    "answer": "Share what you know, even roughly (“early morning”). Vinay can still read your chart and will tell you which parts depend on the time. Or choose the One question reading, which needs no birth&nbsp;time.",
-    "variants": {
-      "one_question_off": "Share what you know, even roughly (“early morning”). Vinay can still read your chart and will tell you which parts depend on the&nbsp;time."
+      "whatsapp_off": "The birth chart, if you’re not sure. It looks at your whole chart and the year ahead. For one clear question, choose the One question reading. You can also contact Vinay Verma first.",
+      "one_question_off": "The birth chart, if you’re not sure. It looks at your whole chart and the year ahead. You can also ask Vinay Verma on WhatsApp first.",
+      "whatsapp_one_question_off": "The birth chart, if you’re not sure. It looks at your whole chart and the year ahead. You can also contact Vinay Verma first."
     },
     "shown_on": [
       "home",
-      "readings",
-      "birth-chart",
-      "marriage-matching",
-      "children-and-family",
       "questions"
     ]
   },
   {
     "id": "q-match-online",
     "group": "before",
-    "question": "Can Vinay match two charts for marriage?",
-    "answer": "Yes. Send both people’s birth details and talk to Vinay&nbsp;{remote}.",
+    "question": "Can Vinay Verma match two charts for marriage?",
+    "answer": "Yes. Send both people’s birth details and talk to him&nbsp;{remote}.",
     "variants": {
       "remote_off": null,
       "marriage_matching_off": null
@@ -50,19 +32,20 @@
     "id": "q-when",
     "group": "before",
     "question": "When can I have a reading?",
-    "answer": "{timings}{timings_zone}. {book_ahead}",
+    "answer": "{when_lines}",
     "variants": {
       "booking_off": "{timings}{timings_zone}."
     },
     "shown_on": [
       "home",
+      "birth-chart",
       "questions"
     ]
   },
   {
     "id": "q-languages",
     "group": "before",
-    "question": "Which languages does Vinay speak?",
+    "question": "Which languages does Vinay Verma speak?",
     "answer": "{languages_and}. Talk to him in whichever comes&nbsp;easier.",
     "variants": {},
     "shown_on": [
@@ -74,7 +57,7 @@
     "id": "q-someone-else",
     "group": "before",
     "question": "Can I book a reading for my parent or my child?",
-    "answer": "Yes. When you book, say whose chart it is and share their details with their agreement. For a child, a parent or legal guardian aged 18 or over books and joins the&nbsp;reading.",
+    "answer": "Yes. When you book, say whose chart it is and give their&nbsp;details.",
     "variants": {
       "booking_for_someone_else_off": null
     },
@@ -88,7 +71,7 @@
     "id": "q-in-person",
     "group": "before",
     "question": "Do I need to come in person?",
-    "answer": "No. Most readings are {remote}. {in_person_readings} can also be in person, at Vinay’s&nbsp;office.",
+    "answer": "No. Most readings are {remote}. {in_person_readings} can also be in person, at Vinay Verma’s&nbsp;office.",
     "variants": {
       "remote_off": null,
       "in_person_off": null
@@ -113,9 +96,12 @@
     "id": "q-during",
     "group": "reading",
     "question": "What happens during a reading?",
-    "answer": "Vinay prepares your chart before you talk. Then he explains what he sees, in plain words, and answers your questions. Afterwards he sends you a short written&nbsp;summary.",
+    "answer": "Vinay Verma reads your chart before you talk. He cross-checks every detail, explains what he sees in plain words and answers your&nbsp;questions.",
     "variants": {},
     "shown_on": [
+      "readings",
+      "birth-chart",
+      "children-and-family",
       "questions"
     ]
   },
@@ -127,14 +113,16 @@
     "variants": {},
     "shown_on": [
       "readings",
+      "marriage-matching",
+      "children-and-family",
       "questions"
     ]
   },
   {
     "id": "q-remedies",
     "group": "reading",
-    "question": "Will Vinay ask me to buy gemstones or pujas?",
-    "answer": "No. If he suggests anything, it is simple and optional, such as a habit or a good day to begin something. He never sells&nbsp;remedies.",
+    "question": "Does Vinay Verma sell any products?",
+    "answer": "No. He doesn’t sell products, and he doesn’t promise&nbsp;results.",
     "variants": {},
     "shown_on": [
       "career-and-money",
@@ -142,20 +130,9 @@
     ]
   },
   {
-    "id": "q-health",
-    "group": "reading",
-    "question": "Can a reading tell me about health or having children?",
-    "answer": "No, not illness, cures or pregnancy. A reading never takes the place of a doctor, lawyer or financial adviser. Vinay can talk about a child’s nature and the family’s good&nbsp;times.",
-    "variants": {},
-    "shown_on": [
-      "children-and-family",
-      "questions"
-    ]
-  },
-  {
     "id": "q-decide",
     "group": "reading",
-    "question": "Will Vinay make the decision for me?",
+    "question": "Will Vinay Verma make the decision for me?",
     "answer": "No. He explains what your chart favours and the better times for a change; the decision is always&nbsp;yours.",
     "variants": {},
     "shown_on": [
@@ -193,7 +170,7 @@
     "id": "q-prashna",
     "group": "reading",
     "question": "How does a One question reading work?",
-    "answer": "Vinay reads the moment you ask. He draws a chart for it (this is called Prashna) and finds your answer there, so you need no birth time. Keep it to one clear&nbsp;question.",
+    "answer": "Vinay Verma casts a chart for the moment you ask. This is called Prashna, and he reads your answer from it. Keep it to one clear&nbsp;question.",
     "variants": {
       "one_question_off": null
     },
@@ -206,7 +183,7 @@
     "id": "q-what-to-ask",
     "group": "reading",
     "question": "What kind of question can I ask?",
-    "answer": "Any clear question about your own life. A job offer, a move, a decision you’re weighing. Questions about health or about someone else’s private life are better left&nbsp;out.",
+    "answer": "Any clear question about your own life. It can be a job offer, a move, or a decision you’re&nbsp;weighing.",
     "variants": {
       "one_question_off": null
     },
@@ -216,41 +193,18 @@
     ]
   },
   {
-    "id": "q-both-join",
-    "group": "reading",
-    "question": "Do both people need to join for marriage matching?",
-    "answer": "No. Often a parent books it. Anyone can talk to Vinay, as long as they have both people’s birth details and permission to share&nbsp;them.",
-    "variants": {
-      "marriage_matching_off": null
-    },
-    "shown_on": [
-      "marriage-matching",
-      "questions"
-    ]
-  },
-  {
-    "id": "q-summary",
+    "id": "q-follow-up",
     "group": "after",
-    "question": "Will I get anything in writing?",
-    "answer": "Yes. After the reading Vinay sends a short summary of the main points and what to do next, on&nbsp;WhatsApp.",
+    "question": "Can I talk to him again later?",
+    "answer": "Yes. A follow-up consultation on WhatsApp is easy to&nbsp;schedule.",
     "variants": {
-      "whatsapp_off": "Yes. After the reading Vinay sends a short summary of the main points and what to do next, by&nbsp;email."
+      "whatsapp_off": "Yes. A follow-up consultation is easy to&nbsp;schedule."
     },
     "shown_on": [
       "birth-chart",
+      "marriage-matching",
       "career-and-money",
-      "questions"
-    ]
-  },
-  {
-    "id": "q-follow-up",
-    "group": "after",
-    "question": "Can I ask a follow-up question later?",
-    "answer": "Yes. A short follow-up on WhatsApp within a week is welcome. A new question needs a new&nbsp;reading.",
-    "variants": {
-      "whatsapp_off": "Yes. A short follow-up within a week is welcome. A new question needs a new&nbsp;reading."
-    },
-    "shown_on": [
+      "one-question",
       "questions"
     ]
   },
@@ -272,7 +226,7 @@
     "question": "How do I pay?",
     "answer": "By UPI or card, on this website. There are no extra&nbsp;charges.",
     "variants": {
-      "online_payment_off": "Once you book, Vinay sends you the payment details. There are no extra charges&nbsp;later."
+      "online_payment_off": "Vinay Verma sends you the payment details once you book. There are no extra&nbsp;charges."
     },
     "shown_on": [
       "home",
@@ -283,7 +237,7 @@
     "id": "q-full-price",
     "group": "payment",
     "question": "Is the fee the full price?",
-    "answer": "Yes. The fee shown is the full price of the reading. There are no extra charges&nbsp;later.",
+    "answer": "Yes. The fee shown is the full price of the reading, with no extra&nbsp;charges.",
     "variants": {
       "fees_off": null
     },
@@ -296,7 +250,7 @@
     "id": "q-private",
     "group": "payment",
     "question": "Are my details private?",
-    "answer": "Yes. Your details are used only for your reading. Ask, and we delete them, keeping only what the law requires, such as payment&nbsp;records.",
+    "answer": "Yes. We use them for your reading and keep them in our booking records. We never sell them, and you can ask us to delete them at any&nbsp;time.",
     "variants": {},
     "shown_on": [
       "home",
@@ -307,7 +261,7 @@
     "id": "q-who-sees",
     "group": "payment",
     "question": "Who can see my birth details?",
-    "answer": "Vinay, to prepare your reading. The companies that help run our bookings handle them only to do that job. They are never sold, and we delete them when you ask, keeping only what the law&nbsp;requires.",
+    "answer": "Vinay Verma, to prepare your reading. The few people who look after this website and its records for him can open them only when they need to. Nobody else sees them, unless the law requires&nbsp;it.",
     "variants": {},
     "shown_on": [
       "questions"

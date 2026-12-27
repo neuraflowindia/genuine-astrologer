@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import {
-  bookAheadLine, byMeetings, capital, clockText, daysPhrase, feeText, groupIndian, initials, joinWords, keepTogether, meetingItems,
+  bookAheadLines, byMeetings, capital, clockText, daysPhrase, feeText, groupIndian, initials, joinWords, keepTogether, meetingItems,
   meetingsLine, meetingWords, minutesShort, minutesText, NBSP, noticeText, orderMeetings, roundTheClock, rupees, shortQuote, timingsLine,
 } from '../src/lib/format.ts';
 
@@ -84,13 +84,14 @@ test('open day and night, and how far ahead to book', () => {
   assert.equal(noticeText(90), nb('90&nbsp;minutes'));
   assert.equal(noticeText(120), nb('2&nbsp;hours'));
   assert.equal(noticeText(60), nb('1&nbsp;hour'));
-  assert.equal(bookAheadLine(all), nb('Book at least 90&nbsp;minutes ahead, or at least 24&nbsp;hours ahead for a time between 10&nbsp;pm and 6&nbsp;am.'));
-  assert.equal(bookAheadLine(day), nb('Book at least 2&nbsp;hours ahead.'), 'no night hours: one notice');
-  assert.equal(bookAheadLine({ ...day, close: '23:00' }), nb('Book at least 2&nbsp;hours ahead, or at least 24&nbsp;hours ahead for a time between 10&nbsp;pm and 6&nbsp;am.'));
-  assert.equal(bookAheadLine({ ...all, notice_bands: [{ ...night, notice_minutes: 90 }] }), nb('Book at least 90&nbsp;minutes ahead.'), 'the same notice: not worth a word');
-  assert.equal(bookAheadLine({ ...all, notice_bands: [{ start: '13:00', end: '15:00', notice_minutes: 0 }] }), nb('Book at least 90&nbsp;minutes ahead, or right up to the start for a time between 1&nbsp;pm and 3&nbsp;pm.'));
-  assert.equal(bookAheadLine({ ...day, notice_bands: [{ start: '20:00', end: '22:00', notice_minutes: 60 }] }), nb('Book at least 2&nbsp;hours ahead.'), 'outside his hours');
-  assert.equal(bookAheadLine({ ...all, notice_minutes: 0, notice_bands: [] }), '');
+  const lines = (...said: string[]) => said.map(nb);
+  assert.deepEqual(bookAheadLines(all), lines('By day, 6&nbsp;am to 10&nbsp;pm: book at least 90&nbsp;minutes ahead.', 'At night, 10&nbsp;pm to 6&nbsp;am: book at least 24&nbsp;hours ahead.'));
+  assert.deepEqual(bookAheadLines(day), lines('Book at least 2&nbsp;hours ahead.'), 'no night hours: one notice');
+  assert.deepEqual(bookAheadLines({ ...day, close: '23:00' }), lines('By day, 10&nbsp;am to 10&nbsp;pm: book at least 2&nbsp;hours ahead.', 'At night, 10&nbsp;pm to 6&nbsp;am: book at least 24&nbsp;hours ahead.'));
+  assert.deepEqual(bookAheadLines({ ...all, notice_bands: [{ ...night, notice_minutes: 90 }] }), lines('Book at least 90&nbsp;minutes ahead.'), 'the same notice: not worth a word');
+  assert.deepEqual(bookAheadLines({ ...all, notice_bands: [{ start: '13:00', end: '15:00', notice_minutes: 0 }] }), lines('Most times: book at least 90&nbsp;minutes ahead.', 'In between, 1&nbsp;pm to 3&nbsp;pm: book right up to the start.'));
+  assert.deepEqual(bookAheadLines({ ...day, notice_bands: [{ start: '20:00', end: '22:00', notice_minutes: 60 }] }), lines('Book at least 2&nbsp;hours ahead.'), 'outside his hours');
+  assert.deepEqual(bookAheadLines({ ...all, notice_minutes: 0, notice_bands: [] }), []);
 });
 
 test('names and numbers kept together', () => {

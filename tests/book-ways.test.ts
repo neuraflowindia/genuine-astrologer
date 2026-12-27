@@ -21,7 +21,7 @@ test('every way in the website’s order, on or off, in the booking system’s w
     ['chat', 'chat', true], ['phone', 'phone', true], ['video', 'google_meet', false], ['in-person', 'in_person', false],
   ]);
   assert.deepEqual(ways.map((w) => w.name), ['Text chat', 'Audio call', 'Video call', 'In person']);
-  assert.deepEqual(ways.slice(0, 3).map((w) => w.line), ['On WhatsApp.', 'Vinay calls you.', 'On Google Meet.']);
+  assert.deepEqual(ways.slice(0, 3).map((w) => w.line), ['On WhatsApp.', 'He calls you.', 'On Google Meet.']);
   assert.equal(ways[0].full, 'Text chat on WhatsApp');
   for (const w of ways) assert.match(w.alone, /at your booked time\.$/);
   assert.ok(bookWays(waysOn(siteState(everythingOn()).board)).every((w) => w.on));

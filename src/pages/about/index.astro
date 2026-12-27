@@ -1,5 +1,5 @@
 ---
-/* About Vinay (/about/): a day with him, in four pictures and his own words: morning at his table, his letter, the
+/* About Vinay Verma (/about/): a day with him, in four pictures and his own words: morning at his table, his letter, the
    evening shelf, the moon. Switched off ('about'): 302 to /. */
 import Base from '../../layouts/Base.astro';
 import AboutTop from '../../components/about/AboutTop.astro';
@@ -15,8 +15,8 @@ const site = await getSiteState(Astro);
 const off = offForward(site.on, { page: 'about' });
 if (off) return off;
 
-const description = `${facts.fullName} ${facts.experience ? `has practised Vedic astrology${facts.tradition ? ` (${facts.tradition})` : ''} for ${facts.experience}` : 'is a Vedic astrologer'} and explains birth charts in plain ${facts.languagesOr}. No fear, and no remedies to buy.`;
-const jsonld = pageJsonLd(site, { type: 'AboutPage', name: 'About Vinay', description, path: '/about/', main: 'vinay' });
+const description = `${facts.fullName} ${facts.experience ? `has ${facts.experience} of study and practice in Vedic astrology${facts.tradition ? ` (${facts.tradition})` : ''}` : 'is a Vedic astrologer'} and explains birth charts in plain ${facts.languagesOr}. No fear, no false hopes.`;
+const jsonld = pageJsonLd(site, { type: 'AboutPage', name: `About ${facts.fullName}`, description, path: '/about/', main: 'vinay' });
 // the first screen's picture is asked for at once (AboutTop.astro, same sizes)
 const ask = (set: string, sizes: string, media = '') => `<link rel="preload" as="image" type="image/avif"${media && ` media="${media}"`} imagesrcset="${set}" imagesizes="${sizes}">`;
 const morning = facts.portrait?.morning;

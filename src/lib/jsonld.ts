@@ -1,7 +1,7 @@
 /* jsonld.ts — the search data (schema.org, JSON-LD) in every public page's head: one connected set, the same on all of them.
 
      the website   #website    its name and address
-     the business  #business   Genuine Astrologer: its logo, his number, the languages, who founded it
+     the business  #business   Genuine Astrologer: its logo, his number, the languages, who founded it, its pages elsewhere
      Vinay         /about/#vinay   his name, his work and his languages
      the page      its name, description and what it is about, and its place in the website (breadcrumbs)
      and what a page adds: a reading (Service, with its fee while fees are shown), the questions, a list of readings
@@ -71,6 +71,7 @@ function common(site: SearchSite): Node[] {
       image: o + DEFAULT_OG_IMAGE,
       description: `Vedic astrology readings with ${facts.fullName}, ${site.ways}.`,
       founder: { '@id': id.vinay },
+      sameAs: facts.social.length ? facts.social.map((s) => s.href) : undefined,
       contactPoint: {
         '@type': 'ContactPoint',
         contactType: 'customer service',
@@ -88,6 +89,7 @@ function common(site: SearchSite): Node[] {
       knowsAbout: 'Vedic astrology',
       knowsLanguage: facts.languageCodes,
       worksFor: { '@id': id.business },
+      sameAs: facts.social.length ? facts.social.map((s) => s.href) : undefined,
     },
   ];
 }

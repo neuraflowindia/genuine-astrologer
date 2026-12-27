@@ -1,6 +1,6 @@
 ---
 /* Footer.astro — was parts/10-footer.html. On mist with grain; no entrance. The finish kit's star thread on the seam
-   (css/finish.css, js/finish.js). Contact lines, the Book button and the moon are drawn only while on. */
+   (css/finish.css, js/finish.js). Contact lines, his Instagram and YouTube (the facts file), the Book button and the moon are drawn only while on. */
 import BookButton from './BookButton.astro';
 import { FOOTER_LINKS, navHref } from '../../lib/nav.ts';
 import type { SiteState } from '../../lib/site-state.ts';
@@ -24,7 +24,7 @@ const links = FOOTER_LINKS.filter((l) => !l.for || site.on(l.for));
     <div class="site-footer__brand">
       <img class="seal" src="/img/logo-seal.svg" alt="" width="64" height="64" loading="lazy">
       <p class="site-footer__name">Genuine Astrologer</p>
-      <p class="site-footer__by">with Vinay&nbsp;· Readings {site.ways}</p>
+      <p class="site-footer__by">with Vinay Verma&nbsp;· Readings {site.ways}</p>
     </div>
     <nav class="site-footer__links" aria-label="Footer">
       <h2 class="site-footer__h">Explore</h2>
@@ -40,6 +40,7 @@ const links = FOOTER_LINKS.filter((l) => !l.for || site.on(l.for));
         {site.on('whatsapp') && <li data-feature="whatsapp"><a class="link" data-wa href={d.waHref({ contact: true })} rel="noopener" target="_blank">WhatsApp <span class="nowrap">{d.whatsappDisplay}</span></a></li>}
         {site.on('call-line') && <li data-show-when-wa-off><a class="link" data-tel href={d.telHref}>Call <span class="nowrap" data-setting="phoneDisplay">{d.phoneDisplay}</span></a></li>}
         {site.on('email') && <li><a class="link" data-mail href={d.mailHref}><span data-setting="email">{d.email}</span></a></li>}
+        {facts.social.length > 0 && <li class="site-footer__social">{facts.social.map((s) => <a class="link" href={s.href} rel="noopener" target="_blank">{s.name}</a>)}</li>}
         <li>Consultation timings: <span data-setting="timings">{d.timings}</span></li>
       </ul>
     </div>

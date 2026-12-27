@@ -2,10 +2,13 @@
 /* ContactLetter — the whole first screen of Contact: "you write, and the envelope is already addressed". On saffron
    plaster in window light lies an opened envelope of handmade paper, lined with the night sky; the sheet standing out of it
    is the message, and on the envelope are Vinay's name and the button that sends it. Beside it the number for a call.
-   The form stores and sends nothing: it opens WhatsApp, or the visitor's own email app, with the message ready. Without
-   scripts the sheet still goes to WhatsApp by an ordinary form (wa.me reads `text`). The sheet is there while the contact
-   form is on and there is WhatsApp or email to send by; without it the envelope lies closed under its seal, and the ways to
-   reach him stand beside it. Scene "cl" and the sending in js/page-contact.js; styles css/page-contact.css. */
+   While the booking system keeps messages ('contact-records'), Send gives it the letter: what it is about, the words, the
+   name, email and number, confirmed by a code sent to the email (src/scripts/contact-form.ts). Otherwise the form stores and
+   sends nothing: it opens WhatsApp, or the visitor's own email app, with the message ready, and without scripts still goes
+   to WhatsApp by an ordinary form (wa.me reads `text`). With neither, the envelope lies closed under its seal, and the ways
+   to reach him stand beside it. Scene "cl" and the sending by WhatsApp in js/page-contact.js; styles css/page-contact.css. */
+import { environment, installation_id } from '../../../appointment-settings/project.json';
+import { ABOUT } from '../../lib/contact-form.ts';
 import type { SiteState } from '../../lib/site-state.ts';
 import { facts } from '../../lib/facts.ts';
 
@@ -21,7 +24,8 @@ const writes = site.on('contact-form-shown');
 const oneNumber = d.whatsappDisplay === d.phoneDisplay;
 const greeting = 'Namaste Vinay ji,';
 const Tag = writes ? 'form' : 'div';
-const send = writes && wa ? { action: `https://wa.me/${d.whatsapp}`, method: 'get', target: '_blank', rel: 'noopener' } : {};
+const keeps = site.on('contact-records');
+const send = keeps ? { 'data-keeps': '', 'data-installation': installation_id, 'data-environment': environment, 'data-reach': site.reachWords, novalidate: true } : writes && wa ? { action: `https://wa.me/${d.whatsapp}`, method: 'get', target: '_blank', rel: 'noopener' } : {};
 ---
 <section class="section cl" id="contact-top" data-scene="cl" data-scene-trigger="load" data-scene-once="visit" data-ground="sand" aria-labelledby="contact-title">
   <picture class="cl-wall" aria-hidden="true">
@@ -41,10 +45,45 @@ const send = writes && wa ? { action: `https://wa.me/${d.whatsapp}`, method: 'ge
       <span class="cl-env__shade" aria-hidden="true"></span>
       <span class="cl-env__back" aria-hidden="true"></span>
       <span class="cl-env__open" aria-hidden="true"></span>
-      {writes && (
+      {keeps && (
+      <div class="cl-env__in">
+        <div class="paper-sheet cl-sheet cl-sheet--keeps">
+          <div data-face="write">
+            <fieldset class="cl-about">
+              <legend class="visually-hidden">What is it about?</legend>
+              {ABOUT.map((a, i) => <label class="cl-about__one" id={i > 0 ? a.key : undefined}><input type="radio" name="about" value={a.key} checked={i === 0}><span class="chip">{a.label}</span></label>)}
+            </fieldset>
+            <label class="visually-hidden" for="cl-text">Your message to Vinay Verma</label>
+            <p class="cl-sheet__hello">{greeting}</p>
+            <textarea class="cl-text" id="cl-text" name="message" maxlength="4000" required placeholder="Write your message here" autocapitalize="sentences" aria-describedby="cl-text-err"></textarea>
+            <p class="cl-err" id="cl-text-err" hidden></p>
+            <div class="cl-lines">
+              <p class="cl-line"><label for="cl-name">Name<span class="cl-req" aria-hidden="true">*</span></label><input id="cl-name" name="name" type="text" required maxlength="100" autocomplete="name" autocapitalize="words" enterkeyhint="next" aria-describedby="cl-name-err"><span class="cl-err" id="cl-name-err" hidden></span></p>
+              <p class="cl-line"><label for="cl-phone">Mobile</label><input id="cl-phone" name="phone" type="tel" maxlength="20" autocomplete="tel" inputmode="tel" enterkeyhint="next" aria-describedby="cl-phone-err"><span class="cl-err" id="cl-phone-err" hidden></span></p>
+              <p class="cl-line cl-line--wide"><label for="cl-email">Email<span class="cl-req" aria-hidden="true">*</span></label><input id="cl-email" name="email" type="email" required maxlength="254" autocomplete="email" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="send" aria-describedby="cl-email-err"><span class="cl-err" id="cl-email-err" hidden></span></p>
+            </div>
+            <p class="cl-err cl-problem" data-problem role="alert" hidden></p>
+          </div>
+          <div class="cl-face" data-face="code" hidden>
+            <h2 class="cl-face__h">One last step</h2>
+            <p class="cl-face__line" id="cl-code-line">Enter the code we emailed <span data-sent-to>you</span>.</p>
+            <label class="visually-hidden" for="cl-code">6-digit code</label>
+            <input class="cl-code" id="cl-code" name="code" type="text" inputmode="numeric" autocomplete="one-time-code" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" aria-describedby="cl-code-line cl-code-err">
+            <p class="cl-err" id="cl-code-err" role="alert" hidden></p>
+            <p class="cl-face__acts"><button type="button" class="link cl-act" data-new-code>Send a new code</button><button type="button" class="link cl-act" data-change-email>Change email</button></p>
+          </div>
+          <div class="cl-face" data-face="received" tabindex="-1" hidden>
+            <h2 class="cl-face__h">Thank you</h2>
+            <p class="cl-face__line">Your message has reached Vinay Verma.</p>
+            <p class="cl-face__acts"><button type="button" class="link cl-act" data-another>Write another message</button></p>
+          </div>
+        </div>
+      </div>
+      )}
+      {writes && !keeps && (
       <div class="cl-env__in">
         <div class="paper-sheet cl-sheet">
-          <label class="visually-hidden" for="cl-text">Your message to Vinay</label>
+          <label class="visually-hidden" for="cl-text">Your message to Vinay Verma</label>
           <p class="cl-sheet__hello">{greeting}</p>
           <textarea class="cl-text" id="cl-text" name="text" maxlength="1000" placeholder="Write your question here" autocapitalize="sentences"></textarea>
         </div>
@@ -53,9 +92,12 @@ const send = writes && wa ? { action: `https://wa.me/${d.whatsapp}`, method: 'ge
       <div class="cl-env__front">
         {writes && <><p class="cl-to">{facts.fullName}</p>
         <div class="cl-send">
-          {wa && <button class="btn btn--shine cl-btn" type="submit" data-send="whatsapp" data-number={d.whatsapp} data-empty={d.waHref({ contact: true })}><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-whatsapp-logo"/></svg><span class="btn__label">Send on WhatsApp</span></button>}
-          {mail && <a class:list={['btn', wa ? 'btn--ghost' : 'btn--shine', 'cl-btn']} data-mail data-send="email" href={d.mailHref}><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-envelope-simple"/></svg><span class="btn__label">{wa ? 'By email' : 'Send by email'}</span></a>}
-        </div></>}
+          {keeps && <button class="btn btn--shine cl-btn" type="submit" data-send="website"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-envelope-simple"/></svg><span class="btn__label" data-send-label>Send</span></button>}
+          {keeps && wa && <a class="btn btn--ghost cl-btn" data-wa data-send="whatsapp" data-number={d.whatsapp} data-empty={d.waHref({ contact: true })} href={d.waHref({ contact: true })} rel="noopener" target="_blank"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-whatsapp-logo"/></svg><span class="btn__label">WhatsApp</span></a>}
+          {!keeps && wa && <button class="btn btn--shine cl-btn" type="submit" data-send="whatsapp" data-number={d.whatsapp} data-empty={d.waHref({ contact: true })}><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-whatsapp-logo"/></svg><span class="btn__label">Send on WhatsApp</span></button>}
+          {!keeps && mail && <a class:list={['btn', wa ? 'btn--ghost' : 'btn--shine', 'cl-btn']} data-mail data-send="email" href={d.mailHref}><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-envelope-simple"/></svg><span class="btn__label">{wa ? 'By email' : 'Send by email'}</span></a>}
+        </div>
+        {keeps && <p class="cl-kept">Your details are kept to answer you.&nbsp;<a class="link" href="/privacy/">Privacy</a></p>}</>}
       </div>
       <span class="cl-env__flap" aria-hidden="true"></span>
     </Tag>
@@ -65,6 +107,9 @@ const send = writes && wa ? { action: `https://wa.me/${d.whatsapp}`, method: 'ge
       {wa && !(call && oneNumber) && <p class="cl-call__way"><span class="cl-call__label">WhatsApp</span><a class="cl-call__number tnum" data-wa href={d.waHref({ contact: true })} rel="noopener" target="_blank"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-whatsapp-logo"/></svg>{d.whatsappDisplay}</a>{!call && <span class="cl-call__when">{d.timings}</span>}</p>}
       {mail && <p class="cl-call__way"><span class="cl-call__label">Email</span><a class="cl-call__mail" data-mail href={d.mailHref}>{d.email}</a></p>}
       {!writes && wa && <a class="btn btn--shine cl-call__ask" data-wa href={d.waHref({ contact: true })} rel="noopener" target="_blank"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-whatsapp-logo"/></svg><span class="btn__label">Ask on WhatsApp</span></a>}
+      {facts.social.length > 0 && <p class="cl-call__social">{facts.social.map((s) => <a class="link" href={s.href} rel="noopener" target="_blank">{s.name}</a>)}</p>}
     </div>
   </div>
+  {keeps && <script>import '../../scripts/contact-form.ts';</script>}
+  {keeps && <noscript><style is:inline>.cl-env__in, .cl-btn[type="submit"] { display: none; }</style></noscript>}
 </section>

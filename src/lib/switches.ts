@@ -17,7 +17,8 @@
        call-line                the footer's "Call …" line (WhatsApp off, calls on)
        code-step                Book shows the mobile code step (the booking system's phone code is on; otherwise a
                                 booking paid at the reading is guarded by Cloudflare's check)
-       contact-form-shown       Contact's message form is drawn (its switch on, and WhatsApp or email to send by)
+       contact-records          Contact's message is kept by the booking system (its switch on, and the system takes messages)
+       contact-form-shown       Contact's message form is drawn (its switch on, and the above, WhatsApp or email to send by)
        reviews-page             the Reviews page and the links to it: reviews on, and at least one shown
        my-booking               My booking and the links to it: booking on, or customers can cancel by themselves (the
                                 booking system then answers it while booking is switched off too)
@@ -30,7 +31,7 @@ import { MEETINGS, READING_SLUGS, SWITCH_KEYS, type Meeting, type ReadingSlug, t
 import { byMeetings, joinWords } from './format.ts';
 import type { Details, SiteSettings } from './settings-source.ts';
 
-export type BookingKey = 'booking' | 'fees' | 'online-payment' | 'verify-code' | 'for-someone-else' | 'birth-details' | 'email-required' | 'self-cancel';
+export type BookingKey = 'booking' | 'fees' | 'online-payment' | 'verify-code' | 'for-someone-else' | 'birth-details' | 'email-required' | 'self-cancel' | 'enquiry';
 export type DerivedKey =
   | 'book-button'
   | 'book-as-whatsapp'
@@ -39,6 +40,7 @@ export type DerivedKey =
   | 'call-line'
   | 'code-step'
   | 'contact-form-shown'
+  | 'contact-records'
   | 'reviews-page'
   | 'my-booking'
   | 'lookup-code';
@@ -66,6 +68,7 @@ const BOOKING_MEMBER: Record<BookingKey, keyof SiteSettings['booking']> = {
   'birth-details': 'birth_details',
   'email-required': 'email_required',
   'self-cancel': 'self_cancel',
+  enquiry: 'enquiry',
 };
 
 /** Settings with the named parts switched off (under `astro dev` only). A way to talk is removed from every reading.
@@ -105,7 +108,8 @@ export function deriveBoard(settings: SiteSettings): Board {
   b['no-actions'] = !book && !wa;
   b['call-line'] = !wa && b.call;
   b['code-step'] = b['verify-code'];
-  b['contact-form-shown'] = b['contact-form'] && (wa || b.email);
+  b['contact-records'] = b['contact-form'] && b.enquiry;
+  b['contact-form-shown'] = b['contact-records'] || (b['contact-form'] && (wa || b.email));
   b['reviews-page'] = b.reviews && settings.reviews.some((r) => r.shown);
   b['my-booking'] = book || b['self-cancel'];
   b['lookup-code'] = settings.booking.lookup === 'code';
@@ -178,10 +182,9 @@ export function fallbackAction(board: Board, details: Details): Action | null {
 /** The fixed sentences of §0.13 drawn by the server (Book's step wording is page-book.js's, see the header). */
 export const OFF_WORDING = {
   askOnWhatsapp: 'Ask on WhatsApp',
-  emailVinay: 'Email Vinay',
-  callVinay: 'Call Vinay',
+  emailVinay: 'Email Vinay Verma',
+  callVinay: 'Call Vinay Verma',
   readingUnavailable: 'That reading isn’t available at the moment. Choose another.',
-  childSlipSomeoneElseOff: 'Readings are booked by the person they are for',
 } as const;
 
 /** Today's `data-off-whatsapp` / `data-off-booking` / `data-off-both` rule: both > booking > WhatsApp > on. */
@@ -213,19 +216,19 @@ export const PHRASES = {
     both: 'Date, time and place, by email.',
     callOnly: 'Date, time and place, by phone.',
   },
-  'how.summary': {
-    on: 'The main points and what to do next, on WhatsApp.',
-    whatsapp: 'The main points and what to do next, written down for you.',
+  'how.follow-up': {
+    on: 'A follow-up consultation on WhatsApp is easy to schedule.',
+    whatsapp: 'A follow-up consultation is easy to schedule.',
   },
-  /** the legal pages' "on WhatsApp" (booking policy ×4, privacy ×3) */
+  /** how the video link comes while no booking messages are sent */
   'legal.on-whatsapp': { on: 'on WhatsApp', whatsapp: 'by email' },
   'contact.visit': {
-    on: 'Please book first, so Vinay can keep the time for you.',
-    booking: 'Please contact Vinay first, so he can keep the time for you.',
+    on: 'Please book first, so Vinay Verma can keep the time for you.',
+    booking: 'Please contact Vinay Verma first, so he can keep the time for you.',
   },
   'readings.help-line': {
-    on: 'Send Vinay your question and he’ll suggest one.',
-    whatsapp: 'Contact Vinay and he’ll suggest one.',
+    on: 'Send Vinay Verma your question and he’ll suggest one.',
+    whatsapp: 'Contact Vinay Verma and he’ll suggest one.',
   },
 } as const satisfies Record<string, Phrase>;
 export type PhraseKey = keyof typeof PHRASES;
@@ -255,13 +258,6 @@ export function legalPhoneLabel(board: Board, kind: 'contact' | 'grievance'): st
   return null;
 }
 
-/** How Vinay tries to reach a customer who misses a reading: "by phone and WhatsApp". null: neither is on. */
-export function policyReach(board: Board): string | null {
-  if (board.call && board.whatsapp) return 'by phone and WhatsApp';
-  if (board.call) return 'by phone';
-  return board.whatsapp ? 'on WhatsApp' : null;
-}
-
 /** The legal pages' "please contact Vinay at <phone> or <email>": the phone number is named only while calls or
     WhatsApp are on, the address only while Email is on (the settings check refuses WhatsApp, calls and email all off,
     so one of the two is always there). */
@@ -283,17 +279,17 @@ export function timingsMeta(board: Board, timings: string, email: string): strin
     The settings check keeps at least one way on. */
 export function reachPhrase(board: Board, details: Details): string {
   const esc = (v: string) => v.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-  if (board.whatsapp) return `message Vinay on <a class="link" data-wa href="${esc(waHref(details, { contact: true }))}" rel="noopener" target="_blank">WhatsApp</a>`;
+  if (board.whatsapp) return `message Vinay Verma on <a class="link" data-wa href="${esc(waHref(details, { contact: true }))}" rel="noopener" target="_blank">WhatsApp</a>`;
   const tel = `<a class="link" data-tel data-setting="phoneDisplay" href="${esc(telHref(details))}">${esc(details.phone_display).replace(/ /g, '&nbsp;')}</a>`;
   const mail = `<a class="link" data-mail data-setting="email" href="${esc(mailHref(details))}">${esc(details.email)}</a>`;
-  return `contact Vinay at ${orList([...(board.call ? [tel] : []), ...(board.email ? [mail] : [])])}`;
+  return `contact Vinay Verma at ${orList([...(board.call ? [tel] : []), ...(board.email ? [mail] : [])])}`;
 }
 
 /** The same in plain words with the number, for the lines My booking writes in the browser: "message Vinay on WhatsApp
     at +91 98765 43210". `whatsapp`: that number as it is written. */
 export function reachWords(board: Board, details: Details, whatsapp: string): string {
-  if (board.whatsapp) return `message Vinay on WhatsApp at ${whatsapp}`;
-  return `contact Vinay at ${orList([...(board.call ? [details.phone_display] : []), ...(board.email ? [details.email] : [])])}`;
+  if (board.whatsapp) return `message Vinay Verma on WhatsApp at ${whatsapp}`;
+  return `contact Vinay Verma at ${orList([...(board.call ? [details.phone_display] : []), ...(board.email ? [details.email] : [])])}`;
 }
 
 /** The ways to talk that at least one reading offers now. */

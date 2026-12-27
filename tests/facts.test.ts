@@ -37,12 +37,12 @@ test('languages read naturally in a sentence, however many there are', () => {
 
 test('About says only what is known of his practice', () => {
   const person = (experience: string, tradition: string) => factsFrom(file({ person: { full_name: 'Vinay', experience, tradition } }));
-  const only = 'I practise only Vedic astrology: kundlis, predictions, matching two charts, good dates, and a chart drawn for a single question.';
+  const only = 'I practise only Vedic astrology: reading kundlis, matching two charts, finding good dates, and answering a single question from the chart of its moment.';
   assert.equal(person('nine years', 'Parashari').practice, `${only} I follow the Parashari tradition, the way it has been taught for centuries.`);
   assert.equal(person('', '').practice, only);
-  assert.equal(person('nine years', '').opening, 'I’ve practised Vedic astrology for nine years.');
+  assert.equal(person('nine years', '').opening, 'I bring nine years of extensive study and practice in Vedic astrology.');
   assert.equal(person('', 'KP').opening, 'I’m a Vedic astrologer.');
-  assert.equal(person('about 15 years', '').experienceShort, 'About 15\u00a0years of practice');
+  assert.equal(person('over a decade', '').experienceShort, 'Over a\u00a0decade of\u00a0study and\u00a0practice');
   assert.equal(person('', '').experienceShort, '');
   assert.equal(person('', '').traditionShort, 'Vedic astrology');
   assert.equal(person('', 'KP').traditionShort, 'Vedic (KP)');

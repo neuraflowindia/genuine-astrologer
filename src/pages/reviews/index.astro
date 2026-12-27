@@ -12,11 +12,11 @@ const off = offForward(site.on, { page: 'reviews' });
 if (off) return off;
 const reviews = site.reviewsFor('page');
 const about = site.readings.filter((r) => reviews.some((x) => x.readingSlug === r.slug)).map((r) => r.name.charAt(0).toLowerCase() + r.name.slice(1));
-const description = `${reviews.every((r) => r.sample) ? 'Sample reviews' : 'Reviews'} of readings with Vinay${about.length ? `: ${about.join(', ')}` : ''}.`;
+const description = `${reviews.every((r) => r.sample) ? 'Sample reviews' : 'Reviews'} of readings with Vinay Verma${about.length ? `: ${about.join(', ')}` : ''}.`;
 const jsonld = pageJsonLd(site, { type: 'CollectionPage', name: 'Reviews', description, path: '/reviews/' });
 const preloads = '<link rel="preload" as="image" type="image/avif" href="/img/reviews/wall-v1.avif"><link rel="preload" as="image" type="image/avif" href="/img/reviews/stamps-v1.avif">';
 ---
-<Base site={site} id="reviews" title="Reviews of readings with Vinay · Genuine Astrologer"
+<Base site={site} id="reviews" title="Reviews of readings with Vinay Verma · Genuine Astrologer"
   description={description} path="/reviews/"
   nav="reviews" navCurrent="page" pageFeature="reviews" pageOff="/" preloads={preloads}
   css={['/css/page-reviews.css']} js={['/js/page-reviews.js']} jsonld={jsonld}>

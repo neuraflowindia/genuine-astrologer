@@ -28,8 +28,8 @@ const way = (['whatsapp', 'call', 'email'] as const).find((k) => site.on(k));
           <div class="bk-done__print" data-bk="print"></div>
         </div>
         <p class="bk-done__last">{own ? <>Cancel or move it in <a class="link" href="/my-booking/">My booking</a>.</> : <>Need to change something?{' '}
-          {way === 'whatsapp' ? <a class="link" data-wa href={d.waHref()} rel="noopener" target="_blank">Message Vinay on WhatsApp</a>
-            : way === 'call' ? <>Call Vinay on <a class="link" data-tel href={d.telHref}><span class="nowrap" data-setting="phoneDisplay">{d.phoneDisplay}</span></a></>
-            : way === 'email' ? <>Write to Vinay at <a class="link" data-mail href={d.mailHref}><span data-setting="email">{d.email}</span></a></>
-            : <a class="link" href="/contact/">Contact Vinay</a>}.</>}</p>
+          {way === 'whatsapp' ? <a class="link" data-wa href={d.waHref()} rel="noopener" target="_blank">Message Vinay Verma on WhatsApp</a>
+            : way === 'call' ? <>Call Vinay Verma on <a class="link" data-tel href={d.telHref}><span class="nowrap" data-setting="phoneDisplay">{d.phoneDisplay}</span></a></>
+            : way === 'email' ? <>Write to Vinay Verma at <a class="link" data-mail href={d.mailHref}><span data-setting="email">{d.email}</span></a></>
+            : <a class="link" href="/contact/">Contact Vinay Verma</a>}.</>}</p>
       </section>

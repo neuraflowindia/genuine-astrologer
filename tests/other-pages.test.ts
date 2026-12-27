@@ -64,7 +64,7 @@ test('shortFirst sets an answer’s first sentence apart when it is short and pl
 test('every answer on the site opens with a short sentence or the way to do it, whatever is switched off', () => {
   for (const q of questionFile as unknown as { id: string; answer: string; variants?: Record<string, string | null> }[]) {
     for (const html of [q.answer, ...Object.values(q.variants ?? {})]) {
-      if (html) assert.ok(shortFirst(html).lead || html.split('. ')[0]!.includes('<a '), `${q.id}: ${html.slice(0, 70)}`);      // or with the way to do it
+      if (html && html !== '{when_lines}') assert.ok(shortFirst(html).lead || html.split('. ')[0]!.includes('<a '), `${q.id}: ${html.slice(0, 70)}`);      // or with the way to do it
     }
   }
 });
@@ -73,10 +73,10 @@ test('one line for each way to talk that is on', () => {
   const lines = (s: SiteState) => Object.fromEntries(wayLines(s).map((x) => [x.key, x.text]));
   assert.deepEqual(wayLines(site()).map((x) => x.label), ['Text chat', 'Audio call', 'Video call', 'In person']);
   assert.deepEqual(wayLines(site('video', 'in-person')).map((x) => x.key), ['chat', 'phone']);
-  assert.equal(lines(site()).phone, 'Vinay calls you at the booked time, by phone or on WhatsApp.');
+  assert.equal(lines(site()).phone, 'Vinay Verma calls you at the booked time, by phone or on WhatsApp.');
   assert.equal(lines(site()).video, 'The Google Meet link comes to you by email before your reading. Open it at the booked time on your phone or computer.');
   assert.match(lines(joined(changed((d) => { d.booking.confirmation_channels = []; d.readings['birth-chart'].meetings = ['video']; }))).video, /comes to you on WhatsApp before/);
-  assert.equal(lines(joined(changed((d) => { d.booking.contact_rule = null; }))).phone, 'Vinay calls you at the booked time, by phone.');
+  assert.equal(lines(joined(changed((d) => { d.booking.contact_rule = null; }))).phone, 'Vinay Verma calls you at the booked time, by phone.');
 });
 
 test('a quiet place, for every reading that is not a visit', () => {

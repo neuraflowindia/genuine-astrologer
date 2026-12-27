@@ -3,7 +3,7 @@
    back, what can still be done about a booking, and the few words for each refusal. The page (src/scripts/my-booking.ts) asks the booking system through its
    browser modules (src/scripts/my-booking-package.ts) and draws what these functions return. Everything shown comes from
    the booking system's answer, which never carries the visitor's note, birth details, phone or email. */
-import { REFUND_TIME } from './cancellation.ts';
+import { REFUND_DAYS } from './cancellation.ts';
 import { callName } from './call-name.ts';
 import { bookingNumber, capital, WAY_WORDS } from './format.ts';
 
@@ -200,8 +200,8 @@ function wayRow(b: Receipt, open: boolean): DetailRow | null {
   if (!value) return null;
   const row = { label: 'Way to talk', value };
   if (!open) return row;
-  if (b.meeting_mode === 'chat') return { ...row, sub: 'Vinay will write to you on the number you booked with.' };
-  if (b.meeting_mode === 'phone') return { ...row, sub: 'Vinay will call you on the number you booked with.' };
+  if (b.meeting_mode === 'chat') return { ...row, sub: 'Vinay Verma will write to you on the number you booked with.' };
+  if (b.meeting_mode === 'phone') return { ...row, sub: 'Vinay Verma will call you on the number you booked with.' };
   if (b.location) return { ...row, sub: `${b.location.name}, ${b.location.address}`, link: { href: b.location.maps_url, text: 'Open in Google Maps' } };
   return b.meet_url ? { ...row, link: { href: b.meet_url, text: 'Join on Google Meet' } } : { ...row, sub: 'The Google Meet link comes before your reading.' };
 }
@@ -217,7 +217,7 @@ function paymentRow(b: Receipt, open: boolean, money?: CancelledMoney): DetailRo
   }
   if (b.appointment_state === 'cancelled') return null;      // nothing was paid here; the line above the rows says the rest
   if (b.appointment_state === 'expired') return { ...row, value: 'Nothing to pay' };
-  if (b.payment_method === 'direct') return { ...row, value: rupees(b.amount_due_paise), ...(open ? { sub: 'Vinay sends you the payment details.' } : {}) };
+  if (b.payment_method === 'direct') return { ...row, value: rupees(b.amount_due_paise), ...(open ? { sub: 'Vinay Verma sends you the payment details.' } : {}) };
   return { ...row, value: `${rupees(b.amount_paise)}, payment being checked` };
 }
 
@@ -257,9 +257,9 @@ export function askHref(whatsapp: string, about: keyof typeof ASKS, number: stri
   return `https://wa.me/${whatsapp}?text=${encodeURIComponent(`Namaste Vinay ji, ${ASKS[about]} Booking number: ${bookingNumber(number)}.`)}`;
 }
 
-const TALK = 'Vinay will talk to you about your payment.';
+const TALK = 'Vinay Verma will talk to you about your payment.';
 /** For a booking not paid on the website: only Vinay knows whether its fee has reached him. */
-const PAID_DIRECTLY = 'If you have already paid, contact Vinay about your fee.';
+const PAID_DIRECTLY = 'If you have already paid, contact Vinay Verma about your fee.';
 
 /** What comes back, said before the visitor presses. After a refusal of the money the page adds how to move the booking
     while that is still free (`free_move`). `paid`: what the booking was paid with. */
@@ -282,10 +282,10 @@ export function cancelledLine(b: Receipt, money?: CancelledMoney): string {
   if (paid && (returned === paid || (money?.refund === 'full' && !money.amount_paise))) return `Your ${rupees(paid)} has been returned.`;
   if (!money) {
     if (!paid) return PAID_DIRECTLY;
-    return returned ? `${rupees(returned)} of your ${rupees(paid)} has been returned.` : 'Contact Vinay about your payment.';
+    return returned ? `${rupees(returned)} of your ${rupees(paid)} has been returned.` : 'Contact Vinay Verma about your payment.';
   }
   switch (money.refund) {
-    case 'full': return `${money.amount_paise === paid ? `Your ${rupees(paid)}` : rupees(money.amount_paise)} comes back ${REFUND_TIME} of cancelling.`;
+    case 'full': return `${money.amount_paise === paid ? `Your ${rupees(paid)}` : rupees(money.amount_paise)} comes back ${REFUND_DAYS} after cancelling.`;
     case 'none': return 'There is no refund.';
     case 'talk': return TALK;
     default: return PAID_DIRECTLY;

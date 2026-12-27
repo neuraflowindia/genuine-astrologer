@@ -5,7 +5,7 @@
 import { NBSP, noticeText } from './format.ts';
 
 /** How soon money goes back (Booking and cancellations, and My booking once a paid booking is cancelled). */
-export const REFUND_TIME = `within 7${NBSP}working days`;
+export const REFUND_DAYS = `10 to 12${NBSP}working days`;
 
 export interface CancelRule {
   rule: string;

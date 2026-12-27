@@ -1,7 +1,7 @@
 /* facts.ts — the facts about the astrologer that the pages say and the booking system does not keep, from one file:
    src/data/site-content.json. Change them there and every page, the legal pages and the search data follow.
-     person.full_name    the name on the legal lines and in the search data (sentences say "Vinay")
-     person.experience   "about 15 years"; empty: About and Home leave it out
+     person.full_name    the name on the legal lines and in the search data (the pages write it in full)
+     person.experience   "over a decade"; empty: About and Home leave it out
      person.tradition    "Parashari"; empty: About names no tradition
      person.story        how he learned, in his own words: opens his letter on About; empty: the letter begins without it
      languages           the languages he reads in, the first one first
@@ -10,8 +10,9 @@
      portrait            null, or his photograph as made by the project's make-portrait.py: { base, alt, wall, desk }, and
                          `morning`, the wide picture of him that opens About (make-morning.py); left out, About shows
                          the photograph itself in a frame
+     social              his pages elsewhere (Instagram, YouTube): the footer's and Contact's links, and the search data
      search              google_tag: the code of Google's ownership tag, drawn in Home's head; empty: no tag */
-import { joinWords } from './format.ts';
+import { joinWords, NBSP } from './format.ts';
 import content from '../data/site-content.json' with { type: 'json' };
 
 export interface Portrait {
@@ -33,6 +34,7 @@ export interface FactsFile {
   languages: string[];
   office: { line1: string; line2: string; maps_query: string };
   portrait: Portrait | null;
+  social?: { instagram?: string; youtube?: string };
   search?: { google_tag: string };
 }
 
@@ -69,13 +71,13 @@ export function factsFrom(file: FactsFile) {
     story: person.story ?? '',
     /** "Vedic (Parashari)", or "Vedic astrology" with no tradition named */
     traditionShort: person.tradition ? `Vedic (${person.tradition})` : 'Vedic astrology',
-    /** "About 15 years of practice", for the short lists of facts; "" while it is not known */
-    experienceShort: person.experience && `${person.experience.charAt(0).toUpperCase()}${person.experience.slice(1).replace(/ (?=\S+$)/, '\u00a0')} of practice`,
+    /** "Over a decade of study and practice", for the short lists of facts; "" while it is not known */
+    experienceShort: person.experience && `${person.experience.charAt(0).toUpperCase()}${person.experience.slice(1).replace(/ (?=\S+$)/, '\u00a0')} of${NBSP}study and${NBSP}practice`,
     /** About's first words, in his own voice: how long he has practised, while that is known */
-    opening: person.experience ? `I’ve practised Vedic astrology for ${person.experience}.` : 'I’m a Vedic astrologer.',
+    opening: person.experience ? `I bring ${person.experience} of extensive study and practice in Vedic astrology.` : 'I’m a Vedic astrologer.',
     /** what he practises, next in his letter; the tradition is named only while it is known */
     practice: [
-      'I practise only Vedic astrology: kundlis, predictions, matching two charts, good dates, and a chart drawn for a single question.',
+      'I practise only Vedic astrology: reading kundlis, matching two charts, finding good dates, and answering a single question from the chart of its moment.',
       person.tradition && `I follow the ${person.tradition} tradition, the way it has been taught for centuries.`,
     ].filter(Boolean).join(' '),
     languages: file.languages,
@@ -83,6 +85,9 @@ export function factsFrom(file: FactsFile) {
     languagesAnd: joinWords(file.languages, 'and'),
     languageCodes: file.languages.map((l) => CODES[l] ?? l),
     portrait: file.portrait,
+    /** his pages elsewhere, in the order they are shown */
+    social: [{ name: 'Instagram', href: file.social?.instagram }, { name: 'YouTube', href: file.social?.youtube }]
+      .filter((s): s is { name: string; href: string } => Boolean(s.href)),
     googleTag: file.search?.google_tag ?? '',
   };
 }

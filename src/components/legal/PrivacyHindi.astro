@@ -1,0 +1,160 @@
+---
+/* PrivacyHindi — Privacy in Hindi (/hi/privacy/), the same parts, facts and switches as PrivacyPage.astro: change both together.
+   Its words are drawn in the whole Hindi set (hindi.ts). */
+import LegalScroll from './LegalScroll.astro';
+import { carriersHindi, channelsHindi, HINDI_NAME, IN_ENGLISH, phoneLabelHindi, reachedHindi, SCROLL_HINDI, timingsHindi, waysHindi, writtenHindi } from './hindi.ts';
+import { messageCarriers } from './legal.ts';
+import type { SiteState } from '../../lib/site-state.ts';
+
+export interface Props {
+  site: SiteState;
+}
+const { site } = Astro.props;
+const d = site.details;
+const phone = site.legalPhoneShown();
+const mail = site.on('email');
+const written = writtenHindi(site);
+const reached = reachedHindi(site);
+const phoneHindi = phoneLabelHindi(site);
+const timings = timingsHindi(d.timings);
+---
+<LegalScroll title="गोपनीयता" picture="sealed" words={SCROLL_HINDI} other={IN_ENGLISH}
+  lede="Genuine Astrologer आपकी जानकारी कैसे लेता है, किस काम में लाता है, कैसे सँभालता है, और उस पर आपके क्या अधिकार हैं।"
+  parts={[
+    { id: 'who-we-are', label: 'हम कौन हैं' },
+    { id: 'what-we-collect-and-why', label: 'हम क्या जानकारी लेते हैं, और क्यों' },
+    { id: 'a-childs-details', label: 'बच्चे की जानकारी' },
+    { id: 'someone-elses-details', label: 'किसी और की जानकारी' },
+    { id: 'your-agreement', label: 'आपकी सहमति, और उसे वापस लेना' },
+    { id: 'how-long-we-keep-your-details', label: 'हम जानकारी कब तक रखते हैं' },
+    { id: 'who-else-handles-your-details', label: 'आपकी जानकारी और किसके पास जाती है' },
+    { id: 'how-we-keep-your-details-safe', label: 'आपकी जानकारी की सुरक्षा' },
+    { id: 'your-rights', label: 'आपके अधिकार' },
+    { id: 'cookies-and-your-browser', label: 'कुकी और आपका ब्राउज़र' },
+    { id: 'changes-to-this-policy', label: 'इस नीति में बदलाव' },
+    { id: 'questions-and-complaints', label: 'सवाल और शिकायत' },
+    { id: 'contact-details', label: 'संपर्क' },
+  ]}>
+  <Fragment slot="short">
+    <li>हम केवल वही पूछते हैं जो {HINDI_NAME} को आपका परामर्श बुक करने और तैयार करने के लिए चाहिए: आपका नाम, संपर्क, जन्म का विवरण और आपका सवाल।</li>
+    <li>इसका उपयोग केवल आपके परामर्श के लिए होता है। हम इसे न कभी बेचते हैं, न विज्ञापन के लिए इस्तेमाल करते हैं।</li>
+    <li>बच्चे की जानकारी केवल उसके माता-पिता या अभिभावक से ली जाती है।</li>
+    <li>हम आपकी बुकिंग और संदेश सँभालकर रखते हैं, और उनकी एक सुरक्षित (लॉक की हुई) प्रति भी। आप कहें, तो हम आपकी जानकारी मिटा देते हैं; केवल वही बचती है जिसे रखना क़ानून में ज़रूरी है।</li>
+    <li>अपनी जानकारी के बारे में कुछ पूछना है? {phone && <a class="link" data-tel href={d.telHref}><span class="nowrap" data-setting="phoneDisplay">{d.phoneDisplay}</span></a>}{phone && mail && ' या '}{mail && <a class="link" data-mail href={d.mailHref}><span data-setting="email">{d.email}</span></a>}</li>
+  </Fragment>
+
+  <section class="lg-sec" id="who-we-are" aria-labelledby="who-we-are-h" tabindex="-1">
+    <h2 id="who-we-are-h">हम कौन हैं</h2>
+    <p>Genuine Astrologer नाम की यह वेबसाइट वैदिक ज्योतिषी {HINDI_NAME} चलाते हैं। इस नीति में “हम” का मतलब {HINDI_NAME} और Genuine Astrologer है, और “आप” का मतलब हर वह व्यक्ति है जो वेबसाइट देखता है, हमें लिखता है या परामर्श बुक करता है।</p>
+    <p>आपकी जानकारी का उपयोग कैसे होगा, यह वही तय करते हैं। इसके बारे में बात भी उन्हीं से करें (नीचे “सवाल और शिकायत” देखें)।</p>
+  </section>
+
+  <section class="lg-sec" id="what-we-collect-and-why" aria-labelledby="what-we-collect-and-why-h" tabindex="-1">
+    <h2 id="what-we-collect-and-why-h">हम क्या जानकारी लेते हैं, और क्यों</h2>
+    <p>हर क़दम पर हम उतना ही पूछते हैं जितना ज़रूरी है।</p>
+    <ul class="lg-list" role="list">
+      <li><strong>परामर्श बुक करने और आपको ख़बर देने के लिए:</strong> आपका नाम, मोबाइल नंबर और ईमेल, आपका चुना हुआ परामर्श, बात करने का तरीक़ा ({waysHindi(site)}) और आपका समय।{site.on('code-step') && <span data-feature="verifyCode"> नंबर आपका ही है, यह जानने के लिए हम आपके मोबाइल पर एक छोटा कोड भेजते हैं।</span>}{site.on('lookup-code') && ' जब आप अपनी बुकिंग देखना चाहते हैं, तब हम आपको एक छोटा कोड भेजते हैं, ताकि उसे केवल आप ही खोल सकें।'}</li>
+      <li><strong>आपका परामर्श तैयार करने के लिए:</strong> आपकी जन्म तारीख़, जन्म का समय और जगह, और आपका सवाल। कुंडली मिलान के लिए दूसरे व्यक्ति की भी यही जानकारी। संतान और परिवार के परामर्श के लिए बच्चे का नाम और जन्म का विवरण।</li>
+      <li><strong>आपका भुगतान लेने के लिए:</strong> रक़म, किस परामर्श के लिए भुगतान हुआ, और भुगतान का नंबर और स्थिति।{site.on('online-payment') && <span data-feature="onlinePayment"> आपके कार्ड, बैंक या UPI की जानकारी सीधे हमारी भुगतान कंपनी Razorpay के पास जाती है। हम उसे न देखते हैं, न रखते हैं।</span>}</li>
+      {reached && <li><strong>आपसे परामर्श पर बात करने के लिए:</strong> {HINDI_NAME} आपके दिए हुए नंबर पर, {reached}, आपसे संपर्क करते हैं।</li>}
+      <li><strong>आपके संदेशों का जवाब देने के लिए:</strong> आपका नाम और ईमेल, आपका मोबाइल नंबर (अगर आप दें), और जो आप हमारे Contact पन्ने पर लिखते हैं{(written || site.on('call')) && ` या ${[written, site.on('call') && 'फ़ोन पर'].filter(Boolean).join(' या ')} बताते हैं`}, साथ में हमारे जवाब।{site.on('contact-records') && ' ईमेल आपका ही है, यह जानने के लिए हम उस पर एक छोटा कोड भेजते हैं।'}</li>
+      <li><strong>वेबसाइट को चालू और सुरक्षित रखने के लिए:</strong> जिस कंपनी के कंप्यूटर पर यह वेबसाइट चलती है, वह हर बार की साधारण तकनीकी जानकारी दर्ज करती है, जैसे इंटरनेट का पता, ब्राउज़र और समय।</li>
+    </ul>
+    <p>कृपया मेडिकल रिपोर्ट या सेहत से जुड़े काग़ज़ न भेजें। परामर्श में बीमारी या इलाज की बात नहीं होती।</p>
+    <p>हम आपको ऑफ़र या प्रचार के संदेश नहीं भेजते, विज्ञापन नहीं दिखाते, और ऐसी कुकी इस्तेमाल नहीं करते जो आप पर नज़र रखे।</p>
+  </section>
+
+  <section class="lg-sec" id="a-childs-details" aria-labelledby="a-childs-details-h" tabindex="-1">
+    <h2 id="a-childs-details-h">बच्चे की जानकारी</h2>
+    <p>संतान और परिवार के परामर्श में बच्चे के जन्म का विवरण काम आता है। यह जानकारी केवल बच्चे के माता-पिता या क़ानूनी अभिभावक दे सकते हैं, जिनकी उम्र 18 साल या उससे ज़्यादा हो। बुकिंग के समय हम आपसे इसकी पुष्टि माँगते हैं।{written && ` अगर आप बच्चे की जानकारी ${written} भेजते हैं, तो ${HINDI_NAME} उसे इस्तेमाल करने से पहले यही पुष्टि आपसे माँगते हैं।`}</p>
+    <p>बच्चे की जानकारी केवल उसी परामर्श के लिए इस्तेमाल होती है। हम बच्चों पर नज़र नहीं रखते, उनके व्यवहार का अध्ययन नहीं करते और उन्हें विज्ञापन नहीं दिखाते। 18 साल से कम उम्र के लोग परामर्श चाहें, तो माता-पिता से बुक करवाएँ।</p>
+    <p>अगर आप किसी ऐसे वयस्क के क़ानूनी अभिभावक हैं जो आपकी देखरेख में है, तो बुक करने से पहले हमें बताएँ। हम अभिभावक होने का आदेश देखना चाह सकते हैं।</p>
+  </section>
+
+  <section class="lg-sec" id="someone-elses-details" aria-labelledby="someone-elses-details-h" tabindex="-1">
+    <h2 id="someone-elses-details-h">किसी और की जानकारी</h2>
+    <p>कुंडली मिलान के लिए दूसरे व्यक्ति की जानकारी तभी दें, जब उन्होंने या उनके परिवार ने वह आपको मिलान के लिए ही दी हो। अगर आप किसी और वयस्क के लिए बुक कर रहे हैं, जैसे अपने माता या पिता के लिए, तो पहले उन्हें बताएँ और उनकी सहमति लें। बुकिंग के समय हम आपसे इसकी पुष्टि माँगते हैं।</p>
+  </section>
+
+  <section class="lg-sec" id="your-agreement" aria-labelledby="your-agreement-h" tabindex="-1">
+    <h2 id="your-agreement-h">आपकी सहमति, और उसे वापस लेना</h2>
+    <p>बुकिंग के समय हम आपसे एक खाने पर टिक लगाने को कहते हैं; वह पहले से कभी टिक किया हुआ नहीं होता। उस पर टिक लगाने का मतलब है: आप सहमत हैं कि {HINDI_NAME} यह जानकारी आपके परामर्श के लिए इस्तेमाल करें, उसे अपनी बुकिंग के रिकॉर्ड में रखें, और उसके बारे में आपको {channelsHindi(site)} संदेश भेजें।{written && ` अगर आप अपनी जानकारी ${written} भेजते हैं, तो हम उसे भी इसी तरह, केवल आपके परामर्श के लिए, इस्तेमाल करते हैं।`}</p>
+    <p>आप अपनी सहमति कभी भी, उतनी ही आसानी से, वापस ले सकते हैं: {phone && <a class="link" data-tel href={d.telHref}><span class="nowrap" data-setting="phoneDisplay">{d.phoneDisplay}</span></a>}{phone && mail && ' या '}{mail && <a class="link" data-mail href={d.mailHref}><span data-setting="email">{d.email}</span></a>} पर संदेश भेजें। तब हम आपकी जानकारी का उपयोग बंद कर देते हैं और उसे मिटा देते हैं; केवल वही बचती है जिसे रखना क़ानून में ज़रूरी है। उससे पहले जो हो चुका, वह मान्य रहता है। अगर आप परामर्श से पहले सहमति वापस लेते हैं, तो {HINDI_NAME} परामर्श तैयार नहीं कर सकते; अपनी बुकिंग के बारे में उनसे बात करें।</p>
+  </section>
+
+  <section class="lg-sec" id="how-long-we-keep-your-details" aria-labelledby="how-long-we-keep-your-details-h" tabindex="-1">
+    <h2 id="how-long-we-keep-your-details-h">हम जानकारी कब तक रखते हैं</h2>
+    <ul class="lg-list" role="list">
+      <li><strong>आपकी बुकिंग और संदेश,</strong> और उनमें दी हुई जानकारी: जब तक आप उन्हें मिटाने को न कहें। जब आप दोबारा आते हैं, तब इनसे आपके पिछले परामर्श और सवाल मिल जाते हैं।</li>
+      <li><strong>बुकिंग की वह जानकारी जो टैक्स के क़ानून में चाहिए</strong> (बुकिंग नंबर, परामर्श, दिन, फ़ीस, भुगतान का तरीक़ा और रसीद नंबर): जब तक टैक्स और हिसाब के क़ानून कहें, कम से कम आठ साल।</li>
+      <li><strong>आपकी जानकारी के साथ क्या हुआ, इसका रिकॉर्ड</strong> (कौन-से संदेश और कोड कब भेजे गए, और बुकिंग किसने खोली या बदली): बुकिंग के साथ, और कम से कम एक साल।</li>
+      <li><strong>हमारे रिकॉर्ड की सुरक्षित प्रतियाँ:</strong> लॉक की हुई (एन्क्रिप्टेड)। ये तभी खोली जाती हैं जब असली रिकॉर्ड कभी खो जाएँ।</li>
+    </ul>
+    <p>जब आप अपनी जानकारी मिटाने को कहते हैं, तब हम उसे अपने रिकॉर्ड से हटा देते हैं, उसका उपयोग बंद कर देते हैं, और हमारी मदद करने वाली कंपनियों से भी यही करने को कहते हैं। अगर कोई बुकिंग अभी बाक़ी है, तो पहले वह रद्द की जाती है। अगर पहले बनी कोई सुरक्षित प्रति कभी खोलनी पड़े, तो हम आपकी जानकारी उसमें से भी हटा देते हैं। जो जानकारी क़ानून के कारण रखनी पड़ती है, वह और किसी काम में नहीं आती।</p>
+  </section>
+
+  <section class="lg-sec" id="who-else-handles-your-details" aria-labelledby="who-else-handles-your-details-h" tabindex="-1">
+    <h2 id="who-else-handles-your-details-h">आपकी जानकारी और किसके पास जाती है</h2>
+    <p>हम आपकी जानकारी केवल उन्हीं को देते हैं जो यह सेवा चलाने में हमारी मदद करते हैं, और उतनी ही जितनी हर एक को चाहिए:</p>
+    <ul class="lg-list" role="list">
+      {site.on('online-payment') && <li data-feature="onlinePayment">हमारी भुगतान कंपनी Razorpay, भुगतान लेने और पैसे लौटाने के लिए;</li>}
+      <li>वे कंपनियाँ जिनके कंप्यूटर पर यह वेबसाइट, हमारे रिकॉर्ड और उनकी सुरक्षित प्रतियाँ रहती हैं;</li>
+      <li>हमारे संदेश पहुँचाने वाली सेवाएँ: {carriersHindi(messageCarriers(site))};</li>
+      <li>Cloudflare, यह जाँचने के लिए कि हर बुकिंग कोई इंसान कर रहा है{site.on('lookup-code') && ' या देख रहा है'}, कोई प्रोग्राम नहीं;</li>
+      {site.on('format:video') && <li>Google, Google Meet पर वीडियो परामर्श और {HINDI_NAME} के कैलेंडर के लिए;</li>}
+      <li>वे लोग जो हमारे लिए इस वेबसाइट और इसके रिकॉर्ड की देखभाल करते हैं।</li>
+    </ul>
+    <p>इनमें से कुछ कंपनियाँ जानकारी भारत के बाहर, सिंगापुर और अमेरिका के कंप्यूटरों पर रखती हैं। भारत का क़ानून इसकी अनुमति देता है। हम जानी-मानी कंपनियाँ चुनते हैं जो जानकारी की अच्छी सुरक्षा करती हैं।</p>
+    <p>पुलिस, अदालत या किसी सरकारी विभाग को जानकारी हम तभी देते हैं जब क़ानून ऐसा कहे। हम आपकी जानकारी न कभी बेचते हैं, न विज्ञापन के लिए किसी को देते हैं।</p>
+    <p>आप हमसे उन सभी कंपनियों के नाम पूछ सकते हैं जिनके पास आपकी जानकारी जाती है, और यह भी कि किसे क्या मिलता है।</p>
+  </section>
+
+  <section class="lg-sec" id="how-we-keep-your-details-safe" aria-labelledby="how-we-keep-your-details-safe-h" tabindex="-1">
+    <h2 id="how-we-keep-your-details-safe-h">आपकी जानकारी की सुरक्षा</h2>
+    <p>यह वेबसाइट सुरक्षित (एन्क्रिप्टेड) कनेक्शन पर चलती है। हमारे रिकॉर्ड केवल {HINDI_NAME} और सेवा चलाने में उनकी मदद करने वाले गिने-चुने लोग देख सकते हैं, और वह भी ज़रूरत पड़ने पर ही।</p>
+    <p>अगर सुरक्षा में किसी चूक से आपकी जानकारी कभी बाहर जाए, तो हम आपको बिना देर किए बताएँगे: क्या हुआ, आप पर इसका क्या असर हो सकता है, हम क्या कर रहे हैं, और आप क्या कर सकते हैं।</p>
+  </section>
+
+  <section class="lg-sec" id="your-rights" aria-labelledby="your-rights-h" tabindex="-1">
+    <h2 id="your-rights-h">आपके अधिकार</h2>
+    <p>आप हमसे कभी भी कह सकते हैं कि हम:</p>
+    <ul class="lg-list" role="list">
+      <li>बताएँ कि हमारे पास आपकी क्या जानकारी है, उसका उपयोग कैसे होता है, और वह किस-किस को दी गई है;</li>
+      <li>आपकी जानकारी सही करें, पूरी करें या नई करें;</li>
+      <li>आपकी जानकारी मिटा दें;</li>
+      <li>आपकी जानकारी का उपयोग बंद कर दें, यानी आप अपनी सहमति वापस ले लें;</li>
+      <li>आपके चुने हुए व्यक्ति को ये अधिकार इस्तेमाल करने दें, अगर आप न रहें या ख़ुद ऐसा न कर पाएँ।</li>
+    </ul>
+    <p>इसके लिए {HINDI_NAME} से {phone && <a class="link" data-tel href={d.telHref}><span class="nowrap" data-setting="phoneDisplay">{d.phoneDisplay}</span></a>}{phone && mail && ' या '}{mail && <a class="link" data-mail href={d.mailHref}><span data-setting="email">{d.email}</span></a>} पर संपर्क करें, और अपने नाम के साथ मोबाइल नंबर या बुकिंग नंबर बताएँ, ताकि हम आपका रिकॉर्ड ढूँढ सकें।</p>
+    <p>इन अधिकारों का उपयोग करते समय सही जानकारी दें, और केवल अपने लिए, या माता-पिता के रूप में अपने बच्चे के लिए ही कहें।</p>
+  </section>
+
+  <section class="lg-sec" id="cookies-and-your-browser" aria-labelledby="cookies-and-your-browser-h" tabindex="-1">
+    <h2 id="cookies-and-your-browser-h">कुकी और आपका ब्राउज़र</h2>
+    <p>हम नज़र रखने या विज्ञापन के लिए कुकी इस्तेमाल नहीं करते। जब तक आप वेबसाइट देख रहे होते हैं, आपका ब्राउज़र केवल यह याद रखता है कि किसी पन्ने का शुरुआती एनिमेशन चल चुका है, ताकि वह दोबारा न चले।{(site.on('booking') || site.on('my-booking')) && ' जब आप बुकिंग करते हैं, अपनी बुकिंग देखते हैं या संदेश भेजते हैं, तब एक कुकी और ब्राउज़र में एक छोटा रिकॉर्ड उसे जोड़े रखता है, ज़्यादा से ज़्यादा एक दिन तक।'}</p>
+  </section>
+
+  <section class="lg-sec" id="changes-to-this-policy" aria-labelledby="changes-to-this-policy-h" tabindex="-1">
+    <h2 id="changes-to-this-policy-h">इस नीति में बदलाव</h2>
+    <p>जब हम यह नीति बदलते हैं, तब ऊपर की तारीख़ भी बदल देते हैं। अगर हम आपकी जानकारी को कभी किसी नए काम में लाना चाहें, तो पहले आपसे पूछेंगे।</p>
+  </section>
+
+  <section class="lg-sec" id="questions-and-complaints" aria-labelledby="questions-and-complaints-h" tabindex="-1">
+    <h2 id="questions-and-complaints-h">सवाल और शिकायत</h2>
+    <p>{HINDI_NAME} ही हमारे शिकायत अधिकारी (Grievance Officer) भी हैं।</p>
+    <dl class="lg-officer">
+      <div class="lg-officer__row"><dt>शिकायत अधिकारी</dt><dd>{HINDI_NAME}, स्वामी, Genuine Astrologer</dd></div>
+      {phone && <div class="lg-officer__row"><dt>{phoneHindi}</dt><dd><a class="link" data-tel href={d.telHref}><span class="nowrap" data-setting="phoneDisplay">{d.phoneDisplay}</span></a></dd></div>}
+      {mail && <div class="lg-officer__row"><dt>ईमेल</dt><dd><a class="link" data-mail href={d.mailHref}><span data-setting="email">{d.email}</span></a></dd></div>}
+    </dl>
+    <p>शिकायत करने के लिए हमारे <a class="link" href="/contact/#complaint">Contact पन्ने</a> पर लिखें। अगर आप हमारे जवाब से संतुष्ट नहीं हैं, तो आप भारतीय डेटा संरक्षण बोर्ड (Data Protection Board of India) में शिकायत कर सकते हैं, जो डिजिटल व्यक्तिगत डेटा संरक्षण अधिनियम, 2023 के तहत बनाया गया है।</p>
+  </section>
+
+  <section class="lg-sec lg-contact" id="contact-details" tabindex="-1" aria-labelledby="contact-details-h">
+    <h2 id="contact-details-h">संपर्क</h2>
+    <ul class="lg-contact__list" role="list">
+      <li><svg class="icon" aria-hidden="true"><use href="#i-phone"/></svg><span>{phone && <>{phoneHindi} <a class="link" data-tel href={d.telHref}><span class="nowrap" data-setting="phoneDisplay">{d.phoneDisplay}</span></a></>}{phone && mail && <>&nbsp;· </>}{mail && <a class="link" data-mail href={d.mailHref}><span data-setting="email">{d.email}</span></a>}</span></li>
+      {timings && <li><svg class="icon" aria-hidden="true"><use href="#i-clock"/></svg><span>परामर्श का समय: {timings}</span></li>}
+    </ul>
+  </section>
+</LegalScroll>
