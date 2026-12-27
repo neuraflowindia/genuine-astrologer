@@ -14,7 +14,7 @@ const site = await getSiteState(Astro);
 /* the description names every reading that is on */
 const count = site.readingsOn.length;
 const names = site.readingsOn.map((r) => r.name.charAt(0).toLowerCase() + r.name.slice(1));
-const description = `${numberWord(count, true)} Vedic astrology ${count === 1 ? 'reading' : 'readings'} with Vinay Verma: ${names.join(', ')}. ${site.on('fees') ? 'Fees and lengths' : 'Lengths and ways to talk'}.`;
+const description = `${numberWord(count, true)} Vedic astrology ${count === 1 ? 'reading' : 'readings'} by Vinay Verma${site.on('fees') ? ', with fees' : ''}: ${names.join(', ')}.`;
 const first = site.readingsOn[0];
 const preloads = first
   ? `<link rel="preload" as="image" type="image/avif" imagesrcset="${nicheBase(first.slug)}-320w.avif 320w, ${nicheBase(first.slug)}-633w.avif 633w" imagesizes="(min-width: 1680px) and (min-height: 860px) 300px, (min-width: 900px) 260px, (min-width: 600px) 170px, 100px" fetchpriority="high">`
