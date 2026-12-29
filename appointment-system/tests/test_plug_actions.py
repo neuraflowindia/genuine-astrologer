@@ -127,7 +127,7 @@ class Handlers(TestCase):
                                  provider_ring=None, studio=self.studio, publisher=self.publisher, wake=self.wake,
                                  release='2.0.0-rc.1', handlers=handlers_from_lanes())
 
-    def context(self, action, body=None, *, role='master', grants=None, wiring=None, scope='default'):
+    def context(self, action, body=None, *, role='master', grants=None, wiring=None, scope='default', refunds=False):
         rule = CATALOGUE[action]
         grt = None if role == 'master' else tuple(sorted(EVERY_FEATURE if grants is None else grants))
         claims = SimpleNamespace(rol=role, grt=grt, prv=PROVIDER if role == 'client_staff' else None,
@@ -138,7 +138,7 @@ class Handlers(TestCase):
                            features=effective(grt), scope=scope, lease_id=None if scope is None else uuid4(),
                            session=None if scope is None else SESSION, csrf=None if scope is None else CSRF,
                            client='provider' if provider else WEB, place=STUDIO if provider else SUPPORT,
-                           settings_format=3, wiring=wiring or self.wiring)
+                           settings_format=3, wiring=wiring or self.wiring, refunds=refunds)
 
     def run_action(self, action, body=None, **options):
         return actions.HANDLERS[action](self.context(action, body, **options))
@@ -934,7 +934,8 @@ class Matrix(Handlers):
                             continue
                         check_allowed(rule, claims)
                         with patch('appointment_system.settings.provider_profile', side_effect=lambda value: value):
-                            status, _ = self.run_action(action, bodies[action], role=role,
+                            # 094: where the website lets its owner work the refunds, as `plug_open` says.
+                            status, _ = self.run_action(action, bodies[action], role=role, refunds=role == 'client_owner',
                                                         grants=[] if grants is None else grants)
                         self.assertIn(status, (200, 202))
                         ran += 1
@@ -942,8 +943,8 @@ class Matrix(Handlers):
 
     def test_a_client_role_never_reaches_a_master_only_action(self):
         from appointment_system.plug_catalogue import check_allowed
-        for action in ('payments.done', 'connections.finish'):
-            for role in ('client_owner', 'client_staff'):
+        for action, roles in (('connections.finish', ('client_owner', 'client_staff')), ('payments.done', ('client_staff',))):
+            for role in roles:
                 with self.subTest(action=action, role=role), self.assertRaises(PlugRefused) as refused:
                     check_allowed(CATALOGUE[action], SimpleNamespace(rol=role, grt=tuple(EVERY_FEATURE)))
                 self.assertEqual(refused.exception.code, 'not_allowed')

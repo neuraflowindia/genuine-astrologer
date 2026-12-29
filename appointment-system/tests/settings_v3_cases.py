@@ -816,6 +816,14 @@ C12_BUILT = (
     ("c12-online-only-without-online", "payment", _payment(online=False, online_only=True)),
 )
 
+# 2.0.0-rc.7 (094): whether the client's own room key works the refunds.
+RC7_VALID = (
+    ("rc7-owner-refunds", base() | {"owner_refunds": True}, None),
+    ("rc7-owner-refunds-off", base() | {"owner_refunds": False}, "The same as leaving it out."),
+)
+RC7_REFUSED = [("rc7-owner-refunds-" + word, "owner_refunds", ("owner_refunds",), value)
+               for word, value in (("text", "true"), ("null", None), ("number", 1), ("people", ["asha"]))]
+
 
 def _rendered(document):
     return (json.dumps(document, ensure_ascii=False, indent=1) + "\n").encode("utf-8")
@@ -852,7 +860,7 @@ def _valid_cases():
             yield _measured(_entry(name, "valid"), document), compact(document)
         else:
             yield _entry(name, "valid", note=note), _rendered(document)
-    for name, document, note in (*C4_VALID, *C12_VALID):
+    for name, document, note in (*C4_VALID, *C12_VALID, *RC7_VALID):
         yield _entry(name, "valid", note=note), _rendered(document)
     gap = between_measures()
     note = ("Python accepts and SQL refuses: each side keeps today's measure (S9). Python counts compact canonical "
@@ -875,7 +883,7 @@ def _invalid_cases():
         yield _entry(name, "invalid", field, stage=stage, note=note), _raw_case(name, old, new)
     for name, old, new, note in PYTHON_ONLY:
         yield _entry(name, "invalid", "settings", sql="accept", note=note), _raw_case(name, old, new)
-    for name, field, path, value in (*C4_REFUSED, *C12_REFUSED):
+    for name, field, path, value in (*C4_REFUSED, *C12_REFUSED, *RC7_REFUSED):
         yield _entry(name, "invalid", field), _rendered(_changed((path, value)))
     for name, field, document in (*C4_BUILT, *C12_BUILT):
         yield _entry(name, "invalid", field), _rendered(document)

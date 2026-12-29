@@ -1,18 +1,30 @@
-"""Actual enquiry queue and protected mail protocol with a synthetic provider."""
+"""Actual enquiry queue and protected mail protocol with a synthetic provider.
+
+2.0.0-rc.7 (094): where the notice goes (`enquiry_notice_address`, the twin of `contact_messages.notice_address`), the website's
+own look on the three emails, and a long message of any script going the whole way: sealed, kept, reopened and sent.
+"""
 import json,re
+from copy import deepcopy
 from datetime import datetime,timedelta,timezone
 from unittest.mock import patch
 from uuid import uuid4
 import httpx
+from appointment_system import contact_messages
 from appointment_system.contact_delivery import run_contact_email_once
 from appointment_system.email_configuration import connection
+from appointment_system.message_mode import message_mode
 from appointment_system.resend_email import ResendSender
 from tools.checks.sql_target import literal
+from . import owed_message_pack
+from .owed_outbox import FORGET
+from .fixtures import installation
 from .test_sql_enquiry_flow import EnquiryFixture
 from .test_mail_contracts import document
 
 
 class EnquiryDeliverySQL(EnquiryFixture):
+    mode=None
+
     def setUp(self):
         super().setUp()
         self.db.sql('TRUNCATE appointment_system.email_reservations;TRUNCATE appointment_system.email_allowance_baselines;')
@@ -26,7 +38,7 @@ class EnquiryDeliverySQL(EnquiryFixture):
         def provider(request):
             self.requests.append(request)
             return handler(request) if handler else httpx.Response(200,json={'id':str(uuid4())})
-        sender=ResendSender(self.declared.pinned('k2'),httpx.MockTransport(provider),self.declared)
+        sender=ResendSender(self.declared.pinned('k2'),httpx.MockTransport(provider),self.declared,mode=self.mode)
         return run_contact_email_once(self.worker,sender,self.keys,kind=kind)
 
     def test_full_enquiry_delivery_commits_private_snapshot_before_send_and_does_not_repeat(self):
@@ -93,3 +105,61 @@ class EnquiryDeliverySQL(EnquiryFixture):
             self.assertEqual(self.send(kind='notification')['processed'],1)
         self.assertEqual(self.requests[1].content,self.requests[2].content)
         self.assertEqual(self.requests[1].headers['idempotency-key'],self.requests[2].headers['idempotency-key'])
+
+
+class NoticeSQL(EnquiryDeliverySQL):
+    """094: the notice's address, the look and the length, through the real queue. The tests above run here again with a look."""
+    # A long message goes by the sender's per-message rules, which need the message mode `hosting.py` always sets: here
+    # practice, with these addresses on its list, which leaves them as they are.
+    mode=message_mode({'BOOKING_MESSAGE_MODE':'practice','BOOKING_MESSAGE_PRACTICE_TO':json.dumps({'phones':['+919876543210'],
+        'emails':['customer@example.com','practice@example.test','asha@example.test']})},development=True)
+
+    def setUp(self):
+        super().setUp()
+        self.db.sql(FORGET);self.addCleanup(self.db.sql,FORGET)
+        pack=owed_message_pack.build();pack['look']=owed_message_pack.look()
+        self.db.value('SELECT appointment_system.configure_message_pack('+literal(owed_message_pack.redigest(pack))+"::jsonb,'Synthetic pack');")
+
+    def notices(self,addresses):
+        """The website's booking notices go to these addresses, in the database and in the program."""
+        declared=deepcopy(installation());declared['resource_notifications']=addresses
+        before=self.db.value('SELECT specification FROM appointment_system.installation;')
+        self.write(declared);self.addCleanup(self.write,before)
+        patched=patch.object(contact_messages,'installation',return_value=declared)
+        patched.start();self.addCleanup(patched.stop)
+
+    def write(self,specification):
+        self.db.sql('UPDATE appointment_system.installation SET specification='+literal(specification)+'::jsonb;')
+
+    def finished(self,**changes):
+        """A message written, its code entered, and its two emails sent: {address: body}."""
+        self.start(self.body|changes);self.send()
+        code=re.search(r'\b[0-9]{6}\b',json.loads(self.requests[0].content)['text']).group()
+        self.assertEqual(self.verify(code).json()['state'],'received')
+        while self.send(kind='notification')['processed']:pass
+        self.assertEqual(self.db.scalar("SELECT count(*) FROM appointment_system.enquiry_delivery_jobs WHERE state='completed';"),'3')
+        return {body['to'][0]:body for body in (json.loads(request.content) for request in self.requests[1:])}
+
+    def test_the_database_and_the_program_name_the_same_address(self):
+        for addresses in ({},{'asha':'asha@example.test'},{'asha':'Desk@example.test','usha':'desk@example.test'},
+                          {'asha':'asha@example.test','usha':'usha@example.test'}):
+            with self.subTest(addresses):
+                self.notices(addresses)
+                self.assertEqual(self.db.scalar('SELECT appointment_system.enquiry_notice_address();'),contact_messages.notice_address())
+
+    def test_the_notice_comes_where_the_booking_notices_come_with_the_whole_message(self):
+        self.notices({'asha':'asha@example.test'})
+        sent=self.finished(phone='+919876543210')
+        self.assertEqual(set(sent),{'customer@example.com','asha@example.test'})
+        notice=sent['asha@example.test']
+        self.assertEqual((notice['subject'],notice['reply_to']),('Message from Synthetic Customer: Synthetic enquiry','customer@example.com'))
+        for part in ('A synthetic enquiry for isolated tests.','+919876543210'):self.assertIn(part,notice['text'])
+        self.assertIn('https://wa.me/919876543210',notice['html'])
+        self.assertIn('We have your message',sent['customer@example.com']['text'])
+
+    def test_a_message_of_four_thousand_hindi_letters_is_kept_and_sent_whole(self):
+        long='क'*4000
+        sent=self.finished(message=long)
+        self.assertIn(long,sent['practice@example.test']['text'])
+        self.assertIn(long,sent['customer@example.com']['html'])
+        self.assertGreater(int(self.db.scalar('SELECT max(length(message_ciphertext)) FROM appointment_system.enquiry_delivery_jobs;')),32768)

@@ -25,8 +25,8 @@ type Graph = { '@graph': Record<string, any>[] };
 const graph = (value: unknown) => (value as Graph)['@graph'];
 const find = (value: unknown, type: string) => graph(value).find((n) => n['@type'] === type);
 
-test('robots.txt opens every page, keeps the team’s addresses out and names the sitemap at the website’s own address', () => {
-  assert.equal(robotsTxt(`${O}/`), `User-agent: *\nDisallow: /admin\nDisallow: /api/\nDisallow: /company/\n\nSitemap: ${O}/sitemap.xml\n`);
+test('robots.txt opens every page, keeps the booking system’s addresses out and names the sitemap at the website’s own address', () => {
+  assert.equal(robotsTxt(`${O}/`), `User-agent: *\nDisallow: /api/\n\nSitemap: ${O}/sitemap.xml\n`);
   assert.ok(!existsSync(new URL('public/robots.txt', root)), 'a file would stand in front of the one the server makes');
 });
 
@@ -40,11 +40,11 @@ test('robots.txt never waits for the settings, and forwards from an address the 
   assert.equal(old.headers.get('location'), `${O}/robots.txt`);
 });
 
-test('pages may be listed; the team’s screens, the booking system’s addresses and My booking never', () => {
+test('pages may be listed; the booking system’s addresses and My booking never', () => {
   assert.match(DEFAULT_ROBOTS, /^index, follow/);
   const closed = vercel.headers.filter((h) => h.headers.some((x) => x.key === 'X-Robots-Tag' && /noindex/.test(x.value))).map((h) => new RegExp(`^${h.source}$`));
   const isClosed = (path: string) => closed.some((r) => r.test(path));
-  for (const p of ['/admin', '/admin/', '/admin/bookings', '/api/x', '/company/google-repair', '/my-booking/', '/site/clear-pages', '/board/sections.html']) assert.ok(isClosed(p), p);
+  for (const p of ['/api/x', '/my-booking/', '/site/clear-pages', '/board/sections.html']) assert.ok(isClosed(p), p);
   for (const p of ['/', '/readings/', '/readings/muhurat/', '/book/', '/about/', '/reviews/', '/questions/', '/contact/', '/privacy/', '/hi/privacy/', '/terms/', '/booking-policy/', '/sitemap.xml', '/robots.txt', '/img/share-1200x630.jpg']) assert.ok(!isClosed(p), p);
   const own = (page: string) => /robots="([^"]+)"/.exec(readFileSync(new URL(`src/pages/${page}`, root), 'utf8'))?.[1];
   assert.equal(own('my-booking/index.astro'), 'noindex, nofollow');
@@ -52,6 +52,12 @@ test('pages may be listed; the team’s screens, the booking system’s addresse
   for (const page of ['index', 'book/index', 'about/index', 'reviews/index', 'questions/index', 'contact/index', 'readings/index', 'readings/[slug]', 'terms/index', 'privacy/index', 'hi/privacy/index', 'booking-policy/index']) {
     assert.equal(own(`${page}.astro`), undefined, page);
   }
+});
+
+test('nobody signs in on this website: no rule, page or robots line for /admin or another team address', () => {
+  const rules = [...vercel.rewrites, ...vercel.redirects, ...vercel.headers].map((r) => r.source).join(' ');
+  const pages = readdirSync(new URL('src/pages', root), { recursive: true }).join(' ');
+  for (const text of [rules, pages, robotsTxt(O)]) assert.doesNotMatch(text, /admin|company|studio|log-?in|sign-?in|staff/i);
 });
 
 test('one connected set: the website, the business and Vinay on every page; every id it names is there', () => {

@@ -30,7 +30,7 @@ class ThePolicyFile(unittest.TestCase):
         for gone in ('/admin', '/dashboard'):
             self.assertNotIn(gone, api + pages)
         # Still reserved: the old staff API addresses close with booking and are answered as unknown by the application.
-        self.assertIn('/api/admin', api)
+        self.assertNotIn('/api/admin', api)
         self.assertIn('/api/auth', api)
         self.assertEqual(set(pages), {'/booking', '/book', '/checkout', '/receipt', '/reschedule', '/manage-booking',
                                       '/booking-help', '/booking-recovery'})

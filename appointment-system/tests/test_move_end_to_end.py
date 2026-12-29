@@ -222,6 +222,8 @@ class EndToEnd(Move):
         rule = CATALOGUE[action]
         if person.role not in rule.roles:
             return False
+        if action == 'payments.done' and person.role != 'master':  # 094: only where the website names `owner_refunds`
+            return False
         return person.role == 'master' or not rule.features or bool(effective(person.grants) & rule.features)
 
     def attempt(self, session, action, body, outcomes, *, allowed=None, refusal=None):

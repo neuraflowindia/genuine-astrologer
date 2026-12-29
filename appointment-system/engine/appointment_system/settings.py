@@ -67,8 +67,9 @@ MEETING_KINDS = ("google_meet", "phone", "in_person", "chat")
 # SQL hook settings_catalogue_valid, 065/067); chunk 04's "My booking" rule (B3) and age question (B4). G3's
 # `direct_per_phone` is gone (RD-89): a document carrying it is refused as an unknown member (SQL 076).
 # rc.3: how an audio call reaches the customer, the compulsory email, the second notice, cancelling online (SQL 090).
+# rc.7: `owner_refunds`, whether the client owner's room key works the refunds (SQL 094).
 FORMAT_3_OPTIONAL = {"appointment_changes", "site_catalogue", "reviews", "lookup", "ages",
-                     "contact_rule", "email_required", "notice_bands", "self_cancel"}
+                     "contact_rule", "email_required", "notice_bands", "self_cancel", "owner_refunds"}
 LOOKUPS = ("name_phone", "code")
 # B4: the youngest age booked without a guardian, 12-21.
 ADULT_FROM = (12, 21)
@@ -327,7 +328,9 @@ def _notice_bands(bands, field):
 
 def _website_switches(value):
     """rc.3: the compulsory email, and cancelling online, which needs "My booking" by code: a name and a number alone
-    never cancel anything. SQL validate_business_v3 (090)."""
+    never cancel anything. rc.7: whether the client's own room key works the refunds. SQL validate_business_v3 (094)."""
+    if "owner_refunds" in value:
+        boolean(value["owner_refunds"], "owner_refunds")
     if "email_required" in value:
         boolean(value["email_required"], "email_required")
     if "self_cancel" in value and boolean(value["self_cancel"], "self_cancel") and value.get("lookup") != "code":

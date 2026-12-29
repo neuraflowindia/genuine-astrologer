@@ -4,7 +4,7 @@ import unittest
 from copy import deepcopy
 from datetime import datetime,timedelta,timezone
 from cryptography.fernet import Fernet
-from appointment_system.google_oauth import Attempt,Grant,GrantCipher,GoogleFailure,OAuthSettings,scopes_for
+from appointment_system.google_oauth import Attempt,Grant,GrantCipher,GoogleFailure,OAuthSettings,REPAIR_PURPOSE,scopes_for
 from appointment_system.keys import encode
 from appointment_system.serialization import canonical
 from .test_keys import ring,document,IDENTITY
@@ -38,10 +38,10 @@ class GoogleCredentialTests(unittest.TestCase):
         with self.assertRaises(GoogleFailure):GrantCipher(CLIENT,ring())
 
     def test_attempt_is_bound_to_flow_role_and_state(self):
-        attempt=Attempt.new('client');protected=cipher().seal_attempt(attempt,'signin')
-        self.assertEqual(cipher().open_attempt(protected,state=attempt.state,role='client',purpose='signin'),attempt)
-        for changes in [{'state':'x'*43},{'role':'agency'},{'purpose':'connect'}]:
-            values=dict(state=attempt.state,role='client',purpose='signin');values.update(changes)
+        attempt=Attempt.new('client');protected=cipher().seal_attempt(attempt,'connect')
+        self.assertEqual(cipher().open_attempt(protected,state=attempt.state,role='client',purpose='connect'),attempt)
+        for changes in [{'state':'x'*43},{'role':'agency'},{'purpose':REPAIR_PURPOSE}]:
+            values=dict(state=attempt.state,role='client',purpose='connect');values.update(changes)
             with self.subTest(changes=changes),self.assertRaises(GoogleFailure):cipher().open_attempt(protected,**values)
         with self.assertRaises(GoogleFailure):cipher().seal_attempt(attempt,'not-approved')
 
@@ -73,6 +73,6 @@ class GoogleCredentialTests(unittest.TestCase):
         self.assertEqual(cipher().open_attempt(cipher().seal_attempt(state,'connect'),
             state=state.state,role='client',purpose='connect'),state)
         sealed=cipher().seal_attempt(state,'connect')
-        for changes in ({'state':'a1.k2.'+'t'*43},{'role':'agency'},{'purpose':'signin'}):
+        for changes in ({'state':'a1.k2.'+'t'*43},{'role':'agency'},{'purpose':REPAIR_PURPOSE}):
             with self.subTest(changes=changes),self.assertRaises(GoogleFailure):
                 cipher().open_attempt(sealed,**({'state':state.state,'role':'client','purpose':'connect'}|changes))

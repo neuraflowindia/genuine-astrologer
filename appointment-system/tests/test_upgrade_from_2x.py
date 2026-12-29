@@ -42,13 +42,19 @@ RELEASE = Path(__file__).resolve().parents[1]
 # What this release adds to each: the last migration it had, whether the ways to talk, the refund rule and the
 # customer's own cancelling (085-091, 2.0.0-rc.3) are new to it, and whether its own `bind-worker` takes a database that is
 # further than itself (2.0.0-rc.3's refuses one, so the guide has a line for the way back).
-EARLIER_RELEASES = {'2.0.0-rc.2': ('084_', True, True), '2.0.0-rc.3': ('091_', False, False), '2.0.0-rc.4': ('092_', False, True)}
+EARLIER_RELEASES = {'2.0.0-rc.2': ('084_', True, True), '2.0.0-rc.3': ('091_', False, False), '2.0.0-rc.4': ('092_', False, True),
+                    '2.0.0-rc.5': ('093_', False, True), '2.0.0-rc.6': ('093_', False, True)}
 EARLIER = RELEASE.parent / os.environ.get('BOOKING_UPGRADE_PROOF_EARLIER', '2.0.0-rc.2')
 TARGET = os.environ.get('BOOKING_UPGRADE_PROOF_TARGET')
 AGE = os.environ.get('BOOKING_AGE_BINARY')
 LAST_EARLIER, WAYS_ARE_NEW, BINDS_BACK = EARLIER_RELEASES[EARLIER.name]
 MIGRATIONS = RELEASE / 'engine/appointment_system/migrations'
 ADDED = sum(path.name > LAST_EARLIER + '~' for path in MIGRATIONS.glob('[0-9][0-9][0-9]_*.sql'))
+# Whether the chats and calls in the calendar and the facts of each payment case (093, 2.0.0-rc.5) are new to it. To each of
+# them 094 (2.0.0-rc.7: the business's own refunds, the notice of a contact message) is new. It changes no saved row of the
+# business: `plug_actions` is the release's own list of what the room may ask, whose line for `payments.done` it changes.
+CALENDAR_COPIES_ARE_NEW = LAST_EARLIER < '093_'
+SCHEMA_CHANGE = {'schema_migrations', 'plug_actions'} if ADDED else set()
 # The website's own limit on a lock (`connection.py`): a visitor who waits longer is told to try again.
 WEBSITE_WAIT = 2.0
 # The installed copy's `tools/setup.py <action>` as the operator runs it; only the network transport is replaced (the
@@ -183,7 +189,7 @@ class Visitors:
 @unittest.skipUnless(TARGET in IMAGES and AGE and EARLIER.is_dir(), 'A named proof target, the earlier release\'s sealed folder '
                      'beside this one and BOOKING_AGE_BINARY are required.')
 class UpgradeFrom2x(unittest.TestCase):
-    maxDiff = 4000
+    maxDiff = 20000
 
     # ---- the set-up: one database, kept at each stage under its own name ----
 
@@ -261,7 +267,7 @@ class UpgradeFrom2x(unittest.TestCase):
         for name in inventory(RELEASE):
             (source / name).parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(RELEASE / name, source / name)
-        cls.digest = build(source, release='2.0.0-rc.5', test_copy=True)['content_digest']
+        cls.digest = build(source, release='2.0.0-rc.7', test_copy=True)['content_digest']
         cls.earlier_digest = json.loads((EARLIER / 'release.json').read_text())['content_digest']
         cls.project, cls.installed = project, []
         for release, action in ((EARLIER, 'install'), (source, 'upgrade')):
@@ -360,7 +366,8 @@ class UpgradeFrom2x(unittest.TestCase):
         new = told.keys() - self.answers(EARLIER, 'earlier')[0].keys()
         cases = {path[:-1] for path in told if path[0] in CASES and path[-1] == 'case_id'}
         self.assertEqual({path[0] for path in cases}, CASES)
-        self.assertEqual({path for path in new if path[0] in CASES}, {case + (name,) for case in cases for name in MONEY})
+        self.assertEqual({path for path in new if path[0] in CASES},
+                         {case + (name,) for case in cases for name in MONEY} if CALENDAR_COPIES_ARE_NEW else set())
 
     def delivery_jobs(self):
         """Every row by its id."""
@@ -389,7 +396,7 @@ class UpgradeFrom2x(unittest.TestCase):
                  MIGRATIONS.glob('[0-9][0-9][0-9]_*.sql')}
         self.assertEqual(self.applied(), files)
         self.assertEqual({name: files[name] for name in self.checksums}, self.checksums)
-        self.assertEqual(self.changed(), {'schema_migrations'})
+        self.assertEqual(self.changed(), SCHEMA_CHANGE)
         for table in ('bookings', 'slot_claims', 'payment_orders', 'delivery_jobs', 'message_jobs', 'booking_refund_items', 'booking_policies',
                       'message_packs', 'phone_code_grants', 'enquiries', 'resource_closure_actions', 'staff_appointment_actions',
                       'google_resources', 'google_resource_grants', 'control_company_sessions', 'provider_profiles', 'payment_cases'):
@@ -402,7 +409,7 @@ class UpgradeFrom2x(unittest.TestCase):
         self.back_to('upgraded')
         before = self.delivery_jobs()
         self.back_to('bound')
-        self.assertEqual(self.changed(), {'schema_migrations', 'worker_release', 'delivery_jobs'})
+        self.assertEqual(self.changed(), SCHEMA_CHANGE | {'worker_release'} | ({'delivery_jobs'} if CALENDAR_COPIES_ARE_NEW else set()))
         after = self.delivery_jobs()
         self.assertEqual({job: after.get(job) for job in before}, before)
         calls = self.db.value("SELECT jsonb_agg(id) FROM appointment_system.bookings WHERE state='confirmed' AND starts_at>clock_timestamp() "
@@ -410,10 +417,11 @@ class UpgradeFrom2x(unittest.TestCase):
         self.assertGreater(len(calls), 1)
         self.assertEqual(sorted((job['booking_id'], job['kind'], job['recipient_role'], job['state'], job['attempts'])
                                 for name, job in after.items() if name not in before),
-                         sorted((booking, 'booking_calendar', 'calendar', 'pending', 0) for booking in calls))
+                         sorted((booking, 'booking_calendar', 'calendar', 'pending', 0) for booking in calls)
+                         if CALENDAR_COPIES_ARE_NEW else [])
 
     def test_the_check_names_each_step_until_it_is_done_and_a_second_run_changes_nothing(self):
-        for stage, missing in (('earlier', ['install-schema']), ('upgraded', ['bind-worker']), ('bound', [])):
+        for stage, missing in (('earlier', ['install-schema'] if ADDED else ['bind-worker']), ('upgraded', ['bind-worker']), ('bound', [])):
             self.back_to(stage)
             before = self.digests()
             self.assertEqual(self.setup('check', code=int(bool(missing)))['missing'], missing)
@@ -441,6 +449,8 @@ class UpgradeFrom2x(unittest.TestCase):
                 self.assertEqual(len(self.applied()), len(self.checksums) + ADDED)
 
     def test_an_upgrade_killed_before_its_commit_leaves_the_earlier_database_and_can_be_repeated(self):
+        if not ADDED:
+            self.skipTest('No file to apply: `test_install_schema_adds_this_releases_files_and_changes_no_row` shows nothing changes.')
         self.back_to('earlier')
         self.setup('install-schema', code=-signal.SIGKILL, killed=True)
         for _ in range(50):  # the database ends the transaction once it notices the lost connection
@@ -449,18 +459,24 @@ class UpgradeFrom2x(unittest.TestCase):
             time.sleep(0.1)
         self.assertEqual((self.applied(), self.catalogue(), self.digests()), (self.checksums, self.schema, self.rows))
         self.setup('install-schema')
-        self.assertEqual(self.changed(), {'schema_migrations'})
+        self.assertEqual(self.changed(), SCHEMA_CHANGE)
         repeated = self.catalogue()
         self.back_to('upgraded')
         self.assertEqual(repeated, self.catalogue())
 
     def test_a_long_reader_stops_the_upgrade_cleanly(self):
         """The nightly copy, for example, holds every table while it reads. What comes after 2.0.0-rc.3 waits for a reader of
-        the room's notes only (093)."""
+        the room's notes only (093), and what comes after 2.0.0-rc.5 for a reader of the enquiries' emails only (094)."""
         self.back_to('earlier')
         with psycopg.connect(host=self.folder, dbname='postgres', user='postgres') as reader:
             reader.execute('SELECT count(*) FROM appointment_system.bookings' if WAYS_ARE_NEW else
-                           'SELECT count(*) FROM appointment_system.staff_reviews')
+                           'SELECT count(*) FROM appointment_system.staff_reviews' if CALENDAR_COPIES_ARE_NEW else
+                           'SELECT count(*) FROM appointment_system.enquiry_delivery_jobs')
+            if not ADDED:
+                # Nothing to add, so nothing waits for the reader.
+                self.assertEqual(self.setup('install-schema')['status'], 'schema_verified')
+                self.assertEqual((self.applied(), self.catalogue(), self.digests()), (self.checksums, self.schema, self.rows))
+                return
             refusal = self.setup('install-schema', code=1)
             self.assertEqual((self.applied(), self.catalogue(), self.digests()), (self.checksums, self.schema, self.rows))
             # How the operator tells this from a wrong address (docs/upgrade-2x.md, section 4): `check` waits for nobody.
@@ -489,7 +505,7 @@ class UpgradeFrom2x(unittest.TestCase):
             said[stage] = [self.site(EARLIER, command) for command in ('half_way', 'carry_on', 'worker')]
         # The two calls booked meanwhile have their entry in her calendar to make (093); the rest is the same.
         waiting = [said[stage][2]['due'].pop('booking_records') for stage in ('earlier', 'upgraded')]
-        self.assertEqual(waiting[1] - waiting[0], 2)
+        self.assertEqual(waiting[1] - waiting[0], 2 if CALENDAR_COPIES_ARE_NEW else 0)
         self.assertEqual(said['upgraded'], said['earlier'])
         half_way, steps, worker = said['upgraded']
         self.assertEqual(half_way, {'message': True, 'email': True, 'calendar': True, 'states': ['sent', 'completed', 'retry_wait']})
@@ -529,6 +545,11 @@ class UpgradeFrom2x(unittest.TestCase):
     def test_the_worker_is_not_bound_to_a_database_that_is_not_upgraded(self):
         """`bind-worker` run too early would let this release's worker loose on the earlier database."""
         self.back_to('earlier')
+        if not ADDED:
+            # Already where it has to be: the worker is bound without the upgrade's own step.
+            self.assertEqual(self.setup('bind-worker')['status'], 'bound')
+            self.assertEqual(self.changed(), {'worker_release'})
+            return
         self.setup('bind-worker', code=1)
         self.assertEqual(self.changed(), set())
 
@@ -536,7 +557,7 @@ class UpgradeFrom2x(unittest.TestCase):
         rests = {'plan': [409, 'release_mismatch'], 'processed': 0}
         self.back_to('upgraded')
         self.assertEqual(self.site(RELEASE, 'worker'), rests)
-        self.assertEqual(self.changed() - {'message_jobs'}, {'schema_migrations'})
+        self.assertEqual(self.changed() - {'message_jobs'}, SCHEMA_CHANGE)
         self.back_to('bound')
         self.assertEqual(self.site(EARLIER, 'worker'), rests)
 
@@ -597,7 +618,9 @@ class UpgradeFrom2x(unittest.TestCase):
         self.bind_earlier()
         self.assertEqual({name: said for name, said in self.site(EARLIER, 'carry_on').items() if said[0] not in (200, 202)}, {})
         self.assertEqual(self.site(EARLIER, 'worker')['plan'], [200, None])
-        self.assertIn('setup_failed', str(self.setup('install-schema', code=1, project=self.earlier_project)))
+        # The earlier package refuses a database that is further than itself; one with the same files it takes as it is.
+        said = self.setup('install-schema', code=1 if ADDED else 0, project=self.earlier_project)
+        self.assertIn('setup_failed' if ADDED else 'schema_verified', str(said))
         # What this release's website took and changed in the meantime is read there too, every booking of it.
         self.back_to('bound')
         self.site(RELEASE, 'carry_on')
@@ -614,10 +637,12 @@ class UpgradeFrom2x(unittest.TestCase):
         self.back_to('earlier')
         made = self.site(EARLIER, 'backup', UPGRADE_ARCHIVE=before)
         self.assertGreater(made['bookings'], 20)
-        # Between the two steps no copy is made: the database and the package do not name the same release.
+        # Between the two steps no copy is made: the database and the package do not name the same release. Where this
+        # release adds no migration the database is still the earlier release's own, whose copy goes on.
         self.back_to('upgraded')
         self.assertEqual(self.site(RELEASE, 'backup', UPGRADE_ARCHIVE=after), {'refused': 'backup_release_mismatch'})
-        self.assertEqual(self.site(EARLIER, 'backup', UPGRADE_ARCHIVE=after), {'refused': 'backup_source_migrations_mismatch'})
+        self.assertEqual(self.site(EARLIER, 'backup', UPGRADE_ARCHIVE=str(self.home / 'between.age')),
+                         {'refused': 'backup_source_migrations_mismatch'} if ADDED else made)
         self.back_to('bound')
         self.assertEqual(self.site(RELEASE, 'backup', UPGRADE_ARCHIVE=after), made)
         self.assertEqual(self.site(RELEASE, 'read_backup', UPGRADE_ARCHIVE=after)['migration_count'], len(self.checksums) + ADDED)
@@ -625,8 +650,9 @@ class UpgradeFrom2x(unittest.TestCase):
         self.assertEqual(self.site(RELEASE, 'read_backup', UPGRADE_ARCHIVE=before), {'refused': 'backup_identity_invalid'})
         self.assertEqual(self.site(EARLIER, 'read_backup', UPGRADE_ARCHIVE=before)['migration_count'], len(self.checksums))
         # Restored outside the package it holds every row, but by design neither the schema's owner nor any login's
-        # rights: this release's upgrade refuses it whole. The way back with everything is the database provider's own
-        # copy (the stages of this test are such copies).
+        # rights: this release's upgrade refuses it whole, or, with no migration to add, finds nothing to do and leaves
+        # it as it is. The way back with everything is the database provider's own copy (the stages of this test are
+        # such copies).
         self.site(EARLIER, 'open_backup', UPGRADE_ARCHIVE=before)
         with psycopg.connect(host=self.folder, dbname='template1', user='postgres', autocommit=True) as admin:
             admin.execute("SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE datname='postgres'")
@@ -637,8 +663,8 @@ class UpgradeFrom2x(unittest.TestCase):
             subprocess.run(['docker', 'exec', '-i', '--user', 'postgres', TARGET, 'pg_restore', '-U', 'postgres', '-d', 'postgres',
                             '--no-owner', '--exit-on-error'], stdin=dump, check=True, capture_output=True, timeout=120)
         self.assertEqual(self.changed(), set())
-        refusal = self.setup('install-schema', code=1)
-        self.assertIn('setup_failed', str(refusal))
+        said = self.setup('install-schema', code=1 if ADDED else 0)
+        self.assertIn('setup_failed' if ADDED else 'schema_verified', str(said))
         self.assertEqual((self.applied(), self.changed()), (self.checksums, set()))
 
 

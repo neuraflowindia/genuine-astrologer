@@ -709,6 +709,38 @@
    "python_field": "receipt_prefix"
   },
   {
+   "file": "invalid-rc7-owner-refunds-null.json",
+   "rule": "RC7",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "owner_refunds"
+  },
+  {
+   "file": "invalid-rc7-owner-refunds-number.json",
+   "rule": "RC7",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "owner_refunds"
+  },
+  {
+   "file": "invalid-rc7-owner-refunds-people.json",
+   "rule": "RC7",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "owner_refunds"
+  },
+  {
+   "file": "invalid-rc7-owner-refunds-text.json",
+   "rule": "RC7",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "owner_refunds"
+  },
+  {
    "file": "invalid-s1-appointment-changes-unknown.json",
    "rule": "S1",
    "python": "refuse",
@@ -3026,6 +3058,21 @@
    "sql": "accept",
    "sql_stage": "validator",
    "note": "Hinglish is `hi-Latn` (RD-95): every words map carries it."
+  },
+  {
+   "file": "valid-rc7-owner-refunds-off.json",
+   "rule": "RC7",
+   "python": "accept",
+   "sql": "accept",
+   "sql_stage": "validator",
+   "note": "The same as leaving it out."
+  },
+  {
+   "file": "valid-rc7-owner-refunds.json",
+   "rule": "RC7",
+   "python": "accept",
+   "sql": "accept",
+   "sql_stage": "validator"
   },
   {
    "file": "valid-s1-email-verification.json",

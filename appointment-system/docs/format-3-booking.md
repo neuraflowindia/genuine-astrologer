@@ -294,6 +294,25 @@ used there is no refund for good.
 **What the customer meets.** The page says the rule once, before paying, in its own words; the public read carries it with
 the astrologer (`cancellation`), and the promise the customer accepts freezes it. When cancelling, the money is one line.
 
+### Who sends the refunds: `owner_refunds` (2.0.0-rc.7; migration 094)
+
+```json
+"owner_refunds": true
+```
+
+`false` or left out: the team works the refunds, as before. `true`: the business's own room key does (the role
+`client_owner`, with "Payments" on). It then sees each refund to make and each payment case, reads before a cancellation
+what it would mean, closes a refund once it is made or decided, and, when it may also change bookings, cancels before the
+start and says whether the customer or the person booked asked ([room-plug.md](room-plug.md) §7, "Who works the refunds").
+
+- **It is for a business that owns the payment account.** The website never sends money: the refund is made in the payment
+  provider's own dashboard. Where the cancellation itself owed the whole fee, the entry closes by itself once the provider
+  reports that amount; every other entry (a late cancellation, one without a rule, one where nobody said who asked) stays
+  until it is closed in the room, as made or as nothing to give back.
+- **A team member's key never works them,** and the team's own key works them either way.
+- **Where it is saved:** `website.save`; the team only. The business's own screens do not show it. It counts from the
+  next request; switched off, everything is as before.
+
 ### Customers cancel by themselves: `self_cancel`
 
 ```json

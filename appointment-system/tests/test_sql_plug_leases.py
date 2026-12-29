@@ -305,6 +305,7 @@ class Opening(PlugFixture):
         self.assertEqual(self.open(grants=['bookings.change'])['code'], 'plug_refused')
         self.assertEqual(self.open(grants=['nonsense'])['code'], 'plug_refused')
         self.assertEqual(self.master(grants=[])['code'], 'plug_refused')
+        # 094: `payments.done` is also a client owner's, where the website names `owner_refunds` (test_sql_owner_refunds).
         for action in ('payments.done', 'connections.finish'):
             for role, provider in (('client_owner', None), ('client_staff', 'asha')):
                 with self.subTest(action=action, role=role):

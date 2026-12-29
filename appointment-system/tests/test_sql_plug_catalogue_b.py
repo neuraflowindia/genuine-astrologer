@@ -755,7 +755,7 @@ class PlugHandlers(PartB):
         from appointment_system.plug_catalogue import effective
         ctx = SimpleNamespace(
             body=body, claims=SimpleNamespace(rol=role, grt=grt), scope='provider' if role == 'client_staff' else 'owner',
-            session=session, csrf=csrf, client=client, place=place, features=effective(grt),
+            session=session, csrf=csrf, client=client, place=place, features=effective(grt), refunds=False,
             wiring=SimpleNamespace(company=CompanyStatus(self.db), portal_store=Portal(self.db), wake=None, publisher=None,
                                    studio=None))
         return part_b.HANDLERS[action](ctx)

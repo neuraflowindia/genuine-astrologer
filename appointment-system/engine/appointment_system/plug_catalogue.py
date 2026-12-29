@@ -101,8 +101,9 @@ CATALOGUE: Mapping[str, ActionRule] = MappingProxyType(dict((
     # Services and fees.
     _row('fees.read', 'read', 'owner', OWNERS, ('fees.see',)),
     _row('fees.save', 'write', 'owner', OWNERS, ('fees.change',)),
-    # Payments.
-    _row('payments.done', 'write', 'owner', MASTER, ()),
+    # Payments. 2.0.0-rc.7 (094): closing a refund or a payment case is the client owner's too, where the website's
+    # `owner_refunds` is on; elsewhere `plug_open` and the handler answer `not_allowed`.
+    _row('payments.done', 'write', 'owner', OWNERS, ('payments.see',)),
     # Website.
     _row('website.read', 'read', 'owner', OWNERS, ('website.see',)),
     _row('website.save', 'write', 'owner', OWNERS, ('website.change',)),

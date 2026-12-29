@@ -9,7 +9,7 @@ import { getSiteState } from '../../lib/site-state.ts';
 
 const site = await getSiteState(Astro);
 const description = 'What Genuine Astrologer collects when you book a reading, why, how long it is kept, and your rights over your details.';
-const jsonld = pageJsonLd(site, { name: 'Privacy', description, path: '/privacy/', dateModified: '2026-12-27' });
+const jsonld = pageJsonLd(site, { name: 'Privacy', description, path: '/privacy/', dateModified: '2026-12-29' });
 ---
 <Base site={site} id="privacy" title="Privacy · Genuine Astrologer" description={description} path="/privacy/" preloads={privacyAlternates(site.origin)}
   actionBar="off" css={['/css/page-legal.css']} js={['/js/page-legal.js']} jsonld={jsonld}>

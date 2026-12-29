@@ -109,9 +109,8 @@ class CalendarSettings(CalendarFixture):
         provider=GoogleOAuth(OAuthSettings(WEB,'synthetic-secret',configuration.origin()),resource=self.resource)
         attempt=Attempt.new(self.role);query=parse_qs(urlsplit(provider.authorization_url(attempt)).query)
         self.assertEqual(query['login_hint'],[self.owner]);self.assertEqual(set(query['scope'][0].split()),RESOURCE_SCOPES['calendar'])
-        for method,args in [(provider.authorization_url,{'signin':True}),(provider.authorization_url,{'repair':True})]:
-            with self.assertRaises(GoogleFailure):method(attempt,**args)
-        with self.assertRaises(GoogleFailure):provider.sign_in(attempt,'synthetic-code')
+        with self.assertRaises(GoogleFailure):provider.authorization_url(attempt,repair=True)
+        self.assertFalse(hasattr(provider,'sign_in'))
         with self.assertRaises(WorkspaceFailure):Workspace(self.access)
     def test_signed_doctor_exchange_checks_owner_nonce_subject_and_keeps_minimal_scope(self):
         import time

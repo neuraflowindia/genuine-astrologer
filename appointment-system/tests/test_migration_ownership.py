@@ -67,6 +67,15 @@ Extended to 2.0.0-rc.5 (a payment kept on purpose; chats and calls in the person
 20. 001-092 are never edited: their texts are exactly those the sealed `2.0.0-rc.4` holds (`SEALED_001_092`), byte for byte.
 21. 093 makes exactly `RC5_NEW`, new, and re-makes exactly `RC5_REMADE`, each once, naming in the comments before it the last
    of 001-092 that made it; it drops nothing.
+
+2.0.0-rc.6 (newer versions of four packages, 27 December 2026) adds no file:
+
+22. 001-093 are exactly those the sealed `2.0.0-rc.5` and `2.0.0-rc.6` hold (`SEALED_001_093`), byte for byte.
+
+2.0.0-rc.7 (the refunds in the hands of the person who takes the bookings; a contact message's emails) adds 094:
+
+23. 094 makes exactly `RC7_NEW`, new, and re-makes exactly `RC7_REMADE`, each once, naming in the comments before it the last
+   of 001-093 that made it; it drops nothing, and it is the only file after 093.
 """
 import hashlib
 import os
@@ -575,9 +584,9 @@ class OneOwnerRC5(unittest.TestCase):
         lines = ''.join('%03d %s\n' % (n, hashlib.sha256(path('%03d' % n).read_bytes()).hexdigest()) for n in range(1, 93))
         self.assertEqual(digest(lines), SEALED_001_092)
 
-    def test_the_files_after_092_are_this_release_s(self):
+    def test_the_files_after_092_are_this_release_s_and_the_one_after_it(self):
         later = sorted(p.name[:3] for p in path('092').parent.glob('[0-9][0-9][0-9]_*.sql') if p.name[:3] > '092')
-        self.assertEqual(later, ['093'])
+        self.assertEqual(later, ['093', '094'])
 
     def test_it_makes_exactly_its_functions_once_and_drops_none(self):
         last = {name: '%03d' % n for n in range(1, 93) for name in functions(path('%03d' % n).read_text())}
@@ -590,6 +599,44 @@ class OneOwnerRC5(unittest.TestCase):
             if name in RC5_REMADE:
                 self.assertIn(last[name], set(SOURCE_04.findall(comments)), name)
         self.assertEqual(dropped(['093']), set())
+
+
+# 2.0.0-rc.6: no migration of its own. sha256 over the lines '<number> <sha256 of the file>' of 001-093, as the sealed
+# 2.0.0-rc.5 holds them.
+SEALED_001_093 = '83d87f129afb4963bfa202560f15a34278c17b76a74464dec37115a81b22a547'
+
+
+class NoFileInRC6(unittest.TestCase):
+    def test_the_files_to_093_are_exactly_the_sealed_release_s(self):
+        numbers = sorted(p.name[:3] for p in path('093').parent.glob('[0-9][0-9][0-9]_*.sql') if p.name[:3] <= '093')
+        self.assertEqual(numbers, ['%03d' % n for n in range(1, 94)])
+        lines = ''.join('%s %s\n' % (n, hashlib.sha256(path(n).read_bytes()).hexdigest()) for n in numbers)
+        self.assertEqual(digest(lines), SEALED_001_093)
+
+
+# 2.0.0-rc.7: who works the refunds, and the emails of a contact message.
+RC7_NEW = {'plug_refunds', 'refund_scope', 'enquiry_notice_address'}
+RC7_REMADE = {'validate_business_v3', 'staff_scope', 'plug_open', 'plug_hello_facts', 'studio_site_state', 'plug_payments',
+              'plug_refund_close', 'staff_appointment_answer', 'entry_studio_appointment_cancel', 'entry_claim_enquiry_delivery',
+              'entry_begin_enquiry_send', 'message_email_payload', 'queue_format3_booking'}
+
+
+class OneOwnerRC7(unittest.TestCase):
+    def test_the_files_after_093_are_this_release_s(self):
+        later = sorted(p.name[:3] for p in path('093').parent.glob('[0-9][0-9][0-9]_*.sql') if p.name[:3] > '093')
+        self.assertEqual(later, ['094'])
+
+    def test_it_makes_exactly_its_functions_once_and_drops_none(self):
+        last = {name: '%03d' % n for n in range(1, 94) for name in functions(path('%03d' % n).read_text())}
+        made, text, before = created('094'), path('094').read_text(), 0
+        self.assertEqual({name: len(statements) for name, statements in made.items()}, dict.fromkeys(RC7_NEW | RC7_REMADE, 1))
+        self.assertEqual({name for name in made if name not in last}, RC7_NEW)
+        for start, name, length in sorted((text.index(s[0]), name, len(s[0])) for name, s in made.items()):
+            comments = ' '.join(COMMENT.findall(text[before:start]))
+            before = start + length
+            if name in RC7_REMADE:
+                self.assertIn(last[name], set(SOURCE_04.findall(comments)), name)
+        self.assertEqual(dropped(['094']), set())
 
 
 @unittest.skipUnless(os.environ.get('BOOKING_SQL_TEST_TARGET'), 'Owned isolated SQL target required.')

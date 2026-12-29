@@ -107,7 +107,8 @@ class CalendarFile(unittest.TestCase):
                          of.job('booking', 'email', language, state, snapshot=of.facts(booking=booking),
                                 values={'linkKey': 'l1.k1.QmFzZQ.mac0001'}))
         data, = [base64.b64decode(item['content_b64']) for item in made['attachments']]
-        return [name + ':' + value for name, value in calendar_file.parse(data)]
+        # Without the time of making: two files made one after the other may stand on both sides of a second.
+        return [name + ':' + value for name, value in calendar_file.parse(data) if name != 'DTSTAMP']
 
     def place(self, *arguments):
         return [line for line in self.lines(*arguments) if line.startswith('LOCATION')]

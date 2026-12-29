@@ -103,8 +103,8 @@ export function sitemapXml(origin: string, paths: readonly string[]): string {
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`;
 }
 
-/** robots.txt: every page is open. The team's screens and the booking system's own addresses are not pages. My booking
+/** robots.txt: every page is open. The booking system's own addresses are not pages. My booking
     stays readable on purpose: a search engine has to open it to see that it says "noindex". */
 export function robotsTxt(origin: string): string {
-  return `User-agent: *\nDisallow: /admin\nDisallow: /api/\nDisallow: /company/\n\nSitemap: ${origin.replace(/\/+$/, '')}/sitemap.xml\n`;
+  return `User-agent: *\nDisallow: /api/\n\nSitemap: ${origin.replace(/\/+$/, '')}/sitemap.xml\n`;
 }

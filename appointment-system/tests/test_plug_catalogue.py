@@ -13,6 +13,7 @@ from appointment_system.plug_token import PlugRefused
 MIGRATION = Path(__file__).parents[1] / 'engine/appointment_system/migrations/062_plug_leases.sql'
 STAFF_OWN_MIGRATION = MIGRATION.with_name('070_staff_own.sql')
 CHANNELS_MIGRATION = MIGRATION.with_name('081_plug_catalogue_c.sql')
+REFUNDS_MIGRATION = MIGRATION.with_name('094_owner_refunds_and_contact_notice.sql')
 ROW = re.compile(r"\('([a-z_.]+)','(read|write)','(none|owner|any)','\{([a-z_,]*)\}','\{([a-z_.,]*)\}',(true|false)\)")
 ALL = frozenset({'master', 'client_owner', 'client_staff'})
 OWNERS = frozenset({'master', 'client_owner'})
@@ -34,7 +35,8 @@ EXPECTED = {
     'hours.save': ('write', 'owner', OWNERS, {'hours.change'}),
     'fees.read': ('read', 'owner', OWNERS, {'fees.see'}),
     'fees.save': ('write', 'owner', OWNERS, {'fees.change'}),
-    'payments.done': ('write', 'owner', MASTER, set()),
+    # 2.0.0-rc.7 (094): a client owner's key too, where the website lets it work the refunds (`owner_refunds`).
+    'payments.done': ('write', 'owner', OWNERS, {'payments.see'}),
     'website.read': ('read', 'owner', OWNERS, {'website.see'}),
     'website.save': ('write', 'owner', OWNERS, {'website.change'}),
     'connections.link': ('write', 'owner', OWNERS, {'bookings.change'}),
@@ -147,7 +149,7 @@ class Catalogue(unittest.TestCase):
         self.assertEqual(rule_one({name: (rule.roles, rule.features) for name, rule in CATALOGUE.items()}), [])
         # Chunk 04 (081; plan C3): the six channel rows are the master's too.
         self.assertEqual({name for name, rule in CATALOGUE.items() if rule.roles == MASTER},
-                         {'payments.done', 'connections.finish'} | set(EXPECTED_C))
+                         {'connections.finish'} | set(EXPECTED_C))
 
     def test_staff_reach(self):
         staff = {name for name, rule in CATALOGUE.items() if 'client_staff' in rule.roles}
@@ -162,7 +164,12 @@ class Catalogue(unittest.TestCase):
         # test_sql_plug_catalogue_b.
         written = {name: (kind, scope, frozenset(roles), frozenset(features), name == 'plug.hello' or name == 'plug.sign_out')
                    for name, (kind, scope, roles, features) in EXPECTED.items()}
-        self.assertEqual(migration_rows(), written)
+        # 062 made `payments.done` the master's alone; 094 opens that one row to a client owner with `payments.see`.
+        first = written | {'payments.done': ('write', 'owner', MASTER, frozenset(), False)}
+        self.assertEqual(migration_rows(), first)
+        update = re.findall(r"UPDATE appointment_system\.plug_actions SET ([^;]+);", REFUNDS_MIGRATION.read_text(encoding='utf-8'))
+        self.assertEqual([' '.join(one.split()) for one in update],
+                         ["roles=ARRAY['master','client_owner'],features=ARRAY['payments.see'] WHERE name='payments.done'"])
         self.assertEqual({name: row for name, row in written.items() if name not in STAFF_OWN},
                          {name: row for name, row in as_rows(CATALOGUE).items() if name in EXPECTED and name not in STAFF_OWN})
         # 070's one change of the data: exactly these four rows, to the scope `any` and every role.
@@ -232,8 +239,8 @@ class Allowed(unittest.TestCase):
                         check_allowed(rule, Claims(role, []))
 
     def test_a_client_role_never_reaches_a_master_only_action(self):
-        for name in ('payments.done', 'connections.finish'):
-            for role in sorted(CLIENT_ROLES):
+        for name, roles in (('connections.finish', CLIENT_ROLES), ('payments.done', {'client_staff'})):
+            for role in sorted(roles):
                 with self.subTest(name=name, role=role):
                     self.assertEqual(self.refused(CATALOGUE[name], Claims(role, sorted(FEATURES))), ('not_allowed', 403))
 

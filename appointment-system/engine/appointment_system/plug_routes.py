@@ -75,7 +75,8 @@ class PlugContext:
     `session` and `csrf` the lease's session digest and CSRF hash (what the engine functions take); `client` the
     Google client id in owner scope, 'provider' in provider scope; `place` the marker origin the 060 functions expect
     (the website origin + '/company/booking-support' in owner scope, + '/studio' in provider scope); `settings_format`
-    1, 2 or 3."""
+    1, 2 or 3; `refunds` whether a client's key works the refunds here (`owner_refunds`, 094: the database's own word,
+    from `plug_open`)."""
     claims: Any
     rule: Any
     body: dict
@@ -88,6 +89,7 @@ class PlugContext:
     place: str
     settings_format: int
     wiring: PlugWiring = field(repr=False)
+    refunds: bool = False
 
 
 Answer = tuple
@@ -479,7 +481,7 @@ def _open(wiring, database, rule, claims, facts, kids):
         lease_id=UUID(opened['lease_id']) if opened.get('lease_id') else None, session=digest, csrf=csrf,
         client=wiring.company_settings.google_client_id if scope == 'owner' else 'provider',
         place=origin + (PROVIDER_PLACE if scope == 'provider' else SUPPORT_PLACE),
-        settings_format=opened.get('format'), wiring=wiring)
+        settings_format=opened.get('format'), wiring=wiring, refunds=opened.get('refunds') is True)
 
 
 def handle(wiring, limiter, *, method, path, query, authorization, body, now):

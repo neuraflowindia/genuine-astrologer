@@ -17,7 +17,6 @@ class ContractSaysWhatTheCodeDoes(unittest.TestCase):
     def test_the_installation_id_is_public_and_the_contract_says_so(self):
         # The website's own browser code takes it from the page, so every visitor can read it.
         self.assertIn('createFormat3Booking({installation_id,', (RELEASE / 'browser/booking/format-3.mjs').read_text())
-        self.assertIn("'/open/'+", (RELEASE / 'engine/appointment_system/application.py').read_text().replace(' ', ''))
         self.assertIn("*The installation id* is the website's public name, not a secret", CONTRACT)
 
     def test_a_refused_approval_answers_the_message_the_contract_names_and_the_page_shows_its_own(self):

@@ -17,7 +17,7 @@ from cryptography.x509.oid import NameOID
 
 from appointment_system.google_oauth import (
     Attempt, CALENDAR_SCOPE, CERTS, FILE_SCOPE, GoogleFailure, GoogleOAuth,
-    Grant, GrantCipher, MAX_RESPONSE, OAuthSettings, OWNERS, TOKEN, USERINFO,
+    Grant, GrantCipher, MAX_RESPONSE, OAuthSettings, OWNERS, REPAIR_PURPOSE, TOKEN, USERINFO,
     scopes_for,
 )
 
@@ -93,24 +93,25 @@ class GoogleOAuthTests(unittest.TestCase):
         self.assertNotIn(CALENDAR_SCOPE, agency['scope'][0])
         self.assertIn(FILE_SCOPE, agency['scope'][0])
 
-    def test_staff_signin_verifies_identity_without_offline_permission(self):
-        response = self.token_response()
-        response.pop('refresh_token')
-        response['scope'] = 'openid email'
-        self.assertEqual(self.provider(response).sign_in(self.attempt, 'code'), self.claims['sub'])
-        body = parse_qs(self.calls[0].content.decode())
-        self.assertEqual(body['redirect_uri'], ['https://booking-site.example/api/studio/sign-in/callback'])
+    def test_a_google_account_gives_a_permission_and_never_signs_anyone_in(self):
+        # 2.0.0-rc.7: the staff's Google sign-in on the website is gone from the code too; the room is the only way in.
+        oauth = self.provider()
+        self.assertFalse(hasattr(oauth, 'sign_in'))
+        with self.assertRaises(TypeError):
+            oauth.authorization_url(self.attempt, signin=True)
+        with self.assertRaises(GoogleFailure):
+            GrantCipher(CLIENT, protected_keys([Fernet.generate_key()])).seal_attempt(self.attempt, 'signin')
 
     def test_encrypted_attempt_cannot_switch_flow_state_role_or_client(self):
         key = Fernet.generate_key()
         cipher = GrantCipher(CLIENT, protected_keys([key]))
-        encoded = cipher.seal_attempt(self.attempt, 'signin')
+        encoded = cipher.seal_attempt(self.attempt, 'connect')
         self.assertNotIn(self.attempt.verifier, encoded)
-        self.assertEqual(cipher.open_attempt(encoded, state=self.attempt.state, role='client', purpose='signin'), self.attempt)
+        self.assertEqual(cipher.open_attempt(encoded, state=self.attempt.state, role='client', purpose='connect'), self.attempt)
         for state, role, purpose, decryptor in (
-            ('x'*43, 'client', 'signin', cipher), (self.attempt.state, 'agency', 'signin', cipher),
-            (self.attempt.state, 'client', 'connect', cipher),
-            (self.attempt.state, 'client', 'signin', GrantCipher('54321-anotherclient.apps.googleusercontent.com', protected_keys([key])))):
+            ('x'*43, 'client', 'connect', cipher), (self.attempt.state, 'agency', 'connect', cipher),
+            (self.attempt.state, 'client', REPAIR_PURPOSE, cipher),
+            (self.attempt.state, 'client', 'connect', GrantCipher('54321-anotherclient.apps.googleusercontent.com', protected_keys([key])))):
             with self.subTest(role=role, purpose=purpose), self.assertRaises(GoogleFailure):
                 decryptor.open_attempt(encoded, state=state, role=role, purpose=purpose)
 

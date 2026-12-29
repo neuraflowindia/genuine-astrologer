@@ -36,7 +36,7 @@
     ["/api/booking/details", "booking", "booking"],
     ["/api/booking-verification/start", "booking", "booking"],
     ["/api/phone-code/check", "booking", "booking"],
-    ["/api/admin", "booking", "booking"],
+    ["/api/admin", "general", "general"],
     ["/api/auth/session", "booking", "booking"],
     ["/assets/appointment-system/booking.js", "booking", "booking"],
     ["/api/public-read", "general", "general"],

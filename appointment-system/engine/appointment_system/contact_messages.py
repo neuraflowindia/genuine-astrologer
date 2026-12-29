@@ -4,12 +4,17 @@ A format-3 course interest's emails (053: the visitor's thank-you `acknowledgeme
 `teacher_notice`) are rendered from the message pack only (`render_format3_contact`), with the
 reply-to frozen with the job: her published email on the visitor's, none on hers (the
 visitor's email is in its body). Every other enquiry keeps its message exactly.
+
+2.0.0-rc.7: on a website whose message pack has a `look`, the three emails of a contact message (the code, the thank-you
+and the notice) wear it too (`own_look`), in short words of the engine's, and the notice holds the whole message with
+everything the visitor gave. And the notice goes where the booking notices go (`notice_address`), as the database says.
 """
+from datetime import date
 import html
 import hmac
 import json
 from uuid import UUID
-from .configuration import label,origin
+from .configuration import installation,label,origin
 from .mail_identity import tags_for
 from .email_events import SENDER,PROJECT_TAG
 from .resend_email import REPLY_TO,EmailFailure
@@ -70,11 +75,83 @@ def visitor_reply(payload,reply):
     return REPLY_TO if reply=='' and course_interest(payload) else reply
 
 
-def render_contact_message(job,keys):
+def notice_address():
+    """Where the notice of a contact message goes: the one address of the booking notices, where the website has exactly
+    one, else the business's own. SQL `enquiry_notice_address` (094) says the same."""
+    declared=installation()
+    notices=sorted(declared.get('resource_notifications',{}).values())
+    if len({address.lower() for address in notices})==1:return notices[0]
+    return declared['owners']['client_email']
+
+
+# The words of the three emails in the website's own look, short, as the booking emails of a pack are. `{…}` is filled
+# from the enquiry and never read as words of ours.
+OWN_WORDS={
+    'verification':{'subject':'Your code for {brand}','preview':'Your code is {code}','heading':'Your code',
+        'facts':[{'k':'Code','v':'{code}','num':True}],'after':'It works for 5 minutes. Do not share it with anyone.',
+        'foot':['If you did not ask for it, you can ignore this email.']},
+    'acknowledgement':{'subject':'{brand} has your message','preview':'Thank you. We will get back to you.',
+        'heading':'Thank you, {visitor}.','lead':'We have your message and will get back to you.',
+        'foot':['To add something, reply to this email.']},
+    'practice_notice':{'subject':'Message from {visitor}: {about}','preview':'{message}','heading':'Message from {visitor}.',
+        'after':'To answer by email, reply to this email.','foot':['Sent by your website.']}}
+MONTHS=('January','February','March','April','May','June','July','August','September','October','November','December')
+NOTICE_FACTS=(('About','subject'),('Phone','phone'),('Email','email'),('Birth date','dob'),('Place','location'))
+
+
+def said_date(value):
+    """'1994-03-02' as a person writes it, '2 March 1994'; anything else as it is."""
+    try:day=date.fromisoformat(value)
+    except ValueError:return value
+    return str(day.day)+' '+MONTHS[day.month-1]+' '+str(day.year)
+
+
+def as_written(message):
+    """The lines of a visitor's message, an empty one where they left space."""
+    lines=[]
+    for line in message.strip().split('\n'):
+        if line.strip():lines.append(line)
+        elif lines and lines[-1]:lines.append('')
+    return lines
+
+
+def own_look(kind,data,code,pack):
+    """(subject, text, html) of one of the three emails, drawn as the website's booking emails are."""
+    from .message_layout import email_html
+    from .message_pack import fill,flat,plain_template
+    language='en'
+    brand=pack.brand.get(language) or label()
+    parts=dict(OWN_WORDS[kind])
+    values={'brand':brand,'code':code or '','visitor':data.get('name',''),'about':data.get('subject',''),
+            'message':flat(data.get('message',''))[:140]}
+    links={}
+    if kind!='verification':
+        written=as_written(data['message'])
+        values|={'line'+str(n):line for n,line in enumerate(written) if line}
+        parts['sections']=[{'h':'Message' if kind=='practice_notice' else 'Your message',
+                            't':['{line'+str(n)+'}' if line else '' for n,line in enumerate(written)],'l':[]}]
+    if kind=='practice_notice':
+        given=[(name,key) for name,key in NOTICE_FACTS if data.get(key)]
+        values|={key:said_date(data[key]) if key=='dob' else data[key] for _,key in given}
+        parts['facts']=[{'k':name,'v':'{'+key+'}','num':False} for name,key in given]
+        if data.get('phone'):
+            links['whatsapp']={language:'https://wa.me/'+data['phone'].lstrip('+')}
+            parts['button']={'t':'Reply on WhatsApp','u':'whatsapp'}
+    # The page holds the message as one paragraph of lines, so even thousands of short lines stay within what is kept sealed.
+    drawn=parts|({'sections':[dict(part,t=[part['t']]) for part in parts['sections']]} if 'sections' in parts else {})
+    page=email_html(language=language,brand=brand,site=pack.site,parts=drawn,values=values,state={},links=links,
+                    fill=fill,look=pack.look)
+    subject=fill(parts['subject'],values,{})
+    if len(subject)>200:subject=subject[:199].rstrip()+'…'
+    return subject,fill(plain_template(parts,language,links),values,{}),page
+
+
+def render_contact_message(job,keys,pack=None):
+    """One email of an enquiry. `pack`: the website's message pack where it has a `look`; None keeps the plain emails."""
     try:
         job_id=str(UUID(str(job['id'])))
         reference=str(UUID(str(job['request_id'])))
-        kind=job['kind']
+        kind=job['kind'];code=None
         if kind=='verification':
             code=keys.open_code(job['code_ciphertext'],reference,job['payload']['email'],
                                 job['generation'],timestamp(job['code_expires_at']),format=job['code_format'])
@@ -96,10 +173,17 @@ def render_contact_message(job,keys):
                    'Enquiry reference: '+reference,
                    'Its record is queued for your enquiry records.']
         else:raise ValueError()
-        destination=REPLY_TO if kind=='practice_notice' else job['payload']['email']
-        if destination!=job['destination']:raise ValueError()
+        # The notice's address is the database's, frozen with the job: today's, or the business's own of a job made before 094.
+        allowed=((notice_address(),installation()['owners']['client_email']) if kind=='practice_notice'
+                 else (job['payload']['email'],))
+        destination=job['destination']
+        if destination not in allowed:raise ValueError()
         reply=job['payload']['email'] if kind=='practice_notice' and job.get('template_version',1)>=2 else REPLY_TO
         reply=visitor_reply(job['payload'],reply)
+        if pack is not None and not course_interest(job['payload']):
+            subject,text,page=own_look(kind,job['payload'],code,pack)
+            return {'from':SENDER,'to':[destination],'reply_to':reply,'subject':subject,'text':text,'html':page,
+                    'tags':tags_for(job_id,job.get('template_version',1))}
         return {'from':SENDER,'to':[destination],'reply_to':reply,'subject':subject,
                 'text':'\n\n'.join(lines),'html':'<!doctype html><html lang="en"><body>'+''.join('<p>'+html.escape(v)+'</p>' for v in lines)+'</body></html>',
                 'tags':tags_for(job_id,job.get('template_version',1))}
@@ -121,7 +205,7 @@ def open_message(keys,job):
     try:
         encrypted=job['message_ciphertext']
         identifier=str(UUID(str(job['id'])));format=job['message_format']
-        if not isinstance(encrypted,str) or len(encrypted)>32768:raise ValueError()
+        if not isinstance(encrypted,str) or len(encrypted)>131072:raise ValueError()
         data,raw_bytes=keys.cipher.read(keys.record('message',identifier),encrypted,
             format=format,purpose='appointment:v1:enquiry-message')
         raw=raw_bytes.decode()

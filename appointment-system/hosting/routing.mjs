@@ -96,10 +96,6 @@ export function createRouting({project,manifest,next,rewrite,...options}){
   // Every old page and staff address is gone and answered exactly as an address this website never had (contract
   // §22): an old page as an unknown page here; an old `/api` address by the application, which has no such route.
   if(retired(path) && path!=='/api' && !within(path,'/api'))return absent();
-  // `/admin` and everything under it reach the booking application, booking on or off, every method (chunk 04 D2):
-  // it answers the one redirect to the room for this website, or, while the plug is not configured, as an address it
-  // does not have. The website's `vercel.json` sends both to `api/index.py`.
-  if(path==='/admin' || within(path,'/admin'))return next({headers});
   if(path==='/api/service-state' || path==='/api/service-state/probe'){
    const probe=path.endsWith('/probe'),nonce=request.headers.get('x-booking-state-nonce');
    if(!['GET','HEAD'].includes(request.method) || url.search || (probe && !/^[a-f0-9]{64}$/.test(nonce || '')))

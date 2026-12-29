@@ -90,7 +90,6 @@ def scopes_for_resource(resource):
 
 MAX_RESPONSE = 65536
 CALLBACK = '/api/studio/google/callback'
-SIGN_IN_CALLBACK = '/api/studio/sign-in/callback'
 REPAIR_CALLBACK = '/api/company/grant-repair/callback'
 REPAIR_PURPOSE = 'existing_obligation_grant_repair'
 
@@ -277,14 +276,14 @@ class GrantCipher:
             raise GoogleFailure('google_saved_'+kind+'_invalid') from None
 
     def seal_attempt(self,attempt,purpose):
-        if not isinstance(attempt,Attempt) or attempt.role not in OWNERS or purpose not in ('signin','connect',REPAIR_PURPOSE):
+        if not isinstance(attempt,Attempt) or attempt.role not in OWNERS or purpose not in ('connect',REPAIR_PURPOSE):
             raise GoogleFailure('google_attempt_invalid')
         data=dict(purpose='appointment:v1:google-attempt:v1',flow=purpose,client_id=self._client_id,
                   role=attempt.role,state=attempt.state,nonce=attempt.nonce,verifier=attempt.verifier)
         return self._seal(self._record('attempt',purpose,attempt.role,attempt.state),data)
 
     def open_attempt(self,ciphertext,*,state,role,purpose,format='v1'):
-        if purpose not in ('signin','connect',REPAIR_PURPOSE) or role not in OWNERS:
+        if purpose not in ('connect',REPAIR_PURPOSE) or role not in OWNERS:
             raise GoogleFailure('google_attempt_invalid')
         data=self._open(self._record('attempt',purpose,role,state),ciphertext,format,'attempt')
         if (set(data)!={'purpose','flow','client_id','role','state','nonce','verifier'}
@@ -341,17 +340,17 @@ class GoogleOAuth:
         self.expected_scopes(role)
         return (resource_owners() if self.resource is not None else OWNERS)[role]
 
-    def authorization_url(self, attempt, *, signin=False, repair=False):
-        if signin and repair or (signin or repair) and (self.resource is not None or attempt.role not in OWNERS):
+    def authorization_url(self, attempt, *, repair=False):
+        if repair and (self.resource is not None or attempt.role not in OWNERS):
             raise GoogleFailure('google_attempt_invalid')
         owner = self.expected_owner(attempt.role)
         challenge = base64.urlsafe_b64encode(hashlib.sha256(attempt.verifier.encode()).digest()).rstrip(b'=').decode()
         return AUTH + '?' + urlencode(dict(
             client_id=self.settings.client_id,
-            redirect_uri=self.settings.origin + (REPAIR_CALLBACK if repair else SIGN_IN_CALLBACK) if signin or repair else self.settings.redirect_uri,
-            response_type='code', scope='openid email' if signin else ' '.join(sorted(self.expected_scopes(attempt.role))),
-            access_type='online' if signin else 'offline',
-            prompt='select_account' if signin else 'consent', include_granted_scopes='false',
+            redirect_uri=self.settings.origin + REPAIR_CALLBACK if repair else self.settings.redirect_uri,
+            response_type='code', scope=' '.join(sorted(self.expected_scopes(attempt.role))),
+            access_type='offline',
+            prompt='consent', include_granted_scopes='false',
             login_hint=owner, state=attempt.state, nonce=attempt.nonce,
             code_challenge=challenge, code_challenge_method='S256'))
 
@@ -435,14 +434,14 @@ class GoogleOAuth:
             raise GoogleFailure('google_token_invalid')
         return Access(tokens['access_token'], _time(now) + timedelta(seconds=seconds), grant,self.settings.client_id)
 
-    def _exchange_identity(self, attempt, code, *, signin=False, previous_subject=None, repair=False):
-        if signin and repair or (signin or repair) and (self.resource is not None or attempt.role not in OWNERS):
+    def _exchange_identity(self, attempt, code, *, previous_subject=None, repair=False):
+        if repair and (self.resource is not None or attempt.role not in OWNERS):
             raise GoogleFailure('google_attempt_invalid')
         if not _opaque(code, 1, 4096):
             raise GoogleFailure('google_code_invalid')
         tokens = self._request(TOKEN, data=dict(client_id=self.settings.client_id,
             client_secret=self.settings.client_secret, code=code,
-            redirect_uri=self.settings.origin + (REPAIR_CALLBACK if repair else SIGN_IN_CALLBACK) if signin or repair else self.settings.redirect_uri,
+            redirect_uri=self.settings.origin + REPAIR_CALLBACK if repair else self.settings.redirect_uri,
             grant_type='authorization_code',
             code_verifier=attempt.verifier))
         try:
@@ -459,11 +458,6 @@ class GoogleOAuth:
             raise GoogleFailure('google_identity_invalid') from None
         subject = self._identity(identity, attempt.role, subject=previous_subject)
         return tokens, subject
-
-    def sign_in(self, attempt, code):
-        """Identity only: never persist access/refresh tokens from staff sign-in."""
-        _, subject = self._exchange_identity(attempt, code, signin=True)
-        return subject
 
     def exchange(self, attempt, code, *, now, previous_subject=None, repair=False):
         """Called only after durable one-time attempt consumption by staff flow."""

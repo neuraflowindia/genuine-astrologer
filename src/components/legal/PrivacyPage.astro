@@ -1,5 +1,5 @@
 ---
-/* PrivacyPage — Privacy, on the long scroll (LegalScroll). WhatsApp, Google and Razorpay are named for their part only while it
+/* PrivacyPage — Privacy, on the long scroll (LegalScroll). WhatsApp, Razorpay and video calls are named only while each
    is in use (the ways to talk and online payment, read each time); the agreement is quoted in Book's own words (book-words.ts).
    PrivacyHindi.astro says the same in Hindi: change both together. */
 import Grievance from './Grievance.astro';
@@ -44,7 +44,7 @@ const ways = [...written, ...(site.on('call') ? ['by phone'] : [])];
     <li>We ask only for what Vinay Verma needs to book and prepare your reading: your name and contact details, birth details and your question.</li>
     <li>We use them only for your reading. We never sell them and never use them for advertising.</li>
     <li>A child’s details come only from a parent or guardian.</li>
-    <li>We keep your bookings and messages, with a locked safety copy. Ask, and we delete your details, except what the law requires us to keep.</li>
+    <li>We keep your bookings and messages, and locked safety copies of them. Ask, and we delete your details from our records, except what the law requires us to keep. Safety copies made before that still hold them, locked.</li>
     <li>Questions about your details? {phone && <><a class="link" data-tel href={d.telHref}><span class="nowrap" data-setting="phoneDisplay">{d.phoneDisplay}</span></a></>}{phone && mail && ' or '}{mail && <a class="link" data-mail href={d.mailHref}><span data-setting="email">{d.email}</span></a>}.</li>
   </Fragment>
 
@@ -84,7 +84,7 @@ const ways = [...written, ...(site.on('call') ? ['by phone'] : [])];
   <section class="lg-sec" id="your-agreement" aria-labelledby="your-agreement-h" tabindex="-1">
     <h2 id="your-agreement-h">Your agreement, and changing your mind</h2>
     <p>When you book, we ask you to tick a box that is never ticked for you: “{agreement(site.confirmationBy, site.on('whatsapp'))}”{written.length > 0 && <> If you send your details {orList(written)} instead, we use them in the same way, only for your reading.</>}</p>
-    <p>You can withdraw your agreement at any time, just as easily: send a message to {phone && <><a class="link" data-tel href={d.telHref}><span class="nowrap" data-setting="phoneDisplay">{d.phoneDisplay}</span></a></>}{phone && mail && ' or '}{mail && <a class="link" data-mail href={d.mailHref}><span data-setting="email">{d.email}</span></a>}. We then stop using your details and delete them, apart from anything the law requires us to keep. What was done before stays valid. If you withdraw before your reading, Vinay Verma cannot prepare it; please contact him about your booking.</p>
+    <p>You can withdraw your agreement at any time, just as easily: send a message to {phone && <><a class="link" data-tel href={d.telHref}><span class="nowrap" data-setting="phoneDisplay">{d.phoneDisplay}</span></a></>}{phone && mail && ' or '}{mail && <a class="link" data-mail href={d.mailHref}><span data-setting="email">{d.email}</span></a>}. We then stop using your details and delete them from our records, apart from anything the law requires us to keep. What happens to the locked safety copies is under “How long we keep your details” below. What was done before stays valid. If you withdraw before your reading, Vinay Verma cannot prepare it; please contact him about your booking.</p>
   </section>
 
   <section class="lg-sec" id="how-long-we-keep-your-details" aria-labelledby="how-long-we-keep-your-details-h" tabindex="-1">
@@ -93,9 +93,9 @@ const ways = [...written, ...(site.on('call') ? ['by phone'] : [])];
       <li><strong>Your bookings and messages,</strong> with the details you gave: until you ask us to delete them. They let us find your earlier readings and questions when you come back.</li>
       <li><strong>What tax law needs from a booking</strong> (its booking number, the reading, the day, the fee, how it was paid and any receipt number): for as long as tax and accounting laws require, at least eight years.</li>
       <li><strong>Records of how your details were handled</strong> (which messages and codes were sent and when, and who opened or changed a booking): with the booking, and for at least one year.</li>
-      <li><strong>Safety copies of our records:</strong> locked (encrypted), and opened only if the records themselves are ever lost.</li>
+      <li><strong>Safety copies of our records:</strong> made every night, locked (encrypted), and kept without an end date. We open one only to check that it works, or if the records themselves are ever lost.</li>
     </ul>
-    <p>When you ask us to delete your details, we remove them from our records and stop using them, and ask the companies that help us to do the same. A booking still to come is cancelled first. If a safety copy made earlier ever has to be opened, we remove them from it too. What the law requires us to keep is used for nothing else.</p>
+    <p>When you ask us to delete your details, we remove them from our records and stop using them, and ask the companies that help us to do the same. A booking still to come is cancelled first. Safety copies made before that day still hold your details, locked, and we use them for nothing else. If one ever has to take the place of lost records, we first remove your details from it. What the law requires us to keep is used for nothing else.</p>
   </section>
 
   <section class="lg-sec" id="who-else-handles-your-details" aria-labelledby="who-else-handles-your-details-h" tabindex="-1">
@@ -106,7 +106,7 @@ const ways = [...written, ...(site.on('call') ? ['by phone'] : [])];
       <li>the companies that host this website, our records and their safety copies;</li>
       <li>the services that carry our messages: {messageCarriers(site)};</li>
       <li>Cloudflare, to check that each booking is made{site.on('lookup-code') && ', and looked up,'} by a person, not a program;</li>
-      {site.on('format:video') && <li>Google, for video readings on Google Meet and for Vinay Verma’s calendar;</li>}
+      <li>Google, to keep a copy of our bookings and messages{site.on('format:video') && ', for video readings on Google Meet and for Vinay Verma’s calendar'};</li>
       <li>the people who look after this website and its records for us.</li>
     </ul>
     <p>Some of these companies keep data on servers outside India, in Singapore and the United States. Indian law allows this. We choose well-established companies that protect data with strong security.</p>

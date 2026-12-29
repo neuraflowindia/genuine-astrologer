@@ -657,6 +657,15 @@ def half_way(site):
     from appointment_system.message_pack import from_store, pack_row
     facts, store, saved = site.facts, site.background, {}
     message, email, calendar = facts['message_job'], facts['email_job'], facts['calendar_job']
+    # The stages are played minutes after the rows were made, and one after the other. What runs out by itself (a code, a
+    # page's own key, the hold of who is paying) gets those minutes back, so each stage finds it at the same moment.
+    site.db.sql("""SET session_replication_role=replica;DO $$ DECLARE made timestamptz:=(SELECT max(created_at) FROM
+      appointment_system.message_jobs);passed interval:=clock_timestamp()-made; BEGIN
+      UPDATE appointment_system.phone_code_challenges SET expires_at=expires_at+passed WHERE expires_at>made;
+      UPDATE appointment_system.phone_code_grants SET expires_at=expires_at+passed WHERE expires_at>made;
+      UPDATE appointment_system.checkout_contexts SET expires_at=expires_at+passed WHERE expires_at>made;
+      UPDATE appointment_system.bookings SET hold_expires_at=hold_expires_at+passed WHERE hold_expires_at>made
+       AND hold_expires_at+passed<=starts_at; END $$;""")
     for table, job in (('message_jobs', message), ('delivery_jobs', email), ('delivery_jobs', calendar)):
         site.db.sql('UPDATE appointment_system.' + table + " SET lease_expires_at=clock_timestamp()+interval '2 minutes' WHERE id=" +
                     literal(job['id']) + ' AND lease_token=' + literal(job['lease_token']) + ';')

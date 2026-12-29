@@ -375,7 +375,8 @@ class BeforeTheDatabase(RouteFixture):
         owner = {'role': 'client_owner'}
         cases = (
             ('fees.read', BODIES['fees.read'], dict(staff, grants=EVERY_FEATURE), 'not_allowed', 403),
-            ('payments.done', BODIES['payments.done'], dict(owner, grants=EVERY_FEATURE), 'not_allowed', 403),
+            ('payments.done', BODIES['payments.done'], dict(staff, grants=EVERY_FEATURE), 'not_allowed', 403),
+            ('payments.done', BODIES['payments.done'], dict(owner, grants=['bookings.see']), 'not_allowed', 403),
             ('connections.finish', BODIES['connections.finish'], dict(owner, grants=EVERY_FEATURE), 'not_allowed', 403),
             ('bookings.range', BODIES['bookings.range'], dict(owner, grants=['fees.see']), 'not_allowed', 403),
             ('bookings.move', BODIES['bookings.move'], dict(owner, grants=['bookings.see']), 'not_allowed', 403),

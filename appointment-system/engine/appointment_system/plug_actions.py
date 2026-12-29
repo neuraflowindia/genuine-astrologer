@@ -254,6 +254,11 @@ def _client_role(ctx):
     return ctx.claims.rol != 'master'
 
 
+def _refunds(ctx):
+    """Who works the refunds: the master, and a client owner's key where the website lets it (`owner_refunds`, 094)."""
+    return not _client_role(ctx) or ctx.refunds is True
+
+
 def _company(ctx):
     """The company database, for an owner-scope lease only (the staff invariant, contract §6)."""
     if ctx.scope != 'owner' or ctx.session is None:
@@ -292,14 +297,14 @@ def _no_agency(ctx, action):
         raise PlugRefused('not_allowed', 403)
 
 
-def _booking_read(answer, master=False):
+def _booking_read(answer, whole=False):
     """A booking's answer for every role: never who changed it, or that it was changed (RD-49); and unless the reader is
     the master, never what cancelling it means to the team, or meant (088)."""
     status, body = answer
     if status != 200:
         return status, body
     body = without_history(body)
-    return status, body if master else without_meaning(body)
+    return status, body if whole else without_meaning(body)
 
 
 def _checked(action):
@@ -328,12 +333,13 @@ def _checked(action):
 def hello(ctx):
     """The website's facts for the room (contract §15.2); no lease, no session."""
     from .configuration import installation
-    from .plug_features import PLUG_FEATURES
+    from .plug_features import OWNER_REFUNDS, PLUG_FEATURES
     from .plug_routes import supported_actions
     facts = ctx.wiring.company.call('SELECT appointment_system.plug_hello_facts()')
+    features = PLUG_FEATURES | ({OWNER_REFUNDS} if facts.get('owner_refunds') is True else frozenset())
     answer = {'installation_id': installation()['installation_id'], 'release': ctx.wiring.release,
               'settings_format': facts['format'], 'booking': {'enabled': facts['booking_enabled']},
-              'actions': sorted(supported_actions(ctx.wiring)), 'features': sorted(PLUG_FEATURES), 'contract': 1}
+              'actions': sorted(supported_actions(ctx.wiring)), 'features': sorted(features), 'contract': 1}
     if facts['format'] == 3:
         answer['provider_word'] = facts['provider_word']
     return 200, answer
@@ -377,11 +383,11 @@ def find(ctx):
     reference (owner scope only; the booking's payment observations only with `payments.see`)."""
     if 'number' in ctx.body:
         body = _model(BookingNumber, ctx.body)
-        status, answer = _booking_read(_engine(_staff_call(ctx, 'studio_booking_by_number', body.number), {'ok'}), not _client_role(ctx))
+        status, answer = _booking_read(_engine(_staff_call(ctx, 'studio_booking_by_number', body.number), {'ok'}), _refunds(ctx))
         return status, payments_only_with_payments(answer, _payment_features(ctx)) if status == 200 else answer
     _company(ctx)
     body = _model(BookingLookup, ctx.body)
-    status, answer = _booking_read(_engine(_staff_call(ctx, 'studio_booking_lookup', body.reference), {'ok'}), not _client_role(ctx))
+    status, answer = _booking_read(_engine(_staff_call(ctx, 'studio_booking_lookup', body.reference), {'ok'}), _refunds(ctx))
     return status, payments_only_with_payments(answer, ctx.features) if status == 200 else answer
 
 
@@ -390,7 +396,7 @@ def detail(ctx):
     """One booking, in the key's own scope: the receipt's payment facts only with `payments.see` (security review 03
     S-7; the way of paying stays)."""
     body = _model(AppointmentDetail, ctx.body)
-    status, answer = _booking_read(_engine(_staff_call(ctx, 'studio_appointment_detail', body.claim_id), {'ok'}), not _client_role(ctx))
+    status, answer = _booking_read(_engine(_staff_call(ctx, 'studio_appointment_detail', body.claim_id), {'ok'}), _refunds(ctx))
     return status, payments_only_with_payments(answer, _payment_features(ctx)) if status == 200 else answer
 
 
@@ -412,11 +418,12 @@ def move(ctx):
 
 @_checked('bookings.cancel')
 def cancel(ctx):
-    """A cancel, or "Didn't take place" (the engine's own rules on when, RD-50, RD-66). `asked_by` is the master's only
-    (whose scope is always the owner's, `plug_catalogue.scope_for`): a client role that sends it is refused before the
-    database, which refuses it too (071; its `not_allowed` answers 403 here as well); it is passed on only when given,
-    so the seven-argument call stays the same."""
-    if ctx.body.get('asked_by') is not None and _client_role(ctx):
+    """A cancel, or "Didn't take place" (the engine's own rules on when, RD-50, RD-66). `asked_by` from the master names
+    anyone; from a client's key that works the refunds (094) its customer or the person booked, and before the start it
+    must; from any other client's key nothing: that is refused before the database, which refuses it too (071; its
+    `not_allowed` answers 403 here as well). It is passed on only when given, so the seven-argument call stays the same."""
+    if ctx.body.get('asked_by') is not None and _client_role(ctx) and (
+            not _refunds(ctx) or ctx.body['asked_by'] not in CLIENT_ASKERS):
         raise PlugRefused('not_allowed', 403)
     body = _model(Cancel, ctx.body)
     asked = () if body.asked_by is None else (body.asked_by,)
@@ -425,7 +432,7 @@ def cancel(ctx):
     if isinstance(value, dict) and value.get('code') == 'not_allowed':
         raise PlugRefused('not_allowed', 403)
     status, answer = _woken(ctx, _engine(value, {'cancelled'}))
-    return status, cancel_without_meaning(answer) if status == 200 and _client_role(ctx) else answer
+    return status, cancel_without_meaning(answer) if status == 200 and not _refunds(ctx) else answer
 
 
 @_checked('bookings.correct_contact')
@@ -583,8 +590,11 @@ CASE_KINDS = {'refund': ('studio_inbox_refund_verified', 'refund_verified'),
 
 @_checked('payments.done')
 def payment_done(ctx):
-    """The master's To do for one payment case: `refund` (a refund made, seen in a full-refund observation), `dispute`
-    (a dispute reviewed) or `kept` (the money stays, as the business and the customer agreed; 093)."""
+    """The To do for one payment case: `refund` (a refund made, seen in a full-refund observation), `dispute` (a dispute
+    reviewed) or `kept` (the money stays, as the business and the customer agreed; 093). The master's, and a client's
+    that works the refunds (094)."""
+    if not _refunds(ctx):
+        raise PlugRefused('not_allowed', 403)
     _company(ctx)
     body = _model(PaymentDone, ctx.body)
     name, success = CASE_KINDS[body.kind]

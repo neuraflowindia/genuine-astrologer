@@ -10,8 +10,8 @@ import unittest
 from pathlib import Path
 
 from appointment_system.plug_catalogue import FEATURES, PAIRS
-from appointment_system.plug_features import (FEES, HOURS, PERSON_FEES, PLUG_FEATURES, PROFILE_HOURS, SAVES, SERVICE_FEES,
-                                              WEBSITE, WEBSITE_MEMBERS, Changes, allowed, as_json,
+from appointment_system.plug_features import (FEES, HOURS, OWNER_REFUNDS, PERSON_FEES, PLUG_FEATURES, PROFILE_HOURS, SAVES,
+                                              SERVICE_FEES, WEBSITE, WEBSITE_MEMBERS, Changes, allowed, as_json,
                                               filled_profile, profile_changes, require, same, settings_changes)
 from appointment_system.plug_token import PlugRefused
 
@@ -57,6 +57,11 @@ class Announced(unittest.TestCase):
                                          'notice_bands', 'full_day', 'fee_per_way', 'refund_then_move', 'self_cancel',
                                          'cancelled_row', 'payment_kept'})
 
+    def test_the_one_name_that_follows_a_setting_is_apart(self):
+        """`owner_refunds` is named only while the website's setting is on (`plug_actions.hello`; test_owner_refunds)."""
+        self.assertEqual(OWNER_REFUNDS, 'owner_refunds')
+        self.assertNotIn(OWNER_REFUNDS, PLUG_FEATURES)
+
     def test_the_contract_s_table_gives_a_client_every_member_the_code_does(self):
         """Section 7's table is what the room is built from: a member without a row reads as the master's alone (rc.3's S3)."""
         contract = (Path(__file__).parents[1] / 'docs' / 'room-plug.md').read_text(encoding='utf-8')
@@ -69,13 +74,13 @@ class Announced(unittest.TestCase):
                     self.assertIn('`' + member + '`', named)
         # And the master's own among rc.3's members are named in the master's rows.
         masters = ' '.join(row[0] for row in rows if len(row) == 3 and row[1:] == ['`website.save`', 'master only'])
-        for member in ('`notice_bands`', '`online_only`', '`refund_then_move`', '`booking_cancelled`'):
+        for member in ('`notice_bands`', '`online_only`', '`refund_then_move`', '`booking_cancelled`', '`owner_refunds`'):
             self.assertIn(member, masters)
 
     def test_the_contract_lists_every_name(self):
         contract = (Path(__file__).parents[1] / 'docs' / 'room-plug.md').read_text(encoding='utf-8')
         hello = next(line for line in contract.splitlines() if line.startswith('| `plug.hello` |'))
-        for name in PLUG_FEATURES:
+        for name in PLUG_FEATURES | {OWNER_REFUNDS}:
             self.assertIn('`%s`' % name, hello)
 
 

@@ -14,7 +14,7 @@ export default defineConfig({
   output: 'server',
   adapter: vercel(),
   integrations: [packFiles()],   // a build links the styles and scripts joined and shrunk (public/pack/)
-  trailingSlash: 'ignore',   // the closing slash is added by src/lib/request.ts for pages only: Vercel's own slash redirect would also catch /api/* and /admin
+  trailingSlash: 'ignore',   // the closing slash is added by src/lib/request.ts for pages only: Vercel's own slash redirect would also catch /api/*
   build: { format: 'directory' },
   compressHTML: false,
   devToolbar: { enabled: false },

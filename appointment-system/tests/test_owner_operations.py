@@ -494,6 +494,8 @@ def merge_vectors():
     # stays as saved) and one that also sends what it may only read, the ways.
     ways = every_c12_member()
     shown_ways = owner.settings_projection(ways)
+    # rc.7 (094): `owner_refunds` is never read by a client's key and stays as saved, whatever the key sends.
+    refunds = ways | {'owner_refunds': True}
     changed_ways = deepcopy(shown_ways) | {'email_required': False, 'self_cancel': False, 'notice_bands': [],
                                            'contact_rule': {'phone': ['whatsapp']}}
     changed_ways['services'][0] |= {'fees': {'phone': 90000}, 'meetings': ['phone']}
@@ -516,7 +518,9 @@ def merge_vectors():
             ({'required_contacts': ['email', 'phone']}, {'booking_verification': {'email': False}}, False),
             (ways, shown_ways, False), (ways, changed_ways, False), (ways, older_room, False), (ways, changed_ways, True),
             (ways, taken_off, False), (ways, team_takes_off, True), (saved, never_had, False), (ways, odd_items, True),
-            (odd_items, {'timezone': 'Asia/Dubai'}, False), (ways, ways | {'services': None}, True)]
+            (odd_items, {'timezone': 'Asia/Dubai'}, False), (ways, ways | {'services': None}, True),
+            (refunds, shown_ways, False), (refunds, changed_ways | {'owner_refunds': False}, False), (ways, refunds, False),
+            (refunds, ways, True), (ways, refunds, True)]
 
 
 class NewMembers(TestCase):
@@ -533,6 +537,8 @@ class NewMembers(TestCase):
         self.assertEqual((fees['services'][0]['fees'], fees['services'][0]['meetings']),
                          (document['services'][0]['fees'], document['services'][0]['meetings']))
         self.assertTrue({'fees', 'meetings'}.isdisjoint(website['services'][0]))
+        # rc.7 (094): who works the refunds is the team's to say; a client's key never reads it.
+        self.assertNotIn('owner_refunds', owner.settings_projection(document | {'owner_refunds': True}))
         # The rest stays the master's: her payment switch, her rule, the message rows.
         self.assertTrue({'payment', 'cancellation'}.isdisjoint(website['providers'][0]))
         self.assertEqual(set(website['messages']), {'channels'})

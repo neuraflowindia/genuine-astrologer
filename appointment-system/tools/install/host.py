@@ -106,14 +106,12 @@ app = _load()
 ENTRIES = {'index.py':ENTRY,'public-read.py':PUBLIC_READ_ENTRY,'openings.py':PUBLIC_READ_ENTRY}
 
 
-# The website's `vercel.json` (chunk 04 D1, D2). `/admin` and `/admin/:path*` go to the booking application, which
-# answers the one redirect to the room for this website (a documented line, added per website at wiring); nothing
-# sends them, a package booking address or a protected address anywhere else. The page addresses (`page_prefixes`) are
-# the website's own and are not checked.
-ADMIN_ROUTES=('/admin','/admin/:path*')
+# The website's `vercel.json` (chunk 04 D1). A package booking address or a protected address goes to the booking
+# application and nowhere else. The page addresses (`page_prefixes`) are the website's own and are not checked.
 # 2.0.0-rc.2 (RD-177): the calendar-approval page (`resource_consent.APPROVAL_PAGE`), where a staff member's Google
-# approval comes back, is kept by the websites as its own line; it is reported beside `/admin`, and a rule that sends it
-# anywhere but the application, or redirects it, is refused (the `/company` probes do not reach an exact-route rule).
+# approval comes back, is kept as its own line by a website whose people connect a Google account; it is reported, and
+# a rule that sends it anywhere but the application, or redirects it, is refused (the `/company` probes do not reach an
+# exact-route rule).
 GOOGLE_REPAIR='/company/google-repair'
 # This package's own address contract (the same file the application and the website guard read).
 CONTRACT=Path(__file__).resolve().parents[2]/'contracts/surfaces.json'
@@ -122,7 +120,7 @@ APPLICATION='/api/index.py'
 # read as Vercel reads it, matches the address or one beneath it, in any spelling (anchors, groups, alternations,
 # character classes, optional letters, named parameters with a pattern, a parameter inside a word). A source that also
 # matches an ordinary page address (`ORDINARY`) is the website's own fall-back: it is not refused, and once it is met,
-# later `/admin` lines no longer count as forwarding (Vercel takes the first rule that matches).
+# a later line for the calendar-approval page no longer counts as forwarding (Vercel takes the first rule that matches).
 BENEATH='/x'
 ORDINARY='/q9'
 UNREADABLE_RULE='A routing rule in the website hosting file cannot be read.'
@@ -203,14 +201,13 @@ def _probes(prefixes):
 
 
 def routing_checks(root):
-    """Whether the website's `vercel.json` forwards `/admin` (both lines, unconditionally, before any catch-all rule)
-    and `/company/google-repair` (an unconditional rule to `api/index.py` that reaches it, before any catch-all rule);
-    refused when any rule that reaches `/admin`, the calendar-approval page, a package booking address or a protected
-    address sends it anywhere but `api/index.py`, or redirects it. Without the file there is no forwarding yet. The
-    addresses come from this package's own contract."""
+    """Whether the website's `vercel.json` forwards `/company/google-repair` (an unconditional rule to `api/index.py`
+    that reaches it, before any catch-all rule); refused when any rule that reaches the calendar-approval page, a
+    package booking address or a protected address sends it anywhere but `api/index.py`, or redirects it. Without the
+    file there is no forwarding yet. The addresses come from this package's own contract."""
     path=root/'vercel.json'
     if path.is_symlink():raise PackageError('Project hosting file links are forbidden.')
-    if not path.exists():return {'admin_forwarding':False,'google_repair_forwarding':False}
+    if not path.exists():return {'google_repair_forwarding':False}
     unreadable='The website hosting file is not readable JSON.'
     try:
         document=json.loads(path.read_text(encoding='utf-8'))
@@ -219,11 +216,10 @@ def routing_checks(root):
         if not all(type(group) is list and all(type(item) is str for item in group) for group in prefixes):raise TypeError()
     except (OSError,UnicodeError,ValueError,KeyError,TypeError):raise PackageError(unreadable) from None
     if type(document) is not dict:raise PackageError(unreadable)
-    addresses=((_probes(['/admin']),'Send /admin and /admin/:path* to /api/index.py and nowhere else.'),
-               (_probes([GOOGLE_REPAIR]),'Send /company/google-repair to /api/index.py and nowhere else.'),
+    addresses=((_probes([GOOGLE_REPAIR]),'Send /company/google-repair to /api/index.py and nowhere else.'),
                (_probes(prefixes[0]),'Package booking addresses must reach /api/index.py.'),
                (_probes(prefixes[1]),'Package protected addresses must reach /api/index.py.'))
-    forwarded,caught,repair=set(),False,False
+    caught,repair=False,False
     for group,target in (('rewrites','destination'),('redirects','destination'),('routes','dest')):
         rules=document.get(group,[])
         if type(rules) is not list or not all(type(rule) is dict for rule in rules):raise PackageError(unreadable)
@@ -238,10 +234,8 @@ def routing_checks(root):
                 continue
             for probes,refusal in addresses:
                 if elsewhere and any(matches(probe) for probe in probes):raise PackageError(refusal)
-            spelled=source.lower().removeprefix('^').removesuffix('$')
-            if not elsewhere and not conditional and not caught and spelled in ADMIN_ROUTES:forwarded.add(spelled)
             if not elsewhere and not conditional and not caught and matches(GOOGLE_REPAIR):repair=True
-    return {'admin_forwarding':set(ADMIN_ROUTES)<=forwarded,'google_repair_forwarding':repair}
+    return {'google_repair_forwarding':repair}
 
 
 def prepare(target, *, expected_root, environment=None):

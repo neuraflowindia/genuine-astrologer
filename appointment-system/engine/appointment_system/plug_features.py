@@ -61,6 +61,9 @@ PLUG_FEATURES = frozenset({
     'refund_then_move', 'self_cancel', 'cancelled_row',
     # 2.0.0-rc.5: `payments.done`'s kind `kept`, and what was paid and went back on each payment case (093).
     'payment_kept'})
+# 2.0.0-rc.7 (094): named in `features` only while the website's setting of the same name is on. The room then shows a client
+# owner's key with `payments.see` the refunds and what a cancellation means, and lets it close and cancel (contract §15.2).
+OWNER_REFUNDS = 'owner_refunds'
 MISSING = object()
 
 

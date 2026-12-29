@@ -1,7 +1,7 @@
 # Upgrading an installed 2.x website to this release
 
-For whom: the team member who takes a website that runs 2.0.0-rc.2, 2.0.0-rc.3 or 2.0.0-rc.4 to 2.0.0-rc.5 in place, with its
-bookings, settings and messages. A 1.x website moves another way ([move-from-1x.md](move-from-1x.md)).
+For whom: the team member who takes a website that runs 2.0.0-rc.2, 2.0.0-rc.3, 2.0.0-rc.4, 2.0.0-rc.5 or 2.0.0-rc.6 to
+2.0.0-rc.7 in place, with its bookings, settings and messages. A 1.x website moves another way ([move-from-1x.md](move-from-1x.md)).
 
 The project folder is the website's own folder, the one holding `appointment-system/` and `appointment-settings/`; run
 every command from inside it. The names here are invented.
@@ -17,7 +17,41 @@ every command from inside it. The names here are invented.
 **Online booking stays on the whole time.** The database goes first because the earlier website works completely on the
 upgraded database, while the new website on a database of before can do everything old and nothing new.
 
-**From 2.0.0-rc.4** the same steps, and less. This release adds three things to it (093):
+**From 2.0.0-rc.6** the same steps. 094 (2.0.0-rc.7) adds this to the database:
+
+- the setting `owner_refunds`: the person who takes the bookings sees and closes the refunds in the room and cancels
+  before the start ([format-3-booking.md](format-3-booking.md), "Who sends the refunds"). Nothing changes until it is on;
+- **the notice of a contact message goes where the booking notices go**, when `resource_notifications` in the project file
+  holds one address only; otherwise to `owners.client_email`, as before
+  ([format-3-staff-and-interests.md](format-3-staff-and-interests.md), "The general contact message under format 3").
+  Look at both before step 2: on a website with a contact form and two different addresses the notice moves from the one
+  to the other. Where the business's address was not also the address replies go to, no notice was ever sent before; now it is;
+- a contact message of up to 4,000 characters goes out whole in every script, and on a website whose emails have a `look`
+  the three emails of a contact message have it too, and the mark above every email is larger
+  ([format-3-messages.md](format-3-messages.md), "The look of the emails");
+- the person booked, too, can be told that the customer is owed everything after a cancellation, once the message pack
+  asks for it (`cancelledTeacher`, state `refund`). No pack made before does, so its messages stay as they are.
+
+No background workflow is rewritten and no new message pack is needed. The website can go back at any time until
+`owner_refunds` is saved (section 5).
+
+**`/admin` is gone** (2.0.0-rc.7): it led to the room, whose own address is now the only way in. In step 3 take every rule
+for `/admin` out of the website's top `vercel.json` (also from a rule for headers), the line in its `robots.txt` and any
+link to it, so it shows the website's own page for an unknown address. A rule left there answers 404 as well, but with
+the application's plain answer. `/company/google-repair` is no sign-in: a website whose people connect a Google account
+keeps its line ([hosting-source.md](hosting-source.md)).
+
+**From 2.0.0-rc.5** the same as from 2.0.0-rc.6, and newer versions of four packages the release is run with, because
+the earlier ones have published security faults (2.0.0-rc.6).
+
+| Package | From | To | The faults |
+| --- | --- | --- | --- |
+| `certifi` (whom a secure connection trusts) | 2026.7.22 | 2026.11.20 | CVE-2026-144304 |
+| `dnspython` | 2.8.0 | 2.9.2 | CVE-2026-114605, CVE-2026-128089 |
+| `opentelemetry-api` | 1.45.0 | 1.45.2 | CVE-2026-114603, CVE-2026-126360 |
+| `pyasn1` | 0.6.4 | 0.6.5 | CVE-2026-119194 to CVE-2026-119197 |
+
+**From 2.0.0-rc.4** the same steps, and less. Besides the four packages above, 093 (2.0.0-rc.5) adds three things to it:
 
 - a payment that is kept on purpose (paid twice, or another amount) can be closed as kept, not only as refunded
   ([room-plug.md](room-plug.md), `payments.done`);
@@ -26,8 +60,7 @@ upgraded database, while the new website on a database of before can do everythi
   already gets the coming ones in step 4, when the worker is bound; the others notice nothing;
 - "Try again" on an entry that failed 20 times works: the count starts afresh.
 
-There is no new message pack and no new setting, so step 5 is the checks and section 6 does not apply; no background
-workflow is rewritten; and the website can go back at any time (section 5).
+There is no new message pack, so step 5 is the checks; no background workflow is rewritten.
 
 **From 2.0.0-rc.3** the same as from 2.0.0-rc.4, with one fix more (092: a booking or an enquiry waits to be copied into a
 Google Sheet only where the website has that sheet; [format-3-meet.md](format-3-meet.md), "A website without the
@@ -49,6 +82,10 @@ One thing may show for these minutes, only where a calendar is connected already
 and only for a chat or a call that is booked, moved, corrected or cancelled then: the earlier worker does not know such a
 calendar entry, so the room lists it as not in the calendar. Step 4 puts it right by itself: binding the new worker starts
 those entries afresh. The booking and its emails are right all the time.
+
+One thing more, only on a website with a contact form whose notice moves to another address (094, "In short"): the earlier
+worker does not send to that address, so a contact message finished between steps 2 and 4 stands in the room with its
+notice not sent. "Try again" sends it after step 4, within 24 hours of the message. The message itself is there all the time.
 
 ## 1. Before
 
@@ -102,6 +139,11 @@ the website's own files are not touched, but for the background workflows it alr
 - `kept` names those the team had changed by hand: they are as they were. See what the release changed, and make the same
   change in the website's own file:
   `diff -r <the rollback folder>/deploy/workflows appointment-system/deploy/workflows`.
+
+Then the website's own `requirements.txt`, from which the hosting installs the Python packages of each publication: every
+line of `appointment-system/requirements.txt` stands in it, with the same version (from 2.0.0-rc.5 and earlier the
+`certifi` line changes). The packages those bring with them (`dnspython`, `opentelemetry-api` and `pyasn1` among them)
+are taken at their newest version when the website is published.
 
 Then the worker's configuration: the file its publication uses, most often `wrangler.jsonc` or `wrangler.json` in the
 worker's own folder. `worker.name` in `appointment-settings/project.json` is the `name` in it. From the project folder:
@@ -169,7 +211,7 @@ email keeps the key by which the provider recognises it, so nobody gets it twice
 | `install-schema` ends with `setup_failed`, or the connection or the terminal is lost | everything is one transaction: the database is as it was | run `check`: it waits for nobody and changes nothing. When it answers `setup_failed` too, the address is wrong (next row). When it answers `"missing": ["install-schema"]`, something holds the bookings for longer than two seconds: wait a minute (a copy or a long report may be reading) and run `install-schema` again. Run once more after a success, it changes nothing |
 | `check` answers `setup_failed` | the database was not reached: the address is another host's, another database's or another login's, or its password is wrong | compare `BOOKING_MIGRATION_DATABASE_URL` with `database_targets.migration` in the project file; it also needs `sslmode=require` or `verify-full` |
 | `install-schema` keeps failing although `check` answers | a copy, a report or an open console holds the bookings; `file`, when the answer has it, is the migration it stopped in | end what holds them; the published website is not affected meanwhile |
-| step 3 fails to publish | the earlier website is still there, on the upgraded database, and complete | mend it and publish later; the days between do no harm, but **no daily copy is made** until step 4 is done |
+| step 3 fails to publish | the earlier website is still there, on the upgraded database, and complete | mend it and publish later; the days between do no harm but these two: **no daily copy is made** until step 4 is done, and where the notice of a contact message moves (above) look for new messages in the room |
 | the website was published first, by mistake | everything of before works; each new thing answers that it is not available and changes nothing | run `install-schema` now |
 | `bind-worker` was run too early, after step 2 | the published website's background work rests; bookings and payments work | go on with steps 3 and 4 at once, or bind the earlier release again (next section) |
 | `bind-worker` answers `setup_schema_missing` | the database is not upgraded; nothing was bound | run `install-schema` first (step 2) |
@@ -177,8 +219,9 @@ email keeps the key by which the provider recognises it, so nobody gets it twice
 
 ## 5. Going back, and until when
 
-**The website can go back until a new message pack or a new setting has been used** (section 6); to 2.0.0-rc.3 and
-2.0.0-rc.4, which have them all, at any time. Until then:
+**The website can go back until a new message pack or a new setting has been used** (section 6). To 2.0.0-rc.3 and later
+that is `owner_refunds` alone, which only this release knows: save the settings without it first, and the way back is open
+again. Until then:
 
 1. publish the commit noted before, and the worker's version noted before;
 2. put the earlier package back in the folder (from `.appointment-rollbacks/`, or that commit) and run its own
@@ -204,6 +247,10 @@ page. The encrypted copy made by the earlier release is checked and restored wit
 release refuses it (`backup_identity_invalid`), and because such a copy holds the rows without the logins' rights,
 `install-schema` refuses to upgrade a database restored from it.
 
+One thing more, whatever release is gone back to: a contact message's email that this release has prepared and not yet sent
+is not sent by the earlier worker when the message is very long or the notice goes to another address than the business's
+own. The message itself stands in the room.
+
 ## 6. Switching the new things on, afterwards
 
 A day later is soon enough; nothing new switches itself on. In this order:
@@ -222,6 +269,7 @@ A day later is soon enough; nothing new switches itself on. In this order:
 | a fee for each way | the service's `fees` | `fees.save` | the team, or a key with `fees.change` |
 | online payment only | the person's `payment.online_only` | `website.save` | the team |
 | the refund rule | the person's `cancellation` | `website.save` | the team |
+| the person who takes the bookings sends the refunds (`owner_refunds`, 2.0.0-rc.7) | top level | `website.save` | the team |
 | the email after a cancellation | `messages.grid.booking_cancelled` | `website.save` | the team |
 | hours until 24:00 | the person's hours | `hours.save` | the team, or a key with `hours.change` |
 
@@ -246,7 +294,7 @@ What each one does, with an example to copy: the first row, the refund rule and 
 ## Proof
 
 `tests/test_upgrade_from_2x.py` runs all of this on PostgreSQL 16 and 18: a database made and filled by the earlier
-release's own code (2.0.0-rc.2, 2.0.0-rc.3 and 2.0.0-rc.4, one run for each; some twenty bookings of every kind, messages in hand,
+release's own code (2.0.0-rc.2, 2.0.0-rc.3, 2.0.0-rc.4, 2.0.0-rc.5 and 2.0.0-rc.6, one run for each; some twenty bookings of every kind, messages in hand,
 codes, links, settings, the room's sessions), upgraded with the installed copy's own commands while others read and
 write, also from a fifth of a second away. No earlier row changes but the list of installed files and, in step 4, the
 worker's release (and, on a website without a Google Sheet, the copies that waited for one, which are closed:

@@ -8,7 +8,7 @@ The output equals `HV_MSG.email(kind, lang, values, { state })` for the same par
 values (the parity run compares the two).
 
 A pack with `look` (rc.3) dresses the same frame in the website's own colours, letters and corners:
-`own` below. It also has a line under the name, an edge round the card and 24px between its blocks,
+`own` below. It also has a line under the name, an edge round the card, 24px between its blocks and a larger mark,
 and says every ground twice (`bgcolor`), for Outlook. Without `look` nothing changes.
 """
 from collections.abc import Mapping
@@ -48,6 +48,7 @@ def email_html(*, language: str, brand: str, site: str, parts: Mapping, values: 
     lang = language if language in ('en', 'hi', 'hi-Latn') else 'hi'
     lh = '1.7' if lang == 'hi' else '1.6'
     own = look is not None
+    mark = '64' if own else '40'
     dress = dressed(look)
     COL, corner = dress['colours'], dress['corners']
     BODY = 'font-family:' + dress['text'] + ';'
@@ -112,7 +113,9 @@ def email_html(*, language: str, brand: str, site: str, parts: Mapping, values: 
 
     sections = []
     for s in parts.get('sections') or []:
-        inner = ''.join('<p style="' + p16 + 'margin-top:8px;">' + f(t) + '</p>' for t in s['t'])
+        # A text may be several lines of one paragraph (a visitor's message, `contact_messages.own_look`).
+        inner = ''.join('<p style="' + p16 + 'margin-top:8px;">' + (f(t) if isinstance(t, str) else '<br>'.join(f(line) for line in t))
+                        + '</p>' for t in s['t'])
         if s['l']:
             inner += ('<ul style="margin:8px 0 0;padding:0 0 0 22px;">'
                       + ''.join('<li style="' + p16 + 'margin-bottom:6px;">' + f(t) + '</li>' for t in s['l']) + '</ul>')
@@ -142,7 +145,8 @@ def email_html(*, language: str, brand: str, site: str, parts: Mapping, values: 
             + ' width="100%" style="max-width:600px;"><tr><td style="padding:0 4px 1'
             + ('4px;border-bottom:1px solid ' + COL['line'] if own else '6px') + ';"><table' + TABLE
             + '><tr><td style="vertical-align:middle;padding-right:10px;"><img src="' + esc(site + MARK_PATH)
-            + '" width="40" height="40" alt="" style="display:block;border:0;width:40px;height:40px;"></td>'
+            + '" width="' + mark + '" height="' + mark + '" alt="" style="display:block;border:0;width:' + mark
+            + 'px;height:' + mark + 'px;"></td>'
             '<td style="' + HEAD + 'vertical-align:middle;font-size:20px;line-height:1.2;color:' + COL['ink'] + ';">'
             + esc(brand) + '</td></tr></table></td></tr>'
             + ('<tr><td height="24" style="height:24px;line-height:24px;font-size:0;">&nbsp;</td></tr>' if own else '')

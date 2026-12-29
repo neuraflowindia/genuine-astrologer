@@ -59,17 +59,16 @@ test('off denies old pages, APIs, direct chunks and media regardless of receipt 
   assert.deepEqual(Object.keys(call.options.headers),['X-Booking-State-Nonce']);assert.equal(call.options.body,undefined);}
 });
 
-// Chunk 04 D2 (this replaces `/admin` in the OFF list above): `/admin` and everything under it go to the booking
-// application, booking on or off, every method, query kept for the application to drop; no state read.
-for(const enabled of [true,false])test(`/admin reaches the application (booking ${enabled?'on':'off'})`,async()=>{
+// 2.0.0-rc.7: `/admin` led to the room; it is an address this website never had, booking on or off, every method.
+for(const enabled of [true,false])test(`/admin is an unknown address (booking ${enabled?'on':'off'})`,async()=>{
  const {route,calls}=setup(enabled);
- for(const path of ['/admin','/admin/','/ADMIN','/admin/x/y','/admin?x=1','/admin.html','/admin/index.html'])
+ const unknown=await (await route(request('/never-an-address-here'))).text();
+ for(const path of ['/admin','/admin/','/ADMIN','/admin/x/y','/admin?x=1','/admin.html','/admin/index.html','/administrator'])
   for(const method of ['GET','HEAD','POST']){
    const reply=await route(request(path,{method,...(method==='POST'?{body:'{}'}:{})}));
-   assert.equal(reply.status,200,path);assert.equal(await reply.text(),'next',path);
-   assert.equal(reply.headers.get('cache-control'),'private, no-store');
+   assert.equal(reply.status,404,path);assert.equal(reply.headers.get('location'),null,path);
+   assert.equal(await reply.text(),unknown,path);
   }
- for(const path of ['/administrator','/admins/x'])assert.equal((await route(request(path))).status,404,path);
  assert.equal(calls.length,0);
 });
 

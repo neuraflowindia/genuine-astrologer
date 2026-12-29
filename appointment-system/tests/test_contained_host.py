@@ -141,11 +141,11 @@ class ContainedHost(unittest.TestCase):
         self.assertEqual(prepare(self.project,expected_root=self.project)['status'],'created')
         self.assertEqual((path/'public-read.py').read_text(),PUBLIC_READ_ENTRY)
         self.assertEqual((path/'openings.py').read_text(),PUBLIC_READ_ENTRY)
-        # Chunk 04 D2: the answer also says whether the website's vercel.json forwards /admin (no such file here); 2.0.0-rc.2
+        # The answer also says whether the website's vercel.json carries the approval page's line (no such file here); 2.0.0-rc.2
         # (RD-177): and the calendar-approval page.
         self.assertEqual(prepare(self.project,expected_root=self.project),{'status':'existing','entry':'api/index.py',
             'public_read_entry':'api/public-read.py','openings_entry':'api/openings.py','release_digest':self.release['content_digest'],
-            'admin_forwarding':False,'google_repair_forwarding':False})
+            'google_repair_forwarding':False})
 
     def test_three_entries_are_generated_and_the_openings_entry_is_the_light_read_byte_for_byte(self):
         # Booking panel C4: Vercel gives each file its own address; the one light module answers by the request's path.

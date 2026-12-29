@@ -36,7 +36,7 @@ const waysNow = ways.filter((w) => w.on);
 /* "<" would end the data blocks early */
 const block = (data: unknown) => JSON.stringify(data).replace(/</g, '\\u003c');
 const bkData = block({ ways, items: site.readings.map(bookReading) });
-/* The booking block for src/scripts/book-client.ts: public values only (the installation's id is the one /admin names,
+/* The booking block for src/scripts/book-client.ts: public values only (the installation's id opens nothing,
    and Cloudflare's site key is shown to every visitor's browser by design). */
 const bkBooking = block({ installation_id, environment, turnstile_site_key: turnstileSiteKey() });
 const description = `Book a reading with Vinay Verma: choose your reading, ${site.ways.replace(/^by /, '')}, and a time that suits you.`;

@@ -33,6 +33,13 @@ ENDPOINT='https://api.resend.com/emails'
 # was queued (her published email, or none), and may carry calendar files. Versions 1 and 2 keep
 # the one REPLY_TO and the 16 KiB bound exactly; these apply only when the caller says per_message.
 PER_MESSAGE_LIMIT=262144
+# The limit of every other message.
+PLAIN_LIMIT=16384
+
+
+def wire(payload):
+    """The message as the provider gets it: what both limits measure."""
+    return json.dumps(payload,sort_keys=True,separators=(',',':'),allow_nan=False).encode()
 ATTACHMENT_NAME=re.compile(r'booking-[0-9]{8}(?:-earlier-time|-earlier-event)?\.ics')
 ATTACHMENT_TYPE=re.compile(r'text/calendar; charset=utf-8; method=(?:PUBLISH|CANCEL)')
 ATTACHMENT_BYTES=16384
@@ -149,7 +156,7 @@ class ResendSender:
                 validate_email(payload['to'][0],check_deliverability=False,test_environment=installation()['environment']!='production')
                 if reply is not None:
                     validate_email(reply,check_deliverability=False,test_environment=installation()['environment']!='production')
-                raw=json.dumps(payload,sort_keys=True,separators=(',',':'),allow_nan=False).encode()
+                raw=wire(payload)
                 if len(raw)>PER_MESSAGE_LIMIT:
                     raise ValueError()
             elif per_message is not False:
@@ -167,8 +174,8 @@ class ResendSender:
                     raise ValueError()
                 validate_email(payload['to'][0],check_deliverability=False,test_environment=installation()['environment']!='production')
                 validate_email(reply,check_deliverability=False,test_environment=installation()['environment']!='production')
-                raw=json.dumps(payload,sort_keys=True,separators=(',',':'),allow_nan=False).encode()
-                if len(raw)>16384:
+                raw=wire(payload)
+                if len(raw)>PLAIN_LIMIT:
                     raise ValueError()
             if per_message is True and self.mode is None:
                 # A format 3 email is never sent without a message mode (fail closed).
@@ -180,8 +187,8 @@ class ResendSender:
                 except MessageModeRefused as refusal:raise EmailFailure(refusal.reason,definitely_rejected=True) from None
                 payload=dict(payload,to=[route.to])
                 validate_email(route.to,check_deliverability=False,test_environment=installation()['environment']!='production')
-                raw=json.dumps(payload,sort_keys=True,separators=(',',':'),allow_nan=False).encode()
-                if len(raw)>(PER_MESSAGE_LIMIT if per_message is True else 16384):
+                raw=wire(payload)
+                if len(raw)>(PER_MESSAGE_LIMIT if per_message is True else PLAIN_LIMIT):
                     raise ValueError()
         except (ValueError,TypeError,EmailNotValidError):
             raise EmailFailure('email_payload_invalid',definitely_rejected=True) from None

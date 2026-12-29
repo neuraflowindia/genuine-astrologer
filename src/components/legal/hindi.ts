@@ -9,7 +9,7 @@ export const IN_HINDI = { href: '/hi/privacy/', label: 'हिन्दी म�
 export const IN_ENGLISH = { href: '/privacy/', label: 'Read in English', lang: 'en' };
 
 /** LegalScroll's own words. */
-export const SCROLL_HINDI = { updated: 'आख़िरी बदलाव:', date: '27\u00a0दिसंबर 2026', onThisPage: 'इस पन्ने पर', inShort: 'संक्षेप में' };
+export const SCROLL_HINDI = { updated: 'आख़िरी बदलाव:', date: '29\u00a0दिसंबर 2026', onThisPage: 'इस पन्ने पर', inShort: 'संक्षेप में' };
 
 const list = (items: (string | false)[], or = 'या') => {
   const xs = items.filter((x): x is string => Boolean(x));

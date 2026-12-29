@@ -32,9 +32,9 @@ RECEIPT_PAYMENTS = ('payment_state', 'captured_paise', 'refunded_paise', 'paymen
                     'attempted_at', 'provider_order_id', 'resolution', 'resolved_at', 'paid_at', 'payment_reference')
 
 # What a client's key may read of a booking's cancellation rule, by name: anything else a booking's answer ever says of
-# it is the master's.
+# it is for the master, and for a client's key that works the refunds (`owner_refunds`, 094).
 CANCELLATION = ('rule', 'hours', 'full_until', 'free_move')
-# The members that are the master's alone (088): of a booking's answer, and of a cancel's answer.
+# The members that are for the same two (088, 094): of a booking's answer, and of a cancel's answer.
 ONLINE = 'cancelled_online'
 MEANING = ('verdict', 'refund_paise', 'email')
 
@@ -96,7 +96,7 @@ def without_history(answer):
 
 
 def without_meaning(answer):
-    """A booking's answer for a client's key (RD-49): the cancellation rule as its customer may still use it, nothing of
+    """A booking's answer for a client's key that does not work the refunds (RD-49; 094): the cancellation rule as its customer may still use it, nothing of
     it once the booking is cancelled, and never that the customer cancelled online. The database gives a client's key
     none of this either (`staff_appointment_answer`, 088)."""
     if not isinstance(answer, dict) or not ('cancellation' in answer or ONLINE in answer):
@@ -109,7 +109,7 @@ def without_meaning(answer):
 
 
 def cancel_without_meaning(answer):
-    """A cancel's answer for a client's key: without what it meant and whether the customer gets an email."""
+    """A cancel's answer for a client's key that does not work the refunds: without what it meant and whether the customer gets an email."""
     if not isinstance(answer, dict) or not any(name in answer for name in MEANING):
         return answer
     return {name: value for name, value in answer.items() if name not in MEANING}

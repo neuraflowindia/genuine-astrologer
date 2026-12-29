@@ -20,7 +20,7 @@ export interface Props {
   /** the same page in another language */
   other?: { href: string; label: string; lang: string };
 }
-const { title, lede, picture, parts, words = { updated: 'Last updated:', date: '27\u00a0December 2026', onThisPage: 'On this page', inShort: 'In short' }, other } = Astro.props;
+const { title, lede, picture, parts, words = { updated: 'Last updated:', date: '29\u00a0December 2026', onThisPage: 'On this page', inShort: 'In short' }, other } = Astro.props;
 const listed = parts.filter((p): p is Part => Boolean(p));
 ---
 <section class="section lg on-night" id="policy" data-scene="legal" data-scene-trigger="load" data-scene-once="visit" data-ground="night" aria-labelledby="lg-title">
@@ -28,7 +28,7 @@ const listed = parts.filter((p): p is Part => Boolean(p));
     <div class="lg-side">
       <h1 class="t-title lg-h1" id="lg-title" data-sc-hide>{title}</h1>
       <p class="lg-lede" data-sc-hide>{lede}</p>
-      <p class="lg-date" data-sc-hide>{words.updated} <time datetime="2026-12-27">{words.date}</time></p>
+      <p class="lg-date" data-sc-hide>{words.updated} <time datetime="2026-12-29">{words.date}</time></p>
       {other && <p class="lg-other" data-sc-hide><a class="link" href={other.href} lang={other.lang} hreflang={other.lang}>{other.label}</a></p>}
       <nav class="lg-toc" aria-label={words.onThisPage} data-sc-hide>
         <details class="lg-toc__details">

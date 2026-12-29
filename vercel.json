@@ -9,9 +9,6 @@
     }
   },
   "rewrites": [
-    { "source": "/admin", "destination": "/api/index.py" },
-    { "source": "/admin/:path*", "destination": "/api/index.py" },
-    { "source": "/company/google-repair", "destination": "/api/index.py" },
     { "source": "/api", "destination": "/api/index.py" },
     { "source": "/api/((?!public-read$|openings$).*)", "destination": "/api/index.py" }
   ],
@@ -26,7 +23,7 @@
       ]
     },
     {
-      "source": "/(admin|api|company|my-booking|board)(.*)",
+      "source": "/(api|my-booking|board)(.*)",
       "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }]
     },
     {
@@ -47,7 +44,6 @@
     }
   ],
   "redirects": [
-    { "source": "/index.html", "destination": "/", "permanent": true },
-    { "source": "/admin/", "destination": "/admin", "permanent": false }
+    { "source": "/index.html", "destination": "/", "permanent": true }
   ]
 }

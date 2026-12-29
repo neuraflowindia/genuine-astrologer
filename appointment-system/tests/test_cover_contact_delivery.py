@@ -6,6 +6,10 @@ provider is called, and what is sent is the store's committed copy, never a fres
 begin is deferred with no send; a format 3 interest is rendered from its frozen pack and sent with its own frozen
 reply-to (and an unreadable pack is refused for good, with no send); a passed deadline is never sent, except a
 first-try quota wait; a sender's failure is recorded with its code, its rejection and its attention.
+
+2.0.0-rc.7: a message is drawn in the website's own look only where its pack has one, and words that cannot be read never hold
+it back; a long message, or a notice that goes to another address than the one replies go to, is sent by the sender's
+per-message rules, decided from the sealed copy alone.
 """
 from datetime import datetime, timedelta, timezone
 import unittest
@@ -15,6 +19,7 @@ from uuid import uuid4
 from appointment_system import contact_delivery as delivery, message_pack
 from appointment_system.contact_messages import REPLY_TO, seal_message
 from appointment_system.email_delivery import EmailFailure
+from . import owed_message_pack
 from .test_contact_protection import keys
 
 VISITOR, HER = 'visitor@example.test', 'her.inbox@example.test'
@@ -24,8 +29,11 @@ NOW = datetime.now(timezone.utc)
 class Store:
     """The enquiry queue: answers set per test; every call recorded in order."""
 
-    def __init__(self, job, begun=True, keys_=None):
-        self.job, self.begun, self.calls, self.keys = job, begun, [], keys_
+    def __init__(self, job, begun=True, keys_=None, pack=None):
+        self.job, self.begun, self.calls, self.keys, self.pack = job, begun, [], keys_, pack
+
+    def message_pack_current(self):
+        return self.pack
 
     def expire_enquiry_codes(self):
         self.calls.append('expire')
@@ -44,6 +52,7 @@ class Store:
             return None
         return {'id': job['id'], 'kind': job['kind'], 'destination': job['destination'], 'message_ciphertext': encrypted,
                 'message_digest': digest, 'message_format': 'v1', 'first_attempt_at': NOW.isoformat(),
+                'template_version': job.get('template_version', 1),
                 'deadline_at': (NOW + timedelta(hours=1)).isoformat()} | (self.begun if isinstance(self.begun, dict) else {})
 
     def finish_enquiry_delivery(self, job, provider, error, attention, delay, *, rejected):
@@ -109,6 +118,71 @@ class Sealed(unittest.TestCase):
             self.assertEqual(delivery.run_contact_email_once(store, sender, keys()), {'processed': 0, 'deferred': True})
         self.assertEqual(sender.sent, [])
         self.assertNotIn('finish', [c[0] for c in store.calls if isinstance(c, tuple)])
+
+
+def enquiry(**changes):
+    """A saved contact message, as `ContactRequest.enquiry_payload` freezes it."""
+    return {'name': 'Asha Verma', 'email': VISITOR, 'phone': '+919876543210', 'subject': 'Marriage', 'dob': '1994-03-02',
+            'location': 'Jaipur', 'message': 'First line.\nSecond line.'} | changes
+
+
+def row(pack):
+    return {'revision': 1, 'digest': pack['digest'], 'pack': pack}
+
+
+def dressed(**look):
+    """A pack with a look, as `message_pack_current` answers it."""
+    pack = owed_message_pack.build()
+    pack['look'] = owed_message_pack.look() | look
+    return row(owed_message_pack.redigest(pack))
+
+
+class Dressed(unittest.TestCase):
+    """2.0.0-rc.7: which of an enquiry's emails wear the website's look, and which need the sender's per-message rules."""
+
+    def test_only_a_pack_with_a_look_that_can_be_read_dresses_a_message(self):
+        found = delivery.dressing(Store(None, pack=dressed()))
+        self.assertEqual(found.look['colours'], owed_message_pack.look()['colours'])
+        broken = dressed()
+        broken['pack']['brand']['en'] = 'Changed after its digest was made'
+        for name, pack in (('no words at all', None), ('words without a look', row(owed_message_pack.build())),
+                           ('words that cannot be read', broken | {'revision': 2}), ('no answer of the store', {'pack': {}})):
+            with self.subTest(name):
+                self.assertIsNone(delivery.dressing(Store(None, pack=pack)))
+
+    def test_a_dressed_message_is_sealed_and_sent_with_the_visitors_whole_message(self):
+        job = plain_job(kind='practice_notice', destination=REPLY_TO, request_id=str(uuid4()), template_version=2, payload=enquiry())
+        store, sender = Store(job, pack=dressed()), Sender()
+        self.assertEqual(delivery.run_contact_email_once(store, sender, keys()), {'processed': 1, 'retry': False})
+        payload, identifier, reply, per_message = sender.sent[0]
+        self.assertEqual((payload['to'], payload['reply_to'], reply), ([REPLY_TO], VISITOR, VISITOR))
+        self.assertIn('First line.', payload['text'])
+        self.assertIn('Second line.', payload['html'])
+        self.assertFalse(per_message, 'a short notice to the reply address is sent as before')
+
+    def test_unreadable_words_leave_the_message_plain_and_never_hold_it_back(self):
+        job = plain_job(request_id=str(uuid4()), payload=enquiry())
+        store, sender = Store(job, pack={'pack': {}}), Sender()
+        self.assertEqual(delivery.run_contact_email_once(store, sender, keys()), {'processed': 1, 'retry': False})
+        self.assertIn('Your enquiry has been saved.', sender.sent[0][0]['text'])
+
+    def test_the_senders_rules_are_chosen_from_the_sealed_copy_alone(self):
+        plain = {'to': [REPLY_TO], 'reply_to': VISITOR, 'text': 'short'}
+        elsewhere = plain | {'to': ['notices@example.test']}
+        long = plain | {'text': 'क' * 2800}  # 8,400 bytes as kept, 16,800 as the provider gets it
+        for name, payload, expected in (('her notice, as before', plain, False), ('a visitor\'s email', plain | {'to': [VISITOR],
+                                        'reply_to': REPLY_TO}, False), ('a notice that goes elsewhere', elsewhere, True),
+                                        ('a long message', long, True)):
+            with self.subTest(name):
+                self.assertIs(delivery.beyond_plain(payload), expected)
+                job = plain_job(kind='practice_notice', destination=payload['to'][0], template_version=2,
+                                payload={'email': VISITOR if payload['reply_to'] == VISITOR else REPLY_TO})
+                protection = keys()
+                encrypted, digest = seal_message(protection, job, payload)
+                job |= {'message_ciphertext': encrypted, 'message_digest': digest, 'message_format': 'v1'}
+                sender = Sender()
+                delivery.run_contact_email_once(Store(job), sender, protection)
+                self.assertEqual(sender.sent, [(payload, job['id'], payload['reply_to'], expected)])
 
 
 class Interest(unittest.TestCase):

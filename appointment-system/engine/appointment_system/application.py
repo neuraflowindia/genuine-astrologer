@@ -1,9 +1,8 @@
 """Final booking HTTP boundary; deployment routing is connected at cutover.
 
 Contact uses separate durable contracts. Retired public submission paths are blocked. No unpaid-booking aliases,
-mock modes, admin pages or external fallback URLs exist in this app. The website points to the room only through
-`/admin` (chunk 04 D2, contract `docs/room-plug.md` §22): one temporary redirect to the room for this website, built
-from the plug's own hosting value, while the plug is configured.
+mock modes, admin pages or external fallback URLs exist in this app. No address of the website leads to the room
+(contract `docs/room-plug.md` §22): people sign in at the room's own address.
 """
 
 from .request_budget import BudgetMiddleware,BudgetExpired,reference
@@ -46,37 +45,6 @@ class Settings:
                 or not isinstance(self.risk_key,KeyRing) or self.risk_key.purpose!='risk'):
             raise ValueError('Secure booking application settings are required.')
         independent((self.receipt_key.ring,self.context_key.ring,self.risk_key))
-
-
-def admin_path(path):
-    """`/admin`, `/admin/` and every address under it, in any letter case."""
-    path=path.lower()
-    return path=='/admin' or path.startswith('/admin/')
-
-
-class AdminForward:
-    """`/admin` and everything under it (chunk 04 D2, RD-74), booking on or off: `GET` and `HEAD` answer one `302` to
-    `<the plug's issuer>/open/<installation id>`, never cached and sending no referrer; the query string and the
-    rest of the path are dropped, so nothing a visitor adds reaches the address (no open redirect). Other methods
-    answer `405`. While the plug is not configured the request goes on as one for an address this application does
-    not have. The room's origin comes only from the hosting value, so no file names it."""
-
-    def __init__(self,app,plug=None):
-        self.app=app
-        # The plug's audience is `plug:<installation id>` by construction (`plug_config.config_from_environment`).
-        self.target=(None if plug is None else
-                     (plug.config.issuer+'/open/'+plug.config.audience.removeprefix('plug:')).encode('ascii'))
-
-    async def __call__(self,scope,receive,send):
-        if scope['type']!='http' or self.target is None or not admin_path(scope['path']):
-            return await self.app(scope,receive,send)
-        if scope['method'] in ('GET','HEAD'):
-            status,headers=302,[(b'location',self.target)]
-        else:
-            status,headers=405,[(b'allow',b'GET, HEAD')]
-        await send({'type':'http.response.start','status':status,'headers':headers+[(b'content-length',b'0'),
-            (b'cache-control',b'no-store'),(b'referrer-policy',b'no-referrer'),(b'x-content-type-options',b'nosniff')]})
-        await send({'type':'http.response.body','body':b''})
 
 
 class ReceiptRequest(BaseModel):
@@ -200,8 +168,6 @@ def create_application(store,settings,*,verified_client_address,webhook_account=
     from .plug_routes import PlugBoundary,add_plug_routes
     app.add_middleware(PlugBoundary,wiring=plug)
     add_plug_routes(app,plug)
-    # `/admin` (chunk 04 D2): outermost of all, so it answers before any booking or body check, booking on or off.
-    app.add_middleware(AdminForward,plug=plug)
 
     @app.get('/api/health',include_in_schema=False)
     def process_health():

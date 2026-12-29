@@ -59,8 +59,8 @@ class SharedFixtures(unittest.TestCase):
     def test_names_follow_the_convention_and_carry_their_rule(self):
         for name, entry in CASES.items():
             with self.subTest(name=name):
-                # Chunk 04 (build map 11 section 3.1): lane S's vectors carry the rule `c4`; those of rc.3 `c12`.
-                match = re.fullmatch(r"(valid|invalid)-(s[1-9]|c4|c12|spec)-[a-z0-9-]+\.json", name)
+                # Chunk 04 (build map 11 section 3.1): lane S's vectors carry the rule `c4`; those of rc.3 `c12`, those of rc.7 `rc7`.
+                match = re.fullmatch(r"(valid|invalid)-(s[1-9]|c4|c12|rc7|spec)-[a-z0-9-]+\.json", name)
                 self.assertIsNotNone(match)
                 self.assertEqual(match[1] == "valid", entry["python"] == "accept")
                 if match[2] != "spec":
@@ -107,6 +107,12 @@ class SharedFixtures(unittest.TestCase):
                       "every-new-member"):
             self.assertIn(f"valid-c12-{topic}.json", accepted)
         self.assertTrue(all(entry["sql"] == entry["python"] for entry in c12.values()))
+
+    def test_the_rc7_vectors_cover_the_new_member_both_ways(self):
+        rc7 = {name: (entry["python"], entry["sql"], entry.get("python_field")) for name, entry in CASES.items() if entry["rule"] == "RC7"}
+        self.assertEqual({value for name, value in rc7.items() if name.startswith("valid-")}, {("accept", "accept", None)})
+        self.assertEqual({value for name, value in rc7.items() if name.startswith("invalid-")}, {("refuse", "refuse", "owner_refunds")})
+        self.assertEqual(len(rc7), 6)
 
     def test_a_person_s_timing_stays_valid_without_the_new_member(self):
         timing = {"notice_minutes": 60, "horizon_days": None, "buffer_after_minutes": 0}

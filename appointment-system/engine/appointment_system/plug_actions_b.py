@@ -203,6 +203,9 @@ ITEM_FEATURES = {'refund_to_make': None, 'payment_case': None, 'approval': None,
                  'inside_closed_time': 'bookings.see', 'booking_message': 'bookings.see', 'inquiries': 'inquiries.see',
                  'inquiry_message': 'inquiries.see'}
 
+# 2.0.0-rc.7 (094): the two a client's key sees as well where it works the refunds (`owner_refunds`).
+REFUND_ITEMS = {'refund_to_make': 'payments.see', 'payment_case': 'payments.see'}
+
 
 def guarded(answer, turnstile):
     """Chunk 04 (plan D4): the answer without the engine's `direct_guard` (the master's only, 081: the effective phone
@@ -221,15 +224,17 @@ def guarded(answer, turnstile):
     return answer
 
 
-def state_for(answer, features):
+def state_for(answer, features, refunds=False):
     """`site.state`'s answer for a key: whole for the master (`features` None); for a client key each item only with
     its kind's feature, the counts only with `bookings.see`, no figures, and never the agency copy or the team's email
-    copy of a booking notice (contract §17; security review M1). The engine filters the same way (L3); this is the
+    copy of a booking notice (contract §17; security review M1). A key that works the refunds (`refunds`, 094) also sees
+    the refunds to make and the payment cases. The engine filters the same way (L3); this is the
     Python layer. The booking state, the time zone, today and the providers reach every key."""
     if features is None:
         return answer
+    needs = ITEM_FEATURES | (REFUND_ITEMS if refunds is True else {})
     items = [item for item in answer.get('items', [])
-             if ITEM_FEATURES.get(item.get('kind')) is not None and ITEM_FEATURES[item['kind']] in features]
+             if needs.get(item.get('kind')) is not None and needs[item['kind']] in features]
     shown = {name: value for name, value in answer.items() if name not in ('items', 'counts', 'figures')}
     shown['items'] = items
     if 'bookings.see' in features and 'counts' in answer:
@@ -256,7 +261,7 @@ def site_state(ctx):
                                                      wiring.publisher, wiring.wake), {'ok'})
         if status != 200:
             return status, answer
-    return 200, state_for(guarded(answer, getattr(wiring, 'turnstile', None)), ctx.features)
+    return 200, state_for(guarded(answer, getattr(wiring, 'turnstile', None)), ctx.features, ctx.refunds)
 
 
 # ---------- site.retry ----------
@@ -326,19 +331,21 @@ def inquiries_answered(ctx):
 @_checked('payments.list')
 def payments_list(ctx):
     """The Payments screen (068's `plug_payments`): the master's To do (refunds to make and payment cases), the last 30
-    days' figures and the payment lines, newest first; a client key gets no To do."""
+    days' figures and the payment lines, newest first; a client key gets the To do only where it works the refunds (094)."""
     part_a._company(ctx)
     body = part_a._model(PaymentsPage, ctx.body)
     status, answer = _engine(part_a._staff_call(ctx, 'plug_payments', body.before), {'ok'})
-    if status == 200 and part_a._client_role(ctx):
+    if status == 200 and not part_a._refunds(ctx):
         answer = {name: value for name, value in answer.items() if name != 'to_do'}
     return status, answer
 
 
 @_checked('payments.done')
 def payment_done(ctx):
-    """The master's To do: part A's `refund` and `dispute` for a payment case, or `refund_owed` for a refund to make
-    (068's `plug_refund_close`: `refund_made` or `no_refund`)."""
+    """The To do: part A's `refund`, `dispute` and `kept` for a payment case, or `refund_owed` for a refund to make (068's
+    `plug_refund_close`: `refund_made` or `no_refund`). The master's, and a client's that works the refunds (094)."""
+    if not part_a._refunds(ctx):
+        raise PlugRefused('not_allowed', 403)
     if ctx.body['kind'] != 'refund_owed':
         return part_a.payment_done(ctx)
     part_a._company(ctx)

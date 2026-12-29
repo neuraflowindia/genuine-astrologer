@@ -47,7 +47,7 @@ export interface RequestOptions {
 
 /** A page address without its closing slash (a last part with no dot): it gets one, as every page address has.
     Astro's own slash rule is off (astro.config.mjs), because on Vercel it would also catch the booking package's
-    /api/* and /admin addresses, which never reach this code. */
+    /api/* addresses, which never reach this code. */
 export function needsSlash(pathname: string): boolean {
   return !pathname.endsWith('/') && !/\.[^/]*$/.test(pathname);
 }

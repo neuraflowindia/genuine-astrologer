@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "booking_api_prefixes": ["/api/booking-policy", "/api/availability", "/api/checkout-context", "/api/checkout", "/api/booking", "/api/booking-verification", "/api/phone-code", "/api/admin", "/api/auth", "/assets/appointment-system"],
+  "booking_api_prefixes": ["/api/booking-policy", "/api/availability", "/api/checkout-context", "/api/checkout", "/api/booking", "/api/booking-verification", "/api/phone-code", "/api/auth", "/assets/appointment-system"],
   "page_prefixes": ["/booking", "/book", "/checkout", "/receipt", "/reschedule", "/manage-booking", "/booking-help", "/booking-recovery"],
   "protected_prefixes": ["/api/plug", "/company", "/api/company", "/api/internal", "/api/webhooks"],
   "protected_exact": [],

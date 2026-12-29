@@ -8,7 +8,7 @@ import { getSiteState } from '../../lib/site-state.ts';
 
 const site = await getSiteState(Astro);
 const description = 'Genuine Astrologer’s terms for using this website and booking a reading with Vinay Verma.';
-const jsonld = pageJsonLd(site, { name: 'Terms', description, path: '/terms/', dateModified: '2026-12-27' });
+const jsonld = pageJsonLd(site, { name: 'Terms', description, path: '/terms/', dateModified: '2026-12-29' });
 ---
 <Base site={site} id="terms" title="Terms · Genuine Astrologer" description={description} path="/terms/"
   actionBar="off" css={['/css/page-legal.css']} js={['/js/page-legal.js']} jsonld={jsonld}>

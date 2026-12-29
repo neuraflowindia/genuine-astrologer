@@ -382,7 +382,7 @@ class TheStaffsCancel(RuleFixture):
         self.assertEqual(self.promised_refund(booking), (False, {'visitor': '-', 'her': '-'}))
         whole = self.ruled(local(7, '10:00'))
         self.assertEqual(self.cancel_asked('master', whole, 'provider')['refund_paise'], PAID)
-        self.assertEqual(self.promised_refund(whole), (True, {'visitor': 'fullrefund', 'her': '-'}))
+        self.assertEqual(self.promised_refund(whole), (True, {'visitor': 'fullrefund', 'her': 'fullrefund'}))
         done = self.ruled(local(6, '10:00'))
         self.refund_seen(done, PAID)
         answer = self.cancel_asked('master', done, 'provider')
@@ -391,7 +391,8 @@ class TheStaffsCancel(RuleFixture):
         self.assertEqual(self.promised_refund(done), (False, {'visitor': '-', 'her': '-'}))
 
     def promised_refund(self, booking):
-        """Whether a full refund is owed, and the state of the WhatsApp message to each: only the customer's says it."""
+        """Whether a full refund is owed, and the state of the WhatsApp message to each: since 094 hers says it too, where
+        the pack's words for her ask for it."""
         owed = self.db.value('SELECT to_jsonb(appointment_system.cancelled_refund(' + literal(booking['booking']) + '));')
         states = self.db.value("SELECT jsonb_object_agg(recipient,message_state) FROM appointment_system.message_jobs WHERE "
                                "channel='whatsapp' AND booking_id=" + literal(booking['booking']) + ';')

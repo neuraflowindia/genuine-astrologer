@@ -1,12 +1,29 @@
 """Bounded Contact consumers. Database admission commits before provider I/O."""
 from datetime import datetime,timezone
-from .contact_messages import render_contact_message,seal_message,open_message,format_3_interest,render_format3_contact,contact_reply
+from .contact_messages import (REPLY_TO,render_contact_message,seal_message,open_message,format_3_interest,
+                               render_format3_contact,contact_reply)
 from .email_delivery import EmailFailure
 from .receipt_view import timestamp
 from .recovery import delay_for
+from .resend_email import PLAIN_LIMIT,wire
 from .google_delivery import ATTENTION
 from .google_oauth import GoogleFailure
 from .google_workspace import WorkspaceFailure
+
+
+def dressing(store):
+    """The message pack that dresses an enquiry's emails (`look`), or None: a website without one, or whose words cannot be
+    read, keeps the plain emails, so a contact message never waits for words it does not need."""
+    from .message_pack import from_store,PackInvalid
+    try:pack=from_store(store.message_pack_current())
+    except PackInvalid:return None
+    return pack if pack is not None and pack.look is not None else None
+
+
+def beyond_plain(payload):
+    """Whether an enquiry's email needs the sender's `per_message` rules: a long message, or a notice that goes to another
+    address than the one replies go to. Read from the sealed copy alone, so every try decides the same."""
+    return (payload['reply_to']!=REPLY_TO and payload['to']!=[REPLY_TO]) or len(wire(payload))>PLAIN_LIMIT
 
 
 def run_contact_email_once(store,sender,keys,*,kind=None):
@@ -31,7 +48,7 @@ def run_contact_email_once(store,sender,keys,*,kind=None):
                 except PackInvalid:raise EmailFailure('email_message_invalid',definitely_rejected=True) from None
                 payload=render_format3_contact(job,pack)
             else:
-                payload=render_contact_message(job,keys)
+                payload=render_contact_message(job,keys,dressing(store))
             encrypted,digest=seal_message(keys,job,payload)
         binding=sender.binding(job,payload)
         begun=store.begin_enquiry_send(job,encrypted,digest,binding=binding)
@@ -48,7 +65,8 @@ def run_contact_email_once(store,sender,keys,*,kind=None):
             provider=sender.send(payload,job['id'],begun['first_attempt_at'],expected_reply_to=contact_reply(job),
                                  binding=binding,per_message=True)
         else:
-            provider=sender.send(payload,job['id'],begun['first_attempt_at'],expected_reply_to=payload['reply_to'],binding=binding)
+            provider=sender.send(payload,job['id'],begun['first_attempt_at'],expected_reply_to=payload['reply_to'],binding=binding,
+                                 per_message=beyond_plain(payload))
     except EmailFailure as failure:
         error=failure.code
         rejected=failure.definitely_rejected;advice=failure.retry_after

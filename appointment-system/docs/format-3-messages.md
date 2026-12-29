@@ -266,8 +266,8 @@ Three more things a message can know. A pack that lists none of them is unchange
 | `refund` | `fullrefund` | the booking was cancelled and the customer is owed everything paid (`cancelled_refund`, 085) |
 
 - **Frozen facts.** `message_booking_facts` adds `channel` (the booking's `contact_channel`) and the saved booking adds
-  `contact_channel`, both only where the booking has one; the customer's `cancelled` message gets `refund: true` only
-  where a full refund is owed. Everything else is frozen exactly as before.
+  `contact_channel`, both only where the booking has one; the `cancelled` message gets `refund: true` only
+  where a full refund is owed (the customer's; since 094 the `cancelledTeacher` message of the person booked too). Everything else is frozen exactly as before.
 - **The words of each way.** Two more pack lines beside `meetingPhone`: `formats.<language>.forms.meetingChat` and
   `meetingWhatsapp` (an audio call on WhatsApp). `{meeting}` takes the line of the way the booking has. A pack save is
   refused without `meetingChat` once a service offers `chat`, and without `meetingWhatsapp` once a service offers `phone`
@@ -280,6 +280,10 @@ Three more things a message can know. A pack that lists none of them is unchange
 - **A full refund.** Only the customer's own message says it, in these words: "You will get a full refund.",
   "आपको पूरा रिफ़ंड मिलेगा।", "Aapko poora refund milega." It says what is owed, never that money was sent. A pack shows the line with
   `?fullrefund|`.
+- **And for the person booked (2.0.0-rc.7, 094).** A website where she sends the refunds herself may tell her: list `refund`
+  among the `states` of `cancelledTeacher` and give it a line, for example `?fullrefund|{total} goes back to the
+  customer.`. A pack that does not list it (every pack made before, and the starting words) makes the same message as
+  before.
 - **The row for cancellations.** A pack may put its `cancelled` kind on the row `booking_cancelled` (the starting words do)
   instead of `booking_changed`; it decides only which kinds the read's `channels` waits for. Whether a cancellation is
   told, and how, follows the settings: `messages.grid.booking_cancelled` where the website has that row
@@ -352,6 +356,11 @@ than 4.5 to 1; `look.colours.<ground>`).
 
 Load such a pack only once the website and its worker run 2.0.0-rc.3: an earlier engine refuses a pack with a member it does
 not know, and then sends nothing. Before going back to an earlier version, load a pack without it first.
+
+**Since 2.0.0-rc.7** the three emails of a contact message (the code, the thank-you and the website's notice;
+[format-3-staff-and-interests.md](format-3-staff-and-interests.md), "The general contact message under format 3") are drawn in
+this look too, in short words of the engine's own, and the mark above every email with a look is 64 pixels (40 without).
+Without a `look` nothing of them changes.
 
 ### When customers cancel by themselves (2.0.0-rc.3)
 
